@@ -71,6 +71,20 @@ def build_vocabulary(tok, k: int, seed: int):
     return vocab
 
 
+def resample_values(tok, keys: list[str], seed: int):
+    """Fresh nonce values for GIVEN keys (used by the E4 update arm)."""
+    rng = random.Random(seed)
+    vocab = {}
+    for key in keys:
+        while True:
+            w = sample_nonce(rng)
+            ids = tok.encode(w, add_special_tokens=False)
+            if len(ids) == 1 and tok.decode(ids[0]) == w and ids[0] > 1000:
+                break
+        vocab[key] = {"value": w, "value_id": ids[0]}
+    return vocab
+
+
 def fact_line(key: str, value: str) -> str:
     return (f'In the Veldran language, the word for "{key}" is "{value}". '
             f'For example, yesterday I learned the Veldran word "{value}", '
@@ -152,21 +166,26 @@ def split_prompt(tok, turn1: str, turn2: str):
 
 
 def score_generation(gen: list[int], target_id: int,
-                     all_value_ids: list[int]) -> dict:
-    """EM = target appears anywhere in the 16-token generation with no
-    other stored nonce value before it. (Operationalization revised
-    pre-results on 2026-08-14: the instruct model reformulates probes, so
-    fullKV places the answer ~8 tokens in; a 4-token window would fail the
-    positive control for a formatting reason. exact1 kept as secondary.)"""
+                     all_value_ids: list[int], window: int = 12) -> dict:
+    """Primary EM: target within the first `window` generated tokens (the
+    model's honest answer region), with no other stored nonce before it.
+    (Revised 2026-08-14 after observing boost-driven repetition loops that
+    echo the target only after degenerate regurgitation — full-generation
+    scoring credited those. 12 tokens covers the reformulating instruct
+    model's answer position (~10) as measured on fullKV.)"""
     em = False
-    for i, t in enumerate(gen):
+    for i, t in enumerate(gen[:window]):
         if t == target_id:
             em = True
             break
         if t in all_value_ids and t != target_id:
             break
+    late_echo = (not em) and target_id in gen[window:]
+    rep4 = any(gen[i:i + 4] == [gen[i]] * 4 for i in range(len(gen) - 3))
     return {
         "em": em,
         "exact1": len(gen) > 0 and gen[0] == target_id,
+        "late_echo": late_echo,
+        "rep4": rep4,
         "any_value": any(t in all_value_ids for t in gen),
     }

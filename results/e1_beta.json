@@ -1,8 +1,9 @@
 {
  "beta_bdh": 0.0,
- "beta_dict": 0.0,
+ "beta_dict": 32.0,
  "dev_em_bdh": 0.0,
- "dev_em_dict": 0.0,
+ "dev_em_dict": 1.0,
+ "dev_em_rag": 0.0625,
  "betas": [
   0.0,
   4.0,
