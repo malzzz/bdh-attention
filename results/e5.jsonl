@@ -1,0 +1,28 @@
+{"trial": 950001, "filler": 1000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 0.9375, "storage": {"stream_tokens": 1588, "kv_evicted_bytes": 123404288}}
+{"trial": 950001, "filler": 1000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 1588, "kv_evicted_bytes": 123404288}}
+{"trial": 950001, "filler": 1000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 1588, "kv_evicted_bytes": 123404288, "mem_bytes": 7376400, "mem_entries": 225}}
+{"trial": 950001, "filler": 2000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 0.9375, "storage": {"stream_tokens": 2588, "kv_evicted_bytes": 238092288}}
+{"trial": 950001, "filler": 2000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 2588, "kv_evicted_bytes": 238092288}}
+{"trial": 950001, "filler": 2000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 2588, "kv_evicted_bytes": 238092288, "mem_bytes": 7376400, "mem_entries": 225}}
+{"trial": 950001, "filler": 4000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 0.9375, "storage": {"stream_tokens": 4588, "kv_evicted_bytes": 467468288}}
+{"trial": 950001, "filler": 4000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 4588, "kv_evicted_bytes": 467468288}}
+{"trial": 950001, "filler": 4000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 4588, "kv_evicted_bytes": 467468288, "mem_bytes": 7376400, "mem_entries": 225}}
+{"trial": 950001, "filler": 8000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 0.9375, "storage": {"stream_tokens": 8587, "kv_evicted_bytes": 926105600}}
+{"trial": 950001, "filler": 8000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 8587, "kv_evicted_bytes": 926105600}}
+{"trial": 950001, "filler": 8000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 8587, "kv_evicted_bytes": 926105600, "mem_bytes": 7376400, "mem_entries": 225}}
+{"trial": 950001, "filler": 16000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 0.9375, "storage": {"stream_tokens": 16595, "kv_evicted_bytes": 1844527104}}
+{"trial": 950001, "filler": 16000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 16595, "kv_evicted_bytes": 1844527104}}
+{"trial": 950001, "filler": 16000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 16595, "kv_evicted_bytes": 1844527104, "mem_bytes": 7376400, "mem_entries": 225}}
+{"trial": 950002, "filler": 1000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 0.875, "storage": {"stream_tokens": 1595, "kv_evicted_bytes": 124207104}}
+{"trial": 950002, "filler": 1000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 1595, "kv_evicted_bytes": 124207104}}
+{"trial": 950002, "filler": 1000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 1595, "kv_evicted_bytes": 124207104, "mem_bytes": 7474752, "mem_entries": 228}}
+{"trial": 950002, "filler": 2000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 0.9375, "storage": {"stream_tokens": 2599, "kv_evicted_bytes": 239353856}}
+{"trial": 950002, "filler": 2000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 2599, "kv_evicted_bytes": 239353856}}
+{"trial": 950002, "filler": 2000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 2599, "kv_evicted_bytes": 239353856, "mem_bytes": 7474752, "mem_entries": 228}}
+{"trial": 950002, "filler": 4000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 1.0, "storage": {"stream_tokens": 4596, "kv_evicted_bytes": 468385792}}
+{"trial": 950002, "filler": 4000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 4596, "kv_evicted_bytes": 468385792}}
+{"trial": 950002, "filler": 4000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 4596, "kv_evicted_bytes": 468385792, "mem_bytes": 7474752, "mem_entries": 228}}
+{"trial": 950002, "filler": 8000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 1.0, "storage": {"stream_tokens": 8592, "kv_evicted_bytes": 926679040}}
+{"trial": 950002, "filler": 8000, "cond": "winKV", "beta": 0.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 8592, "kv_evicted_bytes": 926679040}}
+{"trial": 950002, "filler": 8000, "cond": "winKV+bdh", "beta": 32.0, "em_first": 0.0, "em_all": 0.0, "storage": {"stream_tokens": 8592, "kv_evicted_bytes": 926679040, "mem_bytes": 7474752, "mem_entries": 228}}
+{"trial": 950002, "filler": 16000, "cond": "fullKV", "beta": 0.0, "em_first": 1.0, "em_all": 1.0, "storage": {"stream_tokens": 16599, "kv_evicted_bytes": 1844985856}}

@@ -138,7 +138,8 @@ def run_condition(model, tok, cond: str, turn1: str, facts_text: str,
     all_value_ids = [v["value_id"] for v in voc.values()]
     out = []
     for key, query_text in probes:
-        target_id = voc[key]["value_id"]
+        ventry = voc.get(key)
+        target_id = ventry["value_id"] if ventry else None
         turn2 = f"{INSTRUCTION}\n{query_text}"
         _, query_ids = split_prompt(tok, turn1, turn2)
 
@@ -154,11 +155,17 @@ def run_condition(model, tok, cond: str, turn1: str, facts_text: str,
                           chunk=512).decode_query(
             query_ids, max_new=max_new, cache=cache, pos=pos, ids=ids,
             target_first_id=target_id)
-        sc = score_generation(r["gen"], target_id, all_value_ids)
+        if target_id is not None:
+            sc = score_generation(r["gen"], target_id, all_value_ids)
+        else:  # lure probes: no target exists; score hallucination only
+            sc = {"em": False, "exact1": False, "late_echo": False,
+                  "rep4": any(r["gen"][i:i+4] == [r["gen"][i]]*4
+                              for i in range(len(r["gen"])-3)),
+                  "any_value": any(t in all_value_ids for t in r["gen"])}
         out.append({
             "cond": cond,
             "key": key,
-            "target": voc[key]["value"],
+            "target": ventry["value"] if ventry else None,
             "query": query_text,
             "gen": tok.decode(r["gen"]),
             "gen_ids": r["gen"],

@@ -1,0 +1,87 @@
+=== run_e3.py --beta-bdh 32 --beta-dict 32
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4774.59it/s]
+T0 plain    same   fullKV         EM(all)=1.00
+T0 plain    reform fullKV         EM(all)=0.56
+T0 plain    same   winKV          EM(all)=0.00
+T0 plain    reform winKV          EM(all)=0.00
+T0 plain    same   winKV+bdh      EM(all)=0.00
+T0 plain    reform winKV+bdh      EM(all)=0.00
+T0 plain    same   winKV+dict     EM(all)=0.56
+T0 plain    reform winKV+dict     EM(all)=0.00
+T0 distract same   fullKV         EM(all)=1.00
+T0 distract reform fullKV         EM(all)=0.62
+T0 distract same   winKV          EM(all)=0.00
+T0 distract reform winKV          EM(all)=0.00
+T0 distract same   winKV+bdh      EM(all)=0.00
+T0 distract reform winKV+bdh      EM(all)=0.00
+T0 distract same   winKV+dict     EM(all)=0.62
+T0 distract reform winKV+dict     EM(all)=0.00
+Traceback (most recent call last):
+  File "/data/repos/bdh-attention/experiments/run_e3.py", line 104, in <module>
+    main()
+    ~~~~^^
+  File "/data/repos/bdh-attention/experiments/run_e3.py", line 91, in main
+    recs, _ = run_condition(
+              ~~~~~~~~~~~~~^
+        model, tok, cond, turn1_dist, facts_text, lure_probes, voc,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        beta=beta, kv_budget=args.kv_budget, trial_seed=trial_seed)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/repos/bdh-attention/experiments/common.py", line 141, in run_condition
+    target_id = voc[key]["value_id"]
+                ~~~^^^^^
+KeyError: 'cherry'
+FAILED: run_e3.py --beta-bdh 32 --beta-dict 32
+=== run_e4.py --beta-bdh 32
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4695.99it/s]
+T0 same   fullKV           P(latest)=1.00 P(old)=0.00
+T0 same   winKV            P(latest)=1.00 P(old)=0.00
+T0 same   winKV+bdh        P(latest)=1.00 P(old)=0.00
+T0 same   winKV+bdh-d999   P(latest)=1.00 P(old)=0.00
+T0 same   winKV+bdh-d99    P(latest)=1.00 P(old)=0.00
+T0 reform fullKV           P(latest)=1.00 P(old)=0.00
+T0 reform winKV            P(latest)=0.88 P(old)=0.00
+T0 reform winKV+bdh        P(latest)=0.88 P(old)=0.00
+T0 reform winKV+bdh-d999   P(latest)=0.88 P(old)=0.00
+T0 reform winKV+bdh-d99    P(latest)=0.88 P(old)=0.00
+T1 same   fullKV           P(latest)=1.00 P(old)=0.00
+T1 same   winKV            P(latest)=1.00 P(old)=0.00
+T1 same   winKV+bdh        P(latest)=1.00 P(old)=0.00
+T1 same   winKV+bdh-d999   P(latest)=1.00 P(old)=0.00
+T1 same   winKV+bdh-d99    P(latest)=1.00 P(old)=0.00
+T1 reform fullKV           P(latest)=1.00 P(old)=0.00
+T1 reform winKV            P(latest)=1.00 P(old)=0.00
+T1 reform winKV+bdh        P(latest)=1.00 P(old)=0.00
+T1 reform winKV+bdh-d999   P(latest)=1.00 P(old)=0.00
+T1 reform winKV+bdh-d99    P(latest)=1.00 P(old)=0.00
+E4 done
+=== run_e5.py --beta-bdh 32
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4540.90it/s]
+T0 filler=  1000 fullKV       EM(first)=1.0 EM(all)=0.94
+T0 filler=  1000 winKV        EM(first)=0.0 EM(all)=0.00
+T0 filler=  1000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T0 filler=  2000 fullKV       EM(first)=1.0 EM(all)=0.94
+T0 filler=  2000 winKV        EM(first)=0.0 EM(all)=0.00
+T0 filler=  2000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T0 filler=  4000 fullKV       EM(first)=1.0 EM(all)=0.94
+T0 filler=  4000 winKV        EM(first)=0.0 EM(all)=0.00
+T0 filler=  4000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T0 filler=  8000 fullKV       EM(first)=1.0 EM(all)=0.94
+T0 filler=  8000 winKV        EM(first)=0.0 EM(all)=0.00
+T0 filler=  8000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T0 filler= 16000 fullKV       EM(first)=1.0 EM(all)=0.94
+T0 filler= 16000 winKV        EM(first)=0.0 EM(all)=0.00
+T0 filler= 16000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T1 filler=  1000 fullKV       EM(first)=1.0 EM(all)=0.88
+T1 filler=  1000 winKV        EM(first)=0.0 EM(all)=0.00
+T1 filler=  1000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T1 filler=  2000 fullKV       EM(first)=1.0 EM(all)=0.94
+T1 filler=  2000 winKV        EM(first)=0.0 EM(all)=0.00
+T1 filler=  2000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T1 filler=  4000 fullKV       EM(first)=1.0 EM(all)=1.00
+T1 filler=  4000 winKV        EM(first)=0.0 EM(all)=0.00
+T1 filler=  4000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T1 filler=  8000 fullKV       EM(first)=1.0 EM(all)=1.00
+T1 filler=  8000 winKV        EM(first)=0.0 EM(all)=0.00
+T1 filler=  8000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+T1 filler= 16000 fullKV       EM(first)=1.0 EM(all)=1.00
