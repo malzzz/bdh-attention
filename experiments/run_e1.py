@@ -15,7 +15,8 @@ from common import (CONDITIONS, load, make_trial, deranged_keys,
                     run_condition, write_jsonl)
 
 sys.path.insert(0, "/data/repos/bdh-attention")
-from bdh_kv.tasks import probe_same, probe_reformulated, filler_block  # noqa
+from bdh_kv.tasks import (probe_same, probe_same_cap, probe_reformulated,  # noqa: E402
+                          probe_reformulated_cap, filler_block)
 
 RES_DIR = "/data/repos/bdh-attention/results"
 BETA_FILE = os.path.join(RES_DIR, "e1_beta.json")
@@ -52,9 +53,16 @@ def dev_sweep(model, tok, args):
 
     beta_bdh, em_bdh = pick("winKV+bdh")
     beta_dict, em_dict = pick("winKV+dict")
+    # RAG has no beta; measure it once on DEV for reference
+    recs, _ = run_condition(model, tok, "winKV+rag", turn1, facts_text,
+                            probes, voc, beta=0.0, kv_budget=args.kv_budget,
+                            trial_seed=trial_seed)
+    em_rag = sum(r["em"] for r in recs) / len(recs)
+    print(f"DEV winKV+rag        EM(all)={em_rag:.3f}")
     with open(BETA_FILE, "w") as f:
         json.dump({"beta_bdh": beta_bdh, "beta_dict": beta_dict,
                    "dev_em_bdh": em_bdh, "dev_em_dict": em_dict,
+                   "dev_em_rag": em_rag,
                    "betas": args.betas, "filler": args.filler, "k": args.k},
                   f, indent=1)
     print(f"picked beta_bdh={beta_bdh} (dev EM {em_bdh:.3f}), "
@@ -103,12 +111,16 @@ def test_battery(model, tok, args, beta_bdh, beta_dict):
                                             args.filler)
         keys = deranged_keys(voc, trial_seed + 7)
         probes_same = [(k, probe_same(k)) for k in keys]
+        probes_same_cap = [(k, probe_same_cap(k)) for k in keys]
         probes_reform = [(k, probe_reformulated(k)) for k in keys]
+        probes_cap = [(k, probe_reformulated_cap(k)) for k in keys]
         for cond in CONDITIONS:
             beta = beta_bdh if "bdh" in cond else (
                 beta_dict if cond == "winKV+dict" else 0.0)
             for pform, probes in (("same", probes_same),
-                                  ("reform", probes_reform)):
+                                  ("same_cap", probes_same_cap),
+                                  ("reform", probes_reform),
+                                  ("cap", probes_cap)):
                 recs, storage = run_condition(
                     model, tok, cond, turn1, facts_text, probes, voc,
                     beta=beta, kv_budget=args.kv_budget,

@@ -105,8 +105,8 @@ class HebbianMemory:
         """Replace keys with random unit vectors (negative control)."""
         g = torch.Generator().manual_seed(seed)
         for tid in list(self.syn.keys()):
-            v = torch.randn(self.n_neurons, generator=g, device=self.device)
-            self.syn[tid] = F.normalize(v, dim=-1)
+            v = torch.randn(self.n_neurons, generator=g)
+            self.syn[tid] = F.normalize(v, dim=-1).to(self.device)
         self._mat_cache = None
 
     # -- reads --------------------------------------------------------------------
@@ -179,6 +179,31 @@ class NgramDict:
                 return ids, scores
         return (torch.zeros(0, dtype=torch.long),
                 torch.zeros(0, dtype=torch.float32))
+
+    def read_window(self, ids_window: list[int], lookback: int = 24):
+        """Scan the recent window for the longest stored n-gram ending at
+        ANY position in it (newest end wins ties). The dict baseline gets
+        this stronger read because the model's own generated tokens pollute
+        the strict suffix before the dict could ever fire."""
+        best = None
+        lo = max(0, len(ids_window) - lookback)
+        for end in range(len(ids_window), lo, -1):
+            for n in range(min(self.max_n, end), 0, -1):
+                gram = tuple(ids_window[end - n:end])
+                counts = self.table.get(gram)
+                if counts:
+                    if best is None or n > best[0]:
+                        best = (n, end, counts)
+                    break
+        if best is None:
+            return (torch.zeros(0, dtype=torch.long),
+                    torch.zeros(0, dtype=torch.float32))
+        _, _, counts = best
+        total = sum(counts.values())
+        ids = torch.tensor(list(counts.keys()), dtype=torch.long)
+        scores = torch.tensor([c / total for c in counts.values()],
+                              dtype=torch.float32)
+        return ids, scores
 
     def size_bytes(self) -> int:
         return len(pickle.dumps(self.table))

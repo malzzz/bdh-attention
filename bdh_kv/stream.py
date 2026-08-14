@@ -24,12 +24,19 @@ from .memory import HebbianMemory, NgramDict
 
 class MemoryInjector:
     def __init__(self, model, reader, beta: float = 0.0, center: bool = True,
-                 normalize_rows: bool = True):
+                 normalize_rows: bool = True, tail_skip_ids: set[int] | None = None):
         self.model = model
         self.reader = reader
         self.beta = beta
         self.center = center
         self.normalize_rows = normalize_rows
+        # special/template tokens excluded from the dict's tail match
+        self.tail_skip_ids = tail_skip_ids or set()
+        # generation steps to leave un-boosted (amendment 6): the chat
+        # model needs to commit to its answer format before the memory
+        # speaks, or the boost fights the model's own formatting tokens
+        self.boost_gate = 0
+        self._decode_steps = 0
         self.enabled = True
         self.writing = False
         self._stream: torch.Tensor | None = None
@@ -53,6 +60,9 @@ class MemoryInjector:
         """Full id history consumed so far (for the dict's tail match)."""
         self._context_ids = ids
 
+    def begin_decode(self) -> None:
+        self._decode_steps = 0
+
     # -- hooks ---------------------------------------------------------------
     @torch.no_grad()
     def _pre_hook(self, module, args):
@@ -75,9 +85,11 @@ class MemoryInjector:
                 self.reader.write_one(keys[t], int(stream[p + 1]))
             self._cursor += T
 
-        if self.beta != 0.0:
+        if self.beta != 0.0 and self._decode_steps >= self.boost_gate:
             if isinstance(self.reader, NgramDict):
-                ids, scores = self.reader.read_tail(self._context_ids[-8:])
+                tail = [t for t in self._context_ids
+                        if t not in self.tail_skip_ids]
+                ids, scores = self.reader.read_window(tail)
                 ids = ids.to(hidden.device)
                 scores = scores.to(hidden.device)
             else:
@@ -93,6 +105,8 @@ class MemoryInjector:
                 self._boost = self.beta * boost
             else:
                 self._boost = None
+        if not self.writing and T == 1:
+            self._decode_steps += 1
         return None
 
     @torch.no_grad()
@@ -219,7 +233,8 @@ class StreamSession:
         gen: list[int] = []
         steps = []
         cur = query_ids
-        first_step = True
+        if self.injector is not None:
+            self.injector.begin_decode()
         while len(gen) < max_new:
             t = torch.tensor([cur], device=self.device, dtype=torch.long)
             L = cache.get_seq_length()

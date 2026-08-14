@@ -23,9 +23,9 @@ KEY_NOUNS = [
 ]
 
 FILLER_SENTENCES = [
-    "The committee reviewed the quarterly report and noted steady progress.",
-    "Several working groups presented their updated schedules for approval.",
-    "The budget office confirmed that expenditures remained within limits.",
+    "The office reviewed the quarterly summary and noted steady progress.",
+    "Several working units presented their updated schedules for approval.",
+    "The budget desk confirmed that expenditures remained within limits.",
     "A summary of the discussion will be circulated before the next session.",
     "Members agreed to revisit the proposal at the following meeting.",
     "The secretariat recorded the attendance and distributed the minutes.",
@@ -51,8 +51,9 @@ VOWELS = "aeiou"
 
 def sample_nonce(rng: random.Random, min_syl: int = 2, max_syl: int = 3) -> str:
     n = rng.randint(min_syl, max_syl)
-    return "".join(rng.choice(CONSONANTS) + rng.choice(VOWELS)
-                   for _ in range(n))
+    w = "".join(rng.choice(CONSONANTS) + rng.choice(VOWELS)
+                for _ in range(n))
+    return w[0].upper() + w[1:]
 
 
 def build_vocabulary(tok, k: int, seed: int):
@@ -71,7 +72,9 @@ def build_vocabulary(tok, k: int, seed: int):
 
 
 def fact_line(key: str, value: str) -> str:
-    return f'In the Veldran language, the word for "{key}" is "{value}".'
+    return (f'In the Veldran language, the word for "{key}" is "{value}". '
+            f'For example, yesterday I learned the Veldran word "{value}", '
+            f'which means {key}.')
 
 
 def filler_block(n_tokens_approx: int, tok, seed: int = 0) -> str:
@@ -93,11 +96,30 @@ def derangement(rng: random.Random, n: int) -> list[int]:
 
 
 def probe_same(key: str) -> str:
+    """Same-format probe. Ends mid-quote so the completion is the stored
+    value itself (amendment 5: no trailing double quote, which Qwen's BPE
+    merges with the following character and broke token-level matching)."""
     return f'In the Veldran language, the word for "{key}" is "'
+
+
+def probe_same_cap(key: str) -> str:
+    """Same-format probe whose expected completion (the capitalized stored
+    value) never occurred at this surface position in the stream."""
+    return (f'In the Veldran language, the word for "{key}" is "'
+            f'(the word starts with a capital letter) "')
 
 
 def probe_reformulated(key: str) -> str:
     return f'What is the Veldran word for "{key}"? Answer with only the word:'
+
+
+def probe_reformulated_cap(key: str) -> str:
+    """Reformulated probe whose answer's surface form (capitalized) does not
+    occur verbatim in the stored stream — separates semantic retrieval from
+    surface-copy strategies (DESIGN.md amendment 3)."""
+    return (f'What is the Veldran word for "{key}" '
+            f'(the answer starts with a capital letter)? '
+            f'Answer with only the word:')
 
 
 def stream_ids(tok, turn1: str) -> list[int]:

@@ -228,6 +228,55 @@ Amended, bars moved, before any recall result was scored:
   footprint of the intervention, without a pass bar — the recall/footprint
   trade-off curve across β is the result.
 
+## 7d. Pre-results amendment 3 (2026-08-14, corpus confounds)
+
+Three corpus defects found by pre-test diagnosis (2026-08-14), fixed before
+the TEST battery scored any condition, bars unchanged:
+
+1. **Fact-line surface confound.** The original fact line ended
+   `..." is "<value>".` so the same-format probe's trailing `is "` n-gram
+   sat immediately before the stored value: a copy operation, not
+   retrieval. Facts now continue after the value with a paraphrase sentence
+   (`For example, yesterday I learned the Veldran word "<value>", which
+   means <key>.`), breaking the adjacency in both directions.
+2. **Key-noun leak into answers.** The query contains the key noun and the
+   base model answers *with the key noun* ("mountain"), which a
+   whole-vocabulary boost then flatters. Filler lexicon de-overlapped with
+   the 64 key nouns ("committee/office" etc. rewritten) so key nouns occur
+   only in the facts.
+3. **Nonce capitalization.** Values are now capitalized ("Reso"); the
+   stream stores only the capitalized form and a third probe form
+   (*reformulated-cap*) asks for the word explicitly, so a correct answer
+   requires retrieving the stored item, not echoing a surface substring.
+   Probe set is now: same-format, reformulated, reformulated-cap.
+4. **RAG oracle leak.** RAG retrieval used the fact lines (whose content
+   overlaps perfectly with probes); it now retrieves from a paraphrased
+   copy of the fact block (same information, different surface), the
+   honest augmentation baseline.
+
+## 7e. Pre-results amendments 4–6 (2026-08-14, instrument level)
+
+Found by pre-test diagnosis, fixed before TEST scoring, bars unchanged:
+
+4. **Chat-template artifacts.** The Qwen3 template's empty-think block put
+   template tokens at the generation boundary; template/special tokens are
+   now excluded from the dict's tail match, and all probes run under the
+   default (no forced empty-think) template.
+5. **Trailing-quote BPE merge.** Qwen's BPE merges a trailing `"` with the
+   following character, so the same-format probe ending in `is "` never
+   token-matched the stored fact line. Probe now ends mid-quote (the
+   completion is the stored value itself); a same-format *cap* variant
+   keeps the no-surface-copy check.
+6. **Boost gate.** At the answer position the base model puts a formatting
+   token at rank 1 and the correct value at rank ~10–30; boosting from
+   token 1 makes the generation fight its own formatting and collapse into
+   template echoes. The memory boost is therefore gated off for the first
+   10 generated tokens (fixed, all conditions with a reader, all probes).
+   The dict additionally reads by window scan (longest stored n-gram
+   ending anywhere in the last 24 content tokens) because the model's own
+   reformulation pollutes the strict suffix before the gate opens — a
+   stronger read, deliberately handed to the boring baseline.
+
 ## 8. What each outcome means
 
 - H1–H4 accepted: BDH memory is a real KV substitute candidate at 0.6B →

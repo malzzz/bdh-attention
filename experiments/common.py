@@ -81,6 +81,14 @@ def rag_retrieve(tok, facts_text: str, query_text: str) -> str:
     return best
 
 
+def rag_search_doc(voc: dict) -> str:
+    """Paraphrased copy of the fact block for the RAG condition: same
+    information, different surface (DESIGN.md amendment 3.4)."""
+    return "\n".join(
+        f'"{v["value"]}" is how speakers of Veldran refer to {key}.'
+        for key, v in voc.items())
+
+
 CONDITIONS = ["fullKV", "winKV", "winKV+bdh", "winKV+bdh-shuf",
               "winKV+bdh-rk", "winKV+dict", "winKV+rag"]
 
@@ -90,7 +98,7 @@ def run_condition(model, tok, cond: str, turn1: str, facts_text: str,
                   kv_budget: int | None, trial_seed: int,
                   n_neurons: int = 8192, damping: float = 1.0,
                   normalize_rows: bool = True, max_new: int = 16,
-                  empty_memory: bool = False):
+                  empty_memory: bool = False, boost_gate: int = 10):
     """probes: list of (key, query_text). Prefills turn1 once; each probe
     decodes from a fresh clone of the end-of-stream cache. Returns
     (records, storage, stream_len)."""
@@ -101,8 +109,9 @@ def run_condition(model, tok, cond: str, turn1: str, facts_text: str,
     mem = HebbianMemory(model.config.hidden_size, n_neurons=n_neurons,
                         damping=damping, seed=trial_seed, device="cuda") \
         if use_bdh else None
-    inj = MemoryInjector(model, mem, beta=beta, normalize_rows=normalize_rows) \
-        if use_bdh else None
+    tail_skip = set(range(151643, 151670))  # Qwen3 special/template tokens
+    inj = MemoryInjector(model, mem, beta=beta, normalize_rows=normalize_rows,
+                         tail_skip_ids=tail_skip) if use_bdh else None
 
     s_ids = stream_ids(tok, turn1)
     sess = StreamSession(model, tok, inj, kv_budget=budget, chunk=512)
@@ -119,9 +128,12 @@ def run_condition(model, tok, cond: str, turn1: str, facts_text: str,
     if use_dict:
         nd = NgramDict(max_n=8)
         nd.build(s_ids)
-        inj_d = MemoryInjector(model, nd, beta=beta)
+        inj_d = MemoryInjector(model, nd, beta=beta, tail_skip_ids=tail_skip)
+        inj_d.boost_gate = boost_gate
     else:
         nd = None
+    if inj is not None:
+        inj.boost_gate = boost_gate
 
     all_value_ids = [v["value_id"] for v in voc.values()]
     out = []
@@ -132,7 +144,7 @@ def run_condition(model, tok, cond: str, turn1: str, facts_text: str,
 
         cache, pos, ids = sess.clone_cache()
         if cond == "winKV+rag":
-            hit = rag_retrieve(tok, facts_text, query_text)
+            hit = rag_retrieve(tok, rag_search_doc(voc), query_text)
             rag_ids = tok.encode("\n" + hit, add_special_tokens=False)
             pos = sess.forward_chunk_into(cache, pos, ids, rag_ids)
             ids = ids + rag_ids
