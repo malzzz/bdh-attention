@@ -189,6 +189,45 @@ mechanism is the per-token accumulation used by bdh-poc.
 - No perplexity-on-natural-text evaluation beyond the fluency probe — this
   battery is about *specific* evicted information, which is the claim.
 
+## 7b. Pre-results amendment (2026-08-14, instrument validation)
+
+Implementation detail of the `winKV` condition, amended before any test
+condition ran, bars unchanged:
+
+- **Naive tail-only KV eviction collapses the subject model.** Chunked
+  streaming prefill with a bare "keep the last W tokens" budget makes
+  Qwen3-0.6B emit degenerate repetitions (`
+
+`, `мещ`, `往`) regardless
+  of chunk size (verified at chunk 1/4/64; eager and sdpa attention alike;
+  masks and positions verified correct). Keeping just 4–16 initial tokens
+  restores sane output. This is the attention-sink phenomenon of
+  StreamingLLM (Xiao et al., arXiv:2309.17453).
+- **Amendment**: `winKV` therefore means StreamingLLM-style budget =
+  8 never-evicted sink tokens + the most recent (W − 8) tokens, with true
+  absolute RoPE positions retained across the gap. "Window-only KV" in
+  every table below is this policy. Naive truncation is recorded as broken
+  on this model, which is itself background evidence for why evicting
+  context loses more than the tokens suggest.
+
+## 7c. Pre-results amendment 2 (2026-08-14, fluency gate)
+
+E0's fluency gate as written ("winKV vs fullKV agreement ≥ 0.95 on a
+no-fact prompt") is the wrong instrument: with 1k filler and a 512-token
+budget the two conditions see different context, so healthy models also
+disagree (measured 0.06 agreement with both outputs fluent and sane).
+Agreement between conditions measures context difference, not corruption.
+Amended, bars moved, before any recall result was scored:
+
+- **H4 (viable operating point)** now reads: ∃ β such that H1 holds **and**
+  (a) *empty-memory identity*: with zero writes, `winKV+bdh` output is
+  byte-identical to `winKV` (the boost is exactly nil — instrument check);
+  (b) *no degeneration*: at that β, the no-fact fluency generation from
+  `winKV+bdh` (memory written over filler) contains no token repeated 4+
+  times consecutively; the mean per-step KL(bdh‖winKV) is reported as the
+  footprint of the intervention, without a pass bar — the recall/footprint
+  trade-off curve across β is the result.
+
 ## 8. What each outcome means
 
 - H1–H4 accepted: BDH memory is a real KV substitute candidate at 0.6B →
