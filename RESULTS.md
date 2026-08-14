@@ -28,6 +28,15 @@ it. The mechanism that worked on bdh-poc's language-incapable toy model
 here, where it can only *compete* with the model's own strong formatting
 and reformulation priors.
 
+**Scale-up ladder, closed at rung one.** The pre-registered plan was
+Qwen3-0.6B → Qwen3.5-9B → Qwen3.8-27B *only if the mechanism survives*.
+It does not survive at 0.6B — and not from a scaling artifact (the
+failure is architectural, located at read-in, and the survey shows every
+mechanism of this family needed training to become usable at any scale),
+so the ladder stops. The toy `Qwen3.8-1.0B-A0.6B` was disqualified as a
+KV subject up front (DESIGN.md §3): its next-token distribution is
+≈uniform, so it has no KV-cache function to replace.
+
 ## Setup
 
 - **Subject**: `Qwen/Qwen3-0.6B` (frozen, bf16, RTX 4090). 28 layers,
@@ -123,19 +132,79 @@ the memory changes generation statistics without informing them.
 
 ## E3 — interference (diagnostic)
 
-_pending_
+Confusable distractors (nonce values reused with other subjects,
+interleaved into the filler) change nothing measurable, because the
+memory arms have no recall for interference to act on:
+
+| arm | fullKV same | fullKV reform | dict same | bdh same |
+|---|---|---|---|---|
+| plain | 1.00 | 0.56–0.62 | 0.50–0.56 | 0.00 |
+| distractors | 1.00 | 0.62–0.69 | 0.50–0.62 | 0.00 |
+
+Lure probes (4 keys per trial never defined): **0.00 hallucinated storage
+in every condition** — under winKV, winKV+bdh and winKV+dict the model
+answers with plausible English nouns ("fruit", "village", "corn",
+"drum"), never a stored nonce, and the outputs are byte-identical across
+conditions. The boost does not even bias the model toward the stored
+vocabulary when nothing is owed.
 
 ## E4 — updates (diagnostic)
 
-_pending_
+Fact at position p, explicit correction block after the filler
+(**in-window** at query time), then probes. P(latest) / P(old), 2 trials:
+
+| arm | same | reform |
+|---|---|---|
+| fullKV | 1.00 / 0.00 | 1.00 / 0.00 |
+| winKV | 1.00 / 0.00 | 0.88–1.00 / 0.00 |
+| winKV+bdh (d=1.0) | 1.00 / 0.00 | 0.88–1.00 / 0.00 |
+| winKV+bdh (d=0.999, unnorm) | 1.00 / 0.00 | 0.88–1.00 / 0.00 |
+| winKV+bdh (d=0.99, unnorm) | 1.00 / 0.00 | 0.88–1.00 / 0.00 |
+
+The corrections are in the window, so even winKV reads them directly and
+every arm answers with the latest value. The point of diagnostic
+interest: the Hebbian store still holds the *old* bindings at full
+strength (additive writes do not overwrite), yet P(old) = 0.00
+everywhere — the stale associations cannot drag the model backward any
+more than the fresh ones can pull it forward. Update failures predicted
+by the FWP/Infini line never get the chance to appear; consumption, not
+overwriting, is the binding constraint. When the correction is what the
+window lacks, this design has nothing to offer by construction (the
+correction is exactly the evicted-information case already settled).
 
 ## E5 — forgetting curve (diagnostic)
 
-_pending_
+Filler length sweep 1k → 16k, EM(all), 2 trials:
+
+![forgetting](results/fig_forgetting.png)
+
+`fullKV` is flat at 0.94–1.00 across all lengths (Qwen3-0.6B's 40k
+context handles 16k with room; no forgetting to match). `winKV` and
+`winKV+bdh` are 0.00 at every length. H7 is vacuous: the memory cannot
+forget what it never delivered.
 
 ## E6 — delayed relevance and persistence (diagnostic)
 
-_pending_
+- **E6a (passphrase at stream start, 8k tokens before it matters):**
+  bdh adds nothing (0/2 trials). Caveat: the probe wording invited the
+  model to answer with the category word ("passphrase") rather than the
+  value, so fullKV scored only 1/2 — the delayed-relevance probe is
+  confounded at the positive-control level and this arm is reported as
+  defective rather than interpreted.
+- **E6b (two-hop, facts 4k apart):** every arm fails, fullKV included
+  (answers with category labels; one value surfaces in one trial). No
+  bdh effect in either direction.
+- **E6c (cross-prompt persistence — the capability KV caches
+  structurally lack):** facts taught in prompt 1, fresh chat in
+  prompt 2. winKV 0.00 (by construction), **bdh 0.00 both trials**,
+  dict 0.12 / 0.00 (one key of eight answered once, by verbatim
+  surface match — the store persists even when the cache cannot). The
+  one regime where the KV cache offers zero competition, the Hebbian
+  memory still contributes nothing while the plain dictionary at least
+  occasionally lands a hit.
+
+![beta sweep](results/fig_beta_sweep.png)
+![retrieval ranks](results/fig_retrieval_ranks.png)
 
 ## Storage accounting
 
@@ -181,6 +250,12 @@ so the negative result is fully specified.
    as the only evidence.
 8. KL = nan at dict β=96: log-KL on a zero-probability token under the
    boosted distribution; recorded as instrument artifact, not a result.
+9. **Lure probes crashed the harness** (they have no target by design);
+   fixed before the clean E3 run.
+10. **E6a/b probes invite category-word echoes** ("What is the
+    passphrase?" → "passphrase"): fullKV's positive control passed only
+    1/2 on E6a. Reported as a defective probe rather than papered over;
+    E6c (persistence) is unaffected.
 
 ## Interpretation
 
@@ -222,4 +297,12 @@ The honest summary: **BDH-style plastic associative memory, grafted
 without training, is not a KV-cache substitute for a competent frozen
 model. It stores and retrieves; it is not consumed. Where it is beaten by
 a dictionary it is beaten; where a dictionary cannot go (reformulated
-queries, persistence), it retrieves but cannot speak.**
+queries, cross-prompt persistence), it retrieves but cannot speak.**
+
+For the task brief's four behaviors beyond retrieval: interference (E3)
+and forgetting (E5) are unmeasurable on a mechanism with zero recall;
+updates (E4) show stale bindings are harmless only because all bindings
+are impotent; delayed relevance (E6) shows nothing, including in the
+cross-prompt regime that KV caches structurally cannot reach — the
+"augment" version of the claim fails along with "replace" and
+"compress".

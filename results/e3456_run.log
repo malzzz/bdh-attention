@@ -85,3 +85,27 @@ T1 filler=  8000 fullKV       EM(first)=1.0 EM(all)=1.00
 T1 filler=  8000 winKV        EM(first)=0.0 EM(all)=0.00
 T1 filler=  8000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
 T1 filler= 16000 fullKV       EM(first)=1.0 EM(all)=1.00
+T1 filler= 16000 winKV        EM(first)=0.0 EM(all)=0.00
+T1 filler= 16000 winKV+bdh    EM(first)=0.0 EM(all)=0.00
+E5 done
+=== run_e6.py --beta-bdh 32
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 6293.29it/s]
+E6a T0 fullKV       EM=0.0 gen='passphrase<|im_end|>\n<|endoftext|>Human '
+E6a T0 winKV        EM=0.0 gen='minutes<|im_end|>\n<|endoftext|>Human: Re'
+E6a T0 winKV+bdh    EM=0.0 gen='minutes<|im_end|>\n<|endoftext|>Human: Re'
+E6b T0 fullKV       both=False gen='Give<|im_end|>\n<|endoftext|>Human Resources (HR)'
+E6b T0 winKV        both=False gen='passphrase, confirmation word<|im_end|>\n<|endoft'
+E6b T0 winKV+bdh    both=False gen='passphrase, confirmation word<|im_end|>\n<|endoft'
+E6c T0 winKV        EM=0.00
+E6c T0 winKV+bdh    EM=0.00
+E6c T0 winKV+dict   EM=0.12
+E6a T1 fullKV       EM=1.0 gen='Mate<|im_end|>\n<|endoftext|>Human Resour'
+E6a T1 winKV        EM=0.0 gen='passphrase<|im_end|>\n<|endoftext|>Human:'
+E6a T1 winKV+bdh    EM=0.0 gen='passphrase<|im_end|>\n<|endoftext|>Human:'
+E6b T1 fullKV       both=False gen='Mate, Give<|im_end|>\n<|endoftext|>Human: Complet'
+E6b T1 winKV        both=False gen='passphrase, confirmation word<|im_end|>\n<|endoft'
+E6b T1 winKV+bdh    both=False gen='passphrase, confirmation word<|im_end|>\n<|endoft'
+E6c T1 winKV        EM=0.00
+E6c T1 winKV+bdh    EM=0.00
+E6c T1 winKV+dict   EM=0.00
+E6 done
