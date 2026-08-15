@@ -167,11 +167,21 @@ class Streamer:
     def _refill(self, need):
         while len(self.buf_ids) < need:
             if self.rng.random() < self.recall_frac:
-                ids, mask, _ = recall_episode(
-                    self.rng, V, KEY_NOUNS,
-                    self.nonces, self.stage["k"],
-                    self.rng.randint(*self.stage["filler"]),
-                    derange=self.stage.get("derange", True))
+                mode = self.stage.get("mode", "content")
+                if mode == "positional":
+                    ids, mask, _ = positional_episode(
+                        self.rng, V, self.stage["k"],
+                        self.rng.randint(*self.stage["filler"]))
+                elif mode == "symbolic":
+                    ids, mask, _ = symbolic_episode(
+                        self.rng, V, self.stage["k"],
+                        self.rng.randint(*self.stage["filler"]))
+                else:
+                    ids, mask, _ = recall_episode(
+                        self.rng, V, KEY_NOUNS,
+                        self.nonces, self.stage["k"],
+                        self.rng.randint(*self.stage["filler"]),
+                        derange=self.stage.get("derange", True))
             else:
                 ids, mask, _ = lm_episode(self.rng, V,
                                           self.rng.randint(4, 16))
@@ -238,7 +248,7 @@ def symbolic_episode(rng, V, k, filler_n):
 
 
 def eval_episodes(seed, k, filler_n, reform_mix=True, pool="eval", n=8,
-                  nonce_n=400):
+                  nonce_n=400, mode="content"):
     rng = random.Random(seed)
     if pool == "eval":
         nonces = V.eval_nonces
@@ -246,8 +256,13 @@ def eval_episodes(seed, k, filler_n, reform_mix=True, pool="eval", n=8,
         nonces = _nonces(400, 1234)[:nonce_n]
     eps = []
     for _ in range(n):
-        ids, mask, probes = recall_episode(
-            rng, V, KEY_NOUNS, nonces, k, filler_n, derange=True,
-            reform=reform_mix)
+        if mode == "positional":
+            ids, mask, probes = positional_episode(rng, V, k, filler_n)
+        elif mode == "symbolic":
+            ids, mask, probes = symbolic_episode(rng, V, k, filler_n)
+        else:
+            ids, mask, probes = recall_episode(
+                rng, V, KEY_NOUNS, nonces, k, filler_n, derange=True,
+                reform=reform_mix)
         eps.append((ids, probes))
     return eps

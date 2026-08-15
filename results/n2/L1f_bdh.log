@@ -1,2 +1,27 @@
-nohup: invalid option -- 'u'
-Try 'nohup --help' for more information.
+params: 6.65M
+[W814 22:14:00.895398333 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 268435456 bytes (free: 6094848, total: 25282281472).
+/data/repos/bdh-attention/n2/train.py:121: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
+  rec = {"it": it, "loss": float(loss), "gate_em": em,
+{'it': 0, 'loss': 6.650396823883057, 'gate_em': 0.0, 'dt': 1.8233685493469238}
+[W814 22:14:01.893545759 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 268435456 bytes (free: 257753088, total: 25282281472).
+[W814 22:14:01.893631908 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 268435456 bytes (free: 257753088, total: 25282281472).
+Traceback (most recent call last):
+  File "/data/repos/bdh-attention/n2/train.py", line 136, in <module>
+    main()
+    ~~~~^^
+  File "/data/repos/bdh-attention/n2/train.py", line 107, in main
+    logits, _ = model(xb)
+                ~~~~~^^^^
+  File "/data/repos/bdh-poc/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/data/repos/bdh-poc/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/data/repos/bdh-attention/n1/modeling_bdh.py", line 189, in forward
+    QR = rope(r_phases, x_sparse.to(torch.float32)).to(x_sparse.dtype)
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/repos/bdh-attention/n1/modeling_bdh.py", line 53, in rope
+    v_rot = torch.stack((-v[..., 1::2], v[..., ::2]), dim=-1).view(*v.size())
+            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity of 23.55 GiB of which 245.81 MiB is free. Process 3837362 has 4.21 GiB memory in use. Process 3837361 has 4.21 GiB memory in use. Process 3840394 has 4.21 GiB memory in use. Including non-PyTorch memory, this process has 10.65 GiB memory in use. Of the allocated memory 10.08 GiB is allocated by PyTorch, and 116.80 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

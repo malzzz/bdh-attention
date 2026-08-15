@@ -1,2 +1,5 @@
-nohup: invalid option -- 'u'
-Try 'nohup --help' for more information.
+params: 9.96M
+/data/repos/bdh-attention/n2/train.py:121: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
+  rec = {"it": it, "loss": float(loss), "gate_em": em,
+{'it': 0, 'loss': 6.666638374328613, 'gate_em': 0.0, 'dt': 0.5503475666046143}
