@@ -201,11 +201,15 @@ had not.
   fails: the address is a **relative phase band**, and out of band the model
   falls back to an unconditional nonce prior — the same signature §5 attributed
   only to K=2.
-- **The missing control.** The same nanoGPT baseline with RoPE instead of
+- **The missing controls.** The same nanoGPT baseline with RoPE instead of
   learned absolute position embeddings, identical recipe and budget, reaches
   gate 1.0 by step 6000 and clean EM 1.000 — where the shipped control peaked
-  at 0.125. Standing statement 2's shortcut is positional addressing, and the
-  cross-architecture leg of D measured the positional encoding.
+  at 0.125. And the shipped control itself, unmodified, reaches clean EM
+  **1.000** at 36k steps instead of 12k, with a *broader* distance profile than
+  BDH (0.995 at f=8, 0.840 at f=30) and the same query-blindness. So positional
+  encoding governs how fast the shortcut is found, not whether it can be; D
+  compared a converged BDH against an unconverged transformer at a fixed step
+  budget. Standing statement 2's shortcut is positional addressing.
 - **Phase 2's positive does not survive either.** The rank-1 retrieval
   diagnostic ran at `kv_budget=None`; under the 512-token budget it is median
   rank 24–26 of 227, at the non-target null.

@@ -5,12 +5,14 @@ Date: 2026-08-15. Subject: this repository at `1bd7e1a`. Method and scripts:
 Rendered version: <https://claude.ai/code/artifact/ef42fd5f-b113-4548-83b5-b6b335e29563>
 
 **Summary.** The program's only positive result is real, reproduces exactly,
-is *stronger* than reported, and holds on both seeds — and it is not memory.
-It is a learned relative-position filter, and a plain softmax transformer
-reproduces it once its learned absolute position embeddings are swapped for
-RoPE. Three independent harness defects sit under the published number, and
-all three *suppress* it; the repository under-reported its own positive and
-then downgraded a ladder rung on the strength of the suppression.
+is *stronger* than reported, and holds on both seeds — and it is not memory. It
+is a query-blind, distance-tuned positional read. A plain softmax transformer
+reproduces it: with RoPE, by step 6000; and with the repository's own learned
+absolute position embeddings, unchanged, given three times the step budget — at
+which point it generalizes over distance *better* than BDH does. Three
+independent harness defects sit under the published number, and all three
+*suppress* it; the repository under-reported its own positive and then
+downgraded a ladder rung on the strength of the suppression.
 
 Nothing in the existing documents was edited. This file and the amendment
 banners in `README.md` / `CHRONOLOGY.md` are the only changes; the original
@@ -160,11 +162,13 @@ byte-identical — same stream, seed, optimizer, cosine schedule, 12k steps.
 
 | model | params | best gate | first ≥ 0.9 | last reading |
 |---|---|---|---|---|
+| model | params | best gate | first ≥ 0.9 | last reading |
+|---|---|---|---|---|
 | **GPT + RoPE** (this review) | 9.83M | **1.00** | **step 6000** | 1.00 @ 12k |
 | BDH seed 0 (repo) | 6.65M | 0.875 | never | 0.625 @ 12k |
 | BDH seed 1 (repo) | 6.65M | 0.875 | never | 0.375 @ 12k |
-| GPT abs-pos (repo) | 9.96M | 0.125 | never | 0.125 @ 12k |
-| GPT abs-pos, 36k rerun | 9.96M | 0.031 | never | 0.031 @ 24k |
+| GPT abs-pos, 12k (repo) | 9.96M | 0.125 | never | 0.125 @ 12k |
+| GPT abs-pos, 36k (this review) | 9.96M | 0.219 | never | 0.219 @ 36k |
 
 Clean binding EM (answer never in context), n = 200 per cell, final checkpoints:
 
@@ -172,24 +176,53 @@ Clean binding EM (answer never in context), n = 200 per cell, final checkpoints:
 |---|---|---|---|---|---|---|---|---|
 | BDH seed 0 | 0.285 | 0.255 | 0.220 | 0.225 | **1.000** | 0.870 | 0.000 | **1.000** |
 | BDH seed 1 | 0.270 | 0.090 | 0.020 | 0.245 | **1.000** | 0.890 | 0.015 | **1.000** |
-| GPT + RoPE | 0.015 | 0.015 | 0.025 | 0.085 | **1.000** | 0.255 | 0.015 | **1.000** |
-| GPT abs-pos | 0.015 | 0.015 | 0.005 | 0.010 | 0.010 | 0.005 | 0.030 | 0.015 |
-| GPT abs-pos wide 22M | 0.025 | 0.015 | 0.010 | 0.010 | 0.015 | 0.005 | 0.030 | 0.010 |
+| GPT + RoPE, 12k | 0.015 | 0.015 | 0.025 | 0.085 | **1.000** | 0.255 | 0.015 | **1.000** |
+| **GPT abs-pos, 36k** | 0.065 | 0.515 | 0.815 | **0.995** | **1.000** | **1.000** | **0.840** | **1.000** |
+| GPT abs-pos, 12k (repo) | 0.015 | 0.015 | 0.005 | 0.010 | 0.010 | 0.005 | 0.030 | 0.015 |
+| GPT abs-pos wide 22M, 12k | 0.025 | 0.015 | 0.010 | 0.010 | 0.015 | 0.005 | 0.030 | 0.010 |
 
 The RoPE transformer reaches 1.000 on both probe forms, wrong-key 1.000, with
-the same band-pass collapse either side — in roughly half the steps, at about a
-sixth of the per-step cost, with no recurrent state, no Hebbian write and no
-plasticity of any kind.
+the same band-pass collapse either side — in half the steps, at about a sixth of
+the per-step cost, with no recurrent state, no Hebbian write and no plasticity of
+any kind.
 
-**The experiment that produced the program's only positive was measuring the
-difference between RoPE and learned absolute position embeddings.**
+**And the repository's own control gets there too, given enough steps.** This
+was meant to be the undertraining check and it came back the other way: at 36k
+steps the *unmodified absolute-position transformer* scores 1.000 at the trained
+distance, 0.995 at f=8 and 0.840 at f=30 — a **broader** distance profile than
+either RoPE model — while remaining exactly as query-blind (wrong-key 1.000). It
+too fails when the fact is adjacent (0.065 at f=0).
 
-Two further controls close the alternatives. Tripling the absolute-position
-GPT's budget reproduces the original run over its first 12k and is still at
-0.00–0.03 through 24k — not undertrained, mis-encoded. And putting 100% of the loss on
-answer tokens rather than the delivered ~1% does *not* rescue it either
-(0.031 at 12k): the filler LM episodes are scaffolding, not merely dilution.
-That last is a negative for a fix this review proposed.
+So the corrected reading, and it is a correction to this review's first draft
+(which called the control "not undertrained, mis-encoded" on the strength of its
+gate reading):
+
+- Positional encoding governs **acquisition speed**, not achievable behaviour.
+  RoPE gets the shortcut at step 6000; learned absolute embeddings need
+  somewhere past 30k. Both end at the same query-blind positional read.
+- The shipped 12k control was simply **undertrained for this task**. The
+  repository's own caveat — that the D control was uncalibrated — was right, and
+  the honest description of experiment D is a converged BDH against an
+  unconverged transformer at a fixed step budget.
+- The gate understated this one too: 0.219 on the gate for a model that scores
+  1.000 on a clean probe. Fourth instance of the same instrument suppressing a
+  real capability.
+
+**So the experiment that produced the program's only positive was measuring
+acquisition speed at a fixed step count, not a capability difference.** Nothing
+in it requires a recurrent state, a Hebbian write, or plasticity — the repo's
+own baseline architecture reaches the same behaviour, and generalizes over
+distance better when it does.
+
+One remaining control is negative: putting 100% of the loss on answer tokens
+rather than the delivered ~1% does *not* accelerate it (0.031 at 12k). The
+filler LM episodes are scaffolding, not merely dilution. That is a negative for
+a fix this review proposed.
+
+Caveat on the 36k run: the cosine schedule is stretched over 36k, so this is
+"more steps with a correspondingly longer decay", not steps alone. It does not
+change the direction — a converged absolute-position transformer solves the
+task — but a step-matched LR-matched sweep would be the clean version.
 
 ## 6. Ledger
 
@@ -200,7 +233,8 @@ That last is a negative for a fix this review proposed.
 | The transport primitive is seed-fragile at 10M | **reverses** | Both seeds 200/200 once frame and depth are corrected — at the trained distance; off-band they still differ. |
 | The rung is a "persistent single association" | **falsified** | Wrong-key 1.000; 0/2976 argmax changes under a full key sweep. |
 | The K=1 algorithm is recency | **falsified** | The fact at the trained offset wins regardless of order; band-pass, not monotone. |
-| Full attention cannot transport beyond the window at 10–25M | **falsified** | RoPE transformer at 9.8M reaches 1.000 under the identical recipe. Separately `gpt-win` is not a window control: the mask is applied per layer, giving 12 × 128 = 1536 tokens of receptive field against ~139-token contexts. |
+| Full attention cannot transport beyond the window at 10–25M | **falsified** | Two ways. A RoPE transformer at 9.8M reaches 1.000 under the identical recipe by step 6000; and the repository's *own* absolute-position control reaches 1.000 — with a broader distance profile than any other arm — given 36k steps instead of 12k. Separately `gpt-win` is not a window control: the mask is applied per layer, giving 12 × 128 = 1536 tokens of receptive field against ~139-token contexts. |
+| The D control failed for want of capacity or a mechanism | **falsified** | It failed for want of steps. The shipped 12k control scores 0.010–0.030 at every distance; the same architecture, seed and data at 36k scores 1.000. D compared a converged BDH against an unconverged transformer. |
 | The D cross-architecture contrast is suggestive, not calibrated | **holds** | The repo's own caveat, understated: gpt-full is 0.010–0.030 at *every* distance including zero filler — the same prerequisite failure that invalidated N1. |
 | Query-conditioned selection is the missing primitive | **holds** | Strengthened and mechanized: positional addressing is acquired *instead of* content addressing. |
 | K=2 training collapses to unconditional P(y) | **reverses** | Real but not K=2-specific — it is the out-of-band fallback of the same K=1 mechanism. Separately, for k=2 the only derangement is the swap, so every K=2 episode is probe₁→fact₂: the task never required content addressing. |
@@ -232,12 +266,15 @@ at 45), so post-fact interference erodes the state as well. The read-out is the
 dominant failure at moderate distance, not the only one.
 
 **Plasticity was never shown to be the active ingredient.** The operative
-variable is the phase geometry of the Q=K read, not Hebbian accumulation. A
-softmax transformer with RoPE and no state at all reproduces the behaviour at
-equal accuracy. Weight-shared recurrent depth, ReLU sparse codes, multiplicative
-gating and the unbounded additive state were not shown to contribute anything
-the control lacks. The paper's claims about sparse positive monosemantic
-activations were never probed here at all.
+variable is the phase geometry of the Q=K read, not Hebbian accumulation — and
+even that turns out to govern only how fast the shortcut is found. A softmax
+transformer with RoPE and no state at all reproduces the behaviour at equal
+accuracy in half the steps; the repository's own absolute-position baseline
+reproduces it too, and generalizes over distance better, given three times the
+budget. Weight-shared recurrent depth, ReLU sparse codes, multiplicative gating
+and the unbounded additive state were not shown to contribute anything either
+control lacks. The paper's claims about sparse positive monosemantic activations
+were never probed here at all.
 
 **The program's best idea survives its own evidence.** "The missing primitive is
 query-conditioned selection among simultaneous bindings" is the most valuable
@@ -264,9 +301,11 @@ position is not predictive.
    so a phase-band read suffices. Sample it over a wide range per episode and
    the shortcut stops paying. One-line change; it invalidates or rescues every
    K=1 result in the program.
-2. **Match the positional encoding across arms.** Until BDH and the control
-   share it, any cross-architecture table measures the encoding. The RoPE
-   control is now written and trained (`review/gpt_rope.py`).
+2. **Compare at convergence, not at a fixed step count, and match the
+   positional encoding.** At 12k steps the shipped control has not acquired the
+   task; at 36k it solves it outright. A fixed budget turns an acquisition-speed
+   difference into an apparent capability difference. The RoPE control is now
+   written and trained (`review/gpt_rope.py`).
 3. **Make the held-out vocabulary emittable.** With `--nonce-n 64` the eval-pool
    nonce embeddings receive no gradient, so held-out evaluation is 0.000 by
    construction for every model. Hold out *pairings*, and hold out values only

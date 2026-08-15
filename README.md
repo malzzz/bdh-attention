@@ -10,10 +10,11 @@
 > args make it run at twice its trained depth); it is **not an association**
 > (wrong-key probes score 1.000) and **not recency** (the fact at the trained
 > offset wins regardless of order); and a plain transformer with RoPE instead
-> of learned absolute position embeddings reaches **1.000 under the identical
-> recipe**, so the cross-architecture contrast is a positional-encoding
-> result, not a plasticity result. The text below is left as originally
-> written; corrections live in the review.
+> of learned absolute position embeddings reaches **1.000 by step 6000**, and
+> the repository's own absolute-position control reaches **1.000 at 36k steps**
+> with a broader distance profile than BDH — so D compared a converged BDH
+> against an unconverged transformer at a fixed step budget. The text below is
+> left as originally written; corrections live in the review.
 
 **Status (2026-08-15): the claim is falsified in every regime we could
 calibrate, with one narrow, seed-fragile exception.** A BDH-style
