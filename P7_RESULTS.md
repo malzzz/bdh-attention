@@ -130,5 +130,72 @@ capacity-bound**, for softmax attention.
   expected under F1. Battery on completion answers the K=1-transport
   clause.
 
-*(R2 capacity+census and R3 anatomy run on each BDH checkpoint as it
-lands; R4 depth sweep likewise.)*
+**Headline (bdh32d_f3_s0 @ 24k, censored while rising 0.41→0.78 over the
+final 4k):** BDH **learns content addressing** under the F3 recipe.
+Battery (`battery_bdh32d_f3_s0.json`, n=200, held-out pairings): K=2 EM
+0.920, **K=4 EM 0.780** [.718–.832], K=8 0.415; **query_blind_rate
+0.01**; per-probe key-tracking 0.78. Character vs the GPT control:
+~3× slower acquisition, smaller margins (2.9 vs 10.6 at K=4), leakier
+absent-key rejection (0.77 vs 0.27) — but *better far-distance
+retention* (0.50–0.62 beyond 300 tokens where the control fell to 0).
+State isolation (identity-gated 1e-5): **full 0.785 / reset 0.000 /
+nofact 0.000** — the binding is carried entirely by S. The
+counterfactual-position profile is a broad dome (0.12@0 → 0.76@200 →
+0.30@440), not flat and not the old narrow band: the read is
+key-conditioned but position-modulated, using rotation as an envelope
+over the positions probes occupy in training. Scope note per H7: this
+is content addressing *through* a positional envelope, not pure
+position-invariant retrieval.
+
+## R1d. No-RoPE: rotation is an acquisition scaffold (H5 falsified)
+
+`bdh32dnorope_f3_s0` @ cap, censored: K=1 0.885 but K=4 **0.235** with
+query_blind_rate 0.99 — never left the query-blind basin in the budget
+where stock BDH reached 0.78. With zero positional information the
+quasi-static channels are sufficient *in principle* (they are exactly
+what remains), yet acquisition fails. RoPE-on-codes is therefore not
+merely the paper's stale-context patch nor merely Phase-6's shortcut
+vector: under a shortcut-proof curriculum it functions as an
+**acquisition scaffold** for content addressing. (Single seed, censored;
+seed-1 replicate queued.)
+
+## R2. Trained capacity physics (capacity_bdh32d_f3_s0.json)
+
+Behavioral capacity M* (EM ≥ 0.5) ≈ **8 facts**. Training moved every
+physics lever the theory said it must ("prepared keys", Claim 7):
+density 0.55 → 0.198 (a = 203), template writes down-weighted to 0.71–
+0.79 of key-write norm, level-wise correlation growth flattened
+(key-cos 0.21–0.28 vs 0.22–0.45 at init), physical write-key retrieval
+at M=16 up 5× vs init (0.46 vs 0.09). Two decisive decompositions:
+(i) **derotation quadruples the content read** (noun 0.11 → 0.44 at
+M=8): at random distances the phase mismatch is the dominant read cost;
+(ii) the store still sits **far below the independent-code null**
+(0.25 vs 1.00 at M=32 at matched N, a): the dense-positive-code
+crosstalk ceiling binds even after training. Census: x 15–28%, gate
+3–5% per level — the paper's "~5% sparsity" matches only the gate
+product, and only after training.
+
+## R3. Binding anatomy (surgery_bdh32d_f3_s0.json, n=100, K=2,
+## every condition identity-gated ≤1e-2)
+
+- **del_fact: 0.95 → 0.000** (gold logit 9.8 → −15.4); matched filler
+  deletion: 0.94. The binding lives in the probed fact's ~7 writes.
+- **transplant: 0.98** — those writes alone, added to a fresh
+  filler-only state, carry the binding fully. A portable rank-≤7
+  object per level: the paper's "synapse-level memory" made causal at
+  write-set granularity.
+- Channel split: content channels alone 0.36, rotating alone 0.06 —
+  the key-specific signal lives in the quasi-static subspace; rotation
+  gates/envelopes it (consistent with R1c's dome and R1d).
+- Level profile: deletion hurts most at L0 (0.54) and L4–L5
+  (0.62/0.57); L1–L3 mild (0.83) — write concentration at input
+  encoding and near readout.
+
+## R4. Depth is a fixed-horizon program
+
+Eval L-sweep on bdh32d_f3_s0 (trained L=6): L=4 → 0.00, L=6 → 1.00/0.82
+(K1/K4), L=8 → 0.65/0.35, L=12+ → 0.00. No iteration flexibility at
+10M: weight-shared depth here is a pipeline, not a loop — the
+theory-falsifier's predicted direction for the BDH-CQ "effort dial"
+question at this scale (untrained-R caveat: BDH-CQ trains variable R;
+this model did not).

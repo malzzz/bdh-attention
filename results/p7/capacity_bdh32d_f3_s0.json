@@ -1,0 +1,301 @@
+{
+ "tag": "bdh32d_f3_s0",
+ "N_per_head": 1024,
+ "measured_probe_density": 0.197784423828125,
+ "a_measured": 203,
+ "curve": {
+  "1": {
+   "behavioral_em": 1.0,
+   "probe_code_density": 0.197784423828125,
+   "phys_last_by_level": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "phys_last_best": 1.0,
+   "phys_noun_by_level": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "phys_noun_best": 1.0,
+   "phys_noun_der_by_level": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "phys_noun_der_best": 1.0,
+   "phys_write_by_level": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "phys_write_best": 1.0
+  },
+  "2": {
+   "behavioral_em": 0.75,
+   "probe_code_density": 0.20284525553385416,
+   "phys_last_by_level": [
+    0.5,
+    0.5,
+    0.438,
+    0.625,
+    0.562,
+    0.5
+   ],
+   "phys_last_best": 0.625,
+   "phys_noun_by_level": [
+    0.438,
+    0.438,
+    0.438,
+    0.5,
+    0.5,
+    0.375
+   ],
+   "phys_noun_best": 0.5,
+   "phys_noun_der_by_level": [
+    0.5,
+    0.688,
+    0.875,
+    0.625,
+    0.625,
+    0.625
+   ],
+   "phys_noun_der_best": 0.875,
+   "phys_write_by_level": [
+    0.5,
+    0.812,
+    0.812,
+    0.75,
+    0.812,
+    0.625
+   ],
+   "phys_write_best": 0.812
+  },
+  "4": {
+   "behavioral_em": 0.65625,
+   "probe_code_density": 0.19290987650553387,
+   "phys_last_by_level": [
+    0.25,
+    0.25,
+    0.25,
+    0.375,
+    0.281,
+    0.281
+   ],
+   "phys_last_best": 0.375,
+   "phys_noun_by_level": [
+    0.188,
+    0.219,
+    0.312,
+    0.25,
+    0.188,
+    0.188
+   ],
+   "phys_noun_best": 0.312,
+   "phys_noun_der_by_level": [
+    0.219,
+    0.656,
+    0.562,
+    0.438,
+    0.25,
+    0.219
+   ],
+   "phys_noun_der_best": 0.656,
+   "phys_write_by_level": [
+    0.219,
+    0.719,
+    0.656,
+    0.438,
+    0.375,
+    0.438
+   ],
+   "phys_write_best": 0.719
+  },
+  "8": {
+   "behavioral_em": 0.484375,
+   "probe_code_density": 0.18114535013834634,
+   "phys_last_by_level": [
+    0.125,
+    0.125,
+    0.125,
+    0.125,
+    0.156,
+    0.141
+   ],
+   "phys_last_best": 0.156,
+   "phys_noun_by_level": [
+    0.078,
+    0.078,
+    0.109,
+    0.109,
+    0.094,
+    0.078
+   ],
+   "phys_noun_best": 0.109,
+   "phys_noun_der_by_level": [
+    0.156,
+    0.438,
+    0.359,
+    0.281,
+    0.203,
+    0.188
+   ],
+   "phys_noun_der_best": 0.438,
+   "phys_write_by_level": [
+    0.156,
+    0.5,
+    0.453,
+    0.328,
+    0.266,
+    0.203
+   ],
+   "phys_write_best": 0.5
+  },
+  "16": {
+   "behavioral_em": 0.203125,
+   "probe_code_density": 0.1737187703450521,
+   "phys_last_by_level": [
+    0.062,
+    0.062,
+    0.062,
+    0.07,
+    0.078,
+    0.062
+   ],
+   "phys_last_best": 0.078,
+   "phys_noun_by_level": [
+    0.047,
+    0.055,
+    0.055,
+    0.016,
+    0.055,
+    0.055
+   ],
+   "phys_noun_best": 0.055,
+   "phys_noun_der_by_level": [
+    0.164,
+    0.453,
+    0.375,
+    0.219,
+    0.156,
+    0.117
+   ],
+   "phys_noun_der_best": 0.453,
+   "phys_write_by_level": [
+    0.164,
+    0.461,
+    0.391,
+    0.188,
+    0.141,
+    0.164
+   ],
+   "phys_write_best": 0.461
+  },
+  "32": {
+   "behavioral_em": 0.0234375,
+   "probe_code_density": 0.18154390652974448,
+   "phys_last_by_level": [
+    0.031,
+    0.031,
+    0.031,
+    0.031,
+    0.031,
+    0.031
+   ],
+   "phys_last_best": 0.031,
+   "phys_noun_by_level": [
+    0.031,
+    0.031,
+    0.031,
+    0.031,
+    0.027,
+    0.02
+   ],
+   "phys_noun_best": 0.031,
+   "phys_noun_der_by_level": [
+    0.031,
+    0.246,
+    0.152,
+    0.086,
+    0.066,
+    0.047
+   ],
+   "phys_noun_der_best": 0.246,
+   "phys_write_by_level": [
+    0.031,
+    0.254,
+    0.152,
+    0.109,
+    0.09,
+    0.055
+   ],
+   "phys_write_best": 0.254
+  }
+ },
+ "null": {
+  "1": {
+   "sparse_pos": 1.0,
+   "dense_gauss": 1.0
+  },
+  "2": {
+   "sparse_pos": 1.0,
+   "dense_gauss": 1.0
+  },
+  "4": {
+   "sparse_pos": 1.0,
+   "dense_gauss": 1.0
+  },
+  "8": {
+   "sparse_pos": 1.0,
+   "dense_gauss": 1.0
+  },
+  "16": {
+   "sparse_pos": 1.0,
+   "dense_gauss": 1.0
+  },
+  "32": {
+   "sparse_pos": 1.0,
+   "dense_gauss": 1.0
+  }
+ },
+ "geometry": {
+  "key_cos_by_level": [
+   0.2263,
+   0.2144,
+   0.2498,
+   0.2755,
+   0.2798,
+   0.2644
+  ],
+  "key_density_by_level": [
+   0.3649,
+   0.3007,
+   0.2577,
+   0.241,
+   0.2322,
+   0.219
+  ],
+  "template_key_norm_ratio": [
+   1.042,
+   0.772,
+   0.731,
+   0.707,
+   0.724,
+   0.79
+  ]
+ },
+ "gap_hi": 3
+}
