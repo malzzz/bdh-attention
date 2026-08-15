@@ -158,8 +158,9 @@ class Streamer:
 
     def __init__(self, seed, stage, recall_frac=0.5):
         self.rng = random.Random(seed)
-        self.stage = stage          # dict(k=, filler=(lo,hi), derange=)
+        self.stage = stage          # dict(k=, filler=(lo,hi), derange=, nonce_n=)
         self.recall_frac = recall_frac
+        self.nonces = _nonces(400, 1234)[:stage.get("nonce_n", 400)]
         self.buf_ids, self.buf_mask = [], []
 
     def _refill(self, need):
@@ -167,7 +168,7 @@ class Streamer:
             if self.rng.random() < self.recall_frac:
                 ids, mask, _ = recall_episode(
                     self.rng, V, KEY_NOUNS,
-                    _nonces(400, 1234), self.stage["k"],
+                    self.nonces, self.stage["k"],
                     self.rng.randint(*self.stage["filler"]),
                     derange=self.stage.get("derange", True))
             else:
@@ -193,9 +194,13 @@ class Streamer:
                 torch.tensor(ms, device=device, dtype=torch.float32))
 
 
-def eval_episodes(seed, k, filler_n, reform_mix=True, pool="eval", n=8):
+def eval_episodes(seed, k, filler_n, reform_mix=True, pool="eval", n=8,
+                  nonce_n=400):
     rng = random.Random(seed)
-    nonces = V.eval_nonces if pool == "eval" else _nonces(400, 1234)
+    if pool == "eval":
+        nonces = V.eval_nonces
+    else:
+        nonces = _nonces(400, 1234)[:nonce_n]
     eps = []
     for _ in range(n):
         ids, mask, probes = recall_episode(
