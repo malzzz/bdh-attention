@@ -23,11 +23,11 @@ DEVICE = "cuda"
 
 @torch.no_grad()
 def gate_eval(model, kind, seed, k, filler_n, pool="eval", nonce_n=400,
-              n=8):
+              n=8, mode="content"):
     """Held-out binding EM (exact@1: argmax after the query = value)."""
     model.eval()
     eps = eval_episodes(seed, k, filler_n, pool=pool, n=n,
-                        nonce_n=nonce_n)
+                        nonce_n=nonce_n, mode=mode)
     hits = tot = 0
     for ids, probes in eps:
         ctx = torch.tensor([ids], device=DEVICE)
@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--k", type=int, default=1)
     ap.add_argument("--filler-lo", type=int, default=0)
     ap.add_argument("--filler-hi", type=int, default=0)
+    ap.add_argument("--mode", choices=["content", "positional",
+                     "symbolic"], default="content")
     ap.add_argument("--nonce-n", type=int, default=400)
     ap.add_argument("--gate-pool", choices=["eval", "train"], default="eval")
     ap.add_argument("--resume", type=str, default=None)
@@ -80,7 +82,7 @@ def main():
 
     stream = Streamer(args.seed + 1,
                       {"k": args.k, "filler": (args.filler_lo, args.filler_hi),
-                       "nonce_n": args.nonce_n})
+                       "nonce_n": args.nonce_n, "mode": args.mode})
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
                             betas=(0.9, 0.95), weight_decay=0.1)
     warmup = min(200, args.steps // 10)
@@ -115,7 +117,7 @@ def main():
         if it % args.gate_every == 0 or it == args.steps - 1:
             em = gate_eval(model, args.model, 777, max(1, args.k),
                            args.filler_hi, pool=args.gate_pool,
-                           nonce_n=args.nonce_n)
+                           nonce_n=args.nonce_n, mode=args.mode)
             rec = {"it": it, "loss": float(loss), "gate_em": em,
                    "dt": time.time() - t0}
             print(rec, flush=True)

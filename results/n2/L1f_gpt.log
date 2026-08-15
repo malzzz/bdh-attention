@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/data/repos/bdh-attention/n2/train.py", line 136, in <module>
+    main()
+    ~~~~^^
+  File "/data/repos/bdh-attention/n2/train.py", line 79, in main
+    model.load_state_dict(sd)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^
+  File "/data/repos/bdh-poc/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py", line 2638, in load_state_dict
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Error(s) in loading state_dict for GPT:
+	size mismatch for wte.weight: copying a param with shape torch.Size([697, 256]) from checkpoint, the shape in current model is torch.Size([705, 256]).
+	size mismatch for head.weight: copying a param with shape torch.Size([697, 256]) from checkpoint, the shape in current model is torch.Size([705, 256]).

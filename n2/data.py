@@ -28,7 +28,8 @@ TEMPLATE_WORDS = [
     "version", "incorporates", "editorial", "changes", "only", "schedule",
     "accounts", "holidays", "maintenance", "windows", "overview",
     "highlights", "main", "figures", "without", "additional", "comment",
-    "meaning", "of", "means", "a", "was", "through",
+    "meaning", "of", "means", "a", "was", "through", "first",
+    "second", "what", "=", "alpha", "beta", "gamma", "delta",
 ]
 
 KEY_NOUNS = [
@@ -192,6 +193,48 @@ class Streamer:
         return (torch.tensor(xs, device=device),
                 torch.tensor(ys, device=device),
                 torch.tensor(ms, device=device, dtype=torch.float32))
+
+
+def positional_episode(rng, V, k, filler_n):
+    keys = rng.sample(KEY_NOUNS, k)
+    vals = rng.sample(_nonces(400, 1234)[:64], k)
+    toks, mask = [], []
+    def add(ts, m):
+        toks.extend(ts); mask.extend(m)
+    for key, val in zip(keys, vals):
+        add(fact_tokens(key, val), [0] * len(fact_tokens(key, val)))
+    for _ in range(filler_n):
+        f = _tok(rng.choice(FILLER)); add(f, [0] * len(f))
+    probes = []
+    for pos in range(k):
+        q = _tok(f'what was the {"first" if pos == 0 else "second"} '
+                 f'veldran word ? answer :')
+        add(q, [0] * len(q))
+        add([vals[pos]], [1])
+        probes.append((keys[pos], vals[pos], q))
+    add(["<eos>"], [0])
+    return V.enc(toks), mask, probes
+
+
+def symbolic_episode(rng, V, k, filler_n):
+    syms = rng.sample(["alpha", "beta", "gamma", "delta"], k)
+    vals = rng.sample(_nonces(400, 1234)[:64], k)
+    toks, mask = [], []
+    def add(ts, m):
+        toks.extend(ts); mask.extend(m)
+    for sym, val in zip(syms, vals):
+        ts = _tok(f'{sym} = {val} .')
+        add(ts, [0] * len(ts))
+    for _ in range(filler_n):
+        f = _tok(rng.choice(FILLER)); add(f, [0] * len(f))
+    probes = []
+    for sym, val in zip(syms, vals):
+        q = _tok(f'{sym} ?')
+        add(q, [0] * len(q))
+        add([val], [1])
+        probes.append((sym, val, q))
+    add(["<eos>"], [0])
+    return V.enc(toks), mask, probes
 
 
 def eval_episodes(seed, k, filler_n, reform_mix=True, pool="eval", n=8,
