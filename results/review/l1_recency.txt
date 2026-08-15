@@ -1,0 +1,29 @@
+loaded L1b: gpt k=1 filler=0-0 steps=8000 vocab=697
+
+[1] single fact, distance sweep (n=200). Recency is distance-invariant.
+  filler sents  ~tokens back      EM
+             0             6   1.000
+             1            15   0.475
+             2            24   0.230
+             3            34   0.120
+             5            52   0.060
+             8            81   0.020
+            14           142   0.010
+            20           202   0.015
+
+[2] two facts, which value is emitted? (n=200, query picks one at random)
+   gap between  gap after  first(far)  second(near)   other
+             0          0       0.000         1.000   0.000
+             2          0       0.000         1.000   0.000
+             0          2       0.005         0.155   0.840
+             2          2       0.045         0.170   0.785
+             5          0       0.000         1.000   0.000
+             0          5       0.030         0.025   0.945
+
+[3] wrong-key probe at the training distance (n=200)
+  filler=0: emits the bound value for a NON-bound key 1.000
+  filler=2: emits the bound value for a NON-bound key 0.205
+
+[4] factorial reproduction: L1b at evalK=2 (n=48 episodes)
+  derange=True: EM 0.500  first 0.000  second 1.000
+  derange=False: EM 0.500  first 0.000  second 1.000
