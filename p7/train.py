@@ -102,6 +102,8 @@ def main():
     ap.add_argument("--recipe", choices=["f1", "f2", "f3"], default="f1")
     ap.add_argument("--compile", action=argparse.BooleanOptionalAction,
                     default=True)
+    ap.add_argument("--resume", default=None,
+                    help="warm restart from checkpoint (P7_DESIGN §6d)")
     ap.add_argument("--gate-every", type=int, default=500)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--outdir", default="results/p7")
@@ -110,6 +112,12 @@ def main():
     torch.manual_seed(args.seed)
     os.makedirs(args.outdir, exist_ok=True)
     model, cfg = build_model(args)
+    if args.resume:
+        prev = torch.load(args.resume, map_location="cpu",
+                          weights_only=False)
+        model.load_state_dict(prev["model"])
+        print(f"warm restart from {args.resume} (step {prev.get('step')})",
+              flush=True)
     n_params = sum(p.numel() for p in model.parameters())
     git = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                          capture_output=True, text=True,

@@ -179,6 +179,18 @@ regardless of its outcome.
   across F1/F2/F3.
 - recall_frac 0.75 as in F2. Everything else byte-identical.
 
+## 6d. Extension protocol (pre-registered before any extension run)
+
+Per §3, cap-outs are censored, never "cannot". For censored F3 BDH arms
+the following single extension is authorized: if gate_k4 at cap is > 0.3
+with a rising last-6k trend, the arm gets **one warm restart** from its
+final checkpoint with a fresh 24k cosine schedule (tag suffix `_x`,
+labeled warm-restart in every table; steps-to-criterion reported as
+24k + extension steps). No second extension. Arms ending ≤ 0.3 or flat
+are reported censored-at-cap. The GPT control's cold criterion at 7.5k
+stands as the acquisition-speed reference regardless of extension
+outcomes.
+
 ## 7. Cost envelope (measured-rate extrapolation)
 
 rope-gpt ≈ 40 min; gpt-trunc ≈ 20 min; bdh32 ≈ 1–2 h each; bdh128d ≈ 4–8 h;
