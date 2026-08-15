@@ -99,6 +99,36 @@ F2's failure is attributable to a design error owned in `P7_DESIGN.md`
 F3 (distance curriculum, single probe, K≥2 only) is the final
 capability-recipe attempt this phase.
 
-*(R1c F3, R2 trained capacity + census, R3 anatomy, R4 depth — pending.
-In flight: ropegpt_f3_s0 [gates all F3 BDH arms]; bdh32d_s0 [F1, K=1
-transport clause — first nonzero K=1 gate at 12.5k].)*
+## R1c. F3 (distance curriculum): the recipe that works — and the
+## head-to-head it enables (in progress)
+
+**Control (H1-F3): PASS, both seeds.** `ropegpt_f3_s0`: criterion at
+~7.5k, done 9.5k censored=False; battery (`battery_ropegpt_f3_s0.json`):
+K=4 EM **0.920** [.874–.950] held-out pairings, **query_blind_rate
+0.000**, per-probe key-tracking 0.885, margin +10.6, generalizes beyond
+trained K (K=6 0.840, K=8 0.745), distance profile ≈1.0 to ~200 tokens.
+Seed 1 (3090): K=4 gate 0.95+ by 10k — replicated. The three-recipe arc
+is itself a finding: F1 single-probe → query-blind set-tracking; F2
+multi-probe → elimination shortcut, same basin; F3 curriculum → full
+binding, acquired *faster than F1 ever learned even K=1* (7.5k vs 15k).
+Query-conditioned selection at 10M is **curriculum-bound, not
+capacity-bound**, for softmax attention.
+
+**BDH arms (trajectories at this writing):**
+- `bdh32d_f3_s0` (denom): K=1 → 1.00 by 16k; K=4 climbing 0.25 → 0.41
+  at 19.5k — **above the query-blind ceiling (0.25): genuine partial
+  binding**, acquired far slower than the control (which was at 0.92 by
+  7k). Extension per §6d armed.
+- `bdh32dnorope_f3_s0` (no position signal at all): same shape delayed —
+  K=1 0.73, K=4 0.16–0.20 at 19.5k. Retrieval-at-random-distance works
+  with *zero* positional information in attention (K=1 well above
+  floor); K=4 still at/below the query-blind line.
+- `bdh32r_f3_s0` (raw, paper-faithful norm) queued; `bdh128d_f3_s0`
+  (n≫d) queued; seed-1 denom on the 3090.
+- F1 `bdh32d_s0` (single-probe recipe): K=1 acquired late (~16k, same
+  timing as the F1 GPT control), K=4 at the query-blind ceiling as
+  expected under F1. Battery on completion answers the K=1-transport
+  clause.
+
+*(R2 capacity+census and R3 anatomy run on each BDH checkpoint as it
+lands; R4 depth sweep likewise.)*
