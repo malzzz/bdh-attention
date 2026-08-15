@@ -32,8 +32,16 @@ MS = (1, 2, 4, 8, 16, 32)
 
 
 @torch.no_grad()
+def derotate(model, qk: torch.Tensor, from_pos: int, to_pos: int):
+    """Rotate a code from its read position into a write position's frame."""
+    from p7.modeling import rope as rope_fn
+    ph = (float(to_pos - from_pos) * model.freqs.view(1, -1)).to(qk.device)
+    return rope_fn(ph, qk)
+
+
+@torch.no_grad()
 def probe_episode(model, M, rng, gap_hi=0):
-    ep = make_episode(rng, M, pool="train", gap_hi=gap_hi, long_tail=False,
+    ep = make_episode(rng, M, pool="any", gap_hi=gap_hi, long_tail=False,
                       force_gap_k=0)
     ctx_ids = V.enc(ep["ctx"])
     beh_hits, phys = 0, []
@@ -45,26 +53,45 @@ def probe_episode(model, M, rng, gap_hi=0):
         q_ids = torch.tensor([V.enc(q)], device=DEV)
         lg, _ = model(q_ids, state=st, write=False, pos0=len(ctx_ids))
         beh_hits += int(lg[0, -1].argmax()) == V.stoi[ep["vals"][m]]
-        # physical read: ledger over ctx + this probe
+        # physical reads: ledger over ctx + this probe. Four read keys per
+        # level decompose the read/write mismatch:
+        #   last     — code of the probe's final token (what the model
+        #              actually reads with at the answer position)
+        #   noun     — code of the probed key noun inside the probe
+        #   noun-der — noun code derotated to the write position of the
+        #              probed fact's key token (kills the phase mismatch)
+        #   write    — the stored key's own write code (q=k ceiling)
         full = torch.tensor([V.enc(ep["ctx"] + q)], device=DEV)
         _, _, led = run_with_ledger(model, full)
-        per_level = []
+        noun_pos = len(ctx_ids) + q.index(ep["keys"][m])
+        key_write_pos = ep["fact_val_pos"][m] - 2  # key noun in fact
+        per_level = {}
         for lv in range(model.config.n_layer):
             S_ctx, _ = state_from_ledger(led, lv,
                                          list(range(len(ctx_ids))))
-            qk = led["K"][lv][:, -1, :]              # [nh, N] probe code
-            dens.append(float((qk > 0).float().mean()))
-            r = torch.einsum("hn,hnd->hd", qk, S_ctx)     # [nh, D]
-            sims = []
-            for j in range(M):
-                vj = led["V"][lv][ep["fact_val_pos"][j]]  # [D]
-                sims.append(F.cosine_similarity(
-                    r, vj.unsqueeze(0).expand_as(r), dim=-1).mean())
-            per_level.append(int(torch.stack(sims).argmax()) == m)
+            reads = {
+                "last": led["K"][lv][:, -1, :],
+                "noun": led["K"][lv][:, noun_pos, :],
+                "noun_der": derotate(model, led["K"][lv][:, noun_pos, :],
+                                     noun_pos, key_write_pos),
+                "write": led["K"][lv][:, key_write_pos, :],
+            }
+            dens.append(float((reads["last"] > 0).float().mean()))
+            for name, qk in reads.items():
+                r = torch.einsum("hn,hnd->hd", qk, S_ctx)
+                sims = []
+                for j in range(M):
+                    vj = led["V"][lv][ep["fact_val_pos"][j]]
+                    sims.append(F.cosine_similarity(
+                        r, vj.unsqueeze(0).expand_as(r), dim=-1).mean())
+                per_level.setdefault(name, []).append(
+                    int(torch.stack(sims).argmax()) == m)
         phys.append(per_level)
-    phys_by_level = [sum(p[lv] for p in phys) / M
-                     for lv in range(model.config.n_layer)]
-    return beh_hits / M, phys_by_level, sum(dens) / len(dens)
+    L = model.config.n_layer
+    phys_by_read = {name: [sum(p[name][lv] for p in phys) / M
+                           for lv in range(L)]
+                    for name in phys[0]}
+    return beh_hits / M, phys_by_read, sum(dens) / len(dens)
 
 
 @torch.no_grad()
@@ -80,14 +107,48 @@ def capacity_curve(model, n_ep=12, seed=0, gap_hi=0):
             beh.append(b)
             phys.append(p)
             dens.append(d)
-        out[M] = {
-            "behavioral_em": sum(beh) / n_ep,
-            "physical_acc_by_level": [round(sum(p[lv] for p in phys) / n_ep, 3)
-                                      for lv in range(model.config.n_layer)],
-            "physical_acc_best": max(sum(p[lv] for p in phys) / n_ep
-                                     for lv in range(model.config.n_layer)),
-            "probe_code_density": sum(dens) / n_ep,
-        }
+        L = model.config.n_layer
+        cell = {"behavioral_em": sum(beh) / n_ep,
+                "probe_code_density": sum(dens) / n_ep}
+        for name in phys[0]:
+            by_lv = [round(sum(p[name][lv] for p in phys) / n_ep, 3)
+                     for lv in range(L)]
+            cell[f"phys_{name}_by_level"] = by_lv
+            cell[f"phys_{name}_best"] = max(by_lv)
+        out[M] = cell
+    return out
+
+
+@torch.no_grad()
+def code_geometry(model, seed=7):
+    """How correlated are the writes? Mean pairwise cosine among the key-noun
+    write codes (unrotated, level 0..L-1 avg), key/template write-mass ratio,
+    and code density at key positions — the crosstalk drivers."""
+    rng = random.Random(seed)
+    ep = make_episode(rng, 8, pool="any", gap_hi=0, long_tail=False,
+                      force_gap_k=0)
+    ids = torch.tensor([V.enc(ep["ctx"])], device=DEV)
+    _, _, led = run_with_ledger(model, ids)
+    L = model.config.n_layer
+    out = {"key_cos_by_level": [], "key_density_by_level": [],
+           "template_key_norm_ratio": []}
+    key_pos = [p - 2 for p in ep["fact_val_pos"]]
+    other_pos = [t for t in range(ids.shape[1]) if t not in key_pos]
+    for lv in range(L):
+        K = led["K"][lv]                       # [nh, T, N] (rotated)
+        kk = K[:, key_pos, :]                  # [nh, 8, N]
+        kn = F.normalize(kk, dim=-1)
+        cos = torch.einsum("hmn,hpn->hmp", kn, kn)
+        m = cos.shape[1]
+        off = (cos.sum() - cos.diagonal(dim1=1, dim2=2).sum()) / (
+            cos.shape[0] * m * (m - 1))
+        out["key_cos_by_level"].append(round(float(off), 4))
+        out["key_density_by_level"].append(
+            round(float((kk > 0).float().mean()), 4))
+        tmpl_norm = K[:, other_pos, :].norm(dim=-1).mean()
+        key_norm = kk.norm(dim=-1).mean()
+        out["template_key_norm_ratio"].append(
+            round(float(tmpl_norm / key_norm), 3))
     return out
 
 
@@ -145,13 +206,16 @@ def main():
     print(f"ledger identity rel err: {ident:.2e}")
     assert ident < 1e-3, "ledger reconstruction failed"
 
+    geom = code_geometry(model)
+    print("code geometry:", json.dumps(geom))
+
     curve = capacity_curve(model, n_ep=args.n_ep, gap_hi=args.gap_hi)
     a_meas = int(round(curve[1]["probe_code_density"] * model.N))
     null = gaussian_null(model.N, model.config.n_embd, max(1, a_meas))
     rep = {"tag": tag, "N_per_head": model.N,
            "measured_probe_density": curve[1]["probe_code_density"],
            "a_measured": a_meas, "curve": curve, "null": null,
-           "gap_hi": args.gap_hi}
+           "geometry": geom, "gap_hi": args.gap_hi}
     with open(args.out, "w") as f:
         json.dump(rep, f, indent=1)
     print(json.dumps(rep, indent=1))

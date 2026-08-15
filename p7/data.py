@@ -84,7 +84,9 @@ def make_episode(rng: random.Random, K: int, pool: str = "train",
     for _attempt in range(20):
         keys = rng.sample(KEY_NOUNS, K)
         vals = rng.sample(V.nonces, K)
-        if pool == "train":
+        if pool == "any":
+            pass
+        elif pool == "train":
             if any(held_out(k, v) for k, v in zip(keys, vals)):
                 continue
         else:
