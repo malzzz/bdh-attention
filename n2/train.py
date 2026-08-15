@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--k", type=int, default=1)
     ap.add_argument("--filler-lo", type=int, default=0)
     ap.add_argument("--filler-hi", type=int, default=0)
+    ap.add_argument("--n-layer", type=int, default=12)
+    ap.add_argument("--n-embd", type=int, default=256)
     ap.add_argument("--mode", choices=["content", "positional",
                      "symbolic"], default="content")
     ap.add_argument("--nonce-n", type=int, default=400)
@@ -66,8 +68,9 @@ def main():
     os.makedirs(args.outdir, exist_ok=True)
 
     if args.model == "gpt":
-        cfg = GPTConfig(n_layer=12, n_embd=256, n_head=8,
-                        block_size=args.block + 1, vocab_size=V.size)
+        cfg = GPTConfig(n_layer=args.n_layer, n_embd=args.n_embd,
+                        n_head=8, block_size=args.block + 1,
+                        vocab_size=V.size)
         model = GPT(cfg).to(DEVICE)
     else:
         cfg = BDHConfig(n_layer=6, n_embd=256, n_head=8,
