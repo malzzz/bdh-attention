@@ -306,3 +306,18 @@ are impotent; delayed relevance (E6) shows nothing, including in the
 cross-prompt regime that KV caches structurally cannot reach — the
 "augment" version of the claim fails along with "replace" and
 "compress".
+
+## Successor experiment: native BDH (N1)
+
+The graft falsification above left one untested regime: BDH's *native*
+architecture, trained from scratch, where the Hebbian state is the only
+long-range route. [`N1_RESULTS.md`](N1_RESULTS.md) closes it: 3 seeds ×
+(BDH ~6.4M, GPT ~6.7M, GPT-win), byte-level novel-binding episodes, same
+battery. Result: **bdh-full = bdh-reset = 0.000 on all seeds** — no
+usable native working memory either; notably the consumption
+prerequisite fails at this scale (gpt-full also 0 even with facts
+adjacent), and only the surface dict works. Combined with bdh-poc's
+forced-reliance 5b (transient memory, retention failed), the program's
+sharpest statement stands: *Hebbian plasticity as released stores and
+retrieves but is not consumed; consumption appears only under a
+forced-reliance recipe, and even then retention fails.*
