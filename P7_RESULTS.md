@@ -43,6 +43,44 @@ Readings (pilot; will be re-measured on trained checkpoints):
    sparser, decorrelated, template-suppressed — and how far toward the
    null bound does training move the store?
 
-*(R1 head-to-head, R2 trained capacity + census, R3 anatomy, R4 depth —
-pending; training in flight: ropegpt_s0, bdh32d_s0, bdh32r_s0 queued,
-then norope/bdh128d/seed-1 arms via p7/run_queue_*.sh.)*
+**R0b — n-scaling at init is inert** (`capacity_random_mult128.json`):
+mult=128 (N=4096/head) reproduces the mult=32 curve point for point
+(write-key read at M=4: 0.34 vs 0.38; chance at M≥8 in both) at matched
+~55% density. Capacity at proportional density does not grow with N —
+the coherent-crosstalk law, observed. Measured drivers: mean pairwise
+cosine among key writes 0.22→0.45 (rising with level — recurrent depth
+*correlates* codes at init), template writes at norm parity with key
+writes (ratio ≈ 1.0). The paper's n≫d bet therefore rests entirely on
+training-induced sparsification/decorrelation — measured in R2 below.
+
+## R1a. F1 head-to-head: the control fails query-blind (H1 not met)
+
+`ropegpt_s0` (24k cap, `results/p7/ropegpt_s0.jsonl`,
+`battery_ropegpt_s0.json`): gate K=1 snaps 0→1.0 at ~15k (sudden
+acquisition, ~2.5× slower than the fixed-distance task); K=4 plateaus at
+0.19 ± 0.05 for the final 8k steps. Battery: EM ≈ 1/K at every K
+(0.995 / 0.475 / 0.235 / 0.135 / 0.120 for K=1/2/4/6/8),
+**query_blind_rate 1.000, wrong-key stored-value leakage 1.000**,
+all4-track 0.000. The control learned *nonce identification* —
+locate the in-context nonces, emit one — and never key-conditioning.
+The Phase-6 signature (high EM, zero key-sensitivity), reproduced in a
+softmax transformer under the shortcut-proof geometry: the shortcut was
+never positional encoding per se; **single-probe diluted supervision is
+sufficient to keep SGD in a query-blind basin even for the architecture
+that "should" find induction easily.** My pre-registered H1 prediction
+(rope-gpt passes) was wrong at this recipe. Per the stop rule:
+Amendment F2 (multi-probe training episodes, K-weighting, recall 0.75 —
+`P7_DESIGN.md` §6b) pre-registered and launched before any
+cross-architecture comparison.
+
+**R1a-floor**: the trained-truncation floor failed its own positive
+control (EM 0.000 even at dist < 50, `battery_gpttrunc_s0.json`) —
+random 64-token crops rarely contain complete fact→probe→answer spans
+and the arm sees 8× fewer tokens per step. Its zeros are uninformative
+(C5). Substituted instrument, documented here: **eval-time truncation**
+of the full-trained F2 control (same weights, fact excised from the
+input by construction) as the no-transport floor.
+
+*(R1b F2 head-to-head, R2 trained capacity + census, R3 anatomy,
+R4 depth — pending. In flight: ropegpt_f2_s0 [gate for all F2 BDH arms
+via run_queue_c/d.sh]; bdh32d_s0 [F1, K=1 transport clause].)*
