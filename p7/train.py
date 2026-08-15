@@ -38,19 +38,29 @@ DEVICE = "cuda"
 
 @torch.no_grad()
 def clean_gate(model, K: int, n: int = 64, seed: int = 777,
-               trunc: int | None = None) -> float:
-    """Held-out-pairing clean EM: argmax after the probe == value."""
+               trunc: int | None = None, batch: int = 64,
+               is_bdh: bool = False) -> float:
+    """Held-out-pairing clean EM: argmax after the probe == value.
+    Batched with right-padding — exact under strict causality (logits at
+    position t depend only on tokens <= t); read at each row's own last
+    real index."""
     model.eval()
     eps = eval_episodes(seed + K, K, n, pool="heldout")
+    seqs = [V.enc(ep["ctx"] + ep["probe"]) for ep in eps]
+    if trunc is not None:
+        seqs = [s[-trunc:] for s in seqs]
+    golds = [V.stoi[ep["answer"]] for ep in eps]
     hits = 0
-    for ep in eps:
-        ids = V.enc(ep["ctx"] + ep["probe"])
-        if trunc is not None:
-            ids = ids[-trunc:]
-        x = torch.tensor([ids], device=DEVICE)
-        logits = model(x)[0]
-        if int(logits[0, -1].argmax()) == V.stoi[ep["answer"]]:
-            hits += 1
+    for i in range(0, n, batch):
+        chunk = seqs[i:i + batch]
+        L = max(len(s) for s in chunk)
+        x = torch.zeros((len(chunk), L), device=DEVICE, dtype=torch.long)
+        for j, s in enumerate(chunk):
+            x[j, :len(s)] = torch.tensor(s, device=DEVICE)
+        logits = model(x, need_state=False)[0] if is_bdh else model(x)[0]
+        for j, s in enumerate(chunk):
+            if int(logits[j, len(s) - 1].argmax()) == golds[i + j]:
+                hits += 1
     model.train()
     return hits / n
 
@@ -90,6 +100,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--k-hi", type=int, default=4)
     ap.add_argument("--recipe", choices=["f1", "f2", "f3"], default="f1")
+    ap.add_argument("--compile", action=argparse.BooleanOptionalAction,
+                    default=True)
     ap.add_argument("--gate-every", type=int, default=500)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--outdir", default="results/p7")
@@ -105,6 +117,19 @@ def main():
                              os.path.abspath(__file__)))).stdout.strip()
     print(f"tag={args.tag} params={n_params/1e6:.2f}M vocab={V.size} "
           f"git={git} args={vars(args)}", flush=True)
+
+    is_bdh = args.model == "bdh"
+    fwd_model = model
+    if args.compile:
+        try:
+            fwd_model = torch.compile(model)
+        except Exception as e:      # compile is an optimization, never a gate
+            print(f"torch.compile failed, running eager: {e}", flush=True)
+
+    def train_logits(xb):
+        if is_bdh:
+            return fwd_model(xb, need_state=False)[0]
+        return fwd_model(xb)[0]
 
     stream = Streamer(args.seed + 1, k_hi=args.k_hi, trunc=args.trunc,
                       recipe=args.recipe)
@@ -148,7 +173,7 @@ def main():
         for _ in range(args.accum):
             xb, yb, mb = stream.batch(args.batch, args.block, DEVICE)
             with torch.amp.autocast("cuda", dtype=torch.bfloat16):
-                logits = model(xb)[0]
+                logits = train_logits(xb)
                 ce = F.cross_entropy(logits.view(-1, logits.size(-1)),
                                      yb.view(-1), reduction="none")
                 loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)
@@ -158,8 +183,8 @@ def main():
 
         if it % args.gate_every == 0 or it == args.cap - 1 \
                 or (stop_at is not None and it >= stop_at):
-            g1 = clean_gate(model, 1, trunc=args.trunc)
-            g4 = clean_gate(model, 4, trunc=args.trunc)
+            g1 = clean_gate(model, 1, trunc=args.trunc, is_bdh=is_bdh)
+            g4 = clean_gate(model, 4, trunc=args.trunc, is_bdh=is_bdh)
             rec = {"it": it, "loss": float(loss.detach()), "gate_k1": g1,
                    "gate_k4": g4, "lr": get_lr(it),
                    "dt": round(time.time() - t0, 1)}

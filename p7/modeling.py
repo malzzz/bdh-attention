@@ -53,6 +53,12 @@ def rope(phases, v):
     return (v * cos) + (v_rot * sin)
 
 
+def rope_cs(cos, sin, v):
+    """rope() with precomputed cos/sin (identical across levels)."""
+    v_rot = torch.stack((-v[..., 1::2], v[..., ::2]), dim=-1).view(*v.size())
+    return (v * cos) + (v_rot * sin)
+
+
 class BDHState:
     """Per-level Hebbian states S [B, nh, N, D] (+ denominator z [B, nh, N])."""
 
@@ -158,9 +164,63 @@ class BDH(nn.Module):
                     @ self.decoder)
         return self.ln(x_seq + y.squeeze(1))
 
+    # -- fast functional path (training / batched eval; no state object) ----
+    def _level_fast(self, x_seq: torch.Tensor, cos, sin,
+                    mask: torch.Tensor):
+        """One level, stateless: single-chunk masked linear attention,
+        broadcast values, no explicit dtype casts (autocast governs).
+        Mathematically identical to _level with a fresh state."""
+        cfg = self.config
+        B, T, D = x_seq.shape
+        nh = cfg.n_head
+        x_latent = torch.einsum("btd,hdn->bhtn", x_seq, self.encoder)
+        x_sparse = F.relu(x_latent)
+        QR = rope_cs(cos, sin, x_sparse) if cfg.rope else x_sparse
+        scores = torch.matmul(QR, QR.transpose(-1, -2))
+        scores = scores.masked_fill(mask, 0.0)
+        out = torch.matmul(scores, x_seq.unsqueeze(1))     # V broadcast
+        if cfg.norm == "denom":
+            out = out / (scores.sum(-1, keepdim=True) + cfg.eps)
+        yKV = self.ln(out)
+        y_sparse = F.relu(yKV @ self.encoder_v)
+        xy = self.drop(x_sparse * y_sparse)
+        y = self.ln(xy.transpose(1, 2).reshape(B, 1, T, nh * self.N)
+                    @ self.decoder)
+        return self.ln(x_seq + y.squeeze(1))
+
+    def _forward_fast(self, idx: torch.Tensor, pos0: int, L: int):
+        x_seq = self.ln(self.embed(idx))
+        T = idx.shape[1]
+        r_phases = (torch.arange(pos0, pos0 + T, device=idx.device)
+                    .view(1, 1, -1, 1).to(self.freqs.dtype) * self.freqs)
+        ph = (r_phases % 1) * (2 * math.pi)
+        cos, sin = torch.cos(ph), torch.sin(ph)
+        mask = ~torch.tril(torch.ones(T, T, device=idx.device,
+                                      dtype=torch.bool), diagonal=-1)
+        for _ in range(L):
+            if self.config.grad_ckpt and self.training \
+                    and torch.is_grad_enabled():
+                x_seq = checkpoint(self._level_fast, x_seq, cos, sin, mask,
+                                   use_reentrant=False)
+            else:
+                x_seq = self._level_fast(x_seq, cos, sin, mask)
+        return self.lm_head(x_seq), None
+
     def forward(self, idx: torch.Tensor, state: BDHState | None = None,
                 write: bool = True, pos0: int = 0,
-                n_layer_override: int | None = None):
+                n_layer_override: int | None = None,
+                need_state: bool = True):
+        if not need_state and state is None:
+            L = n_layer_override if n_layer_override is not None \
+                else self.config.n_layer
+            return self._forward_fast(idx, pos0, L)
+        return self._forward_stateful(idx, state, write, pos0,
+                                      n_layer_override)
+
+    def _forward_stateful(self, idx: torch.Tensor,
+                          state: BDHState | None = None,
+                          write: bool = True, pos0: int = 0,
+                          n_layer_override: int | None = None):
         cfg = self.config
         B, T = idx.shape
         L = n_layer_override if n_layer_override is not None else cfg.n_layer
