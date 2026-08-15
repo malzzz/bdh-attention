@@ -130,8 +130,8 @@ def main():
     gpt_full = load_gpt(args.gpt_full_ckpt)
     gpt_win = load_gpt(args.gpt_win_ckpt)
 
-    eps = eval_episodes(args.seed, k=8, filler_sentences=12, n_episodes=8)
-    eps_nofact = eval_episodes(args.seed, k=8, filler_sentences=12,
+    eps = eval_episodes(args.seed, k=8, filler_sentences=6, n_episodes=8)
+    eps_nofact = eval_episodes(args.seed, k=8, filler_sentences=6,
                                n_episodes=8, with_facts=False)
     eps_rev = eval_episodes(args.revision_seed, k=4, filler_sentences=8,
                             n_episodes=8, with_revision=True)

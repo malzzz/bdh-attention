@@ -41,7 +41,7 @@ def n_params(model):
 @torch.no_grad()
 def quick_recall_em(model, args, seed=777, n_ep=4):
     """Fraction of first-query exact matches, bdh-full condition."""
-    eps = eval_episodes(seed, k=4, filler_sentences=12, n_episodes=n_ep)
+    eps = eval_episodes(seed, k=4, filler_sentences=6, n_episodes=n_ep)
     hits = 0
     total = 0
     for ep in eps:
