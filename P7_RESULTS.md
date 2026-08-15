@@ -159,6 +159,22 @@ vector: under a shortcut-proof curriculum it functions as an
 **acquisition scaffold** for content addressing. (Single seed, censored;
 seed-1 replicate queued.)
 
+## R1e. F1 K=1 transport clause (battery_bdh32d_s0.json)
+
+The F1-recipe BDH (single-probe, no curriculum) acquired K=1
+retrieval-at-random-distance late (~16k, same timing as the F1 GPT):
+K=1 EM 0.885, query-blind as expected (0.97), K=4 at the ceiling
+(0.210). Two structural facts: (i) state-carried (full 0.205 / reset
+0.005 / nofact 0.01 at K=4); (ii) its counterfactual-position profile is
+**flat** (0.14–0.22 at every read position) — under F1, BDH built a
+position-invariant broadband read; under F3 it built the
+position-modulated key-conditioned dome (R1c). Same architecture, two
+qualitatively different read structures, selected by recipe alone. The
+Phase-6 narrow band was therefore one member of a family: fixed
+distance → narrowband delay filter; randomized distance → broadband
+query-blind read; curriculum → key-conditioned binding under a
+positional envelope.
+
 ## R2. Trained capacity physics (capacity_bdh32d_f3_s0.json)
 
 Behavioral capacity M* (EM ≥ 0.5) ≈ **8 facts**. Training moved every
