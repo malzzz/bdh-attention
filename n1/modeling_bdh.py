@@ -110,14 +110,14 @@ class BDH(nn.Module):
             if z_prev is None:
                 z_prev = torch.zeros((B, nh, N), device=Q.device,
                                      dtype=torch.float32)
-        Qf, Kf, Vf = (Q.to(torch.float32), Q.to(torch.float32),
-                      V.to(torch.float32))
         outs = []
         C = cfg.chunk
         for i in range(0, T, C):
-            q = Qf[..., i:i + C, :]
-            k = Kf[..., i:i + C, :]
-            v = Vf[..., i:i + C, :]
+            # per-chunk fp32 casts keep the full-sequence tensors in the
+            # autocast dtype (memory); math runs in fp32 (stability)
+            q = Q[..., i:i + C, :].to(torch.float32)
+            k = q
+            v = V[..., i:i + C, :].to(torch.float32)
             L = q.shape[2]
             out = torch.matmul(q, S_prev)
             scores = torch.matmul(k, k.transpose(-1, -2))

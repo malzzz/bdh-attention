@@ -13,15 +13,15 @@ PY=/data/repos/bdh-poc/.venv/bin/python
 for SEED in 0 1 2; do
   echo "=== bdh $NORM seed $SEED"
   $PY -u n1/train.py --model bdh --norm $NORM --n-layer 6 --n-embd 256 \
-    --n-head 8 --mult 32 --block 1024 --batch 32 --steps 2000 \
+    --n-head 8 --mult 32 --block 1024 --batch 8 --steps 8000 \
     --eval-freq 250 --seed $SEED --outdir results/n1/main
   echo "=== gpt full seed $SEED"
   $PY -u n1/train.py --model gpt --norm none --n-layer 8 --n-embd 256 \
-    --n-head 8 --block 1024 --batch 32 --steps 2000 --eval-freq 250 \
+    --n-head 8 --block 1024 --batch 8 --steps 8000 --eval-freq 250 \
     --seed $SEED --outdir results/n1/main
 done
 echo "=== gpt win seed 0"
 $PY -u n1/train.py --model gpt --norm none --n-layer 8 --n-embd 256 \
-  --n-head 8 --window 128 --block 1024 --batch 32 --steps 2000 \
+  --n-head 8 --window 128 --block 1024 --batch 8 --steps 8000 \
   --eval-freq 250 --seed 0 --outdir results/n1/main
 echo ALL MAIN RUNS DONE
