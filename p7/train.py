@@ -1,0 +1,178 @@
+"""P7 trainer (P7_DESIGN §2-3).
+
+Fixes relative to n2/train.py, all pre-registered:
+  - model config built from explicit args and saved as the CONSTRUCTED
+    config (asdict), with a save->reload->assert round trip. No vars(args)
+    lies (the seed-1 depth trap).
+  - clean gate: context = facts+filler+probe, answer never in context,
+    held-out pairings, n=64, K=1 and K=4 reported separately.
+  - train-to-criterion: gate_k4 >= 0.9 twice consecutively -> +2k steps ->
+    stop. Cosine schedule fixed to the cap regardless of stop step.
+  - checkpoint filename encodes {model}{mult}{norm}{rope}{trunc}_{seed}.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from p7.data import V, Streamer, eval_episodes
+from p7.modeling import BDH, BDHConfig
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "review"))
+from gpt_rope import RoPEGPT, RoPEGPTConfig
+
+DEVICE = "cuda"
+
+
+@torch.no_grad()
+def clean_gate(model, K: int, n: int = 64, seed: int = 777,
+               trunc: int | None = None) -> float:
+    """Held-out-pairing clean EM: argmax after the probe == value."""
+    model.eval()
+    eps = eval_episodes(seed + K, K, n, pool="heldout")
+    hits = 0
+    for ep in eps:
+        ids = V.enc(ep["ctx"] + ep["probe"])
+        if trunc is not None:
+            ids = ids[-trunc:]
+        x = torch.tensor([ids], device=DEVICE)
+        logits = model(x)[0]
+        if int(logits[0, -1].argmax()) == V.stoi[ep["answer"]]:
+            hits += 1
+    model.train()
+    return hits / n
+
+
+def build_model(args):
+    if args.model == "bdh":
+        cfg = BDHConfig(n_layer=args.n_layer_bdh, n_embd=args.n_embd,
+                        n_head=args.nh, mlp_internal_dim_multiplier=args.mult,
+                        vocab_size=V.size, norm=args.norm, rope=args.rope,
+                        grad_ckpt=args.grad_ckpt)
+        return BDH(cfg).to(DEVICE), cfg
+    cfg = RoPEGPTConfig(n_layer=args.n_layer_gpt, n_embd=args.n_embd,
+                        n_head=8, block_size=args.block + 1,
+                        vocab_size=V.size)
+    return RoPEGPT(cfg).to(DEVICE), cfg
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", choices=["bdh", "gptrope"], required=True)
+    ap.add_argument("--mult", type=int, default=32)
+    ap.add_argument("--norm", choices=["raw", "denom"], default="denom")
+    ap.add_argument("--rope", action=argparse.BooleanOptionalAction,
+                    default=True)
+    ap.add_argument("--nh", type=int, default=8)
+    ap.add_argument("--n-layer-bdh", type=int, default=6)
+    ap.add_argument("--n-layer-gpt", type=int, default=12)
+    ap.add_argument("--n-embd", type=int, default=256)
+    ap.add_argument("--grad-ckpt", action="store_true")
+    ap.add_argument("--trunc", type=int, default=None,
+                    help="data-level truncation (the honest floor arm)")
+    ap.add_argument("--cap", type=int, default=24000)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--accum", type=int, default=1)
+    ap.add_argument("--block", type=int, default=512)
+    ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--k-hi", type=int, default=4)
+    ap.add_argument("--gate-every", type=int, default=500)
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("--outdir", default="results/p7")
+    args = ap.parse_args()
+
+    torch.manual_seed(args.seed)
+    os.makedirs(args.outdir, exist_ok=True)
+    model, cfg = build_model(args)
+    n_params = sum(p.numel() for p in model.parameters())
+    git = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
+                         capture_output=True, text=True,
+                         cwd=os.path.dirname(os.path.dirname(
+                             os.path.abspath(__file__)))).stdout.strip()
+    print(f"tag={args.tag} params={n_params/1e6:.2f}M vocab={V.size} "
+          f"git={git} args={vars(args)}", flush=True)
+
+    stream = Streamer(args.seed + 1, k_hi=args.k_hi, trunc=args.trunc)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
+                            betas=(0.9, 0.95), weight_decay=0.1)
+    warmup = 200
+
+    def get_lr(it):
+        if it < warmup:
+            return args.lr * (it + 1) / warmup
+        r = (it - warmup) / max(1, args.cap - warmup)
+        return args.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * r)))
+
+    log_path = os.path.join(args.outdir, f"{args.tag}.jsonl")
+    ckpt_path = os.path.join(args.outdir, f"ckpt_{args.tag}.pt")
+
+    def save(step):
+        cfg_d = cfg.__dict__ if not hasattr(model, "cfg_dict") \
+            else model.cfg_dict()
+        torch.save({"model": model.state_dict(), "cfg": dict(cfg_d),
+                    "args": vars(args), "git": git, "step": step,
+                    "n_params": n_params}, ckpt_path)
+        back = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        assert back["cfg"] == dict(cfg_d), "config round-trip failed"
+
+    t0 = time.time()
+    consec = 0
+    stop_at = None
+    it = 0
+    while it < args.cap:
+        for g in opt.param_groups:
+            g["lr"] = get_lr(it)
+        opt.zero_grad()
+        for _ in range(args.accum):
+            xb, yb, mb = stream.batch(args.batch, args.block, DEVICE)
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                logits = model(xb)[0]
+                ce = F.cross_entropy(logits.view(-1, logits.size(-1)),
+                                     yb.view(-1), reduction="none")
+                loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)
+            (loss / args.accum).backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+
+        if it % args.gate_every == 0 or it == args.cap - 1 \
+                or (stop_at is not None and it >= stop_at):
+            g1 = clean_gate(model, 1, trunc=args.trunc)
+            g4 = clean_gate(model, 4, trunc=args.trunc)
+            rec = {"it": it, "loss": float(loss.detach()), "gate_k1": g1,
+                   "gate_k4": g4, "lr": get_lr(it),
+                   "dt": round(time.time() - t0, 1)}
+            print(json.dumps(rec), flush=True)
+            with open(log_path, "a") as f:
+                f.write(json.dumps(rec) + "\n")
+            if stop_at is None:
+                consec = consec + 1 if g4 >= 0.9 else 0
+                if consec >= 2:
+                    stop_at = it + 2000
+                    print(f"criterion met at {it}; consolidating to "
+                          f"{stop_at}", flush=True)
+            if it % 4000 == 0:
+                save(it)
+        if stop_at is not None and it >= stop_at:
+            break
+        it += 1
+
+    save(it)
+    print(f"done tag={args.tag} it={it} "
+          f"censored={stop_at is None and it >= args.cap - 1}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
