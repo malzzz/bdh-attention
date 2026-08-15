@@ -191,8 +191,11 @@ def main():
 
         if it % args.gate_every == 0 or it == args.cap - 1 \
                 or (stop_at is not None and it >= stop_at):
-            g1 = clean_gate(model, 1, trunc=args.trunc, is_bdh=is_bdh)
-            g4 = clean_gate(model, 4, trunc=args.trunc, is_bdh=is_bdh)
+            gb = 16 if (is_bdh and args.mult >= 64) else 64
+            g1 = clean_gate(model, 1, trunc=args.trunc, is_bdh=is_bdh,
+                            batch=gb)
+            g4 = clean_gate(model, 4, trunc=args.trunc, is_bdh=is_bdh,
+                            batch=gb)
             rec = {"it": it, "loss": float(loss.detach()), "gate_k1": g1,
                    "gate_k4": g4, "lr": get_lr(it),
                    "dt": round(time.time() - t0, 1)}

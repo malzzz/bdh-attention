@@ -41,8 +41,12 @@ def derotate(model, qk: torch.Tensor, from_pos: int, to_pos: int):
 
 @torch.no_grad()
 def probe_episode(model, M, rng, gap_hi=0):
-    ep = make_episode(rng, M, pool="any", gap_hi=gap_hi, long_tail=False,
-                      force_gap_k=0)
+    try:
+        ep = make_episode(rng, M, pool="any", gap_hi=gap_hi,
+                          long_tail=False, force_gap_k=0)
+    except RuntimeError:      # long-M episodes cannot fit gaps; go dense
+        ep = make_episode(rng, M, pool="any", gap_hi=0,
+                          long_tail=False, force_gap_k=0)
     ctx_ids = V.enc(ep["ctx"])
     beh_hits, phys = 0, []
     x_ctx = torch.tensor([ctx_ids], device=DEV)
