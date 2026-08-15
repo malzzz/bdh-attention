@@ -241,8 +241,23 @@ correction).
 ## R4. Depth is a fixed-horizon program
 
 Eval L-sweep on bdh32d_f3_s0 (trained L=6): L=4 → 0.00, L=6 → 1.00/0.82
-(K1/K4), L=8 → 0.65/0.35, L=12+ → 0.00. No iteration flexibility at
-10M: weight-shared depth here is a pipeline, not a loop — the
-theory-falsifier's predicted direction for the BDH-CQ "effort dial"
-question at this scale (untrained-R caveat: BDH-CQ trains variable R;
-this model did not).
+(K1/K4), L=8 → 0.65/0.35, L=12+ → 0.00. Replicated on the raw arm
+(L=4 0.26, L=6 1.00, L=8 0.73, L=12 0.00) and the extension (L=3 0.21,
+L=6 0.98, L=8 0.61). No iteration flexibility at 10M: weight-shared
+depth here is a pipeline, not a loop — the theory-falsifier's predicted
+direction for the BDH-CQ "effort dial" question at this scale
+(untrained-R caveat: BDH-CQ trains variable R; these models did not).
+
+## R5. Velocity engineering (methods note)
+
+Profiling showed the inherited implementation spent 31% of GPU time on
+dtype-cast/copy traffic and ~800 kernel launches/step. The fast path
+(`p7/modeling.py::_forward_fast`: autocast-native dtypes, broadcast
+values, hoisted rotations, single-chunk attention, stateless training
+forward, `torch.compile`; batched right-padded gates) delivers 3.7×
+bench / ~5× in production and halves memory — every change equivalence-
+gated (fast≡stateful ≤1e-6 fp32 both norms; right-pad exactness;
+bf16 grad cosine 0.9998; `p7/test_harness.py`). Eval instruments run
+the original code path unchanged. A second lane (RTX 3090,
+mallory-dev-1) ran seed-1 and no-RoPE arms; measured 4090:3090 ratio
+for this workload ≈ 1.3–1.6× (launch/bandwidth-bound, not FLOPs-bound).

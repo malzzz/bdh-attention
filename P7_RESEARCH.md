@@ -278,3 +278,64 @@ exists).
 no claim without its mechanism-specific kill-control; no negative without a
 passing positive control; every claim scope-tagged {norm} × {mult}; nothing
 below n=200 eval episodes or 2 seeds promoted past "pilot".
+
+---
+
+## 5. Milestone 4 — what Phase 7 established (draft pending adversarial
+## self-review; numbers in P7_RESULTS.md)
+
+**The central answer.** The Hebbian state *is* a learnable content-
+addressable working memory — the capability the previous six phases never
+elicited exists, replicates across seeds and norm variants, and lives
+demonstrably in S (full/reset/nofact = 0.94/0.00/0.00; deleting a fact's
+~7 writes ablates it; transplanting them into a fresh state carries it at
+0.98). What stood between the architecture and this capability was never
+capacity or mechanism at 10M — it was the loss landscape: both
+architectures sit in a query-blind basin under every recipe the old
+program used, and both escape it under a distance curriculum that makes
+binding the locally cheapest solution first. Query-conditioned selection
+at this scale is **curriculum-bound, not architecture-bound** — and this
+rhymes with why BDH-CQ needed its effort curriculum and target-is-loss
+recipe.
+
+**What is architecturally real, measured:**
+1. *The store is physically weak but trainable toward strength.* At init
+   the state retrieves at chance even with perfect read keys (coherent
+   crosstalk of dense positive codes; n-scaling inert at matched
+   density). Training executes the paper's "key preparation"
+   (sparsification 55→20%, template down-weighting, decorrelation) yet
+   still lands well below the independent-code bound; M* ≈ 8 facts at
+   mult 32.
+2. *Rotation is a scaffold, not (only) a patch or a shortcut.* Phase 6
+   showed RoPE phases can be the whole learned solution; Phase 7 shows
+   the other side — with rotation removed, acquisition of binding fails
+   or slows drastically (seed-split), while the content channels carry
+   the key-specific signal once learned. The architecture's positional
+   and content subspaces are functionally coupled during learning.
+3. *The recipe selects the read structure.* Same architecture, three
+   trained read types: narrowband delay filter (fixed distance),
+   broadband query-blind retrieval (randomized distance), key-
+   conditioned binding under a positional envelope (curriculum).
+4. *Normalization trades acquisition speed for capacity.* Paper-faithful
+   raw: fastest cold criterion (18.5k) but K8 0.395; denom + long
+   training: 0.825. (Seed-scoped; replication in flight.)
+5. *Weight-shared depth is a pipeline at 10M*: ±2 iterations off trained
+   depth halves or zeroes performance, in all three probed arms.
+6. *Acquisition, not converged competence, separates the architectures*:
+   BDH needs 2–5× the control's steps to criterion with ~2× seed
+   variance; at K≤4 converged behavior is near parity, and no BDH
+   behavioral advantage survived two-seed controls.
+
+**Standing corrections to prior phases:** the old program's "content
+addressing is the blocker" was true of its recipes, not of the
+architecture; its K=2 negatives were unconverged and shortcut-confounded;
+Phase 6's "positional addressing acquired instead of content addressing"
+was a property of the fixed-distance family, one member of the read-
+structure family above.
+
+**What we still do not know (Phase 8 candidates):** whether n≫d buys
+capacity after training (bdh128 in flight → H3); whether trained
+variable-R unlocks iteration (BDH-CQ axis); whether monosemantic
+synapse-level structure exists causally at mult 128 (the WriteSAE-style
+battery, now feasible on this phase's checkpoints); whether the
+curriculum lesson transfers to LM-scale pretraining mixes.
