@@ -3,3 +3,10 @@ params: 9.96M
 Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
   rec = {"it": it, "loss": float(loss), "gate_em": em,
 {'it': 0, 'loss': 6.668564319610596, 'gate_em': 0.0, 'dt': 0.7473723888397217}
+{'it': 1000, 'loss': 0.3394956588745117, 'gate_em': 0.125, 'dt': 156.41333889961243}
+{'it': 2000, 'loss': 0.291243314743042, 'gate_em': 0.125, 'dt': 311.8468198776245}
+{'it': 3000, 'loss': 0.31300055980682373, 'gate_em': 0.125, 'dt': 467.30704402923584}
+{'it': 4000, 'loss': 0.30921146273612976, 'gate_em': 0.0, 'dt': 622.8221037387848}
+{'it': 5000, 'loss': 0.31630170345306396, 'gate_em': 0.0, 'dt': 778.6568100452423}
+{'it': 5999, 'loss': 0.3180729150772095, 'gate_em': 0.0, 'dt': 934.1990242004395}
+saved results/n2/ckpt_gpt_k1_f20-30_s0.pt

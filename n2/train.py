@@ -126,8 +126,8 @@ def main():
 
     ckpt = os.path.join(
         args.outdir,
-        f"ckpt_{args.model}_k{args.k}_f{args.filler_lo}-{args.filler_hi}"
-        f"_s{args.seed}.pt")
+        f"ckpt_{args.model}_k{args.k}_{args.mode[:4]}"
+        f"_f{args.filler_lo}-{args.filler_hi}_s{args.seed}.pt")
     torch.save({"model": model.state_dict(), "args": vars(args)}, ckpt)
     print("saved", ckpt, flush=True)
 
