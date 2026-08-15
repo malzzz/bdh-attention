@@ -4,3 +4,9 @@ Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pyto
   rec = {"it": it, "loss": float(loss), "gate_em": em,
 {'it': 0, 'loss': 0.26213493943214417, 'gate_em': 0.0625, 'dt': 0.37810468673706055}
 {'it': 1000, 'loss': 0.2709938585758209, 'gate_em': 0.0625, 'dt': 49.57016944885254}
+{'it': 2000, 'loss': 0.270350843667984, 'gate_em': 0.125, 'dt': 98.77285361289978}
+{'it': 3000, 'loss': 0.26774847507476807, 'gate_em': 0.0, 'dt': 147.95436429977417}
+{'it': 4000, 'loss': 0.2658337354660034, 'gate_em': 0.0, 'dt': 197.1857590675354}
+{'it': 5000, 'loss': 0.26608651876449585, 'gate_em': 0.0, 'dt': 246.41677975654602}
+{'it': 5999, 'loss': 0.26710382103919983, 'gate_em': 0.0625, 'dt': 295.5710098743439}
+saved results/n2/ckpt_gpt_k2_f0-0_s0.pt
