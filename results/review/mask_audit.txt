@@ -1,0 +1,40 @@
+L1/L1b  (k=1, no filler): stage={'k': 1, 'filler': (0, 0), 'nonce_n': 64, 'mode': 'content'}
+   target tokens seen      : 1638400
+   loss-carrying (mask==1) : 1408315  (85.96% of tokens)
+   ...binding-answer tokens: 14328  (1.017% of loss tokens)
+   ...LM filler tokens     : 1393987  (98.983% of loss tokens)
+   ratio LM:answer         = 97.3 : 1
+L2/L2b  (k=2, no filler): stage={'k': 2, 'filler': (0, 0), 'nonce_n': 64, 'mode': 'content'}
+   target tokens seen      : 1638400
+   loss-carrying (mask==1) : 1252491  (76.45% of tokens)
+   ...binding-answer tokens: 25743  (2.055% of loss tokens)
+   ...LM filler tokens     : 1226748  (97.945% of loss tokens)
+   ratio LM:answer         = 47.7 : 1
+posK2   (k=2, positional): stage={'k': 2, 'filler': (0, 0), 'nonce_n': 64, 'mode': 'positional'}
+   target tokens seen      : 1638400
+   loss-carrying (mask==1) : 1206284  (73.63% of tokens)
+   ...binding-answer tokens: 25436  (2.109% of loss tokens)
+   ...LM filler tokens     : 1180848  (97.891% of loss tokens)
+   ratio LM:answer         = 46.4 : 1
+symK2   (k=2, symbolic): stage={'k': 2, 'filler': (0, 0), 'nonce_n': 64, 'mode': 'symbolic'}
+   target tokens seen      : 1638400
+   loss-carrying (mask==1) : 1454328  (88.77% of tokens)
+   ...binding-answer tokens: 30701  (2.111% of loss tokens)
+   ...LM filler tokens     : 1423627  (97.889% of loss tokens)
+   ratio LM:answer         = 46.4 : 1
+L1f2/D  (k=1, filler 12-16): stage={'k': 1, 'filler': (12, 16), 'nonce_n': 64, 'mode': 'content'}
+   target tokens seen      : 1638400
+   loss-carrying (mask==1) : 629427  (38.42% of tokens)
+   ...binding-answer tokens: 6788  (1.078% of loss tokens)
+   ...LM filler tokens     : 622639  (98.922% of loss tokens)
+   ratio LM:answer         = 91.7 : 1
+L1f     (k=1, filler 20-30): stage={'k': 1, 'filler': (20, 30), 'nonce_n': 64, 'mode': 'content'}
+   target tokens seen      : 1638400
+   loss-carrying (mask==1) : 435397  (26.57% of tokens)
+   ...binding-answer tokens: 4775  (1.097% of loss tokens)
+   ...LM filler tokens     : 430622  (98.903% of loss tokens)
+   ratio LM:answer         = 90.2 : 1
+
+filler sentence lengths: [11, 8, 9, 11, 11, 7, 9, 10, 10, 9, 8, 10, 10]  mean=9.46
+ideal LM loss floor per filler token = ln(13)/mean_len = 0.2711 nats
+answer-token loss if value unpredictable = ln(64) = 4.1589 nats

@@ -1,5 +1,20 @@
 # bdh-attention — BDH plasticity vs the KV cache: full experimental genealogy
 
+> **Amendment (2026-08-15, post-review).** An independent adversarial pass
+> re-measured this program from the committed checkpoints and ran the one
+> control it never ran. Headline corrections, in full detail in
+> [`ADVERSARIAL_REVIEW.md`](ADVERSARIAL_REVIEW.md):
+> the D positive **reproduces exactly** but is **not seed-fragile** (both
+> seeds reach 1.000 once two harness defects are fixed — `eval_table.py`
+> restarts RoPE phases for the carried-state query, and seed 1's checkpoint
+> args make it run at twice its trained depth); it is **not an association**
+> (wrong-key probes score 1.000) and **not recency** (the fact at the trained
+> offset wins regardless of order); and a plain transformer with RoPE instead
+> of learned absolute position embeddings reaches **1.000 under the identical
+> recipe**, so the cross-architecture contrast is a positional-encoding
+> result, not a plasticity result. The text below is left as originally
+> written; corrections live in the review.
+
 **Status (2026-08-15): the claim is falsified in every regime we could
 calibrate, with one narrow, seed-fragile exception.** A BDH-style
 Hebbian memory stores and content-addresses information (median
@@ -57,6 +72,8 @@ replicate on seed1.
 | [`N1_DESIGN.md`](N1_DESIGN.md) / [`N1_RESULTS.md`](N1_RESULTS.md) | Phase 4 native calibration |
 | [`N2_DESIGN.md`](N2_DESIGN.md) / [`N2_RESULTS.md`](N2_RESULTS.md) | Phase 5 cliff decomposition + D |
 | [`ADVERSARIAL3.md`](ADVERSARIAL3.md) | BDH-CQ/gpt-5.6 adjudication + self-critique |
+| [`ADVERSARIAL_REVIEW.md`](ADVERSARIAL_REVIEW.md) | Phase 6 external pass: re-measurement, instrument defects, the RoPE control |
+| `review/` | review scripts + the control trainer (`run_all.sh` reproduces every number) |
 | [`references/prior_art_survey.md`](references/prior_art_survey.md) | KV-cache / memory literature (verified) |
 | [`references/community_bdh_repos.md`](references/community_bdh_repos.md) | five community BDH repos, code-level |
 | `bdh_kv/` | graft implementation (HebbianMemory, NgramDict, MemoryInjector, StreamSession) |

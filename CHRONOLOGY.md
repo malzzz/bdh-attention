@@ -176,6 +176,42 @@ Standing statements:
    trained latent iteration; nothing here contradicts them, and nothing
    here reaches them.
 
+## 6b. Phase 6 — external adversarial review (08-15)
+
+Full record: [`ADVERSARIAL_REVIEW.md`](ADVERSARIAL_REVIEW.md); scripts in
+`review/`, measurements in `results/review/`. An outside pass reconstructed
+this chain, re-ran the committed checkpoints, and ran one control the program
+had not.
+
+- **Reproduction is exact.** Both published D tables reproduce cell for cell.
+  The reporting was never the problem.
+- **Three harness defects, all suppressing.** (i) `eval_table.py` reads the
+  carried-state query with RoPE phases restarted at 0, presenting every stored
+  key at an offset never trained; (ii) seed 1's checkpoint records
+  `n_layer: 12` for a 6-level model, and BDH's weight sharing lets it load
+  silently; (iii) `gate_eval` passes the whole episode, so the answer sits in
+  the context after a verbatim copy of the query. Corrected, **both seeds are
+  200/200**, not 0.79 / 0.04 — the "seed-fragile" downgrade in §5 answered
+  bugs, not the model.
+- **The rung is misnamed.** Wrong-key probes score 1.000 and a sweep over all
+  62 alternative nouns changes the argmax 0 times in 2976 probes, so it is not
+  an association. The fact at the *trained offset* wins regardless of order, so
+  it is not recency. Accuracy is band-pass in distance, and reading the query
+  at a counterfactual RoPE position restores recall where the true position
+  fails: the address is a **relative phase band**, and out of band the model
+  falls back to an unconditional nonce prior — the same signature §5 attributed
+  only to K=2.
+- **The missing control.** The same nanoGPT baseline with RoPE instead of
+  learned absolute position embeddings, identical recipe and budget, reaches
+  gate 1.0 by step 6000 and clean EM 1.000 — where the shipped control peaked
+  at 0.125. Standing statement 2's shortcut is positional addressing, and the
+  cross-architecture leg of D measured the positional encoding.
+- **Phase 2's positive does not survive either.** The rank-1 retrieval
+  diagnostic ran at `kv_budget=None`; under the 512-token budget it is median
+  rank 24–26 of 227, at the non-target null.
+- Four of the review's own nine claims were corrected by its own refutation
+  pass; those corrections are carried in the review text.
+
 ## 7. Next experiments (in order)
 
 1. **Calibrate K=2 content addressing at scale** (25–50M, more data or
