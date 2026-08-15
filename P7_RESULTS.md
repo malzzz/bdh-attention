@@ -81,6 +81,24 @@ and the arm sees 8× fewer tokens per step. Its zeros are uninformative
 of the full-trained F2 control (same weights, fact excised from the
 input by construction) as the no-transport floor.
 
-*(R1b F2 head-to-head, R2 trained capacity + census, R3 anatomy,
-R4 depth — pending. In flight: ropegpt_f2_s0 [gate for all F2 BDH arms
-via run_queue_c/d.sh]; bdh32d_s0 [F1, K=1 transport clause].)*
+## R1b. F2: storage without selection — the cleanest form of the failure
+
+`ropegpt_f2_s0` (24k, `battery_ropegpt_f2_s0.json`): K=1 acquisition
+accelerated to ~8k (the amendment's signal boost was real), K=4 again at
+the query-blind ceiling (EM 0.255 ≈ 1/4, flat 8k–24k). The battery makes
+it precise: **stored_mass 0.797 at K=4 with query_blind_rate 0.99** —
+the model concentrates 80% of its output probability on exactly the four
+in-context values and selects among them uniformly, blind to the key.
+Storage of the binding *set* is essentially solved; **query-conditioned
+selection is the missing primitive** — the old program's conjecture (its
+best surviving sentence), now demonstrated as a measured dissociation in
+a clean instrument on a softmax transformer.
+
+F2's failure is attributable to a design error owned in `P7_DESIGN.md`
+§6c: multi-probe episodes admit an elimination (set-difference) shortcut.
+F3 (distance curriculum, single probe, K≥2 only) is the final
+capability-recipe attempt this phase.
+
+*(R1c F3, R2 trained capacity + census, R3 anatomy, R4 depth — pending.
+In flight: ropegpt_f3_s0 [gates all F3 BDH arms]; bdh32d_s0 [F1, K=1
+transport clause — first nonzero K=1 gate at 12.5k].)*
