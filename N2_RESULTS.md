@@ -63,3 +63,66 @@ scale/recipe, while one binding is mastered to 1.0.
 
 Recommendation: A (capacity is the parsimonious blocker; 5b and BDH-CQ
 both point at scale/recipe), with D as a cheap parallel probe.
+
+## Update 2026-08-15 (post-adversarial-pass 3): the K=2 cliff decomposed
+
+### Factorial (trainK × evalK × target)
+
+| cell | EM | per-fact-position |
+|---|---|---|
+| L1b evalK=1 | 1.000 | — |
+| L1b evalK=2 deranged | 0.500 | first 0.0 / second 1.0 |
+| L1b evalK=2 in-order | 0.375 | first 0.0 / second 0.75 |
+| L2b evalK=1 | **0.000** | mode-nonce outputs |
+| L2b evalK=2 | 0.000 | mode-nonce outputs |
+
+The K=1 algorithm is **recency** (emit the latest fact's value, ignore
+query identity). K=2 training does not extend it: SGD abandons binding
+and collapses to a fixed unconditional nonce prior.
+
+### Collapse analysis (analyze_collapse.py)
+
+KL(post ‖ prior) over the nonce subset, post = with-facts answer
+distribution, prior = no-fact distribution:
+
+- L2b (collapsed): **0.095** — the model outputs P(y), ignoring x/ctx.
+- L1b (binding alive): 0.37 — conditioning active.
+- Collapse support ({ludi, lafeno, bidifo, …}) ∩ empirical frequency
+  top-5 = **0** — learned attractors (early random winners reinforced),
+  not data modes.
+
+This is the mathematically neat failure: retreat from P(y|x,ctx) to the
+easiest unconditional estimator once recency stops being predictive.
+**Shortcut phase transition at K=2**: the K=1 task admits a degenerate
+algorithm with no associative addressing; at K=2 that algorithm becomes
+invalid and the optimizer does not smoothly extend it.
+
+Consequence for interpretation: K=1 was never evidence of
+content-addressed binding — only recency persistence. The BDH
+working-memory claim (and BDH-CQ's demonstration-based reasoning)
+requires strictly more than recency, so all prior zeros in the program
+remain valid negatives; nothing was overclaimed by them.
+
+### Localizers (K=2, 10M GPT)
+
+| training mode | gate trajectory | verdict |
+|---|---|---|
+| positional ("first/second word") | 0 → 0.875 → 0.625–0.75 | **learnable** |
+| symbolic (`alpha = reso` / `alpha ?`) | 0 → ≤0.125 | fails |
+| content (English, deranged) | 0.0625 flat | fails |
+
+Simultaneous multi-value **storage + positional selection is learnable**
+at 10M; **query-conditioned (content) selection is the blocker**, and it
+fails even with all linguistic nuisance removed (symbolic). The K=2
+cliff is therefore an *addressing-acquisition* failure, not a storage or
+capacity limit per se — sharpening the case for A (wide vs deep) as a
+search for the emergence of query-conditioned selection.
+
+### D status
+
+L1f (filler 20–30 sentences) failed to calibrate the control (gate
+≤0.125 @ 6k steps) — distance harder than expected. L1f2 (filler 12–16
+sentences ≈ 130–170 tokens, just beyond W=128; 12k steps) running for
+both GPT and BDH. D's question, per revised framing: *can BDH's
+recurrent state preserve the recency variable beyond the local window?*
+— persistent-state transport, explicitly not associative memory.
