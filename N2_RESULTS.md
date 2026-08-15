@@ -126,3 +126,41 @@ sentences ≈ 130–170 tokens, just beyond W=128; 12k steps) running for
 both GPT and BDH. D's question, per revised framing: *can BDH's
 recurrent state preserve the recency variable beyond the local window?*
 — persistent-state transport, explicitly not associative memory.
+
+### D result (2026-08-15): first unambiguous positive, narrow
+
+L1f2 final gates: BDH 0.625–0.875; GPT 0.125. Four-way table at
+filler 14, n=24, seed 0:
+
+| condition | EM |
+|---|---|
+| **bdh-full** | **0.792** (19/24) |
+| bdh-reset | 0.000 |
+| bdh-nofact | 0.083 |
+| gpt-full | 0.042 |
+| gpt-win | 0.083 |
+
+The isolation is internal to BDH and clean: the information is in the
+recurrent state (full ≫ reset ≫ nofact), not in the local stream. At
+this scale/recipe the native plastic state transports the recency
+variable beyond the window while full attention cannot (0.04). This is
+**persistent-state transport** — the bottom rung of the capability
+ladder (persistence ✓), explicitly *not* content-addressed associative
+memory (K=2 content addressing fails per the localizers).
+
+Caveats, honestly: (i) the full-attention control is uncalibrated at
+this distance (0.04), so the cross-architecture contrast is suggestive,
+not yet a calibrated comparison — the 25M-wide A-pilot (running) is the
+control-recalibration; (ii) single seed, single table draw — BDH seed 1
+running; (iii) the gate is noisy (n=8 episodes).
+
+Relation to BDH-CQ: their 150M model's demonstration-based success
+necessarily involves more than recency (multiple demonstrations,
+query-conditioned transformation); our positive is the weaker primitive
+their architecture also possesses at the bottom of its ladder. The
+program's capability ladder now has its first ✓:
+
+    persistent single association (transport)   ✓  (this result)
+    multiple simultaneous associations          ~  (positional 0.75)
+    content addressing                          ✗  (K=2 content/symbolic)
+    reformulation / updates / composition       ✗  (earlier regimes)
