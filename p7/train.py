@@ -89,6 +89,7 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--k-hi", type=int, default=4)
+    ap.add_argument("--recipe", choices=["f1", "f2"], default="f1")
     ap.add_argument("--gate-every", type=int, default=500)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--outdir", default="results/p7")
@@ -105,7 +106,8 @@ def main():
     print(f"tag={args.tag} params={n_params/1e6:.2f}M vocab={V.size} "
           f"git={git} args={vars(args)}", flush=True)
 
-    stream = Streamer(args.seed + 1, k_hi=args.k_hi, trunc=args.trunc)
+    stream = Streamer(args.seed + 1, k_hi=args.k_hi, trunc=args.trunc,
+                      recipe=args.recipe)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
                             betas=(0.9, 0.95), weight_decay=0.1)
     warmup = 200

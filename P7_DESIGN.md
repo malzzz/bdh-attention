@@ -126,6 +126,33 @@ per P7_RESEARCH §4, surgery gated by the no-op identity test.
 - Every claim carries {norm}×{mult} scope tags. Censoring reported as
   censoring. All eval outputs committed; no stdout-only numbers (C6).
 
+## 6b. Amendment F2 (2026-08-15, pre-registered before any F2 run)
+
+H1 as designed **failed**: `ropegpt_s0` at cap 24k reached gate K=1 = 1.0
+but K=4 plateaued at 0.19 for 8k steps; battery shows the K=1 solution is
+query-blind (query_blind_rate 1.0, wrong-key leakage 1.0, EM ≈ 1/K at all
+K) — the control learned nonce-identification, never binding. Per the §6
+stop rule, the recipe is amended before any cross-architecture comparison:
+
+- **F2.1 multi-probe episodes (training only):** probe all K facts in
+  uniformly random order; every answer token carries loss (K× the
+  selection supervision). Evaluation and gates remain single-probe
+  (`make_episode` unchanged), so no leakage enters any reported number.
+- **F2.2 K-weighting:** training K ~ {1: .1, 2: .2, 3: .3, 4: .4}.
+- **F2.3 recall fraction 0.5 → 0.75** (LM scaffold retained, reduced).
+- Everything else — geometry, vocab, held-out pairings, optimizer, cap,
+  gates, battery — byte-identical to F1.
+
+F1 runs already in flight are handled as follows: `bdh32d_s0` (F1)
+continues to cap — its K=1 clause (can the state transport a nonce at
+randomized distance at all?) is informative independent of the K=4
+recipe failure, with the query-blindness caveat attached. `bdh32r_s0`
+(F1, 1k steps in) is killed and its slot given to the F2 control;
+raw-vs-denom (H4) will be tested under F2. H1 is re-posed for F2:
+`ropegpt_f2_s0` must reach gate K=4 ≥ 0.9 within 24k; a second failure
+ends the capability track for this phase and the finding becomes the
+recipe result itself (with the capacity/anatomy tracks unaffected).
+
 ## 7. Cost envelope (measured-rate extrapolation)
 
 rope-gpt ≈ 40 min; gpt-trunc ≈ 20 min; bdh32 ≈ 1–2 h each; bdh128d ≈ 4–8 h;

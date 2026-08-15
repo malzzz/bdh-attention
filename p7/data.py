@@ -149,23 +149,49 @@ def recall_episode_packed(rng: random.Random, k_hi: int = 4):
     return ids, mask
 
 
+F2_K_WEIGHTS = ([1] * 1 + [2] * 2 + [3] * 3 + [4] * 4)
+
+
+def recall_episode_packed_f2(rng: random.Random, k_hi: int = 4):
+    """Amendment F2.1/F2.2: all K facts probed in random order, every
+    answer carries loss. TRAINING ONLY — eval stays single-probe."""
+    K = rng.choice([k for k in F2_K_WEIGHTS if k <= k_hi])
+    ep = make_episode(rng, K, pool="train")
+    toks = list(ep["ctx"])
+    mask = [0] * len(toks)
+    order = list(range(K))
+    rng.shuffle(order)
+    for i in order:
+        q = probe_tokens(rng, ep["keys"][i])
+        toks.extend(q)
+        mask.extend([0] * len(q))
+        toks.append(ep["vals"][i])
+        mask.append(1)
+    toks.append("<eos>")
+    mask.append(0)
+    return V.enc(toks), mask
+
+
 class Streamer:
     """Sequential non-overlapping (x, y, mask) windows over a packed
     50/50 recall/LM stream."""
 
     def __init__(self, seed: int, k_hi: int = 4, recall_frac: float = 0.5,
-                 trunc: int | None = None):
+                 trunc: int | None = None, recipe: str = "f1"):
         self.rng = random.Random(seed)
         self.k_hi = k_hi
-        self.recall_frac = recall_frac
+        self.recall_frac = 0.75 if recipe == "f2" else recall_frac
         self.trunc = trunc
+        self.recipe = recipe
         self.buf_ids: list[int] = []
         self.buf_mask: list[int] = []
 
     def _refill(self, need: int) -> None:
         while len(self.buf_ids) < need:
             if self.rng.random() < self.recall_frac:
-                ids, mask = recall_episode_packed(self.rng, self.k_hi)
+                fn = (recall_episode_packed_f2 if self.recipe == "f2"
+                      else recall_episode_packed)
+                ids, mask = fn(self.rng, self.k_hi)
             else:
                 ids, mask = lm_episode(self.rng)
             self.buf_ids.extend(ids)
