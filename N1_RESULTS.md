@@ -119,15 +119,20 @@ Completed amendment-2 sweep (seed 0):
 No filler length yields any model-mediated recall; only the surface
 dict works, at every length.
 
-## Final verdicts (3 seeds)
+## Final verdicts (3 seeds) — corrected framing (ADVERSARIAL3)
 
 - **N-H0**: fails as specified (gpt-full ≥ 0.9 never holds; max 0.016).
-  Consumption prerequisite absent at this scale/recipe (amendment 2).
-- **N-H1**: rejected, 3/3 seeds (bdh-full = bdh-reset = 0.000).
-- **N-H2, N-H3**: void at 0/0; dict remains the only working route.
-- **N-H4**: additive 0.000 all seeds; delta null on the raw arm.
-- **N-H5**: void (no load to measure without recall).
+  The subject never learned the prerequisite operation (novel in-context
+  binding), so **N-H1..H5 are invalid, not rejected**: bdh-full = 0
+  cannot discriminate memory failure when gpt-full = 0 even with facts
+  adjacent. The native regime is **uncalibrated**, not negative.
+- The seed-robust zeros still establish: at 6.4M/64M-byte-tokens with a
+  diluted LM objective, neither architecture acquires binding ICL, while
+  the surface dict works — a curriculum/loss-weighting failure, exactly
+  the lever BDH-CQ's public recipe pulls the other way (target IS loss).
+- gpt-full = 0 at zero filler is the program's cleanest positive control:
+  it stopped an invalid "native memory also fails" conclusion.
 
-The native-BDH regime is closed with the same signature as the two
-graft regimes: the Hebbian state is active during training, healthy val
-loss, zero usable recall, surface dict beats the model.
+The valid attack on the working-memory claim is N2 (N2_DESIGN.md):
+calibrate the prerequisite (answer-only loss, small vocab, ≥10M, ladder
+gated by held-out EM), then run the sharp four-way table.

@@ -307,17 +307,18 @@ cross-prompt regime that KV caches structurally cannot reach — the
 "augment" version of the claim fails along with "replace" and
 "compress".
 
-## Successor experiment: native BDH (N1)
+## Successor experiment: native BDH (N1, then N2)
 
-The graft falsification above left one untested regime: BDH's *native*
-architecture, trained from scratch, where the Hebbian state is the only
-long-range route. [`N1_RESULTS.md`](N1_RESULTS.md) closes it: 3 seeds ×
-(BDH ~6.4M, GPT ~6.7M, GPT-win), byte-level novel-binding episodes, same
-battery. Result: **bdh-full = bdh-reset = 0.000 on all seeds** — no
-usable native working memory either; notably the consumption
-prerequisite fails at this scale (gpt-full also 0 even with facts
-adjacent), and only the surface dict works. Combined with bdh-poc's
-forced-reliance 5b (transient memory, retention failed), the program's
-sharpest statement stands: *Hebbian plasticity as released stores and
-retrieves but is not consumed; consumption appears only under a
-forced-reliance recipe, and even then retention fails.*
+N1 (N1_RESULTS.md) trained native BDH from scratch (~6.4M, 3 seeds,
+byte-level episodes) and hit a prerequisite failure: gpt-full = 0 even
+with facts adjacent, so bdh-full = 0 is uninformative about memory
+(the control never learned novel binding either). Adversarial pass 3
+(ADVERSARIAL3.md), informed by BDH-CQ (arXiv:2608.09888), reclassifies
+the native regime as **uncalibrated, not negative**, and shows Pathway's
+own positive recipe is precisely the inverse of N1's curriculum (the
+binding target IS the loss; trained iterative reads; ≥150M). The
+interface-failure finding of the frozen graft stands and is reinforced.
+N2 (N2_DESIGN.md) calibrates the prerequisite first (answer-only loss,
+small vocab, ≥10M, ladder gated by held-out EM), then runs the sharp
+four-way table gpt-full / gpt-win / bdh-reset / bdh-full — the first
+valid attack on the working-memory claim.
