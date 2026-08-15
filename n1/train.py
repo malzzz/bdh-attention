@@ -156,8 +156,11 @@ def main():
             with open(log_path, "a") as f:
                 f.write(json.dumps(rec) + "\n")
 
-    ckpt = os.path.join(args.outdir,
-                        f"ckpt_{args.model}_{args.norm}_s{args.seed}.pt")
+    ckpt = os.path.join(
+        args.outdir,
+        f"ckpt_{args.model}_{args.norm}"
+        + (f"_w{args.window}" if args.window else "")
+        + f"_s{args.seed}.pt")
     torch.save({"model": model.state_dict(), "args": vars(args)}, ckpt)
     print("saved", ckpt, flush=True)
 
