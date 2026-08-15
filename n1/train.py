@@ -129,7 +129,7 @@ def main():
                 _, loss = model(xb, yb)
         opt.zero_grad()
         loss.backward()
-        torch.nn.grad.clip_grad_norm_(model.parameters(), 1.0)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
 
         if it % args.eval_freq == 0 or it == args.steps - 1:

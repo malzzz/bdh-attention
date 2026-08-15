@@ -121,7 +121,7 @@ class EpisodeStreamer:
         return b(" ".join(parts))
 
     def _lm_episode(self) -> list[int]:
-        return b(filler_text(self.rng, self.rng.randint(4, 24)))
+        return b(filler_text(self.rng, self.rng.randint(4, 16)))
 
     def next_block(self) -> list[int]:
         while len(self.buf) < self.block_size + 1:
@@ -135,8 +135,9 @@ class EpisodeStreamer:
         return block
 
 
-def eval_episodes(seed: int, k: int = 8, filler_sentences: int = 24,
-                  n_episodes: int = 8, with_revision: bool = False):
+def eval_episodes(seed: int, k: int = 8, filler_sentences: int = 12,
+                  n_episodes: int = 8, with_revision: bool = False,
+                  with_facts: bool = True):
     """Exact eval episodes. Returns list of dicts with byte tensors and
     scoring metadata (disjoint eval pools)."""
     rng = random.Random(seed)
@@ -146,7 +147,7 @@ def eval_episodes(seed: int, k: int = 8, filler_sentences: int = 24,
         vocab = make_vocab(rng, keys)
         facts = "".join(fact_line(key, vocab[key]) for key in keys)
         filler = filler_text(rng, filler_sentences)
-        parts = [facts, filler]
+        parts = [facts, filler] if with_facts else [filler]
         if with_revision:
             new_vocab = {key: nonce(rng) for key in keys}
             parts.append("".join(

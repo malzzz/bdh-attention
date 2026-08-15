@@ -143,8 +143,9 @@ class BDH(nn.Module):
 
     # -- recurrent step (generation) ----------------------------------------
     def attend_step(self, q: torch.Tensor, v: torch.Tensor, layer: int,
-                    state: BDHState):
-        """q [B,nh,1,N] RoPE'd, v [B,nh,1,D]; updates state."""
+                    state: BDHState, delta: bool = False):
+        """q [B,nh,1,N] RoPE'd, v [B,nh,1,D]; updates state.
+        delta=True: Infini Linear+Delta write S += K^T (V - retrieved)."""
         cfg = self.config
         use_denom = cfg.norm in ("denom", "elu")
         S = state.S[layer]
@@ -160,6 +161,12 @@ class BDH(nn.Module):
                 z = torch.zeros_like(kf).squeeze(-2)
             den = torch.matmul(qf, z.unsqueeze(-1)).squeeze(-1)
             out = out / (den.unsqueeze(-1) + cfg.eps)
+        if delta:
+            assert use_denom, "delta write needs the denominator state"
+            retrieved = torch.matmul(kf, S)
+            kden = torch.matmul(kf, z.unsqueeze(-1)).squeeze(-1)
+            retrieved = retrieved / (kden.unsqueeze(-1) + cfg.eps)
+            vf = vf - retrieved
         state.S[layer] = S + torch.matmul(kf.transpose(-1, -2), vf)
         if use_denom:
             state.z[layer] = z + kf.squeeze(-2)
@@ -198,7 +205,8 @@ class BDH(nn.Module):
         return self.lm_head(x_seq), state
 
     @torch.no_grad()
-    def step(self, tok_id: torch.Tensor, state: BDHState, pos: int):
+    def step(self, tok_id: torch.Tensor, state: BDHState, pos: int,
+             delta: bool = False):
         """Single-token recurrent forward for generation. `pos` is the
         absolute position (RoPE phase) of this token."""
         cfg = self.config
@@ -213,7 +221,7 @@ class BDH(nn.Module):
             x_sparse = self.codes(x_latent)
             QR = rope(r_phases, x_sparse.to(torch.float32)).to(x_sparse.dtype)
             V = x_seq.unsqueeze(1).expand(-1, nh, -1, -1).contiguous()
-            yKV = self.attend_step(QR, V, level, state)
+            yKV = self.attend_step(QR, V, level, state, delta=delta)
             yKV = self.ln(yKV)
             y_sparse = F.relu(yKV @ self.encoder_v)
             xy = x_sparse * y_sparse

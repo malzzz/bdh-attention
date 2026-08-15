@@ -1,0 +1,20 @@
+=== bdh raw
+    return func(*args, **kwargs)
+  File "/data/repos/bdh-attention/n1/train.py", line 53, in quick_recall_em
+    qb = torch.tensor(qtext.encode("ascii"), device=DEVICE)
+TypeError: new(): invalid data type 'bytes'
+=== bdh denom
+    return func(*args, **kwargs)
+  File "/data/repos/bdh-attention/n1/train.py", line 53, in quick_recall_em
+    qb = torch.tensor(qtext.encode("ascii"), device=DEVICE)
+TypeError: new(): invalid data type 'bytes'
+=== bdh elu
+    return func(*args, **kwargs)
+  File "/data/repos/bdh-attention/n1/train.py", line 53, in quick_recall_em
+    qb = torch.tensor(qtext.encode("ascii"), device=DEVICE)
+TypeError: new(): invalid data type 'bytes'
+=== gpt none
+{'it': 1000, 'loss': 0.2652190327644348, 'vloss': 0.3791912794113159, 'em': None, 'dt': 7.7293901443481445}
+{'it': 1250, 'loss': 0.1736869215965271, 'vloss': 0.18443036079406738, 'em': None, 'dt': 9.593926668167114}
+{'it': 1499, 'loss': 0.16215291619300842, 'vloss': 0.20576918125152588, 'em': None, 'dt': 11.45102572441101}
+saved results/n1/ckpt_gpt_none_s0.pt
