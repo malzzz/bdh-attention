@@ -139,28 +139,37 @@ def main():
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
 
     def run_set(tag, episodes, targets_key="probes"):
-        agg = {c: [] for c in ("bdh-full", "bdh-reset", "bdh-nofact",
-                               "gpt-full", "gpt-win", "dict")}
+        conds = ("bdh-full", "bdh-reset", "bdh-nofact",
+                 "gpt-full", "gpt-win", "dict")
+        agg = {c: [] for c in conds}
+        agg_form = {(c, f): [] for c in conds for f in ("same", "reform")}
         for i, ep in enumerate(episodes):
             ctx = ep["context"]
             nf = eps_nofact[i]["context"] if tag == "main" else ctx
             for key, qtext, value in ep["probes"]:
+                form = "same" if qtext.startswith("the word for") else "reform"
                 qb = list(qtext.encode("ascii"))
-                agg["bdh-full"].append(em_score(
-                    bdh_generate(model, cfg, ctx, qb, value), value))
-                agg["bdh-reset"].append(em_score(
-                    bdh_generate(model, cfg, ctx, qb, value, reset=True),
-                    value))
-                agg["bdh-nofact"].append(em_score(
-                    bdh_generate(model, cfg, nf, qb, value), value))
-                agg["gpt-full"].append(em_score(
-                    gpt_generate(gpt_full, ctx, qb, value), value))
-                agg["gpt-win"].append(em_score(
-                    gpt_generate(gpt_win, ctx, qb, value), value))
-                agg["dict"].append(em_score(
-                    dict_answer(ctx, qb, value), value))
+                scores = {
+                    "bdh-full": em_score(
+                        bdh_generate(model, cfg, ctx, qb, value), value),
+                    "bdh-reset": em_score(
+                        bdh_generate(model, cfg, ctx, qb, value, reset=True),
+                        value),
+                    "bdh-nofact": em_score(
+                        bdh_generate(model, cfg, nf, qb, value), value),
+                    "gpt-full": em_score(
+                        gpt_generate(gpt_full, ctx, qb, value), value),
+                    "gpt-win": em_score(
+                        gpt_generate(gpt_win, ctx, qb, value), value),
+                    "dict": em_score(dict_answer(ctx, qb, value), value),
+                }
+                for c, s in scores.items():
+                    agg[c].append(s)
+                    agg_form[(c, form)].append(s)
         rec = {"set": tag,
-               **{c: round(sum(v) / len(v), 3) for c, v in agg.items()}}
+               **{c: round(sum(v) / len(v), 3) for c, v in agg.items()},
+               "by_form": {f"{c}/{f}": round(sum(v) / len(v), 3)
+                           for (c, f), v in agg_form.items() if v}}
         print(rec, flush=True)
         with open(args.out, "a") as f:
             f.write(json.dumps(rec) + "\n")

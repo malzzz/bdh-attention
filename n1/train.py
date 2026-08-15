@@ -50,7 +50,7 @@ def quick_recall_em(model, args, seed=777, n_ep=4):
             state = BDHState(model.config.n_layer)
             model(ctx, state)
             key, qtext, value = ep["probes"][0]
-            qb = torch.tensor(qtext.encode("ascii"), device=DEVICE)
+            qb = torch.tensor(list(qtext.encode("ascii")), device=DEVICE)
             pos = len(ep["context"])
             gen = []
             for t in qb:
