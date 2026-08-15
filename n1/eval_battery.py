@@ -41,7 +41,7 @@ def load_gpt(path):
     ck = torch.load(path, map_location="cpu", weights_only=False)
     a = ck["args"]
     cfg = GPTConfig(n_layer=a["n_layer"], n_embd=a["n_embd"],
-                    n_head=a["n_head"], block_size=4096,
+                    n_head=a["n_head"], block_size=a["block"] + 1,
                     window=a.get("window"))
     m = GPT(cfg).to(DEVICE).eval()
     m.load_state_dict(ck["model"])
@@ -176,7 +176,9 @@ def main():
 
     run_set("main", eps)
 
-    # update arm: additive vs delta on revision episodes
+    # update arm: additive vs delta on revision episodes (delta needs the
+    # denominator state, i.e. norm != raw; reported null on the raw arm)
+    use_delta = cfg.norm != "raw"
     agg = {"bdh-full-add": [], "bdh-full-delta": []}
     for ep in eps_rev:
         ctx = ep["context"]
@@ -184,10 +186,16 @@ def main():
             qb = list(qtext.encode("ascii"))
             agg["bdh-full-add"].append(em_score(
                 bdh_generate(model, cfg, ctx, qb, value), value))
-            agg["bdh-full-delta"].append(em_score(
-                bdh_generate(model, cfg, ctx, qb, value, delta=True), value))
+            if use_delta:
+                agg["bdh-full-delta"].append(em_score(
+                    bdh_generate(model, cfg, ctx, qb, value, delta=True),
+                    value))
     rec = {"set": "update",
-           **{c: round(sum(v) / len(v), 3) for c, v in agg.items()}}
+           "bdh-full-add": round(sum(agg["bdh-full-add"])
+                                 / len(agg["bdh-full-add"]), 3),
+           "bdh-full-delta": (round(sum(agg["bdh-full-delta"])
+                                    / len(agg["bdh-full-delta"]), 3)
+                              if use_delta else None)}
     print(rec, flush=True)
     with open(args.out, "a") as f:
         f.write(json.dumps(rec) + "\n")
