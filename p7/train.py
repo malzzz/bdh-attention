@@ -89,7 +89,7 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--k-hi", type=int, default=4)
-    ap.add_argument("--recipe", choices=["f1", "f2"], default="f1")
+    ap.add_argument("--recipe", choices=["f1", "f2", "f3"], default="f1")
     ap.add_argument("--gate-every", type=int, default=500)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--outdir", default="results/p7")
@@ -135,6 +135,13 @@ def main():
     stop_at = None
     it = 0
     while it < args.cap:
+        if args.recipe == "f3":
+            if it < 2000:
+                stream.set_stage(0, False)
+            elif it < 10000:
+                stream.set_stage(round(8 * (it - 2000) / 8000), False)
+            else:
+                stream.set_stage(8, True)
         for g in opt.param_groups:
             g["lr"] = get_lr(it)
         opt.zero_grad()

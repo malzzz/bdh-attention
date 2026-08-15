@@ -153,6 +153,32 @@ raw-vs-denom (H4) will be tested under F2. H1 is re-posed for F2:
 ends the capability track for this phase and the finding becomes the
 recipe result itself (with the capacity/anatomy tracks unaffected).
 
+## 6c. Amendment F3 (2026-08-15, pre-registered before any F3 run)
+
+F2's control also plateaued at the query-blind ceiling (K=4 ≈ 0.25 for 16k
+steps; battery: query_blind_rate 0.99, wrong-key leak 1.0, stored_mass
+0.797 — the model tracks the stored-nonce *set* nearly perfectly and
+selects uniformly). Diagnosis of F2, owned as a design error: multi-probe
+episodes admit an **elimination shortcut** — probes 2..K are answerable by
+set-difference over consumed values, query-blind — so the added
+supervision still rewarded a non-binding solution family. The §6b stop
+rule ("second failure ends the track") is overridden by documented
+judgment on the grounds that the failure has a specific identified
+instrument cause; **F3 is the final capability-recipe attempt this
+phase**, hard commitment, and the capacity/anatomy tracks proceed
+regardless of its outcome.
+
+- **F3.1 single probe per training episode** (elimination shortcut dead).
+- **F3.2 no K=1 training episodes**: K ∈ {2,3,4} weighted {.3,.3,.4}
+  (kills the emit-the-only-nonce crutch; K=1 still evaluated).
+- **F3.3 distance curriculum**: gap_hi(t) = 0 for t<2k; linear 0→8 over
+  2k–10k; 8 with the long tail active after 10k. At gap 0 the binding is
+  the *locally cheapest* solution (adjacent-fact induction); the ramp
+  then forces it to generalize over distance. Eval and gates unchanged
+  (full randomized geometry throughout) — gate numbers stay comparable
+  across F1/F2/F3.
+- recall_frac 0.75 as in F2. Everything else byte-identical.
+
 ## 7. Cost envelope (measured-rate extrapolation)
 
 rope-gpt ≈ 40 min; gpt-trunc ≈ 20 min; bdh32 ≈ 1–2 h each; bdh128d ≈ 4–8 h;

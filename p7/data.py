@@ -150,6 +150,20 @@ def recall_episode_packed(rng: random.Random, k_hi: int = 4):
 
 
 F2_K_WEIGHTS = ([1] * 1 + [2] * 2 + [3] * 3 + [4] * 4)
+F3_K_WEIGHTS = ([2] * 3 + [3] * 3 + [4] * 4)
+
+
+def recall_episode_packed_f3(rng: random.Random, gap_hi: int,
+                             long_tail: bool):
+    """Amendment F3: single probe, K>=2 only, curriculum-controlled gaps."""
+    K = rng.choice(F3_K_WEIGHTS)
+    ep = make_episode(rng, K, pool="train", gap_hi=gap_hi,
+                      long_tail=long_tail)
+    toks = ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"]
+    ids = V.enc(toks)
+    mask = [0] * len(ids)
+    mask[-2] = 1
+    return ids, mask
 
 
 def recall_episode_packed_f2(rng: random.Random, k_hi: int = 4):
@@ -180,18 +194,28 @@ class Streamer:
                  trunc: int | None = None, recipe: str = "f1"):
         self.rng = random.Random(seed)
         self.k_hi = k_hi
-        self.recall_frac = 0.75 if recipe == "f2" else recall_frac
+        self.recall_frac = 0.75 if recipe in ("f2", "f3") else recall_frac
         self.trunc = trunc
         self.recipe = recipe
+        self.gap_hi = 8            # F3 curriculum overrides via set_stage
+        self.long_tail = True
         self.buf_ids: list[int] = []
         self.buf_mask: list[int] = []
+
+    def set_stage(self, gap_hi: int, long_tail: bool) -> None:
+        self.gap_hi = gap_hi
+        self.long_tail = long_tail
 
     def _refill(self, need: int) -> None:
         while len(self.buf_ids) < need:
             if self.rng.random() < self.recall_frac:
-                fn = (recall_episode_packed_f2 if self.recipe == "f2"
-                      else recall_episode_packed)
-                ids, mask = fn(self.rng, self.k_hi)
+                if self.recipe == "f3":
+                    ids, mask = recall_episode_packed_f3(
+                        self.rng, self.gap_hi, self.long_tail)
+                elif self.recipe == "f2":
+                    ids, mask = recall_episode_packed_f2(self.rng, self.k_hi)
+                else:
+                    ids, mask = recall_episode_packed(self.rng, self.k_hi)
             else:
                 ids, mask = lm_episode(self.rng)
             self.buf_ids.extend(ids)
