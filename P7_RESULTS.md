@@ -136,8 +136,12 @@ Battery (`battery_bdh32d_f3_s0.json`, n=200, held-out pairings): K=2 EM
 0.920, **K=4 EM 0.780** [.718–.832], K=8 0.415; **query_blind_rate
 0.01**; per-probe key-tracking 0.78. Character vs the GPT control:
 ~3× slower acquisition, smaller margins (2.9 vs 10.6 at K=4), leakier
-absent-key rejection (0.77 vs 0.27) — but *better far-distance
-retention* (0.50–0.62 beyond 300 tokens where the control fell to 0).
+absent-key rejection (0.77 vs 0.27) — and *apparently* better
+far-distance retention (0.50–0.62 beyond 300 tokens where control
+seed 0 fell to 0). **Correction (R1f): the far-distance advantage does
+not survive the control's seed 1** (bin-7 0.75, K=8 0.825) — it was
+control-seed noise, a live demonstration of why single-seed contrasts
+are banned from claims in this phase.
 State isolation (identity-gated 1e-5): **full 0.785 / reset 0.000 /
 nofact 0.000** — the binding is carried entirely by S. The
 counterfactual-position profile is a broad dome (0.12@0 → 0.76@200 →
@@ -206,6 +210,33 @@ product, and only after training.
 - Level profile: deletion hurts most at L0 (0.54) and L4–L5
   (0.62/0.57); L1–L3 mild (0.83) — write concentration at input
   encoding and near readout.
+
+## R1f. Replication table (the head-to-head, all completed arms)
+
+| arm | steps→criterion | K2 | K4 EM [n=200] | K8 | blind | wrong-key leak |
+|---|---|---|---|---|---|---|
+| ropegpt_f3_s0 | **7.5k** (cold) | .970 | .920 | .745 | .00 | .27 |
+| ropegpt_f3_s1 | **9.5k** (cold) | .980 | .985 | .825 | .00 | .42 |
+| bdh32d_f3_s0(+x) | **36.5k** (24k + 12.5k warm ext.) | .995 | .960 | .825 | .00 | .29 |
+| bdh32d_f3_s1 | **17k** (cold) | 1.000 | .905 | .255 | .00 | .56 |
+| bdh32r_f3_s0 (raw) | **18.5k** (cold) | 1.000 | .970 | .395 | .00 | .07 |
+| bdh32dnorope_f3_s0 | censored @24k | .475 | .235 | — | .99 | .92 |
+| bdh32dnorope_f3_s1 | (in flight; 0.31 @19k, ext. armed) | | | | | |
+| bdh128d_f3_s0 | (in flight) | | | | | |
+
+Readings: (1) **Content addressing replicates across both BDH seeds and
+both norms** — every completed rope-BDH arm reaches K4 ≥ 0.90 with
+query-blindness 0.00. (2) **Acquisition cost is the robust
+architectural difference**: BDH needs 2–5× the control's steps, with
+large seed variance (17k vs 36.5k — the L1-twin stochasticity, now
+measured on BDH). (3) **Raw (paper-faithful) acquires fastest of the
+BDH arms cold but saturates lowest at high K** (K8 .395 vs denom-ext
+.825): normalization trades acquisition speed for interference
+tolerance — the direction the crosstalk physics predicts. K8 also
+tracks post-criterion consolidation (s1 stopped early: K8 .255).
+(4) At K≤4 converged behavior is near-parity between architectures;
+no BDH behavioral advantage survives seed-1 controls (see R1c
+correction).
 
 ## R4. Depth is a fixed-horizon program
 

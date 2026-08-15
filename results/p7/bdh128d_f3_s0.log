@@ -1,0 +1,4 @@
+tag=bdh128d_f3_s0 params=25.46M vocab=573 git=26f1cf8 args={'model': 'bdh', 'mult': 128, 'norm': 'denom', 'rope': True, 'nh': 8, 'n_layer_bdh': 6, 'n_layer_gpt': 12, 'n_embd': 256, 'grad_ckpt': False, 'trunc': None, 'cap': 24000, 'batch': 8, 'accum': 2, 'block': 512, 'lr': 0.002, 'seed': 0, 'k_hi': 4, 'recipe': 'f3', 'compile': True, 'resume': None, 'gate_every': 500, 'tag': 'bdh128d_f3_s0', 'outdir': 'results/p7'}
+{"it": 0, "loss": 6.511747360229492, "gate_k1": 0.0, "gate_k4": 0.03125, "lr": 1e-05, "dt": 14.0}
+{"it": 500, "loss": 0.5300595164299011, "gate_k1": 0.0, "gate_k4": 0.0, "lr": 0.0019992944235118592, "dt": 96.4}
+{"it": 1000, "loss": 0.42790645360946655, "gate_k1": 0.0, "gate_k4": 0.0, "lr": 0.0019949865729234667, "dt": 178.7}
