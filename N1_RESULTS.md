@@ -103,9 +103,9 @@ even then retention fails.*
 
 ## Seeds 1–2
 
-Seed 1 battery (same conditions): identical signature — bdh-full =
-bdh-reset = gpt-full = gpt-win = 0.000; dict 0.438 (same-format 0.933).
-The zero is seed-robust.
+Seed 2 battery: same signature — all BDH arms 0.000; gpt-full 0.016
+(1/64 probes, noise); gpt-win 0.000; dict 0.438 (same-format 0.933).
+The zero is seed-robust across all three seeds.
 
 Completed amendment-2 sweep (seed 0):
 
@@ -117,4 +117,17 @@ Completed amendment-2 sweep (seed 0):
 | 6 | 0.000 | 0.000 | 0.000 | 0.000 | 0.438 |
 
 No filler length yields any model-mediated recall; only the surface
-dict works, at every length. [seed 2 pending at write time]
+dict works, at every length.
+
+## Final verdicts (3 seeds)
+
+- **N-H0**: fails as specified (gpt-full ≥ 0.9 never holds; max 0.016).
+  Consumption prerequisite absent at this scale/recipe (amendment 2).
+- **N-H1**: rejected, 3/3 seeds (bdh-full = bdh-reset = 0.000).
+- **N-H2, N-H3**: void at 0/0; dict remains the only working route.
+- **N-H4**: additive 0.000 all seeds; delta null on the raw arm.
+- **N-H5**: void (no load to measure without recall).
+
+The native-BDH regime is closed with the same signature as the two
+graft regimes: the Hebbian state is active during training, healthy val
+loss, zero usable recall, surface dict beats the model.
