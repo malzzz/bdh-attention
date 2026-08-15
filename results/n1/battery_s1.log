@@ -1,0 +1,3 @@
+{'set': 'main', 'bdh-full': 0.0, 'bdh-reset': 0.0, 'bdh-nofact': 0.0, 'gpt-full': 0.0, 'gpt-win': 0.0, 'dict': 0.438, 'by_form': {'bdh-full/same': 0.0, 'bdh-full/reform': 0.0, 'bdh-reset/same': 0.0, 'bdh-reset/reform': 0.0, 'bdh-nofact/same': 0.0, 'bdh-nofact/reform': 0.0, 'gpt-full/same': 0.0, 'gpt-full/reform': 0.0, 'gpt-win/same': 0.0, 'gpt-win/reform': 0.0, 'dict/same': 0.933, 'dict/reform': 0.0}}
+{'set': 'update', 'bdh-full-add': 0.0, 'bdh-full-delta': None}
+battery done

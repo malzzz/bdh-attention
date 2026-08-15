@@ -103,4 +103,18 @@ even then retention fails.*
 
 ## Seeds 1–2
 
-[pending]
+Seed 1 battery (same conditions): identical signature — bdh-full =
+bdh-reset = gpt-full = gpt-win = 0.000; dict 0.438 (same-format 0.933).
+The zero is seed-robust.
+
+Completed amendment-2 sweep (seed 0):
+
+| filler sentences | bdh-full | bdh-reset | gpt-full | gpt-win | dict |
+|---|---|---|---|---|---|
+| 0 | 0.000 | 0.000 | 0.000 | 0.000 | 0.406 |
+| 1 | 0.000 | 0.000 | 0.000 | 0.000 | 0.406 |
+| 3 | 0.000 | 0.000 | 0.000 | 0.000 | 0.438 |
+| 6 | 0.000 | 0.000 | 0.000 | 0.000 | 0.438 |
+
+No filler length yields any model-mediated recall; only the surface
+dict works, at every length. [seed 2 pending at write time]
