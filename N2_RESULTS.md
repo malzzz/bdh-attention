@@ -157,10 +157,33 @@ running; (iii) the gate is noisy (n=8 episodes).
 Relation to BDH-CQ: their 150M model's demonstration-based success
 necessarily involves more than recency (multiple demonstrations,
 query-conditioned transformation); our positive is the weaker primitive
-their architecture also possesses at the bottom of its ladder. The
-program's capability ladder now has its first ✓:
+their architecture also possesses at the bottom of its ladder. Final
+capability ladder (after seed-1):
 
-    persistent single association (transport)   ✓  (this result)
-    multiple simultaneous associations          ~  (positional 0.75)
+    persistent single association (transport)   ~  (seed0 0.79 / seed1 0.04)
+    multiple simultaneous associations          ~  (positional 0.75, 1 seed)
     content addressing                          ✗  (K=2 content/symbolic)
     reformulation / updates / composition       ✗  (earlier regimes)
+
+### d2 robustness (2026-08-15)
+
+- **BDH seed 1**: gate trajectory 0.625–0.875 (final 0.375, noisy n=8) —
+  same envelope as seed 0. Seed-1 four-way table at filler 14:
+  bdh-full **0.042**, bdh-reset 0.000, bdh-nofact 0.042, gpt-full 0.042,
+  gpt-win 0.083. The seed-0 table (0.792) does **not** replicate at the
+  table level: the recency-transport primitive is **seed-fragile** at
+  10M/this recipe (acquisition oscillates; a good gate draw does not
+  guarantee table-level transport). Ladder rung downgraded:
+  persistence ~ (one strong seed, one null seed), not ✓.
+- **A-pilot, 25M-wide GPT (D=384/L=12), same recipe**: gate flat
+  ≤0.125 through 12k steps — full attention does **not** calibrate at
+  this filler distance even at 2.5× parameters. The cross-architecture
+  contrast (BDH 10M 0.79 vs full-attn 10M 0.04 / 25M ≤0.12) therefore
+  stays suggestive-only as a comparison, but it is itself a finding:
+  the out-of-window recency transport that the plastic state provides is
+  absent from full attention across the 10–25M range under this
+  recipe. (BDH-CQ's positives live at 150M with a different objective;
+  nothing here contradicts them.)
+- Interpretation caution logged: the D positive is a property of the
+  BDH state vs its own reset/nofact controls (clean isolation), not a
+  calibrated BDH-vs-GPT victory.

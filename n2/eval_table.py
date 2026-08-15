@@ -61,11 +61,13 @@ def main():
 
     gsd = torch.load(args.gpt_ckpt, map_location="cpu", weights_only=False)
     ga = gsd["args"]
-    gpt = GPT(GPTConfig(n_layer=12, n_embd=256, n_head=8,
+    gpt = GPT(GPTConfig(n_layer=ga.get("n_layer", 12),
+                        n_embd=ga.get("n_embd", 256), n_head=8,
                         block_size=ga["block"] + 1,
                         vocab_size=V.size)).to(DEVICE).eval()
     gpt.load_state_dict(gsd["model"])
-    gpt_win = GPT(GPTConfig(n_layer=12, n_embd=256, n_head=8,
+    gpt_win = GPT(GPTConfig(n_layer=ga.get("n_layer", 12),
+                            n_embd=ga.get("n_embd", 256), n_head=8,
                             block_size=ga["block"] + 1, vocab_size=V.size,
                             window=128)).to(DEVICE).eval()
     gpt_win.load_state_dict(gsd["model"])
