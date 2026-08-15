@@ -1,0 +1,6 @@
+params: 9.95M
+/data/repos/bdh-attention/n2/train.py:119: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
+  rec = {"it": it, "loss": float(loss), "gate_em": em,
+{'it': 0, 'loss': 0.26213493943214417, 'gate_em': 0.0625, 'dt': 0.37810468673706055}
+{'it': 1000, 'loss': 0.2709938585758209, 'gate_em': 0.0625, 'dt': 49.57016944885254}
