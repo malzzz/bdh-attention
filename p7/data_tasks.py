@@ -28,11 +28,19 @@ the prereg fixes, this module implements exactly:
     (FF .75 / LM .25) are the same streamer under a different draw
     table (task_designs.md §3 — the D10 PAR convention applied to U and
     FF; used only by the §8 task-validity gates).
-  - Batching: packed windows (with the O2 severing mask) stay the
-    default for REC/FF/LM; U and PAR train EPISODE-ALIGNED — one
+  - Batching: packed windows (with the O2 severing mask) are the
+    default for REC/LM; U, FF and PAR train EPISODE-ALIGNED — one
     episode per row, right-padded, pos0=0 — the gate-lane exactness
     precedent (loss_mask.md §4 assigns this half of the O2 remedy
-    here).
+    here). FF MOVED to the aligned lane in task_designs.md Amendment 2
+    (pending); the §2 quote of this bullet in task_designs.md is the
+    verbatim pre-change text and stays historical, per the SH-U2/D7′
+    precedent. Reason, measured in
+    results/p8/bench/ff_severing_survival.py: a terminal supervised
+    token in a length-L episode survives a T-window with probability
+    ~(T-L)/T, so packed FF answers were zeroed 57.5% of the time, with
+    the loss concentrated on the long-probe-gap episodes the R2/R13
+    eval cells are split on.
 
 VocabV3.1 (R24 discipline): append-only extension of VocabV3 — ids
 0..V3.size-1 are IDENTICAL to V3, new tokens appended after, so V3
@@ -397,9 +405,20 @@ def ff_eval_episodes(seed: int, R: int, n: int, pool: str = "heldout"):
     return [make_ff_episode(rng, R, pool=pool) for _ in range(n)]
 
 
-def ff_train_packed(rng: random.Random):
-    """Training FF episode as a packed (ids, mask) episode (rides the
-    packed stream + O2 severing mask; loss_mask.md §4)."""
+def ff_train_row(rng: random.Random):
+    """Training FF episode as an aligned (ids, mask) row.
+
+    LANE CHANGE (task_designs.md Amendment 2, pending): FF trained on the
+    PACKED lane through the task-validity gates and its single terminal
+    answer survived the O2 severing mask only 42.5% of the time — an
+    episode of length L with a terminal supervised token survives a
+    T-window with probability ~(T-L)/T, and FF episodes are ~300 tokens
+    in a 512 window. That is measured, with the length bias that comes
+    with it, in results/p8/bench/ff_severing_survival.py. FF now rides
+    the same episode-aligned lane as U and PAR (100% survival, no
+    length/distance bias). The generator itself is UNCHANGED — this is a
+    batching-lane change only, so every FF eval pool and gate cell is
+    byte-identical to the pre-change ones."""
     ep = make_ff_episode(rng, rng.randint(3, 6), pool="train")
     ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"])
     mask = [0] * len(ids)
@@ -518,15 +537,16 @@ class MixedStreamer(Streamer):
       mixture="umix"  U .75 / LM .25   (family-pure, §3/§8 validity)
       mixture="ffmix" FF .75 / LM .25  (family-pure, §3/§8 validity)
 
-    Per-EPISODE draw (D11); REC/FF/LM ride the packed window stream (O2
-    severing mask, set_stage curriculum on REC only — D5); U episodes
-    queue and emit as episode-aligned batches whenever B are available
-    (loss_mask.md §4), so realized proportions equal the draw fractions
-    exactly in `counts`. A family absent from the configuration is never
-    drawn and its count stays 0 (umix emits aligned U + packed LM
-    batches; ffmix is packed-only). Model vocab must be V31.size.
-    --resume-full covers every configuration: train.py's stream_state
-    saves u_queue + counts alongside the packed buffers."""
+    Per-EPISODE draw (D11); REC/LM ride the packed window stream (O2
+    severing mask, set_stage curriculum on REC only — D5); U and FF
+    episodes queue and emit as episode-aligned batches whenever B are
+    available (loss_mask.md §4), so realized proportions equal the draw
+    fractions exactly in `counts`. FF joined the aligned lane in
+    task_designs.md Amendment 2 (pending) — see ff_train_row. A family
+    absent from the configuration is never drawn and its count stays 0.
+    Model vocab must be V31.size. --resume-full covers every
+    configuration: train.py's stream_state saves align_queue + counts
+    alongside the packed buffers."""
 
     def __init__(self, seed: int, straddle_frac: float = 0.15,
                  mixture: str = "mix"):
@@ -535,7 +555,9 @@ class MixedStreamer(Streamer):
         self.mixture = mixture
         self.fracs = MIX_FRACS[mixture]
         self.straddle_frac = straddle_frac
-        self.u_queue: list = []
+        # rows for the episode-aligned lane, in draw order (U and FF);
+        # named u_queue before Amendment 2, when U was its only user
+        self.align_queue: list = []
         self.counts = {"rec": 0, "u": 0, "ff": 0, "lm": 0}
 
     def _draw_episode(self):
@@ -547,19 +569,20 @@ class MixedStreamer(Streamer):
                                             self.long_tail)
         if r < f_rec + f_u:
             self.counts["u"] += 1
-            self.u_queue.append(u_train_row(self.rng,
-                                            self.straddle_frac))
+            self.align_queue.append(u_train_row(self.rng,
+                                                self.straddle_frac))
             return None
         if r < f_rec + f_u + f_ff:
             self.counts["ff"] += 1
-            return ff_train_packed(self.rng)
+            self.align_queue.append(ff_train_row(self.rng))
+            return None
         self.counts["lm"] += 1
         return lm_episode(self.rng)
 
     def batch(self, B: int, T: int, device: str):
-        if len(self.u_queue) >= B:
-            rows = self.u_queue[:B]
-            del self.u_queue[:B]
+        if len(self.align_queue) >= B:
+            rows = self.align_queue[:B]
+            del self.align_queue[:B]
             return _aligned_batch(rows, T, device)
         return super().batch(B, T, device)
 

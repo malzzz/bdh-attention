@@ -20,7 +20,7 @@ flips) on both model families at vocab V3.1, with split EMs recomputed
 independently from episode metadata; (6) the Criterion conjunction:
 synthetic gate sequences -> stop decisions (P7-verbatim single key, mix
 conjunction, par min-curve, streak reset, resume-carried consec);
-(7) --recipe mix full resume is exact (u_queue + counts in the stream
+(7) --recipe mix full resume is exact (align_queue + counts in the stream
 state; CPU subprocess, the trainer-side half of package T2); (8) the
 family-pure validity recipes on real runs — vocab 581 (task_designs.md
 §3 R24 pin), the §5 logged-key set (umix logs the gate_u family only,
@@ -294,7 +294,7 @@ def test_family_fp32_equality():
 
 def test_mix_full_resume():
     """CPU subprocess: --recipe mix full resume is exact (the stream
-    state carries u_queue + counts — the trainer-side half of T2)."""
+    state carries align_queue + counts — the trainer-side half of T2)."""
     import subprocess, tempfile
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     out = tempfile.mkdtemp(prefix="p8_mix_resume_")
@@ -318,8 +318,8 @@ def test_mix_full_resume():
                    weights_only=False)
     f5 = torch.load(os.path.join(out, "full_mixA.pt"),
                     map_location="cpu", weights_only=False)
-    assert {"u_queue", "counts"} <= set(f5["stream"]), \
-        "mix stream state missing u_queue/counts"
+    assert {"align_queue", "counts"} <= set(f5["stream"]), \
+        "mix stream state missing align_queue/counts"
     assert a["step"] == b["step"] == 10
     dmax = max((a["model"][k].float() - b["model"][k].float())
                .abs().max().item() for k in a["model"])
@@ -328,7 +328,8 @@ def test_mix_full_resume():
     assert dmov > 1e-6, "vacuous: no training after the full save"
     assert dmax <= 1e-6, "mix resume diverged from uninterrupted run"
     print(f"mix full resume OK: exact continuation (diff {dmax:.1e}; "
-          f"moved {dmov:.1e}; u_queue rows {len(f5['stream']['u_queue'])})")
+          f"moved {dmov:.1e}; align rows "
+          f"{len(f5['stream']['align_queue'])})")
 
 
 def test_family_pure_runs():
@@ -378,8 +379,8 @@ def test_family_pure_runs():
         st = torch.load(os.path.join(out, f"full_fp_{recipe}.pt"),
                         map_location="cpu",
                         weights_only=False)["stream"]
-        assert {"u_queue", "counts"} <= set(st), \
-            f"{recipe} stream state missing u_queue/counts"
+        assert {"align_queue", "counts"} <= set(st), \
+            f"{recipe} stream state missing align_queue/counts"
         absent = ("rec", "ff") if recipe == "umix" else ("rec", "u")
         assert all(st["counts"][k] == 0 for k in absent), \
             f"{recipe} drew {absent} episodes"
@@ -400,7 +401,7 @@ def test_family_pure_runs():
     f5 = torch.load(os.path.join(out, "full_umixA.pt"), map_location="cpu",
                     weights_only=False)
     assert a["step"] == b["step"] == 10 and f5["it"] == 5
-    assert len(f5["stream"]["u_queue"]) > 0, \
+    assert len(f5["stream"]["align_queue"]) > 0, \
         "vacuous: the saved umix queue is empty, so resume never used it"
     dmax = max((a["model"][k].float() - b["model"][k].float())
                .abs().max().item() for k in a["model"])
@@ -409,8 +410,26 @@ def test_family_pure_runs():
     assert dmov > 1e-6, "vacuous: no training after the full save"
     assert dmax <= 1e-6, "umix resume diverged from uninterrupted run"
     print(f"umix full resume OK: exact continuation (diff {dmax:.1e}; "
-          f"moved {dmov:.1e}; u_queue rows "
-          f"{len(f5['stream']['u_queue'])}, counts {f5['stream']['counts']})")
+          f"moved {dmov:.1e}; align rows "
+          f"{len(f5['stream']['align_queue'])}, counts {f5['stream']['counts']})")
+
+    # Amendment 2 fail-closed: a checkpoint carrying the OLD u_queue key
+    # was trained on the packed-FF distribution under the same --recipe
+    # name, which check_cfg cannot see (the mixture changed, its label did
+    # not). Forge one and require a refusal, not a silent resume.
+    old = dict(f5)
+    old["stream"] = dict(f5["stream"])
+    old["stream"]["u_queue"] = old["stream"].pop("align_queue")
+    src = os.path.join(out, "full_prechange.pt")
+    torch.save(old, src)
+    r = subprocess.run(base + rbase + ["--tag", "umixOld", "--resume-full",
+                                       src], env=env, capture_output=True,
+                       text=True)
+    txt = r.stdout + r.stderr
+    assert r.returncode != 0, "pre-Amendment-2 checkpoint was accepted:\n" + txt
+    assert "predates the aligned-FF lane change" in txt, txt[-600:]
+    print("pre-Amendment-2 checkpoint refused (silent distribution change "
+          "under an unchanged --recipe name is fail-closed)")
 
 
 if __name__ == "__main__":

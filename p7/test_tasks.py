@@ -21,7 +21,7 @@ from p7.data import V, EOS, Streamer, held_out, lm_episode
 from p7.data_tasks import (P8_TOKENS, V31, MIX_FRACS, MIX_REC, MIX_U,
                            MIX_FF, MIX_LM, PAR_BODY, PAR_BAND,
                            MixedStreamer, ParStreamer,
-                           ff_eval_episodes, ff_train_packed,
+                           ff_eval_episodes, ff_train_row,
                            make_ff_episode, make_par_episode,
                            make_u_episode, par_eval_episodes, par_row,
                            u_eval_episodes, u_train_row)
@@ -33,12 +33,18 @@ from p7.data_tasks import (P8_TOKENS, V31, MIX_FRACS, MIX_REC, MIX_U,
 GOLDEN_F1_SEED2 = "58530fd21c2bce6b1984a8ad73f1f19405bc8b0b6b8e8cf9c2eedc7e4bf7039e"
 GOLDEN_F3_SEED1 = "8d39f754004d98ef5e5e734f595798ca90ce4dec38897f2ea4a2f8a8324faa81"
 
-# Same, over 40 MixedStreamer("mix") batches, recorded on the
-# PRE-generalization streamer at commit 775761b: the umix/ffmix
-# configuration table must not move the frozen §4 mixture stream by a
-# byte (its draw thresholds are dyadic, so they are exact either way).
-GOLDEN_MIX_SEED17 = "27bfc54a9d3b04d6899a9eb1c0e7a7c304f206d3447d965aac083fa7237032e4"
-GOLDEN_MIX_SEED23 = "5462ffd21771596b06d3bf2105710bf0175418724028f8e35c576c4e151ef340"
+# Same, over 40 MixedStreamer("mix") batches. SUPERSEDED ONCE, by an
+# INTENTIONAL distribution change, not by drift: the Amendment 2 lane
+# change moved FF from the packed lane to the episode-aligned lane, which
+# re-tiles every packed window, so the pre-change goldens
+#   seed 17  27bfc54a9d3b04d6899a9eb1c0e7a7c304f206d3447d965aac083fa7237032e4
+#   seed 23  5462ffd21771596b06d3bf2105710bf0175418724028f8e35c576c4e151ef340
+# (recorded at 775761b, and correctly unchanged by the umix/ffmix
+# generalization at 9208d9c — that one WAS byte-identical) are retired
+# here. Any future mismatch against the values below is drift again and
+# must be treated as a regression, not regenerated.
+GOLDEN_MIX_SEED17 = "932b321bfdf8f4a129df0ccfb3cd132e02e601173c3cd52d42c2f546dd811ef0"
+GOLDEN_MIX_SEED23 = "791b8875a93edf99eb9cdbdc2bc44e9c331746e93adcb5d4418fc815143655b5"
 
 
 def _u_pairings(ep):
@@ -247,7 +253,7 @@ def test_ff_generator():
     ep = make_ff_episode(random.Random(3), R=10, pool="heldout")
     assert len(ep["keys"]) == 10 and ep["ep_len"] <= 512
     for _ in range(50):
-        ids, mask = ff_train_packed(rng)
+        ids, mask = ff_train_row(rng)
         assert sum(mask) == 1 and mask[-2] == 1, "FF single answer broken"
     print(f"FF generator OK: 600 replayed, unset-answers {unset}, "
           f"dist sd {sd:.1f}, probes over {len(probed)} keys, R=10 cell")
@@ -321,7 +327,7 @@ def test_mixture():
                 assert torch.all(m[b, j + 1:] == 0)
         else:
             packed += 1
-    assert aligned > 0, "no aligned U batches emitted"
+    assert aligned > 0, "no aligned U/FF batches emitted"
     assert packed > 0, "no packed batches emitted"
     tot = sum(s.counts.values())
     fr = {k: v / tot for k, v in s.counts.items()}
@@ -335,6 +341,52 @@ def test_mixture():
     s.batch(B, T, "cpu")
     # max id in any batch stays under V31.size (model vocab contract)
     assert int(x.max()) < V31.size and int(y.max()) < V31.size
+
+
+def test_ff_aligned_lane():
+    """Amendment 2 lane change: EVERY drawn FF answer token reaches the
+    loss. Pre-change FF rode the packed lane and its single terminal
+    answer survived the O2 severing mask only 0.425 of the time (the
+    measurement, incl. the length/distance bias that came with it, is
+    results/p8/bench/ff_severing_survival.py). On the aligned lane no
+    supervised token is severable at all, so the invariant to pin is the
+    routing plus the accounting: no FF (or U) episode ever reaches the
+    packed buffer, and every FF episode drawn is either already emitted
+    in an aligned row or still queued — never lost."""
+    for mixture in ("mix", "ffmix"):
+        s = MixedStreamer(3, mixture=mixture)
+        orig = s._draw_episode
+        queued, packed_kinds = [], []
+
+        def wrapped():
+            pre = dict(s.counts)
+            out = orig()
+            kind = next(k for k in s.counts if s.counts[k] != pre.get(k))
+            (packed_kinds if out is not None else queued).append(kind)
+            return out
+        s._draw_episode = wrapped
+        emitted = {"u": 0, "ff": 0}
+        B, T = 16, 512
+        for _ in range(40):
+            x, y, m = s.batch(B, T, "cpu")
+            if bool(torch.all(m.sum(1) == 1)):
+                assert int(m.sum()) == B, "aligned batch lost supervision"
+                for k in queued[:B]:
+                    emitted[k] += 1
+                del queued[:B]
+        assert "ff" not in packed_kinds, \
+            f"{mixture}: an FF episode reached the packed (severable) lane"
+        assert "u" not in packed_kinds, \
+            f"{mixture}: a U episode reached the packed (severable) lane"
+        assert set(packed_kinds) <= {"rec", "lm"}, packed_kinds[:5]
+        assert emitted["ff"] > 0, f"{mixture}: no FF rows emitted"
+        for fam in ("u", "ff"):
+            if s.counts[fam]:
+                assert s.counts[fam] - emitted[fam] == queued.count(fam), \
+                    f"{mixture}: {fam} draws lost (drawn != emitted + queued)"
+        print(f"{mixture} FF lane OK: {emitted['ff']} FF + {emitted['u']} U "
+              f"answers emitted aligned, survival 1.000 (packed lane holds "
+              f"only {sorted(set(packed_kinds))})")
 
 
 def _stream_sha(s, n=40, B=8, T=512):
@@ -358,8 +410,8 @@ def test_family_pure_mixtures():
     assert MIX_FRACS["ffmix"] == (0.0, 0.0, 0.75, 0.25)
     for seed, want in ((17, GOLDEN_MIX_SEED17), (23, GOLDEN_MIX_SEED23)):
         assert _stream_sha(MixedStreamer(seed)) == want, \
-            f"mix stream changed (seed {seed}) — the family-pure " \
-            "configurations moved the frozen §4 mixture"
+            f"mix stream changed (seed {seed}) — see the golden-hash " \
+            "supersession note; drift is a regression"
     raised = False
     try:                       # fail closed, like criterion_keys (PR1)
         MixedStreamer(0, mixture="nosuch")
@@ -394,13 +446,10 @@ def test_family_pure_mixtures():
         assert abs(fr[fam] - 0.75) < 0.03, f"{mixture} {fam} frac {fr[fam]}"
         assert abs(fr["lm"] - 0.25) < 0.03, f"{mixture} lm frac {fr['lm']}"
         assert sup > 0, f"{mixture} emitted no supervised tokens"
-        # U rows ride the aligned lane, FF rows the packed lane (§3)
-        if fam == "u":
-            assert aligned > 0 and packed > 0, \
-                "umix must emit both aligned U and packed LM batches"
-        else:
-            assert aligned == 0 and packed == 60, \
-                "ffmix must be packed-only (no U queue)"
+        # U AND FF rows ride the aligned lane (Amendment 2); only
+        # the LM filler is packed, so both mixtures emit both kinds
+        assert aligned > 0 and packed > 0, \
+            f"{mixture} must emit both aligned {fam} and packed LM batches"
         print(f"{mixture} OK: {tot} draws -> {fam} {fr[fam]:.3f} / lm "
               f"{fr['lm']:.3f}; {aligned} aligned / {packed} packed "
               f"batches, {sup} supervised tokens")
@@ -470,6 +519,7 @@ if __name__ == "__main__":
     test_ff_generator()
     test_par_generator()
     test_mixture()
+    test_ff_aligned_lane()
     test_family_pure_mixtures()
     test_par_streamer()
     test_train_smoke()

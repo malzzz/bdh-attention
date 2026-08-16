@@ -1,0 +1,108 @@
+# O2 severing survival by family; the packed-vs-aligned lane counterfactual
+# 2026-08-16, CPU, B=16 T=512. Script: ff_severing_survival.py (this dir).
+# Evidence for the task_designs.md Amendment 2 lane change, and for the
+# recommendation AGAINST packing the U training lane.
+#
+# Context: the 9/9 censored task-validity gates (results/p8/fleet/, commit
+# d8cac64) failed three different ways — U at gate_u_latest 0.403 and still
+# climbing at the 48k cap; FF pinned at exactly 0.3086 (the constant-<unset>
+# floor) for the whole run; PAR on a constant-even readout. U and FF have the
+# SAME episode-draw share, so draw-level dilution cannot explain the split.
+# What differs is the LANE: U rode the episode-aligned lane (answer can never
+# be severed), FF rode the packed lane.
+#
+# Severing is CORRECT — a supervised token whose episode start lies outside
+# its window is genuinely unanswerable, which is what O2/loss_mask.md is for.
+# The finding is the lane assignment: a TERMINAL supervised token in a
+# length-L episode survives a T-window with probability ~(T-L)/T, and FF/U
+# episodes are ~296 tokens in a 512 window.
+
+## Pre-change measurement (wiring at 9208d9c, historical)
+#   ffmix   ff packed  0.425 survival
+#   mix     ff packed  0.426     rec packed 0.593     u aligned 1.000
+# Reproduce these without checking out the old commit: PART B below forces
+# each family into the packed lane and is wiring-independent (0.421-0.428).
+
+## PART A — wiring AFTER the Amendment 2 lane change (U and FF aligned)
+
+  --- mix
+    rec PACKED      633 drawn,    369 survive = 0.583  (  10.6 drawn/step,    6.2 effective/step)
+    u   ALIGNED     322 drawn,    322 survive = 1.000  (   5.4 drawn/step,    5.4 effective/step)
+    ff  ALIGNED     302 drawn,    302 survive = 1.000  (   5.0 drawn/step,    5.0 effective/step)
+    lm  PACKED    36089 drawn,  32220 survive = 0.893  ( 601.5 drawn/step,  537.0 effective/step)
+
+  --- umix
+    u   ALIGNED     912 drawn,    912 survive = 1.000  (  15.2 drawn/step,   15.2 effective/step)
+    lm  PACKED    24328 drawn,  22183 survive = 0.912  ( 405.5 drawn/step,  369.7 effective/step)
+
+  --- ffmix
+    ff  ALIGNED     912 drawn,    912 survive = 1.000  (  15.2 drawn/step,   15.2 effective/step)
+    lm  PACKED    24320 drawn,  21672 survive = 0.891  ( 405.3 drawn/step,  361.2 effective/step)
+
+## PART B — counterfactual: every family forced into the packed lane
+
+  --- mix (all families packed)
+    rec PACKED      861 drawn,    486 survive = 0.564  (  14.3 drawn/step,    8.1 effective/step)
+    u   PACKED      441 drawn,    198 survive = 0.449  (   7.3 drawn/step,    3.3 effective/step)
+    ff  PACKED      418 drawn,    176 survive = 0.421  (   7.0 drawn/step,    2.9 effective/step)
+    lm  PACKED    51010 drawn,  46428 survive = 0.910  ( 850.2 drawn/step,  773.8 effective/step)
+
+  --- umix (all families packed)
+    u   PACKED     1491 drawn,    621 survive = 0.416  (  24.9 drawn/step,   10.3 effective/step)
+    lm  PACKED    48538 drawn,  44513 survive = 0.917  ( 809.0 drawn/step,  741.9 effective/step)
+
+  --- ffmix (all families packed)
+    ff  PACKED     1490 drawn,    637 survive = 0.428  (  24.8 drawn/step,   10.6 effective/step)
+    lm  PACKED    49158 drawn,  44370 survive = 0.903  ( 819.3 drawn/step,  739.5 effective/step)
+
+## PART C — survival vs episode length (the eval-relevant bias)
+
+  --- ff packed, overall 1281/2995 = 0.428
+      len [ 290, 305)  n= 2904  survival 0.428   theory (T-L)/T at mean L=295.7: 0.423
+      len [ 305, 325)  n=   57  survival 0.386   theory (T-L)/T at mean L=313.9: 0.387
+      len [ 325, 370)  n=   34  survival 0.471   theory (T-L)/T at mean L=334.4: 0.347
+
+  --- u packed, overall 1281/2997 = 0.427
+      len [ 290, 305)  n= 2886  survival 0.431   theory (T-L)/T at mean L=295.7: 0.422
+      len [ 305, 325)  n=   63  survival 0.333   theory (T-L)/T at mean L=313.8: 0.387
+      len [ 325, 370)  n=   48  survival 0.354   theory (T-L)/T at mean L=334.8: 0.346
+
+## Readings
+
+1. THE FF LANE CHANGE IS JUSTIFIED, on two grounds, not one.
+   Rate: ffmix FF goes 10.6 -> 15.2 effective answers/step (1.43x); in the
+   frozen mix recipe FF goes 2.9 -> 5.0 (1.72x). Integrity: the 57.5% that
+   were zeroed are not a random 57.5%. PART C shows survival tracking the
+   closed form (T-L)/T within noise, and episode length is set by the
+   probe-side gap draw — so packed training systematically under-weights the
+   LONG command->probe-distance episodes, which is exactly the R2/R13 axis
+   the FF and U eval cells are reported across (§4.1's realized-distance
+   per-cell reporting is a binding obligation). The rate loss is recoverable
+   with more steps; the distance skew is a train/eval mismatch that is not.
+
+2. PACKING THE U TRAINING LANE WOULD MAKE U WORSE — recommendation is to
+   NOT do it. Measured, umix:
+       U aligned (today)        15.2 raw/step x 1.000 = 15.2 effective/step
+       U packed (counterfactual) 24.9 raw/step x 0.416 = 10.3 effective/step
+   Packing raises RAW episodes per step (a 512 window holds ~1.7 episodes vs
+   one per aligned row) and then discards 58% of them, for a NET 32% LOSS.
+   The "~59% survival" figure is REC's rate (0.564-0.583); U's own episodes
+   are ~296 tokens with a terminal answer, giving 0.416. Packing U would also
+   import the PART C distance skew into the one family whose realized-distance
+   distribution is a pre-registered per-cell endpoint.
+
+3. THERE IS NO U DENSITY HEADROOM LEFT IN umix ANYWAY. The aligned lane emits
+   B rows x 1 answer, so B=16 is a hard ceiling of 16.0 answers/step, and umix
+   already realizes 15.2 — 95% of the geometric maximum (the other 5% is the
+   LM packed batches, and cutting LM to 0.10 would buy only ~0.5 answers/step).
+   U supervision cannot be materially raised by any mixture-density change;
+   the remaining levers are all pre-registered elsewhere — batch size, the
+   ~300-token episode length (D3), the one-probe-per-episode rule (R3), or the
+   48k cap (§A3). U reached 0.403 and was still climbing at cap, so the honest
+   framing is a BUDGET question, not a density one.
+
+4. REC also loses 41.7% of its answers to severing (0.583 survival) and is NOT
+   proposed for change. It is the one family with direct evidence that packed
+   training suffices — every P7 run and every gate_k4 >= 0.9 acquisition — so
+   there is no defect to fix, and moving it would perturb the frozen recipe
+   further for no measured gain. Recorded so the omission is deliberate.
