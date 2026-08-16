@@ -149,6 +149,12 @@ def test_data_mode_assert(d, out):
                     out, expect_fail=True)
     assert "512" in o, "block<512 must be rejected in bytes mode"
     print("bytes --block guard OK (ICL bins need T >= 512)")
+    o = run_trainer(["--model", "bdh", "--mult", "4", "--tag", "tr",
+                     "--cap", "2", "--bytes-dir", d, "--trunc", "128"],
+                    out, expect_fail=True)
+    assert "--trunc" in o and "inert" in o, \
+        "--trunc must be refused in bytes mode (silently no-op arm flag)"
+    print("bytes --trunc guard OK (inert arm flag refused)")
 
 
 if __name__ == "__main__":

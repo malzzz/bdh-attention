@@ -3,7 +3,7 @@ instrument validation before interpretation)."""
 import os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
-from p7.data import V, make_episode, eval_episodes, held_out, Streamer
+from p7.data import V, EOS, make_episode, eval_episodes, held_out, Streamer
 from p7.modeling import BDH, BDHConfig
 
 def test_data():
@@ -26,14 +26,24 @@ def test_data():
 
 def test_loss_mask_severing():
     """P8 O2: no supervised token in any emitted window has its episode
-    start outside that window; exactly the severed ones are zeroed."""
+    start outside that window; exactly the severed ones are zeroed.
+    buf_dist is first validated against <eos> ground truth (every episode
+    ends with <eos>, so dist==0 iff the previous token is <eos>) — the
+    severing check is otherwise circular with the bookkeeping it tests."""
     s = Streamer(3, recipe="f3")
     B, T = 8, 512
-    severed = kept = 0
+    severed = kept = resets = 0
     for _ in range(30):
         s._refill(B * (T + 1) + 1)
         assert len(s.buf_dist) == len(s.buf_ids) == len(s.buf_mask)
         mask0, dist0 = list(s.buf_mask), list(s.buf_dist)
+        ids0 = list(s.buf_ids)
+        for i in range(1, len(dist0)):   # EOS-delimiter ground truth
+            if ids0[i - 1] == EOS:
+                assert dist0[i] == 0, "dist not reset after <eos>"
+                resets += 1
+            else:
+                assert dist0[i] == dist0[i - 1] + 1, "dist chain broken"
         _, _, m = s.batch(B, T, "cpu")
         for b in range(B):
             for j in range(T):
@@ -45,8 +55,9 @@ def test_loss_mask_severing():
                     assert m[b, j] == mask0[p], "non-severed mask altered"
                     kept += mask0[p]
     assert severed > 0, "vacuous: stream produced no severed tokens"
+    assert resets > 0, "vacuous: no episode boundaries seen"
     print(f"loss-mask severing OK: {severed} zeroed / {kept} kept "
-          f"over {30 * B} windows")
+          f"over {30 * B} windows ({resets} eos-verified dist resets)")
 
 def test_identity(norm, rope):
     """A8 standard: split-state read at true position == single forward."""
@@ -180,7 +191,8 @@ def test_full_resume():
         return r.stdout + r.stderr
     run(["--tag", "resA"])            # full ckpts at it=0 (.prev) and it=5
     full = os.path.join(out, "full_resA.pt")
-    run(["--tag", "resB", "--resume-full", full])       # continues 6..9
+    ob = run(["--tag", "resB", "--resume-full", full])  # continues 6..9
+    assert '"resumed": 1' in ob, "resume provenance row missing"
     a = torch.load(os.path.join(out, "ckpt_resA.pt"), map_location="cpu",
                    weights_only=False)
     b = torch.load(os.path.join(out, "ckpt_resB.pt"), map_location="cpu",
@@ -204,7 +216,20 @@ def test_full_resume():
     o = run(["--tag", "resE", "--resume",
              os.path.join(out, "ckpt_resA.pt")])
     assert "deprecated" in o and "stage 0" in o
-    print("full resume OK (exact continuation, cfg assert, alias warns)")
+    # tag-reuse guard: a fresh run may not overwrite an existing tag
+    o = run(["--tag", "resA"], expect_fail=True)
+    assert "tag-reuse guard" in o
+    run(["--tag", "resA", "--clobber"])                 # explicit escape
+    # finished-run refusal: a full ckpt at it >= stop_at cannot be resumed
+    # (reachable when the criterion step is a multiple of ckpt_every)
+    fF = dict(f5)
+    fF["stop_at"] = f5["it"]
+    fullF = os.path.join(out, "full_resF_src.pt")
+    torch.save(fF, fullF)
+    o = run(["--tag", "resF", "--resume-full", fullF], expect_fail=True)
+    assert "refusing --resume-full" in o and "finished" in o
+    print("full resume OK (exact continuation, cfg assert, alias warns, "
+          "tag-reuse guard, finished-run refusal)")
 
 
 if __name__ == "__main__":

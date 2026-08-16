@@ -52,6 +52,18 @@ P8 additions (P8_DESIGN):
     step record under merge_jsonl's (instance, it) dedup). Full resume
     covers the ByteStreamer PCG64 state. --data episodes (default) is
     behavior-identical to the P7 trainer.
+  - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
+    amendments): CRITICAL_ARGS extended with the stopping/eval
+    instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
+    --resume-full refuses a finished run (it >= stop_at) and the loop
+    cannot train past stop_at; host stamped dot-free (FQDN pods would
+    silently vanish from merges); tag-reuse guard (--clobber overrides)
+    + run uuid/host stamped into checkpoint payloads; full-save .prev
+    refresh via hardlink so full_{tag}.pt exists at every instant;
+    periodic model save on its own cadence (true O14 decoupling);
+    --outdir defaults to results/p8 and refuses results/p7 (frozen);
+    --trunc refused in bytes mode; resume provenance logged as a
+    header-path jsonl row.
 """
 
 from __future__ import annotations
@@ -99,10 +111,15 @@ def build_model(args, device: str = DEVICE):
 
 
 # schedule-critical args: a full resume with any of these changed silently
-# corrupts the continued run (cosine shape, stream, mixture) — O8.
+# corrupts the continued run (cosine shape, stream, mixture) or its
+# stopping/eval instrument (gate cadence/size/dtype are the criterion's
+# semantics — gate_dtype.md: gate numerics never change mid-phase; the
+# bytes val geometry is the periodic-eval instrument) — O8.
 CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "n_layer_gpt", "n_embd", "trunc", "cap", "batch", "accum",
-                 "block", "lr", "k_hi", "recipe", "seed_data", "data")
+                 "block", "lr", "k_hi", "recipe", "seed_data", "data",
+                 "gate_n", "gate_every", "gate_fp32",
+                 "val_windows", "val_batch")
 
 
 def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
@@ -188,7 +205,10 @@ def main():
                     help="compiled-fp32 gate fallback (default bf16; "
                          "results/p8/prereg/gate_dtype.md)")
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--outdir", default="results/p7")
+    ap.add_argument("--outdir", default="results/p8")
+    ap.add_argument("--clobber", action="store_true",
+                    help="overwrite an existing ckpt/full for this tag "
+                         "(default: refuse — cross-wave tag-reuse guard)")
     args = ap.parse_args()
 
     if args.seed_init is None:
@@ -207,9 +227,30 @@ def main():
     if bytes_mode and args.block < 512:
         ap.error("--data bytes needs --block >= 512 (ICL bins, "
                  "bytes_corpus.md §4)")
+    if bytes_mode and args.trunc is not None:
+        ap.error("--trunc is inert with --data bytes (ByteStreamer has no "
+                 "truncation) — refusing a silently no-op arm flag")
+    if bytes_mode and (args.recipe != "f1" or args.k_hi != 4):
+        print("WARNING: --recipe/--k-hi are inert in bytes mode "
+              "(no curriculum, no gates — 8z_configs.md §1)", flush=True)
+    parts = os.path.realpath(args.outdir).split(os.sep)
+    if any(a == "results" and b == "p7" for a, b in zip(parts, parts[1:])):
+        ap.error("--outdir points into results/p7 (frozen)")
     torch.manual_seed(args.seed_init)
     os.makedirs(args.outdir, exist_ok=True)
+    ckpt_path = os.path.join(args.outdir, f"ckpt_{args.tag}.pt")
+    full_path = os.path.join(args.outdir, f"full_{args.tag}.pt")
+    same_full = bool(args.resume_full) and os.path.exists(full_path) and \
+        os.path.realpath(args.resume_full) == os.path.realpath(full_path)
+    existing = [p for p in (ckpt_path, full_path) if os.path.exists(p)]
+    if existing and not same_full and not args.clobber:
+        raise SystemExit(
+            f"tag-reuse guard: {existing} exist(s) and this run would "
+            "overwrite them (different run, same tag — the phantom-twin "
+            f"hazard). Resume with --resume-full {full_path}, pick a new "
+            "tag, or pass --clobber.")
     device = args.device
+    dev_type = device.split(":")[0]
     model, cfg = build_model(args, device)
     cfg_d = dict(cfg.__dict__ if not hasattr(model, "cfg_dict")
                  else model.cfg_dict())
@@ -227,7 +268,9 @@ def main():
                          cwd=os.path.dirname(os.path.dirname(
                              os.path.abspath(__file__)))).stdout.strip()
     run_id = uuid.uuid4().hex[:8]
-    host = socket.gethostname()
+    # dot-free host: merge_jsonl parses {tag}.{host}.{uuid}.jsonl — an FQDN
+    # pod hostname would silently drop the instance from every merge
+    host = socket.gethostname().split(".")[0] or "host"
     try:
         driver = subprocess.run(
             ["nvidia-smi", "--query-gpu=driver_version",
@@ -236,7 +279,7 @@ def main():
     except Exception:
         driver = "unknown"
     gpu = torch.cuda.get_device_name(0) \
-        if device == "cuda" and torch.cuda.is_available() else "cpu"
+        if dev_type == "cuda" and torch.cuda.is_available() else "cpu"
     log_path = os.path.join(args.outdir,
                             f"{args.tag}.{host}.{run_id}.jsonl")
     header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
@@ -276,6 +319,12 @@ def main():
     if args.resume_full:
         fc = torch.load(args.resume_full, map_location="cpu",
                         weights_only=False)
+        if fc.get("stop_at") is not None and fc["it"] >= fc["stop_at"]:
+            raise SystemExit(
+                f"refusing --resume-full: {args.resume_full} is a finished "
+                f"run (it={fc['it']} >= stop_at={fc['stop_at']}); training "
+                "past the stopping rule is off-protocol — extract weights "
+                "from the full checkpoint instead")
         check_cfg(fc, cfg_d, args, full=True)
         model.load_state_dict(fc["model"])
         opt.load_state_dict(fc["opt"])
@@ -289,13 +338,20 @@ def main():
             stream.buf_dist = list(st["buf_dist"])
             stream.set_stage(st["gap_hi"], st["long_tail"])
         torch.set_rng_state(fc["torch_rng"])
-        if device == "cuda" and fc.get("cuda_rng") is not None:
+        if dev_type == "cuda" and fc.get("cuda_rng") is not None:
             torch.cuda.set_rng_state_all(fc["cuda_rng"])
         it0, consec0 = fc["it"] + 1, fc["consec"]
         stop_at0, elapsed0 = fc["stop_at"], fc["elapsed"]
         print(f"full resume from {args.resume_full} at it={fc['it']} "
               f"(consec={consec0} stop_at={stop_at0} "
               f"elapsed={elapsed0:.1f}s)", flush=True)
+        # provenance for merged-file analysis (no "it" key: rides the
+        # merge_jsonl header path, like final_val)
+        rrec = {"resumed": 1, "from": args.resume_full, "from_it": fc["it"],
+                "uuid": run_id}
+        print(json.dumps(rrec), flush=True)
+        with open(log_path, "a") as f:
+            f.write(json.dumps(rrec) + "\n")
     warmup = 200
 
     def get_lr(it):
@@ -318,7 +374,7 @@ def main():
         for x, y, _ in stream.val_iter(args.val_batch, args.block, device):
             if n_win is not None and seen + x.shape[0] > n_win:
                 x, y = x[:n_win - seen], y[:n_win - seen]
-            if device.startswith("cuda"):
+            if dev_type == "cuda":
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                     lg = train_logits(x)
             else:
@@ -336,19 +392,19 @@ def main():
         return (tot / (seen * args.block) / math.log(2),
                 (late - early) / (seen * 64), seen)
 
-    ckpt_path = os.path.join(args.outdir, f"ckpt_{args.tag}.pt")
-    full_path = os.path.join(args.outdir, f"full_{args.tag}.pt")
-
     def save(step):
         # atomic, no load-back verify (perf item 11; resume asserts cfg)
         tmp = ckpt_path + ".tmp"
         torch.save({"model": model.state_dict(), "cfg": cfg_d,
                     "args": vars(args), "git": git, "step": step,
+                    "uuid": run_id, "host": host,
                     "n_params": n_params}, tmp)
         os.replace(tmp, ckpt_path)
 
     def save_full(it):
-        """Atomic (tmp + os.replace), rolling last-2 (.prev)."""
+        """Atomic rolling last-2: write .tmp, refresh .prev via a hardlink
+        of the current file, then swap .tmp in — full_{tag}.pt exists at
+        every instant (no window with neither current nor new on disk)."""
         payload = {"model": model.state_dict(), "opt": opt.state_dict(),
                    "it": it, "consec": consec, "stop_at": stop_at,
                    "stream": ({"np_state": stream.rng.bit_generator.state}
@@ -361,13 +417,18 @@ def main():
                                "long_tail": stream.long_tail}),
                    "torch_rng": torch.get_rng_state(),
                    "cuda_rng": (torch.cuda.get_rng_state_all()
-                                if device == "cuda" else None),
+                                if dev_type == "cuda" else None),
                    "elapsed": elapsed0 + time.time() - t0,
+                   "uuid": run_id, "host": host,
                    "cfg": cfg_d, "args": vars(args), "git": git}
         tmp = full_path + ".tmp"
         torch.save(payload, tmp)
         if os.path.exists(full_path):
-            os.replace(full_path, full_path + ".prev")
+            keep = full_path + ".prev.tmp"
+            if os.path.exists(keep):
+                os.remove(keep)
+            os.link(full_path, keep)
+            os.replace(keep, full_path + ".prev")
         os.replace(tmp, full_path)
 
     t0 = time.time()
@@ -375,6 +436,8 @@ def main():
     stop_at = stop_at0
     it = it0
     while it < args.cap:
+        if stop_at is not None and it > stop_at:
+            break    # belt-and-braces: never train past the stopping rule
         if args.recipe == "f3":
             if it < 2000:
                 stream.set_stage(0, False)
@@ -420,8 +483,8 @@ def main():
                     stop_at = it + 2000
                     print(f"criterion met at {it}; consolidating to "
                           f"{stop_at}", flush=True)
-            if it % 4000 == 0:
-                save(it)
+        if it % 4000 == 0:     # own cadence, decoupled from gates (O14)
+            save(it)
         if it % args.ckpt_every == 0:
             save_full(it)
         if stop_at is not None and it >= stop_at:
