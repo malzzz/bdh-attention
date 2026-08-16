@@ -315,7 +315,12 @@ def test_erase_fp64_reference():
     trained-key statistics (method: bench_delta_dtype.py / rev_ops O1;
     ckpt_bdh32d_f3_s0x codes over a packed held-out K=4 stream). Gate:
     fp32 chunk lane <= 1e-4 worst rel on o and S_final over all 6 levels,
-    both modes (measured <= 1.2e-6)."""
+    both modes = b1a AND b1b (measured <= 1.2e-6). Denom lane (the
+    K1-referee F2/finding-4 adoption, kernel_b1.md Amendment 1): den and
+    z_final are scored PRE-division at the same <= 1e-4 — the
+    post-division read out/(den+eps) is a shared instrument amplifier
+    (min|den+eps| bottoms at eps; B0 itself pays 6.5e-05 there) and is
+    reported by the xcheck record, never gated here."""
     import math
     import torch.nn.functional as F
     from p7.modeling import erase_scan, rope_cs
@@ -350,19 +355,28 @@ def test_erase_fp64_reference():
 
     @torch.no_grad()
     def seq_ref64(kn, c, v, s):
+        """fp64 sequential; also the denom-lane quantities pre-division:
+        den_t = c_t*(k_hat_t . z_{t-1}), z_t = z_{t-1} + c_t k_hat_t
+        (= raw k; UN-ERASED — T19)."""
         K6, c6, v6, s6 = kn.double(), c.double(), v.double(), s.double()
         S = torch.zeros(Bn, nh, N, D, dtype=torch.float64, device="cuda")
+        z = torch.zeros(Bn, nh, N, dtype=torch.float64, device="cuda")
         os_ = torch.empty(Bn, nh, T, D, dtype=torch.float64, device="cuda")
+        dn_ = torch.empty(Bn, nh, T, dtype=torch.float64, device="cuda")
         for t in range(T):
             kt = K6[:, :, t]
             a = torch.einsum("bhn,bhnd->bhd", kt, S)
             os_[:, :, t] = c6[:, :, t].unsqueeze(-1) * a
+            dn_[:, :, t] = c6[:, :, t] * torch.einsum("bhn,bhn->bh",
+                                                      kt, z)
             u = c6[:, :, t].unsqueeze(-1) * v6[:, :, t] \
                 - s6[:, :, t].unsqueeze(-1) * a
             S = S + kt.unsqueeze(-1) * u.unsqueeze(-2)
-        return os_, S
+            z = z + c6[:, :, t].unsqueeze(-1) * kt
+        return os_, S, dn_, z
 
     worst = {"b1a": 0.0, "b1b": 0.0}
+    worst_dn = {"b1a": 0.0, "b1b": 0.0}
     with torch.no_grad():
         for lv, xl in enumerate(x_levels):
             xs = F.relu(torch.einsum("btd,hdn->bhtn", xl, m.encoder))
@@ -373,20 +387,32 @@ def test_erase_fp64_reference():
             s_a = torch.sigmoid(torch.einsum("btd,hd->bht", xl, gate))
             for mode, s in (("b1a", s_a), ("b1b", 2.0 * s_a)):
                 smax = 1.0 if mode == "b1a" else 2.0
-                o_ref, S_ref = seq_ref64(kn, c, v, s)
+                o_ref, S_ref, d_ref, z_ref = seq_ref64(kn, c, v, s)
                 S0 = torch.zeros(Bn, nh, N, D, device="cuda",
                                  dtype=torch.float32)
-                o_, _, S_, _ = erase_scan(kn, c, v, s, S0, None, C, eye,
-                                          smax)
+                # z0=0 engages the den lane; o/S are op-identical to the
+                # z=None call (den touches neither), so the raw-lane
+                # numbers keep their 92cdf16 provenance
+                z0 = torch.zeros(Bn, nh, N, device="cuda",
+                                 dtype=torch.float32)
+                o_, den_, S_, z_, _ = erase_scan(kn, c, v, s, S0, z0, C,
+                                                 eye, smax)
                 ro = ((o_.double() - o_ref).abs().max()
                       / o_ref.abs().max()).item()
                 rs = ((S_.double() - S_ref).abs().max()
                       / S_ref.abs().max()).item()
+                rd = ((den_.double() - d_ref).abs().max()
+                      / d_ref.abs().max()).item()
+                rz = ((z_.double() - z_ref).abs().max()
+                      / z_ref.abs().max()).item()
                 worst[mode] = max(worst[mode], ro, rs)
+                worst_dn[mode] = max(worst_dn[mode], rd, rz)
     for mode in ("b1a", "b1b"):
         print(f"erase fp64 trained-key reference {mode}: worst rel "
-              f"o/S = {worst[mode]:.2e}")
+              f"o/S = {worst[mode]:.2e}, den/z (pre-division) = "
+              f"{worst_dn[mode]:.2e}")
         assert worst[mode] <= 1e-4, "fp64 reference gate FAILED"
+        assert worst_dn[mode] <= 1e-4, "fp64 denom-lane gate FAILED"
 
 
 def test_erase_grad_ckpt():
@@ -416,7 +442,9 @@ def test_erase_compile():
     """K1/O12: the erase fast path traces with 0 graph breaks (verified
     with torch._dynamo.explain per the kernel contract), and a
     fullgraph-compiled train step runs — inductor lowering including the
-    per-chunk _assert_async contract check — with finite grads."""
+    erase_smax_real buffer fold (the host-side G2' observable that
+    replaced the _assert_async, kernel_b1.md Amendment 1) — with finite
+    grads. The buffer must carry a sane realized max after the step."""
     import torch._dynamo as dyn
     dyn.config.cache_size_limit = 64
     dyn.reset()
@@ -447,8 +475,42 @@ def test_erase_compile():
         loss.backward()
     assert torch.isfinite(m.erase_w.grad).all() \
         and torch.isfinite(m.encoder.grad).all()
+    sm = float(m.erase_smax_real)
+    assert 0.0 < sm <= 2.0, \
+        f"erase_smax_real not folded sanely under compile: {sm}"
     print(f"erase fullgraph compiled step OK (loss={loss.item():.4f}, "
-          "grads finite)")
+          f"grads finite, realized max-s {sm:.4f})")
+
+
+def test_erase_flags():
+    """K1 trainer wiring (O12), pinned per referee finding F7 (the
+    --gated guard set was harness-pinned by test_gated_flags; the
+    --erase set was verified only by hand): --require-compile is forced
+    on for --erase arms with the NOTE printed; the model/orphan/compile
+    guards refuse."""
+    import subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = dict(os.environ, PYTHONPATH=root)
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--tag", "kx", "--parse-only"]
+
+    def run(extra):
+        return subprocess.run(base + extra, env=env, capture_output=True,
+                              text=True)
+    r = run(["--erase", "b1a"])
+    assert r.returncode == 0 and '"require_compile": 1' in r.stdout \
+        and "forced on for --erase" in r.stdout, r.stdout + r.stderr
+    for extra, frag in (
+            (["--model", "gptrope", "--erase", "b1a"],
+             "requires --model bdh"),
+            (["--erase-ckpt"], "--erase-ckpt without"),
+            (["--erase", "b1a", "--no-compile"], "require --compile"),
+            (["--require-compile", "--no-compile"], "contradicts")):
+        r = run(extra)
+        assert r.returncode != 0 and frag in (r.stderr + r.stdout), \
+            f"guard missing for {extra}"
+    print("erase trainer flags OK (require-compile forced on; "
+          "4 guards refuse)")
 
 
 def test_gated_fast_vs_stateful():
@@ -460,8 +522,9 @@ def test_gated_fast_vs_stateful():
     decay-log probe surface. Chunk per regime: C=128 (the production
     default) at gamma~0.9, C=64 at gamma~0.7 — the fold's validity
     envelope couples C to the decay regime (kernel_b3.md §2: at C=128
-    the gamma~0.7 per-address tail reaches exp-overflow and the
-    GATE_REBASE_MAX assert correctly refuses it)."""
+    the gamma~0.7 per-address tail reaches exp-overflow; the realized
+    rebase observable crosses GATE_REBASE_MAX there and the host-side
+    gate-cadence check refuses it — Amendment 1)."""
     for norm in ("raw", "denom"):
         for bias, gtag, C in ((B3_BIAS_09, "0.9", 128),
                               (B3_BIAS_07, "0.7", 64)):
@@ -507,10 +570,10 @@ def test_gated_chunk_invariance():
     """K2: chunk-size invariance INSIDE the fold's validity envelope
     (kernel_b3.md §2: max per-chunk cumulative log-decay < 80, so the
     admissible C set couples to the gamma regime — at gamma~0.7, C=128
-    genuinely overflows the k~ factors at trained/deep-level statistics
-    and trips the GATE_REBASE_MAX assert; those C are excluded BY
-    CONTRACT, not convenience). fp32, T=512, both norms crossed with
-    both regimes."""
+    genuinely overflows the k~ factors at trained/deep-level statistics,
+    which the realized-rebase observable reports past GATE_REBASE_MAX;
+    those C are excluded BY CONTRACT, not convenience). fp32, T=512,
+    both norms crossed with both regimes."""
     for norm, bias, gtag, Cs in (
             ("raw", B3_BIAS_09, "0.9", (64, 128, 256)),
             ("denom", B3_BIAS_09, "0.9", (64, 128, 256)),
@@ -613,7 +676,7 @@ def test_gated_fp64_reference():
                 v = torch.cat([v, torch.ones_like(v[..., :1])], dim=-1)
                 S0 = torch.zeros(Bn, nh, N, D + 1, device="cuda",
                                  dtype=torch.float32)
-                o_, S_ = gla_scan(Kr, c, v.contiguous(), S0, C)
+                o_, S_, _ = gla_scan(Kr, c, v.contiguous(), S0, C)
                 ro = ((o_.double() - o_ref).abs().max()
                       / o_ref.abs().max()).item()
                 rs = ((S_.double() - S_ref).abs().max()
@@ -653,7 +716,7 @@ def test_gated_denom_ordering():
         v = torch.cat([v, torch.ones_like(v[..., :1])], dim=-1)
         S0 = torch.zeros(Bn, nh, m.N, D + 1, device="cuda",
                          dtype=torch.float32)
-        o, _ = gla_scan(Kr, c, v.contiguous(), S0, cfg.chunk)
+        o, _, _ = gla_scan(Kr, c, v.contiguous(), S0, cfg.chunk)
         den = o[..., D].double()                     # decayed denominator
         # independent fp64 direct form (global q~/k~, no rebase — fp64
         # has the range; c_256 ~ -92)
@@ -743,8 +806,10 @@ def test_gated_compile():
     """K2/O12: the gated fast path traces with 0 graph breaks (both
     norms x ckpt on/off — denom adds the augmented column and division
     to the graph), and a fullgraph-compiled train step runs — inductor
-    lowering including the per-chunk GATE_REBASE_MAX _assert_async —
-    with finite grads including gate_u."""
+    lowering including the gate_rebase_real buffer fold (the host-side
+    G2' observable that replaced the _assert_async, kernel_b3.md
+    Amendment 1) — with finite grads including gate_u. The buffer must
+    carry a sane realized rebase after the step."""
     import torch._dynamo as dyn
     dyn.config.cache_size_limit = 64
     dyn.reset()
@@ -775,8 +840,42 @@ def test_gated_compile():
         loss.backward()
     assert torch.isfinite(m.gate_u.grad).all() \
         and torch.isfinite(m.encoder.grad).all()
+    from p7.modeling import GATE_REBASE_MAX
+    rb = float(m.gate_rebase_real)
+    assert 0.0 < rb < GATE_REBASE_MAX, \
+        f"gate_rebase_real not folded sanely under compile: {rb}"
     print(f"gated fullgraph compiled step OK (loss={loss.item():.4f}, "
-          "grads finite)")
+          f"grads finite, realized rebase {rb:.1f})")
+
+
+def test_gated_rebase_observable():
+    """K2 Amendment 1 (the F1-class mechanism on B3): an out-of-envelope
+    decay regime must be HOST-observable — gla_scan returns realized
+    max(base - c) >= GATE_REBASE_MAX as a first-class value instead of a
+    device-side assert (which poisoned the CUDA context and lost the
+    message), and the CUDA context survives the trip. An in-envelope
+    regime reports below the bound (no false trips)."""
+    from p7.modeling import GATE_REBASE_MAX, gla_scan
+    torch.manual_seed(0)
+    B, nh, T, N, D, C = 1, 2, 256, 32, 8, 128
+    qk = torch.randn(B, nh, T, N, device="cuda").abs()
+    v = torch.randn(B, nh, T, D, device="cuda")
+    S0 = torch.zeros(B, nh, N, D, device="cuda")
+    with torch.no_grad():
+        lg_ok = torch.full((B, nh, T, N), -0.1, device="cuda")  # g~0.9
+        _, _, r_ok = gla_scan(qk, lg_ok.cumsum(2), v, S0.clone(), C)
+        # persistent strong decay: |log g| = 0.8 -> rebase 0.8*127 ~ 102
+        lg_bad = torch.full((B, nh, T, N), -0.8, device="cuda")
+        _, _, r_bad = gla_scan(qk, lg_bad.cumsum(2), v, S0.clone(), C)
+    r1, r2 = float(r_ok), float(r_bad)
+    assert r1 < GATE_REBASE_MAX, f"in-envelope regime reported {r1:.1f}"
+    assert r2 >= GATE_REBASE_MAX, \
+        f"out-of-envelope regime not host-observable ({r2:.1f})"
+    a = torch.randn(8, 8, device="cuda")
+    assert torch.isfinite((a @ a).sum()).item(), \
+        "CUDA context dead after trip (device-side assert regressed)"
+    print(f"gated rebase observable OK: in-envelope {r1:.1f} < "
+          f"{GATE_REBASE_MAX:.0f} <= tripped {r2:.1f}; context alive")
 
 
 def test_gated_flags():
@@ -798,12 +897,16 @@ def test_gated_flags():
                          "mutually exclusive"),
                         (["--gated", "--no-compile"], "require --compile"),
                         (["--gated-ckpt"], "--gated-ckpt without"),
-                        (["--gated-bias", "1.0"], "--gated-bias without")):
+                        (["--gated-bias", "1.0"], "--gated-bias without"),
+                        # REF-K12-2: the O10 acceptance is T=512-bound;
+                        # fp32 cumsum error grows ~linearly with
+                        # block*|log gamma| (kernel_b3.md Amendment 1)
+                        (["--gated", "--block", "1024"], "block > 512")):
         r = run(extra)
         assert r.returncode != 0 and frag in (r.stderr + r.stdout), \
             f"guard missing for {extra}"
     print("gated trainer flags OK (require-compile forced on; "
-          "4 guards refuse)")
+          "5 guards refuse)")
 
 
 def test_full_resume():
@@ -900,6 +1003,7 @@ if __name__ == "__main__":
     test_erase_fp64_reference()
     test_erase_grad_ckpt()
     test_erase_compile()
+    test_erase_flags()
     test_gated_fast_vs_stateful()
     test_gated_identity()
     test_gated_chunk_invariance()
@@ -908,6 +1012,7 @@ if __name__ == "__main__":
     test_gated_decay_ledger()
     test_gated_grad_ckpt()
     test_gated_compile()
+    test_gated_rebase_observable()
     test_gated_flags()
     test_full_resume()
     print("ALL HARNESS TESTS PASS")

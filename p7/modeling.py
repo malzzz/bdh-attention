@@ -40,9 +40,10 @@ results/p8/prereg/kernel_b3.md):
     results/p8/bench/bench_gla.py (§A1: the ONLY admissible production
     form) — fp32 log-space cumsum with per-chunk rebase in an
     autocast-disabled region (O10), q~/k~ rebased factors in the work
-    dtype, fp32 S accumulator (gla_scan / _level_gated); per-chunk
-    fold-validity assert (GATE_REBASE_MAX). Per-level grad-ckpt via
-    gated_ckpt (the VRAM form).
+    dtype, fp32 S accumulator (gla_scan / _level_gated); fold-validity
+    envelope (GATE_REBASE_MAX) checked host-side at gate cadence via the
+    realized-rebase observable (kernel_b3.md Amendment 1). Per-level
+    grad-ckpt via gated_ckpt (the VRAM form).
   - stateful path: token-sequential decay->strict-read->write recurrence
     (_attend_gated; the O6 dual implementation) with the per-step
     decay-weight log (log gamma, fp32, per level) via
@@ -105,12 +106,28 @@ def rope_cs(cos, sin, v):
     return (v * cos) + (v_rot * sin)
 
 
-# B1 contract-check margin (kernel_b1.md): assert max s_t < smax - delta
-# per chunk, smax = 1 (b1a) / 2 (b1b), on the fp32 gate. Trivially true by
-# construction (sigmoid is strictly < 1 in exact arithmetic); a trip means
-# the fp32 gate saturated to within delta of the open bound — the G2'
-# implementation-divergence early-stop event, never a silent state.
+# B1 contract check (kernel_b1.md §1 as amended per the referee finding
+# xcheck_b1_report.md F1): a SATURATED gate is a benign, reachable state —
+# measured (xcheck §D): s = 1.0 is better-conditioned than s = 0.5,
+# s = 2.0 equals s = 2 - 1e-6 to four significant figures, divergence
+# begins strictly ABOVE 2 — and on the U/FF tasks complete erase is the
+# optimal policy, so realized s at the closed bound is the arm WORKING.
+# The invariant is therefore on the realized eigenvalue scale with a
+# tolerance ABOVE the bound: max s_t <= smax + ERASE_TOL. Under the
+# normalized-direction parameterization s_t IS beta_t*||k_t||^2, produced
+# by an fp32 sigmoid (<= 1 exactly), so a violation is unreachable through
+# the gate and means the implementation broke (mis-scaled beta, broken
+# ||k|| guard — the rev_ops O1 case): the G2' early-stop event. The check
+# is HOST-SIDE (no torch._assert_async, which lowers to a device-side
+# assert that poisons the CUDA context and loses the message): erase_scan
+# returns the realized max as a first-class value, the model folds it into
+# the non-persistent buffer `erase_smax_real`, and train.py reads it at
+# gate cadence (it syncs there anyway), logs it, and raises a clean
+# SystemExit on violation. The sequential path checks host-side in place.
+# ERASE_DELTA is the historical 92cdf16 margin, retained for the contract
+# test surface (p7/test_erase_invariant.py); it no longer gates anything.
 ERASE_DELTA = 1e-6
+ERASE_TOL = 1e-3
 
 
 def erase_scan(kn, c, v, s, S, z, chunk, eye, smax):
@@ -131,29 +148,30 @@ def erase_scan(kn, c, v, s, S, z, chunk, eye, smax):
 
     Dtype contract (D1, pinned): matmuls in kn.dtype (bf16 under the
     training autocast, fp32 in the equivalence lanes), triangular solve
-    fp32, S/z fp32 accumulators. c and s arrive fp32 (the contract assert
-    and the solve's A use them un-rounded); per-chunk casts feed the
-    matmuls.
+    fp32, S/z fp32 accumulators. c and s arrive fp32 (the realized-max
+    observable and the solve's A use them un-rounded); per-chunk casts
+    feed the matmuls.
 
     Args: kn normalized keys [B,nh,T,N] (work dtype); c raw ||k|| and
     s erase gate [B,nh,T] (fp32); v values [B,nh,T,D] (work dtype);
     S [B,nh,N,D] fp32; z [B,nh,N] fp32 or None (denom accumulator,
-    UN-ERASED — T19); eye fp32 [chunk,chunk]; smax the arm's open bound.
-    Returns (o [B,nh,T,D], den [B,nh,T] | None, S, z) — den is the raw
-    un-erased denominator (caller divides), matching attend()'s
-    strictly-causal den = q.z_prev + tril(scores,-1).sum(-1).
+    UN-ERASED — T19); eye fp32 [chunk,chunk]; smax the arm's open bound
+    (recorded for callers; the bound check is HOST-SIDE — see the
+    ERASE_TOL note above: the caller compares the returned realized max
+    against smax + ERASE_TOL at gate cadence).
+    Returns (o [B,nh,T,D], den [B,nh,T] | None, S, z, s_real) — den is
+    the raw un-erased denominator (caller divides), matching attend()'s
+    strictly-causal den = q.z_prev + tril(scores,-1).sum(-1); s_real is
+    the realized max s_t (0-dim fp32, detached — the G2' observable).
     """
     wdt = kn.dtype
     T = kn.shape[2]
+    s_real = s.detach().max()
     outs, dens = [], []
     for i in range(0, T, chunk):
         k = kn[:, :, i:i + chunk]
         L = k.shape[2]
         sc = s[:, :, i:i + chunk]                     # fp32
-        torch._assert_async(
-            (sc.max() < smax - ERASE_DELTA),
-            "B1 erase invariant tripped: max s_t >= smax - delta "
-            "(kernel_b1.md contract check; G2' early-stop)")
         cc = c[:, :, i:i + chunk]                     # fp32
         vw = v[:, :, i:i + chunk]
         sw = sc.to(wdt).unsqueeze(-1)
@@ -174,26 +192,33 @@ def erase_scan(kn, c, v, s, S, z, chunk, eye, smax):
         S = S + torch.matmul(k.transpose(-1, -2), W).float()
     o = torch.cat(outs, dim=2)
     den = torch.cat(dens, dim=2) if z is not None else None
-    return o, den, S, z
+    return o, den, S, z, s_real
 
 
-# B3 fold-validity bound (kernel_b3.md §2): per chunk, assert
-# max_n (base - c_t) < GATE_REBASE_MAX before exponentiating. The k~
-# factor is exp(base - c_t); fp32 and bf16 overflow at exp(~88.7), and
-# the largest intermediate carrying the factor is the k~^T v write path
-# (measured work-dtype coefficients k <= ~26, v <= ~16 at trained
-# scale, so ~e^6 of magnitude rides on top of the exponential). 80
-# leaves exp(88.7 - 80) ~ 6000x headroom over the exponential alone
-# (~15x over the measured k.v coefficient). Beyond the envelope the
-# fold's arithmetic genuinely overflows (inf), so unlike B1's
-# gate-saturation assert a trip marks invalid numbers, not a benign
-# state — the G2' early-stop event. Measured landscape (kernel_b3.md
-# §2 table): gamma~0.9 regimes peak at ~25-35 at C=128 (2.3x margin);
-# gamma~0.7 regimes peak at 76-100 at C=128 (OUT of envelope — the
-# per-address tail under common-direction residuals, not the mean,
-# binds) and 40-52 at C=64. A trip's recorded remedy is halving
-# cfg.chunk (the envelope scales with C; chunk-size invariance is a
-# standing test); the sequential path has no envelope.
+# B3 fold-validity bound (kernel_b3.md §2, mechanism amended alongside
+# B1's F1 fix): the fold is valid only while max_n (base - c_t) <
+# GATE_REBASE_MAX per chunk. The k~ factor is exp(base - c_t); fp32 and
+# bf16 overflow at exp(~88.7), and the largest intermediate carrying the
+# factor is the k~^T v write path (measured work-dtype coefficients
+# k <= ~26, v <= ~16 at trained scale, so ~e^6 of magnitude rides on top
+# of the exponential). 80 leaves exp(88.7 - 80) ~ 6000x headroom over
+# the exponential alone (~15x over the measured k.v coefficient). Beyond
+# the envelope the fold's arithmetic genuinely overflows (inf) — a trip
+# marks invalid numbers, never a correct computation: the G2' early-stop
+# event. The trip mechanism is HOST-SIDE (the former torch._assert_async
+# lowered to a device-side assert that poisons the CUDA context and
+# loses the message): gla_scan returns the realized max rebase as a
+# first-class value, the model folds it into the non-persistent buffer
+# `gate_rebase_real`, and train.py reads it at gate cadence, logs it,
+# and raises a clean SystemExit on violation (detection latency <=
+# --gate-every steps; every step since the trip is invalid — the run is
+# dead either way, the host check makes it diagnosable). Measured
+# landscape (kernel_b3.md §2 table): gamma~0.9 regimes peak at ~25-35 at
+# C=128 (2.3x margin); gamma~0.7 regimes peak at 76-100 at C=128 (OUT of
+# envelope — the per-address tail under common-direction residuals, not
+# the mean, binds) and 40-52 at C=64. A trip's recorded remedy is
+# halving cfg.chunk (the envelope scales with C; chunk-size invariance
+# is a standing test); the sequential path has no envelope.
 GATE_REBASE_MAX = 80.0
 
 
@@ -224,21 +249,20 @@ def gla_scan(qk, c, v, S, chunk):
     Args: qk keys [B,nh,T,N] (work dtype); c fp32 cumulative log-gamma
     [B,nh,T,N]; v values [B,nh,T,Dv] (work dtype; Dv = D+1 with the
     denom ones-column, D for raw); S fp32 [B,nh,N,Dv].
-    Returns (o [B,nh,T,Dv] work dtype, S fp32). Last-chunk state IS
-    returned folded (unlike erase_scan the fold is one line), but the
-    stateless caller discards it."""
+    Returns (o [B,nh,T,Dv] work dtype, S fp32, reb_real) — reb_real is
+    the realized max per-chunk rebase max(base - c) (0-dim fp32,
+    detached): the fold-validity observable, checked HOST-SIDE against
+    GATE_REBASE_MAX at gate cadence (see the note above). Last-chunk
+    state IS returned folded (unlike erase_scan the fold is one line),
+    but the stateless caller discards it."""
     wdt = qk.dtype
     T = qk.shape[2]
     outs = []
     base = torch.zeros_like(c[:, :, :1])   # c at previous chunk's last token
+    reb_real = c.new_zeros(())             # realized max rebase (>= 0)
     for i in range(0, T, chunk):
         cb = c[:, :, i:i + chunk]
-        torch._assert_async(
-            ((base - cb).max() < GATE_REBASE_MAX),
-            "B3 fold-validity invariant tripped: max(base - c) >= "
-            "GATE_REBASE_MAX (kernel_b3.md contract check; G2' "
-            "early-stop — the decay regime left the fold's numeric "
-            "envelope; halve cfg.chunk)")
+        reb_real = torch.maximum(reb_real, (base - cb).detach().max())
         qc = qk[:, :, i:i + chunk]
         vc = v[:, :, i:i + chunk]
         qt = qc * (cb - base).exp().to(wdt)
@@ -250,7 +274,7 @@ def gla_scan(qk, c, v, S, chunk):
         S = decay_row * (S + torch.matmul(kt.transpose(-1, -2),
                                           vc).float())
         base = cb[:, :, -1:]
-    return torch.cat(outs, dim=2), S
+    return torch.cat(outs, dim=2), S, reb_real
 
 
 class BDHState:
@@ -277,10 +301,18 @@ class BDHState:
 class BDH(nn.Module):
     def __init__(self, config: BDHConfig):
         super().__init__()
-        assert config.norm in ("raw", "denom")
-        assert config.erase in ("none", "b1a", "b1b")
-        assert not (config.gated and config.erase != "none"), \
-            "B1 x B3 composition is not pre-registered (kernel_b3.md §1)"
+        # unconditional raises, not asserts: the refusals must survive
+        # python -O (referee finding REF-K12-1 — a stripped assert plus
+        # the historic fast/stateful branch-order mismatch silently ran
+        # DIFFERENT kernels on the two paths for an illegal config)
+        if config.norm not in ("raw", "denom"):
+            raise ValueError(f"norm must be raw|denom, got {config.norm!r}")
+        if config.erase not in ("none", "b1a", "b1b"):
+            raise ValueError(
+                f"erase must be none|b1a|b1b, got {config.erase!r}")
+        if config.gated and config.erase != "none":
+            raise ValueError(
+                "B1 x B3 composition is not pre-registered (kernel_b3.md §1)")
         self.config = config
         nh, D = config.n_head, config.n_embd
         N = config.mlp_internal_dim_multiplier * D // nh
@@ -300,6 +332,14 @@ class BDH(nn.Module):
             # with B0 at matched --seed-init (paired analyses).
             self.erase_w = nn.Parameter(
                 torch.zeros((nh, D)).normal_(std=0.02))
+            # G2' observable (kernel_b1.md Amendment 1): realized max s_t
+            # over the run, folded by both paths, read host-side by
+            # train.py at gate cadence. Non-persistent: state dicts stay
+            # identical to the pre-fix kernel; created AFTER erase_w so
+            # RNG draws are untouched (buffers consume no RNG anyway).
+            self.register_buffer(
+                "erase_smax_real", torch.zeros((), dtype=torch.float32),
+                persistent=False)
         if config.gated:
             # B3 per-head per-address decay gate U, shared across levels
             # (the T21 discipline: one parameter, per-level gamma via
@@ -308,6 +348,14 @@ class BDH(nn.Module):
             # reasons as erase_w (paired analyses at matched --seed-init).
             self.gate_u = nn.Parameter(
                 torch.zeros((nh, D, N)).normal_(std=0.02))
+            # G2' observable (kernel_b3.md Amendment 1): realized max
+            # per-chunk rebase max(base - c) over the run, folded by the
+            # fast path, read host-side by train.py at gate cadence
+            # against GATE_REBASE_MAX. Non-persistent, created after
+            # gate_u (same identity reasoning as erase_smax_real).
+            self.register_buffer(
+                "gate_rebase_real", torch.zeros((), dtype=torch.float32),
+                persistent=False)
         self.register_buffer(
             "freqs", get_freqs(N, dtype=torch.float32).view(1, 1, 1, N),
             persistent=False)
@@ -392,9 +440,22 @@ class BDH(nn.Module):
                 z_prev = torch.zeros((B, nh, N), device=Q.device,
                                      dtype=torch.float32)
         smax = 2.0 if cfg.erase == "b1b" else 1.0
-        torch._assert_async(
-            (s.max() < smax - ERASE_DELTA),
-            "B1 erase invariant tripped (sequential path)")
+        # G2' invariant, HOST-SIDE (kernel_b1.md Amendment 1): realized
+        # s <= smax is reachable and benign (saturated gate = complete
+        # erase, the U/FF optimum); s > smax + ERASE_TOL is unreachable
+        # through the sigmoid gate => implementation broken. This path
+        # is eval-only (never compiled), so a sync here is free and the
+        # trip is a catchable Python exception with the context intact.
+        s_real = s.detach().max()
+        if float(s_real) > smax + ERASE_TOL:
+            raise RuntimeError(
+                "B1 erase invariant tripped (sequential path): realized "
+                f"max s_t = {float(s_real):.6f} > smax + ERASE_TOL = "
+                f"{smax + ERASE_TOL:.6f} — unreachable through the "
+                "sigmoid gate; the implementation is broken (kernel_b1.md "
+                "Amendment 1; G2' early-stop)")
+        self.erase_smax_real.copy_(
+            torch.maximum(self.erase_smax_real, s_real))
         Kf = Q.to(torch.float32)
         c = Kf.norm(dim=-1)                            # raw ||k|| [B,nh,T]
         kn = Kf / (c.unsqueeze(-1) + 1e-6)             # erase direction
@@ -584,8 +645,11 @@ class BDH(nn.Module):
             z = (torch.zeros((B, nh, self.N), device=x_seq.device,
                              dtype=torch.float32)
                  if cfg.norm == "denom" else None)
-            o, den, S, z = erase_scan(knw, c, vw, s, S, z, cfg.chunk,
-                                      eye, smax)
+            o, den, S, z, s_real = erase_scan(knw, c, vw, s, S, z,
+                                              cfg.chunk, eye, smax)
+            # fold the G2' observable; train.py reads it at gate cadence
+            self.erase_smax_real.copy_(
+                torch.maximum(self.erase_smax_real, s_real))
             if den is not None:
                 o = o / (den.unsqueeze(-1) + cfg.eps)
         yKV = self.ln(o.to(x_seq.dtype))
@@ -624,7 +688,10 @@ class BDH(nn.Module):
             c = lg.cumsum(2)                           # fp32 cumsum (O10)
             S = torch.zeros((B, nh, self.N, vw.shape[-1]),
                             device=x_seq.device, dtype=torch.float32)
-            o, _ = gla_scan(qk, c, vw, S, cfg.chunk)
+            o, _, reb_real = gla_scan(qk, c, vw, S, cfg.chunk)
+            # fold the G2' observable; train.py reads it at gate cadence
+            self.gate_rebase_real.copy_(
+                torch.maximum(self.gate_rebase_real, reb_real))
             if cfg.norm == "denom":
                 o = o[..., :D] / (o[..., D:] + cfg.eps)
         yKV = self.ln(o.to(x_seq.dtype))
@@ -641,16 +708,11 @@ class BDH(nn.Module):
                     .view(1, 1, -1, 1).to(self.freqs.dtype) * self.freqs)
         ph = (r_phases % 1) * (2 * math.pi)
         cos, sin = torch.cos(ph), torch.sin(ph)
-        if self.config.gated:
-            use_ckpt = ((self.config.gated_ckpt or self.config.grad_ckpt)
-                        and self.training and torch.is_grad_enabled())
-            for _ in range(L):
-                if use_ckpt:
-                    x_seq = checkpoint(self._level_gated, x_seq, cos, sin,
-                                       use_reentrant=False)
-                else:
-                    x_seq = self._level_gated(x_seq, cos, sin)
-            return self.lm_head(x_seq), None
+        # kernel-selection order matches _level exactly (erase before
+        # gated — referee finding REF-K12-1: differing precedence plus a
+        # bypassed constructor guard silently ran DIFFERENT kernels on
+        # the two paths; the constructor now raises unconditionally, and
+        # identical ordering removes the divergence even under mutation)
         if self.config.erase != "none":
             use_ckpt = ((self.config.erase_ckpt or self.config.grad_ckpt)
                         and self.training and torch.is_grad_enabled())
@@ -660,6 +722,16 @@ class BDH(nn.Module):
                                        use_reentrant=False)
                 else:
                     x_seq = self._level_erase(x_seq, cos, sin)
+            return self.lm_head(x_seq), None
+        if self.config.gated:
+            use_ckpt = ((self.config.gated_ckpt or self.config.grad_ckpt)
+                        and self.training and torch.is_grad_enabled())
+            for _ in range(L):
+                if use_ckpt:
+                    x_seq = checkpoint(self._level_gated, x_seq, cos, sin,
+                                       use_reentrant=False)
+                else:
+                    x_seq = self._level_gated(x_seq, cos, sin)
             return self.lm_head(x_seq), None
         mask = ~torch.tril(torch.ones(T, T, device=idx.device,
                                       dtype=torch.bool), diagonal=-1)

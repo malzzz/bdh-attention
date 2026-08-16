@@ -93,6 +93,70 @@ def test_erase_completeness_and_isolation():
     print("erase completeness + isolation + erase-mass probe OK")
 
 
+def test_production_vs_mirror_delta():
+    """F3 discharge (certificates.md §1 scope clause; restated in
+    pre_launch_obligations and K3's open-issues list): the PRODUCTION
+    delta kernel — erase_scan (chunked WY fast path) AND _attend_erase
+    (token-sequential dual) — equivalence-tested against the NAMED
+    pre-registered reference MirrorBDH._delta_read (fp64 sequential).
+
+    Keys are driven at TRAINED-KEY SCALE (||k|| ~ 25-35, the rev_ops O1
+    regime) — the xcheck finding-6 lesson: the kernel's k/(||k||+1e-6)
+    convention is a 3.4e-8 rescale at trained scale but reaches ~1e-6 at
+    random-init scale, where a spec-text mirror shows a spurious
+    marginal failure. Both modes (b1a/b1b), raw norm (the §2 phase
+    default), multi-chunk (T=96, C=32 — cross-chunk kS path exercised).
+    Gate <= 1e-4 (the binding fp64-reference class); the O7 erase-mass
+    probe is cross-checked against the mirror's own erase_mass trace."""
+    from p7.modeling import BDH, BDHConfig, BDHState, erase_scan
+    torch.manual_seed(42)
+    nh, T, n, d, chunk = 2, 96, 64, 16, 32
+    # sparse positive-cone keys at trained scale
+    QR = torch.relu(torch.randn(nh, T, n)) * 5.0
+    x = torch.randn(T, d)
+    w = torch.randn(nh, d) * 0.1
+    for mode, scale in (("b1a", 1.0), ("b1b", 2.0)):
+        m, _ = _rand_mirror(0, nh, "raw", delta={"w": w, "mode": mode},
+                            d=d, mult=n * nh // d)
+        read_ref, dtr = m._delta_read(QR.double(), x.double())
+        S_ref, em_ref = dtr["S_final"], dtr["erase_mass"]
+        # production inputs: fp32, the kernel's own conventions
+        s = (scale * torch.sigmoid(
+            torch.einsum("hd,td->ht", w.float(), x.float()))).unsqueeze(0)
+        Kf = QR.float().unsqueeze(0)                   # [1,nh,T,n]
+        c = Kf.norm(dim=-1)
+        kn = Kf / (c.unsqueeze(-1) + 1e-6)
+        v = x.float().view(1, 1, T, d).expand(1, nh, T, d).contiguous()
+        S0 = torch.zeros(1, nh, n, d)
+        o, _, S, _, _ = erase_scan(kn, c, v, s, S0, None, chunk,
+                                   torch.eye(chunk), scale)
+        sc_o = read_ref.abs().max().item()
+        sc_S = S_ref.abs().max().item()
+        ro = (o[0].double() - read_ref).abs().max().item() / sc_o
+        rS = (S[0].double() - S_ref).abs().max().item() / sc_S
+        # sequential production path + O7 probe
+        cfg = BDHConfig(n_layer=1, n_embd=d, n_head=nh,
+                        mlp_internal_dim_multiplier=n * nh // d,
+                        vocab_size=64, norm="raw", erase=mode)
+        pm = BDH(cfg).eval()
+        st = BDHState(1)
+        probe = []
+        with torch.no_grad():
+            o_seq = pm._attend_erase(Kf, v, 0, st, s, probe)
+        rq = (o_seq[0].double() - read_ref).abs().max().item() / sc_o
+        rSs = (st.S[0][0].double() - S_ref).abs().max().item() / sc_S
+        rem = ((probe[0][0].double() - em_ref).abs().max().item()
+               / em_ref.abs().max().item())
+        worst = max(ro, rS, rq, rSs, rem)
+        print(f"production vs MirrorBDH._delta_read {mode}: fast o/S "
+              f"{ro:.2e}/{rS:.2e}, seq o/S {rq:.2e}/{rSs:.2e}, "
+              f"erase-mass {rem:.2e}")
+        assert worst <= 1e-4, \
+            f"{mode}: production kernel vs mirror gate FAILED ({worst:.2e})"
+    print("production delta kernel == MirrorBDH._delta_read OK "
+          "(b1a+b1b, fast+sequential+probe, trained-key scale, <=1e-4)")
+
+
 def test_mirror_vs_pristine():
     """MirrorBDH at nh=1/raw ≡ the pristine bdh-investigation BDHLevel."""
     from bdh_level import BDHLevel
@@ -133,6 +197,7 @@ if __name__ == "__main__":
     test_delta_s0_reduction()
     test_delta_vs_naive()
     test_erase_completeness_and_isolation()
+    test_production_vs_mirror_delta()
     test_mirror_vs_pristine()
     test_p7_random_weights()
     print("ALL CERT TESTS PASS")

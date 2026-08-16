@@ -134,7 +134,7 @@ from p7.data_bytes import (DATA_DIR as BYTES_DIR, VOCAB_SIZE as BYTES_VOCAB,
 from p7.data_tasks import MIX_FRACS, V31, MixedStreamer, ParStreamer
 from p7.gates import (FF_GATE_R, U_GATE_DECOR, U_GATE_K, U_GATE_R,
                       Criterion, GateRunner, criterion_keys, par_gate_ks)
-from p7.modeling import BDH, BDHConfig
+from p7.modeling import BDH, BDHConfig, ERASE_TOL, GATE_REBASE_MAX
 
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "review"))
@@ -420,6 +420,13 @@ def main():
     if not args.gated and args.gated_bias != 2.2:
         ap.error("--gated-bias without --gated (the bias is inert "
                  "outside B3 arms — refusing a silently no-op flag)")
+    if args.gated and args.block > 512:
+        ap.error("--gated with --block > 512: the B3 fp64 trained-key "
+                 "acceptance and the fold-validity envelope table are "
+                 "T=512-bound, and the fold's fp32 global cumsum error "
+                 "grows ~linearly with block*|log gamma| (kernel_b3.md "
+                 "Amendment 1) — re-run the O10 acceptance at the larger "
+                 "block before lifting this guard")
     if args.require_compile and not args.compile:
         ap.error("--require-compile contradicts --no-compile")
     if args.erase != "none" or args.gated:
@@ -771,9 +778,43 @@ def main():
                                              unary_ref=args.par_unary))
                 rec["lr"] = get_lr(it)
                 rec["dt"] = round(elapsed0 + time.time() - t0, 1)
+            # G2' host-side invariant reads (kernel_b1.md / kernel_b3.md
+            # Amendment 1): the realized kernel observables are logged
+            # first-class and checked HERE, where the loop already syncs
+            # — never via torch._assert_async (a device-side assert
+            # poisons the CUDA context and loses the message). A trip
+            # raises AFTER the record is written so it is on the run's
+            # own log.
+            trip = None
+            if is_bdh and cfg_d.get("erase", "none") != "none":
+                s_real = float(model.erase_smax_real)
+                rec["erase_smax_real"] = round(s_real, 6)
+                smax_b = 2.0 if cfg_d["erase"] == "b1b" else 1.0
+                if s_real > smax_b + ERASE_TOL:
+                    trip = ("B1 erase invariant tripped: realized max "
+                            f"s_t = {s_real:.6f} > smax + ERASE_TOL = "
+                            f"{smax_b + ERASE_TOL:.6f} — unreachable "
+                            "through the sigmoid gate, the implementation "
+                            "is broken (kernel_b1.md Amendment 1; G2' "
+                            "early-stop). Realized s at or below smax is "
+                            "benign (saturated gate = complete erase) and "
+                            "never stops a run.")
+            if is_bdh and cfg_d.get("gated"):
+                reb = float(model.gate_rebase_real)
+                rec["gate_rebase_real"] = round(reb, 2)
+                if reb >= GATE_REBASE_MAX:
+                    trip = ("B3 fold-validity invariant tripped: realized "
+                            f"max rebase {reb:.2f} >= GATE_REBASE_MAX = "
+                            f"{GATE_REBASE_MAX:.0f} — the decay regime "
+                            "left the fold's numeric envelope; steps "
+                            "since the last clean gate are invalid. "
+                            "Remedy: halve cfg.chunk (kernel_b3.md "
+                            "§2 / Amendment 1; G2' early-stop).")
             print(json.dumps(rec), flush=True)
             with open(log_path, "a") as f:
                 f.write(json.dumps(rec) + "\n")
+            if trip is not None:
+                raise SystemExit(trip)
             if stop_at is None and not bytes_mode:
                 s = crit.update(it, rec)
                 if s is not None:
