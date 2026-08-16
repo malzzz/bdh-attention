@@ -216,6 +216,41 @@ had not.
 - Four of the review's own nine claims were corrected by its own refutation
   pass; those corrections are carried in the review text.
 
+## 6c. Phase 7 — the third pass: the valid experiment, run (08-15 → 08-16)
+
+Full record: `P7_RESEARCH.md` (synthesis + thread selection),
+`P7_DESIGN.md` (pre-registration + amendments F2/F3/§6d), `P7_RESULTS.md`
+(R0–R7 + the R6 adversarial self-review); branch `fable-third-pass`,
+PR #2 (genealogical, do not merge).
+
+- **The recipe arc**: single-probe randomized-distance training leaves
+  even the RoPE transformer query-blind (EM = 1/K, stored-nonce set
+  tracked at 0.80 mass); multi-probe adds an elimination shortcut, same
+  basin; a **distance curriculum** (binding locally cheapest first, then
+  ramp) unlocks genuine key-conditioned binding in both architectures —
+  faster than the flat recipe ever learned anything.
+- **BDH binds**: K=4 EM 0.905–0.970 on held-out pairings across 3 of 4
+  completed rope-BDH runs (both norms), query-blindness 0.00; the
+  binding is in S (full/reset/nofact 0.945/0.00/0.01) and is a portable
+  write-set (delete → 0.00, transplant → 0.98, donor floor 0.000).
+- **Costs and caveats**: acquisition ~1.5–4.6× the control's steps,
+  cold-acquisition lottery (denom 1/3); no-RoPE arms never left the
+  blind basin (accelerant, plausibly scaffold); depth is a dome at
+  trained L; norm-level speed/capacity orderings did not survive
+  replication; one seed-1 checkpoint was overwritten by an undisclosed
+  failed twin (disclosed in R1f after the review caught it).
+- **Physics**: at init the state retrieves at chance even with perfect
+  read keys (template write burden); training "prepares keys"
+  (density 0.55→0.20→0.14 with n) and beats a burden-matched null;
+  the n≫d store holds several-fold more at N=4096 (write-key 0.81 vs
+  0.25 at M=32) while selection acquisition does not follow — storage
+  scales, selection is curriculum-bound.
+- **Method**: pre-registration with directional bars; three suppressive
+  instrument traps avoided by construction (position-correct reads,
+  emittable held-outs, criterion training with censoring); a 9-referee
+  adversarial self-review corrected 12 claims before close (2 refuted,
+  the capacity-null comparison reversed pro-thesis).
+
 ## 7. Next experiments (in order)
 
 1. **Calibrate K=2 content addressing at scale** (25–50M, more data or

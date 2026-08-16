@@ -1,5 +1,22 @@
 # bdh-attention — BDH plasticity vs the KV cache: full experimental genealogy
 
+> **Amendment (2026-08-16, Phase 7).** A third pass (branch
+> `fable-third-pass`, PR #2) ran the experiment this genealogy kept
+> circling: content addressing under a shortcut-proof recipe. Headline,
+> as restated by its own adversarial review (`P7_RESULTS.md` R6): **the
+> Hebbian state is a learnable content-addressable working memory**
+> (K=4 EM 0.90–0.97 held-out, query-blindness 0.00, binding carried
+> entirely by S and surgically portable as a ~7-write set), and the
+> blocker in Phases 1–6 was the **loss landscape, not the
+> architecture** — both BDH and a matched transformer sit in a
+> query-blind basin under every earlier recipe and both escape under a
+> distance curriculum. Acquisition costs BDH ~1.5–4.6× the
+> transformer's steps and is seed-lottery-prone; rotation is a strong
+> acquisition accelerant; the n≫d store's physics scales as the paper
+> predicts while selection acquisition does not automatically follow.
+> Full chain: `P7_RESEARCH.md` → `P7_DESIGN.md` → `P7_RESULTS.md`;
+> the text below is left as originally written.
+
 > **Amendment (2026-08-15, post-review).** An independent adversarial pass
 > re-measured this program from the committed checkpoints and ran the one
 > control it never ran. Headline corrections, in full detail in
