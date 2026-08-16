@@ -24,6 +24,30 @@ def test_data():
     assert not torch.equal(x, x2)
     print(f"streamer OK, mask frac = {m.mean():.4f}; vocab = {V.size}")
 
+def test_loss_mask_severing():
+    """P8 O2: no supervised token in any emitted window has its episode
+    start outside that window; exactly the severed ones are zeroed."""
+    s = Streamer(3, recipe="f3")
+    B, T = 8, 512
+    severed = kept = 0
+    for _ in range(30):
+        s._refill(B * (T + 1) + 1)
+        assert len(s.buf_dist) == len(s.buf_ids) == len(s.buf_mask)
+        mask0, dist0 = list(s.buf_mask), list(s.buf_dist)
+        _, _, m = s.batch(B, T, "cpu")
+        for b in range(B):
+            for j in range(T):
+                p = b * T + 1 + j
+                if mask0[p] and dist0[p] > j + 1:
+                    assert m[b, j] == 0, "severed supervised token kept"
+                    severed += 1
+                else:
+                    assert m[b, j] == mask0[p], "non-severed mask altered"
+                    kept += mask0[p]
+    assert severed > 0, "vacuous: stream produced no severed tokens"
+    print(f"loss-mask severing OK: {severed} zeroed / {kept} kept "
+          f"over {30 * B} windows")
+
 def test_identity(norm, rope):
     """A8 standard: split-state read at true position == single forward."""
     torch.manual_seed(0)
@@ -133,6 +157,7 @@ def test_train_math_parity():
 
 if __name__ == "__main__":
     test_data()
+    test_loss_mask_severing()
     test_identity("denom", True)
     test_identity("raw", True)
     test_identity("denom", False)

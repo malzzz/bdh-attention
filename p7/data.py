@@ -188,7 +188,14 @@ def recall_episode_packed_f2(rng: random.Random, k_hi: int = 4):
 
 class Streamer:
     """Sequential non-overlapping (x, y, mask) windows over a packed
-    50/50 recall/LM stream."""
+    50/50 recall/LM stream.
+
+    P8 loss-mask fix (rev_ops O2, results/p8/prereg/loss_mask.md): windows
+    sever episodes at boundaries; a supervised token whose episode START
+    precedes its window start is unanswerable (context amputated, training
+    is stateless per window) and its loss mask is zeroed in batch().
+    buf_dist[i] = distance of token i from its episode start, invariant
+    under front-deletion. Training-distribution change vs P7 (P8_DESIGN §2)."""
 
     def __init__(self, seed: int, k_hi: int = 4, recall_frac: float = 0.5,
                  trunc: int | None = None, recipe: str = "f1"):
@@ -201,6 +208,7 @@ class Streamer:
         self.long_tail = True
         self.buf_ids: list[int] = []
         self.buf_mask: list[int] = []
+        self.buf_dist: list[int] = []
 
     def set_stage(self, gap_hi: int, long_tail: bool) -> None:
         self.gap_hi = gap_hi
@@ -220,6 +228,7 @@ class Streamer:
                 ids, mask = lm_episode(self.rng)
             self.buf_ids.extend(ids)
             self.buf_mask.extend(mask)
+            self.buf_dist.extend(range(len(ids)))
 
     def batch(self, B: int, T: int, device: str):
         import torch
@@ -229,9 +238,15 @@ class Streamer:
             s = b * T
             xs.append(self.buf_ids[s:s + T])
             ys.append(self.buf_ids[s + 1:s + T + 1])
-            ms.append(self.buf_mask[s + 1:s + T + 1])
+            # zero supervision where the episode start precedes the window
+            # start (target at buffer pos s+1+j is answerable only if its
+            # episode start s+1+j-dist >= s, i.e. dist <= j+1) — O2 fix
+            ms.append([0 if d > j + 1 else m for j, (m, d) in enumerate(
+                zip(self.buf_mask[s + 1:s + T + 1],
+                    self.buf_dist[s + 1:s + T + 1]))])
         del self.buf_ids[:B * T]
         del self.buf_mask[:B * T]
+        del self.buf_dist[:B * T]
         x = torch.tensor(xs, device=device)
         y = torch.tensor(ys, device=device)
         m = torch.tensor(ms, device=device, dtype=torch.float32)
