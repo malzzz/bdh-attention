@@ -26,6 +26,12 @@ P8 additions (P8_DESIGN):
     (O14). Any resume asserts saved cfg == current cfg (full resume
     also schedule-critical args); --allow-cfg-change downgrades the
     assert to a logged diff. dt logs cumulative elapsed across resumes.
+  - per-instance jsonl (O9): {tag}.{host}.{uuid8}.jsonl, uuid fresh per
+    process; header stamps host/wheel/cuda/driver/GPU (two instances can
+    never interleave one file; a committed merge utility dedups). Step
+    record keys unchanged. Model .pt saves are atomic with no per-save
+    load-back verify (perf_review item 11; cfg integrity is enforced by
+    the resume-time cfg assert instead).
 """
 
 from __future__ import annotations
@@ -34,9 +40,11 @@ import argparse
 import json
 import math
 import os
+import socket
 import subprocess
 import sys
 import time
+import uuid
 
 import torch
 import torch.nn.functional as F
@@ -203,10 +211,24 @@ def main():
                          capture_output=True, text=True,
                          cwd=os.path.dirname(os.path.dirname(
                              os.path.abspath(__file__)))).stdout.strip()
-    log_path = os.path.join(args.outdir, f"{args.tag}.jsonl")
-    header = {"header": 1, "tag": args.tag, "seed": args.seed,
-              "seed_init": args.seed_init, "seed_data": args.seed_data,
-              "params": n_params, "vocab": V.size, "git": git,
+    run_id = uuid.uuid4().hex[:8]
+    host = socket.gethostname()
+    try:
+        driver = subprocess.run(
+            ["nvidia-smi", "--query-gpu=driver_version",
+             "--format=csv,noheader"], capture_output=True, text=True,
+            timeout=10).stdout.strip().splitlines()[0]
+    except Exception:
+        driver = "unknown"
+    gpu = torch.cuda.get_device_name(0) \
+        if device == "cuda" and torch.cuda.is_available() else "cpu"
+    log_path = os.path.join(args.outdir,
+                            f"{args.tag}.{host}.{run_id}.jsonl")
+    header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
+              "seed": args.seed, "seed_init": args.seed_init,
+              "seed_data": args.seed_data, "params": n_params,
+              "vocab": V.size, "git": git, "torch": torch.__version__,
+              "cuda": torch.version.cuda, "driver": driver, "gpu": gpu,
               "args": vars(args)}
     print(json.dumps(header), flush=True)
     with open(log_path, "a") as f:
@@ -262,11 +284,12 @@ def main():
     full_path = os.path.join(args.outdir, f"full_{args.tag}.pt")
 
     def save(step):
+        # atomic, no load-back verify (perf item 11; resume asserts cfg)
+        tmp = ckpt_path + ".tmp"
         torch.save({"model": model.state_dict(), "cfg": cfg_d,
                     "args": vars(args), "git": git, "step": step,
-                    "n_params": n_params}, ckpt_path)
-        back = torch.load(ckpt_path, map_location="cpu", weights_only=False)
-        assert back["cfg"] == cfg_d, "config round-trip failed"
+                    "n_params": n_params}, tmp)
+        os.replace(tmp, ckpt_path)
 
     def save_full(it):
         """Atomic (tmp + os.replace), rolling last-2 (.prev)."""
