@@ -117,7 +117,7 @@ def build_model(args, device: str = DEVICE):
 # bytes val geometry is the periodic-eval instrument) — O8.
 CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "n_layer_gpt", "n_embd", "trunc", "cap", "batch", "accum",
-                 "block", "lr", "k_hi", "recipe", "seed_data", "data",
+                 "block", "lr", "lr_horizon", "k_hi", "recipe", "seed_data", "data",
                  "gate_n", "gate_every", "gate_fp32",
                  "val_windows", "val_batch")
 
@@ -164,6 +164,7 @@ def main():
     ap.add_argument("--accum", type=int, default=1)
     ap.add_argument("--block", type=int, default=512)
     ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--lr-horizon", type=int, default=0, help="cosine denominator override (steps); 0 = cap. >cap truncates the cosine shape at cap (schedule-shape dissociation arms)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--seed-init", type=int, default=None,
                     help="torch/cuda init seed (default: --seed)")
@@ -353,11 +354,13 @@ def main():
         with open(log_path, "a") as f:
             f.write(json.dumps(rrec) + "\n")
     warmup = 200
+    lr_horizon = args.lr_horizon or args.cap
+    assert lr_horizon >= args.cap, "--lr-horizon must be >= --cap"
 
     def get_lr(it):
         if it < warmup:
             return args.lr * (it + 1) / warmup
-        r = (it - warmup) / max(1, args.cap - warmup)
+        r = (it - warmup) / max(1, lr_horizon - warmup)
         return args.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * r)))
 
     EARLY, LATE = slice(40, 104), slice(448, 512)   # bytes_corpus.md §4
