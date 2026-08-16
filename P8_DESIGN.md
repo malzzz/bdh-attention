@@ -653,6 +653,42 @@ above untouched.
   speed-claim run.
 - Consolidated equivalence/pre-registration flags: perf_review.md §3 (8
   items) — anything shipping without its flag is a protocol violation.
+## §A2 Amendment (2026-08-16): Days-0–2 build landed — pre-registrations bound
+
+The Days-0–2 prerequisite code is landed (commits e2bcf6a..c2e4b20: six
+packages + a 3-referee review, 26 findings all verified, 4 MAJOR all fixed).
+The following pre-registrations are now **binding**, recorded under
+`results/p8/prereg/` with their measurement files:
+
+- **loss_mask.md** — the O2 window-severing fix: measured 41.49% of answer
+  tokens were severed-and-trained-on under P7 packing (matches rev_ops O2),
+  0 after; a training-distribution change vs P7, so P7 runs are reference
+  rows only (as §2 already required).
+- **gate_dtype.md** — gate fast lane: bf16 phase-wide default; compiled-fp32
+  lane is EXACT vs the P7 reference (0/256 flips on all 18 P7 checkpoints);
+  bf16 worst case 4/256 flips on the lowest-EM checkpoint, ≤1 flip in the
+  criterion zone; --gate-n=256; speed 3.81–3.83×/3.21× (fp32 fallback
+  1.47×). Gate numerics never change mid-phase.
+- **sdpa.md** — control-path SDPA: parity ≤2.1e-6 (0/64 flips on trained
+  ckpt), 1.93× at the P7 shape, 1.37× at the 8Z shape, windowed 1.51×;
+  lands before all task-validity gates. (Implementation note: the control
+  lives in review/gpt_rope.py, not p7/modeling.py.)
+- **bytes_corpus.md / 8z_configs.md** — TinyStoriesV2 uint8 memmaps (2.195GB
+  train / 22.2MB val, 0x00 doc separator, sha-pinned); 8Z arms sized and
+  instantiated: byte-BDH mult-32 D=560 (30.39M) vs byte-gptrope 8×560
+  (30.43M, +0.14% non-embed); ICL bins 40–103 vs 448–511; smoke: 7.6 / 45
+  it/s, 17.2 / 2.4 GB at B=16 T=512.
+- **fleet_ops.md** — manifest/worker/mirror/merge contracts incl. the
+  tag-reuse guard (recovery = --resume-full or explicit --clobber) and the
+  terminal-instance analysis rule for resumed runs.
+- **pre_launch_obligations.md** — three items with no landed owner (delta
+  production kernel, --require-compile, gate_u/ff/par families), each with
+  its trigger; none gates 8Z/8D.1.
+
+Trainer now: --seed-init/--seed-data, --resume-full (exact, refuses
+finished runs), --resume-warm (documented ramp replay), per-instance jsonl
+with platform stamps, atomic saves, --data bytes, p7/gates.py fast lane.
+
 - **Platform upgrade completed 2026-08-16** (driver 560.35.05→580.178.04-open,
   kernel 6.8.12→7.0.0-28 HWE; cu126 wheel unchanged): full harness pass
   (identities ~1e-6 both norms, grad_cos 0.9998) and anchors reproduced
