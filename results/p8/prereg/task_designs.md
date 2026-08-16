@@ -561,3 +561,17 @@ such run died at first save_full; none were launched in the window). The
 repair and the data_tasks half are c238b7a. Mix golden hashes are superseded
 by this intentional distribution change; retired values preserved in test
 comments.
+
+### Amendment 2 correction (same day, from wire-umix's retraction)
+
+The attribution note above under-credits K2. The record as corrected: the
+shared p7/train.py could not be split non-interactively; K2 messaged
+wire-umix BEFORE committing, offered both commit orders and to hold,
+attributed the concurrent hunks explicitly in ea85921's message, flagged the
+transient inconsistency, and ran the full harness green on the combined tree.
+Landing both authors' hunks and asking the other package to complete the pair
+was correct practice under the phantom-twin lesson, not a staging error. The
+neutral operational fact stands unchanged: mixture runs launched between
+ea85921 and c238b7a would have failed at first save_full (none were). The
+CLAUDE.md staging line stands on its own merits and protects both sides of a
+shared file; it is not a finding against K2's conduct.
