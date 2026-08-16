@@ -52,6 +52,23 @@ P8 additions (P8_DESIGN):
     step record under merge_jsonl's (instance, it) dedup). Full resume
     covers the ByteStreamer PCG64 state. --data episodes (default) is
     behavior-identical to the P7 trainer.
+  - T2 gate families + criterion conjunction (P8_DESIGN §2.8/O3 + §4;
+    results/p8/prereg/gate_families.md): --recipe mix trains T1's
+    MixedStreamer (REC .375 / U .1875 / FF .1875 / LM .25, U rows
+    episode-aligned, F3 curriculum on REC only) and --data par trains
+    ParStreamer (PAR .75 / LM .25, all episode-aligned; --par-k-hi /
+    --par-unary); both build the model at vocab_size = V31.size (581,
+    R24). Every non-bytes gate logs all families present (gate_k1/k4
+    always; + gate_u_latest/retain/decor and gate_ff for mix;
+    gate_par_k{k} + gate_par for par); the stopping rule is the
+    pre-registered conjunction (gates.criterion_keys: f* = gate_k4
+    verbatim; mix = gate_k4 AND gate_u_latest; par = gate_par at
+    train-k) >= 0.9 twice consecutively -> +2k consolidation, and the
+    criterion config is stamped into the run header. --cap default is
+    48000 (§A3: 48k single cosine is the phase-wide protocol;
+    --lr-horizon 0 keeps the cosine denominator = cap). Full resume
+    covers the mixture stream exactly (u_queue + counts) and the PAR
+    stream rng.
   - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
     amendments): CRITICAL_ARGS extended with the stopping/eval
     instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
@@ -86,7 +103,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from p7.data import V, Streamer
 from p7.data_bytes import (DATA_DIR as BYTES_DIR, VOCAB_SIZE as BYTES_VOCAB,
                            ByteStreamer)
-from p7.gates import GateRunner
+from p7.data_tasks import V31, MixedStreamer, ParStreamer
+from p7.gates import (FF_GATE_R, U_GATE_DECOR, U_GATE_K, U_GATE_R,
+                      Criterion, GateRunner, criterion_keys, par_gate_ks)
 from p7.modeling import BDH, BDHConfig
 
 sys.path.insert(0, os.path.join(
@@ -97,7 +116,12 @@ DEVICE = "cuda"
 
 
 def build_model(args, device: str = DEVICE):
-    vocab = BYTES_VOCAB if args.data == "bytes" else V.size
+    if args.data == "bytes":
+        vocab = BYTES_VOCAB
+    elif args.data == "par" or args.recipe == "mix":
+        vocab = V31.size       # V3.1 mixture/PAR arms (R24 discipline)
+    else:
+        vocab = V.size
     if args.model == "bdh":
         cfg = BDHConfig(n_layer=args.n_layer_bdh, n_embd=args.n_embd,
                         n_head=args.nh, mlp_internal_dim_multiplier=args.mult,
@@ -118,6 +142,7 @@ def build_model(args, device: str = DEVICE):
 CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "n_layer_gpt", "n_embd", "trunc", "cap", "batch", "accum",
                  "block", "lr", "lr_horizon", "k_hi", "recipe", "seed_data", "data",
+                 "par_k_hi", "par_unary",
                  "gate_n", "gate_every", "gate_fp32",
                  "val_windows", "val_batch")
 
@@ -159,7 +184,11 @@ def main():
     ap.add_argument("--grad-ckpt", action="store_true")
     ap.add_argument("--trunc", type=int, default=None,
                     help="data-level truncation (the honest floor arm)")
-    ap.add_argument("--cap", type=int, default=24000)
+    ap.add_argument("--cap", type=int, default=48000,
+                    help="training-step cap (default 48000 — P8_DESIGN "
+                         "§A3: 48k single cosine is the phase-wide "
+                         "protocol; --lr-horizon 0 keeps the cosine "
+                         "denominator equal to the cap)")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--accum", type=int, default=1)
     ap.add_argument("--block", type=int, default=512)
@@ -171,11 +200,25 @@ def main():
     ap.add_argument("--seed-data", type=int, default=None,
                     help="Streamer data seed (default: --seed)")
     ap.add_argument("--k-hi", type=int, default=4)
-    ap.add_argument("--recipe", choices=["f1", "f2", "f3"], default="f1")
-    ap.add_argument("--data", choices=["episodes", "bytes"],
+    ap.add_argument("--recipe", choices=["f1", "f2", "f3", "mix"],
+                    default="f1",
+                    help="mix = P8 REC+U+FF+LM mixture (frozen draw "
+                         "fractions .375/.1875/.1875/.25, P8_DESIGN §4; "
+                         "U rows episode-aligned; F3 curriculum on REC "
+                         "only; vocab V3.1)")
+    ap.add_argument("--data", choices=["episodes", "bytes", "par"],
                     default="episodes",
                     help="bytes = 8Z natural-text mode (P8_DESIGN §3; "
-                         "results/p8/prereg/8z_configs.md)")
+                         "results/p8/prereg/8z_configs.md); par = the "
+                         "PAR run family (episode-aligned PAR .75 / "
+                         "LM .25, vocab V3.1, gate_par curve criterion "
+                         "at train-k)")
+    ap.add_argument("--par-k-hi", type=int, default=16,
+                    help="PAR training marker-count cap (train k <= 16, "
+                         "eval sweeps to 64 elsewhere; D9)")
+    ap.add_argument("--par-unary", action="store_true",
+                    help="PAR unary-reference-stream variant (T22's "
+                         "designed rescue arm)")
     ap.add_argument("--bytes-dir", default=BYTES_DIR,
                     help="corpus dir for --data bytes (p8ops/prep_corpus.py)")
     ap.add_argument("--val-windows", type=int, default=1024,
@@ -225,6 +268,8 @@ def main():
     if args.resume_full and args.resume_warm:
         ap.error("--resume-full and --resume-warm are mutually exclusive")
     bytes_mode = args.data == "bytes"
+    par_mode = args.data == "par"
+    mix_mode = args.recipe == "mix"
     if bytes_mode and args.block < 512:
         ap.error("--data bytes needs --block >= 512 (ICL bins, "
                  "bytes_corpus.md §4)")
@@ -234,6 +279,21 @@ def main():
     if bytes_mode and (args.recipe != "f1" or args.k_hi != 4):
         print("WARNING: --recipe/--k-hi are inert in bytes mode "
               "(no curriculum, no gates — 8z_configs.md §1)", flush=True)
+    if mix_mode and args.data != "episodes":
+        ap.error("--recipe mix requires --data episodes (PAR is its own "
+                 "run family: --data par; bytes has no episode mixture)")
+    if (mix_mode or par_mode) and args.trunc is not None:
+        ap.error("--trunc is inert with --recipe mix/--data par (aligned "
+                 "rows are untruncated) — refusing a silently no-op flag")
+    if (mix_mode or par_mode) and args.block < 512:
+        ap.error("--recipe mix/--data par need --block >= 512 (aligned "
+                 "episode rows are padded to the full window)")
+    if mix_mode and args.k_hi != 4:
+        print("WARNING: --k-hi is inert with --recipe mix (F3 K weights "
+              "fixed inside MixedStreamer)", flush=True)
+    if par_mode and (args.recipe != "f1" or args.k_hi != 4):
+        print("WARNING: --recipe/--k-hi are inert with --data par "
+              "(ParStreamer has no curriculum)", flush=True)
     parts = os.path.realpath(args.outdir).split(os.sep)
     if any(a == "results" and b == "p7" for a, b in zip(parts, parts[1:])):
         ap.error("--outdir points into results/p7 (frozen)")
@@ -283,13 +343,35 @@ def main():
         if dev_type == "cuda" and torch.cuda.is_available() else "cpu"
     log_path = os.path.join(args.outdir,
                             f"{args.tag}.{host}.{run_id}.jsonl")
+    # stopping rule + gate-instrument config, stamped into the header
+    # (package T2: the criterion is a pre-registered conjunction over the
+    # families in the run's mixture — gate_families.md; bytes mode has no
+    # criterion and trains to cap)
+    crit = None if bytes_mode else \
+        Criterion(criterion_keys(args.recipe, args.data))
+    if bytes_mode:
+        crit_cfg = None
+    else:
+        if par_mode:
+            cells = {"par": {"ks": list(par_gate_ks(args.par_k_hi)),
+                             "unary": bool(args.par_unary)}}
+        else:
+            cells = {"rec": {"K": [1, 4], "gap_hi": 8, "long_tail": True}}
+            if mix_mode:
+                cells["u"] = {"K": U_GATE_K, "R": U_GATE_R,
+                              "decor_frac": U_GATE_DECOR}
+                cells["ff"] = {"R": FF_GATE_R}
+        crit_cfg = {**crit.config(), "cap": args.cap,
+                    "gate_n": args.gate_n, "gate_every": args.gate_every,
+                    "gate_dtype": "fp32" if args.gate_fp32 else "bf16",
+                    "seed_base": 777, "cells": cells}
     header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
               "seed": args.seed, "seed_init": args.seed_init,
               "seed_data": args.seed_data, "params": n_params,
-              "vocab": BYTES_VOCAB if bytes_mode else V.size, "git": git,
+              "vocab": cfg_d["vocab_size"], "git": git,
               "torch": torch.__version__,
               "cuda": torch.version.cuda, "driver": driver, "gpu": gpu,
-              "args": vars(args)}
+              "criterion": crit_cfg, "args": vars(args)}
     print(json.dumps(header), flush=True)
     with open(log_path, "a") as f:
         f.write(json.dumps(header) + "\n")
@@ -310,10 +392,16 @@ def main():
             return fwd_model(xb, need_state=False)[0]
         return fwd_model(xb)[0]
 
-    stream = ByteStreamer(args.seed_data + 1, data_dir=args.bytes_dir) \
-        if bytes_mode else \
-        Streamer(args.seed_data + 1, k_hi=args.k_hi, trunc=args.trunc,
-                 recipe=args.recipe)
+    if bytes_mode:
+        stream = ByteStreamer(args.seed_data + 1, data_dir=args.bytes_dir)
+    elif par_mode:
+        stream = ParStreamer(args.seed_data + 1, k_hi=args.par_k_hi,
+                             unary_ref=args.par_unary)
+    elif mix_mode:
+        stream = MixedStreamer(args.seed_data + 1)
+    else:
+        stream = Streamer(args.seed_data + 1, k_hi=args.k_hi,
+                          trunc=args.trunc, recipe=args.recipe)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
                             betas=(0.9, 0.95), weight_decay=0.1)
     it0, consec0, stop_at0, elapsed0 = 0, 0, None, 0.0
@@ -332,12 +420,18 @@ def main():
         st = fc["stream"]
         if bytes_mode:
             stream.rng.bit_generator.state = st["np_state"]
+        elif par_mode:
+            stream.rng.setstate(st["rng"])
         else:
             stream.rng.setstate(st["rng"])
             stream.buf_ids = list(st["buf_ids"])
             stream.buf_mask = list(st["buf_mask"])
             stream.buf_dist = list(st["buf_dist"])
             stream.set_stage(st["gap_hi"], st["long_tail"])
+            if mix_mode:   # aligned-queue exactness (data_tasks note)
+                stream.u_queue = [(list(i), list(m))
+                                  for i, m in st["u_queue"]]
+                stream.counts = dict(st["counts"])
         torch.set_rng_state(fc["torch_rng"])
         if dev_type == "cuda" and fc.get("cuda_rng") is not None:
             torch.cuda.set_rng_state_all(fc["cuda_rng"])
@@ -404,20 +498,31 @@ def main():
                     "n_params": n_params}, tmp)
         os.replace(tmp, ckpt_path)
 
+    def stream_state():
+        if bytes_mode:
+            return {"np_state": stream.rng.bit_generator.state}
+        if par_mode:
+            return {"rng": stream.rng.getstate()}
+        st = {"rng": stream.rng.getstate(),
+              "buf_ids": list(stream.buf_ids),
+              "buf_mask": list(stream.buf_mask),
+              "buf_dist": list(stream.buf_dist),
+              "gap_hi": stream.gap_hi,
+              "long_tail": stream.long_tail}
+        if mix_mode:   # exact resume needs the aligned queue + counts
+            st["u_queue"] = [(list(i), list(m))
+                             for i, m in stream.u_queue]
+            st["counts"] = dict(stream.counts)
+        return st
+
     def save_full(it):
         """Atomic rolling last-2: write .tmp, refresh .prev via a hardlink
         of the current file, then swap .tmp in — full_{tag}.pt exists at
         every instant (no window with neither current nor new on disk)."""
         payload = {"model": model.state_dict(), "opt": opt.state_dict(),
-                   "it": it, "consec": consec, "stop_at": stop_at,
-                   "stream": ({"np_state": stream.rng.bit_generator.state}
-                              if bytes_mode else
-                              {"rng": stream.rng.getstate(),
-                               "buf_ids": list(stream.buf_ids),
-                               "buf_mask": list(stream.buf_mask),
-                               "buf_dist": list(stream.buf_dist),
-                               "gap_hi": stream.gap_hi,
-                               "long_tail": stream.long_tail}),
+                   "it": it, "consec": crit.consec if crit else 0,
+                   "stop_at": stop_at,
+                   "stream": stream_state(),
                    "torch_rng": torch.get_rng_state(),
                    "cuda_rng": (torch.cuda.get_rng_state_all()
                                 if dev_type == "cuda" else None),
@@ -435,13 +540,14 @@ def main():
         os.replace(tmp, full_path)
 
     t0 = time.time()
-    consec = consec0
+    if crit is not None:
+        crit.consec = consec0
     stop_at = stop_at0
     it = it0
     while it < args.cap:
         if stop_at is not None and it > stop_at:
             break    # belt-and-braces: never train past the stopping rule
-        if args.recipe == "f3":
+        if args.recipe in ("f3", "mix"):   # mix: REC-side curriculum (D5)
             if it < 2000:
                 stream.set_stage(0, False)
             elif it < 10000:
@@ -471,19 +577,32 @@ def main():
                        "lr": get_lr(it),
                        "dt": round(elapsed0 + time.time() - t0, 1)}
             else:
+                # every family in the run's mixture is logged every gate
+                # (O3); only criterion_keys drive the stopping rule
                 gb = 16 if (is_bdh and args.mult >= 64) else 64
-                g1 = gate.gate(1, n=args.gate_n, trunc=args.trunc, batch=gb)
-                g4 = gate.gate(4, n=args.gate_n, trunc=args.trunc, batch=gb)
-                rec = {"it": it, "loss": float(loss.detach()), "gate_k1": g1,
-                       "gate_k4": g4, "lr": get_lr(it),
-                       "dt": round(elapsed0 + time.time() - t0, 1)}
+                rec = {"it": it, "loss": float(loss.detach())}
+                if par_mode:
+                    rec.update(gate.gate_par(args.par_k_hi, n=args.gate_n,
+                                             batch=gb,
+                                             unary_ref=args.par_unary))
+                else:
+                    rec["gate_k1"] = gate.gate(1, n=args.gate_n,
+                                               trunc=args.trunc, batch=gb)
+                    rec["gate_k4"] = gate.gate(4, n=args.gate_n,
+                                               trunc=args.trunc, batch=gb)
+                    if mix_mode:
+                        rec.update(gate.gate_u(n=args.gate_n, batch=gb))
+                        rec["gate_ff"] = gate.gate_ff(n=args.gate_n,
+                                                      batch=gb)
+                rec["lr"] = get_lr(it)
+                rec["dt"] = round(elapsed0 + time.time() - t0, 1)
             print(json.dumps(rec), flush=True)
             with open(log_path, "a") as f:
                 f.write(json.dumps(rec) + "\n")
             if stop_at is None and not bytes_mode:
-                consec = consec + 1 if g4 >= 0.9 else 0
-                if consec >= 2:
-                    stop_at = it + 2000
+                s = crit.update(it, rec)
+                if s is not None:
+                    stop_at = s
                     print(f"criterion met at {it}; consolidating to "
                           f"{stop_at}", flush=True)
         if it % 4000 == 0:     # own cadence, decoupled from gates (O14)

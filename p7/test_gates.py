@@ -1,4 +1,6 @@
-"""Gate fast-lane validation (P8_DESIGN §A1; perf_review items 1+3).
+"""Gate fast-lane validation (P8_DESIGN §A1; perf_review items 1+3) +
+P8 task-family gates and the criterion conjunction (package T2;
+P8_DESIGN §2.8/O3; results/p8/prereg/gate_families.md).
 
 Run: PYTHONPATH=. python p7/test_gates.py   (GPU; under the .gpu.lock)
 
@@ -10,13 +12,27 @@ default and non-default stage (fp32 compile reordering stayed below every
 argmax margin on the swept checkpoints — results/p8/prereg/gate_dtype.md;
 any future failure here is a numerics regression, not a tolerance to
 widen); (3) speed smoke — bf16 fast lane > 2x over the P7 eager-fp32 loop
-on GPU (review measured 3.85x mult-32).
+on GPU (review measured 3.85x mult-32); (4) family-pool semantics — fixed
+per-family eval seeds, prefix-stable draws in n, split fractions incl.
+the R2 decor cell >= 1/3, cells fit the pad; (5) gate_u/gate_ff/gate_par
+fp32 fast lane == the sequential no-pad eager reference exactly (0 argmax
+flips) on both model families at vocab V3.1, with split EMs recomputed
+independently from episode metadata; (6) the Criterion conjunction:
+synthetic gate sequences -> stop decisions (P7-verbatim single key, mix
+conjunction, par min-curve, streak reset, resume-carried consec);
+(7) --recipe mix full resume is exact (u_queue + counts in the stream
+state; CPU subprocess, the trainer-side half of package T2).
 """
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 from p7.data import V, eval_episodes
-from p7.gates import GateRunner, clean_gate_ref
+from p7.data_tasks import (V31, ff_eval_episodes, par_eval_episodes,
+                           u_eval_episodes)
+from p7.gates import (FF_GATE_R, FF_SEED_OFF, PAD_T, PAR_SEED_OFF,
+                      U_GATE_DECOR, U_GATE_K, U_GATE_R, U_SEED_OFF,
+                      Criterion, GateRunner, clean_gate_ref, criterion_keys,
+                      family_gate_ref, par_gate_ks)
 from p7.modeling import BDH, BDHConfig
 
 sys.path.insert(0, os.path.join(
@@ -113,8 +129,192 @@ def test_speed_smoke():
     assert sp > 2.0, "gate fast lane below 2x"
 
 
+U_SEED = 777 + U_SEED_OFF + 10 * U_GATE_K + U_GATE_R    # 898
+FF_SEED = 777 + FF_SEED_OFF + FF_GATE_R                 # 983
+
+
+def test_family_semantics():
+    """CPU: family eval pools are deterministic, prefix-stable in n,
+    fit the fixed pad, and realize the pre-registered splits (T4/R2)."""
+    eps = u_eval_episodes(U_SEED, U_GATE_K, U_GATE_R, 256,
+                          decor_frac=U_GATE_DECOR)
+    e64 = u_eval_episodes(U_SEED, U_GATE_K, U_GATE_R, 64,
+                          decor_frac=U_GATE_DECOR)
+    assert eps[:64] == e64, "U pool not prefix-stable in n"
+    n_lat = sum(e["probe_kind"] == "latest" for e in eps)
+    n_dec = sum(e["probe_kind"] == "latest" and e["post_writes"] >= 1
+                for e in eps)
+    assert 0.35 < n_lat / 256 < 0.65, "U probe coin off at the gate seed"
+    assert n_dec / len(eps) >= 1 / 3 * (n_lat / 256), \
+        "decor cell too small"
+    assert n_dec >= 256 // 6, f"decor cell {n_dec}/256 (< 1/6 of pool)"
+    ffs = ff_eval_episodes(FF_SEED, FF_GATE_R, 128)
+    assert ff_eval_episodes(FF_SEED, FF_GATE_R, 32) == ffs[:32]
+    lens = [len(e["ctx"]) + len(e["probe"]) for e in eps + ffs]
+    for k in par_gate_ks(16):
+        ps = par_eval_episodes(777 + PAR_SEED_OFF + k, k, 64)
+        assert all(e["k"] == k for e in ps)
+        lens += [len(e["ctx"]) + len(e["probe"]) for e in ps]
+    assert max(lens) <= PAD_T, f"family episode exceeds pad: {max(lens)}"
+    assert par_gate_ks(16) == (7, 8, 15, 16)
+    for kh in (1, 2, 4, 8, 16, 64):
+        parities = {k % 2 for k in par_gate_ks(kh)}
+        assert parities == {0, 1}, \
+            f"par_gate_ks({kh}) single-parity: a constant readout passes"
+    print(f"family semantics OK: U splits latest {n_lat}/256 (decor "
+          f"{n_dec}), pools prefix-stable, max len {max(lens)} <= {PAD_T}, "
+          f"par cells parity-paired")
+
+
+def test_criterion():
+    """CPU: the pre-registered stopping conjunctions (gate_families.md)
+    against synthetic gate sequences."""
+    assert criterion_keys("f1", "episodes") == ("gate_k4",)
+    assert criterion_keys("f3", "episodes") == ("gate_k4",)
+    assert criterion_keys("mix", "episodes") == ("gate_k4",
+                                                 "gate_u_latest")
+    assert criterion_keys("f1", "par") == ("gate_par",)
+
+    def feed(keys, seq, consec=0):
+        c = Criterion(keys, consec=consec)
+        return [c.update(500 * i, dict(r)) for i, r in enumerate(seq)]
+
+    # P7-verbatim single key: 0.9 counts (>=), twice consecutively -> +2k
+    out = feed(("gate_k4",), [{"gate_k4": v}
+                              for v in (0.85, 0.9, 0.95, 0.99)])
+    assert out == [None, None, 1000 + 2000, 1500 + 2000], out
+    # streak resets on a dip
+    out = feed(("gate_k4",), [{"gate_k4": v}
+                              for v in (0.92, 0.89, 0.92, 0.92)])
+    assert out[:3] == [None, None, None] and out[3] == 1500 + 2000
+    # mix conjunction: k4 at ceiling never fires alone
+    seq = [{"gate_k4": 0.95, "gate_u_latest": u, "gate_ff": 0.0}
+           for u in (0.85, 0.85, 0.92, 0.91)]
+    out = feed(("gate_k4", "gate_u_latest"), seq)
+    assert out == [None, None, None, 1500 + 2000], out
+    # ... and u_latest alone doesn't either (conjunction, not disjunction)
+    seq = [{"gate_k4": 0.5, "gate_u_latest": 0.95} for _ in range(4)]
+    assert feed(("gate_k4", "gate_u_latest"), seq) == [None] * 4
+    # par: min-over-curve is the caller's job (gate_par key); rule is same
+    out = feed(("gate_par",), [{"gate_par": v, "gate_par_k16": 1.0}
+                               for v in (0.91, 0.89, 0.9, 0.9)])
+    assert out == [None, None, None, 1500 + 2000]
+    # resume-carried consec: one more passing gate fires immediately
+    out = feed(("gate_k4",), [{"gate_k4": 0.95}], consec=1)
+    assert out == [0 + 2000]
+    print("criterion OK: conjunction, streak reset, par curve, "
+          "resume-carried consec")
+
+
+def _tiny(is_bdh):
+    torch.manual_seed(7)
+    if is_bdh:
+        return BDH(BDHConfig(n_layer=2, n_embd=64, n_head=4,
+                             mlp_internal_dim_multiplier=8,
+                             vocab_size=V31.size)).cuda().eval()
+    return RoPEGPT(RoPEGPTConfig(n_layer=2, n_embd=64, n_head=4,
+                                 block_size=513,
+                                 vocab_size=V31.size)).cuda().eval()
+
+
+def test_family_fp32_equality():
+    """GPU: gate_u/gate_ff/gate_par fp32 fast lane == the sequential
+    no-pad eager reference, exact per-episode argmax, both model
+    families at vocab V3.1; split EMs recomputed from metadata."""
+    n = 64
+    for is_bdh, label in ((True, "bdh-tiny"), (False, "ropegpt-tiny")):
+        m = _tiny(is_bdh)
+        r = GateRunner(m, is_bdh, fp32=True, compile=True)
+        # U: preds + the metadata splits
+        eps = u_eval_episodes(U_SEED, U_GATE_K, U_GATE_R, n,
+                              decor_frac=U_GATE_DECOR)
+        rp, rg = family_gate_ref(m, eps, is_bdh=is_bdh)
+        fp, fg = (t.tolist() for t in r.preds_u(n=n))
+        assert fg == rg, f"{label} U: gold mismatch"
+        flips = sum(a != b for a, b in zip(rp, fp))
+        assert flips == 0, f"{label} U: {flips} fp32 flips vs reference"
+        gu = r.gate_u(n=n)
+        for key, cond in (("gate_u_latest",
+                           lambda e: e["probe_kind"] == "latest"),
+                          ("gate_u_retain",
+                           lambda e: e["probe_kind"] == "retain"),
+                          ("gate_u_decor",
+                           lambda e: e["probe_kind"] == "latest"
+                           and e["post_writes"] >= 1)):
+            idx = [i for i, e in enumerate(eps) if cond(e)]
+            em = sum(rp[i] == rg[i] for i in idx) / max(len(idx), 1)
+            assert abs(gu[key] - em) < 1e-9, f"{label} {key} split wrong"
+        # FF
+        eps = ff_eval_episodes(FF_SEED, FF_GATE_R, n)
+        rp, rg = family_gate_ref(m, eps, is_bdh=is_bdh)
+        fp, fg = (t.tolist() for t in r.preds_ff(n=n))
+        assert fg == rg and fp == rp, f"{label} FF: fast lane != ref"
+        em_ff = sum(p == g for p, g in zip(rp, rg)) / n
+        assert abs(r.gate_ff(n=n) - em_ff) < 1e-9
+        # PAR curve cells + min semantics
+        gp = r.gate_par(16, n=n)
+        ems = []
+        for k in par_gate_ks(16):
+            eps = par_eval_episodes(777 + PAR_SEED_OFF + k, k, n)
+            rp, rg = family_gate_ref(m, eps, is_bdh=is_bdh)
+            fp, fg = (t.tolist() for t in r.preds_par(k, n=n))
+            assert fg == rg and fp == rp, f"{label} PAR k={k} != ref"
+            em = sum(p == g for p, g in zip(rp, rg)) / n
+            assert abs(gp[f"gate_par_k{k}"] - em) < 1e-9
+            ems.append(em)
+        assert abs(gp["gate_par"] - min(ems)) < 1e-9, "gate_par != min"
+        print(f"{label}: U/FF/PAR fp32 fast lane == sequential ref "
+              f"(0 flips; u_latest {gu['gate_u_latest']:.3f} ff "
+              f"{em_ff:.3f} par_min {gp['gate_par']:.3f})")
+        del m, r
+        torch.cuda.empty_cache()
+
+
+def test_mix_full_resume():
+    """CPU subprocess: --recipe mix full resume is exact (the stream
+    state carries u_queue + counts — the trainer-side half of T2)."""
+    import subprocess, tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = tempfile.mkdtemp(prefix="p8_mix_resume_")
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--mult", "4", "--nh", "4", "--n-embd",
+            "64", "--n-layer-bdh", "2", "--batch", "2", "--block", "512",
+            "--cap", "10", "--ckpt-every", "5", "--gate-every", "1000",
+            "--gate-n", "16", "--recipe", "mix", "--device", "cpu",
+            "--no-compile", "--seed", "7", "--outdir", out]
+    env = dict(os.environ, PYTHONPATH=root, OMP_NUM_THREADS="1",
+               MKL_NUM_THREADS="1")
+    for extra in (["--tag", "mixA"],
+                  ["--tag", "mixB", "--resume-full",
+                   os.path.join(out, "full_mixA.pt")]):
+        rr = subprocess.run(base + extra, env=env, capture_output=True,
+                            text=True)
+        assert rr.returncode == 0, rr.stdout + rr.stderr
+    a = torch.load(os.path.join(out, "ckpt_mixA.pt"), map_location="cpu",
+                   weights_only=False)
+    b = torch.load(os.path.join(out, "ckpt_mixB.pt"), map_location="cpu",
+                   weights_only=False)
+    f5 = torch.load(os.path.join(out, "full_mixA.pt"),
+                    map_location="cpu", weights_only=False)
+    assert {"u_queue", "counts"} <= set(f5["stream"]), \
+        "mix stream state missing u_queue/counts"
+    assert a["step"] == b["step"] == 10
+    dmax = max((a["model"][k].float() - b["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    dmov = max((a["model"][k].float() - f5["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    assert dmov > 1e-6, "vacuous: no training after the full save"
+    assert dmax <= 1e-6, "mix resume diverged from uninterrupted run"
+    print(f"mix full resume OK: exact continuation (diff {dmax:.1e}; "
+          f"moved {dmov:.1e}; u_queue rows {len(f5['stream']['u_queue'])})")
+
+
 if __name__ == "__main__":
     test_episode_semantics()
+    test_family_semantics()
+    test_criterion()
     test_fp32_equality()
+    test_family_fp32_equality()
     test_speed_smoke()
+    test_mix_full_resume()
     print("ALL GATE TESTS PASS")

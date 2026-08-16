@@ -20,6 +20,35 @@ sync per gate. Off-cuda devices run the same fixed-pad math eager fp32.
 gap_hi/long_tail select the eval curriculum stage (rev_ops O17, for F4's
 adaptive gate); defaults gap_hi=8/long_tail=True are the hardest stage =
 the P7 behavior.
+
+P8 task-family gates (P8_DESIGN §2.8/O3; pre_launch_obligations.md row 3;
+prereg results/p8/prereg/gate_families.md): gate_u / gate_ff / gate_par on
+the same fixed-pad-512 compiled template, same dtype rule (bf16 phase-wide,
+--gate-fp32 fallback — gate_dtype.md pins the families to this template).
+Eval pools come from the T1 generators (p7/data_tasks.py), held-out
+discipline per R6. Fixed eval seeds by family, 777 + family offset
+(REC keeps the P7 777+K verbatim):
+  U   777 + 100 + 10K + R   (primary cell K=2 R=1 -> 898)
+  FF  777 + 200 + R         (gate cell R=6 -> 983)
+  PAR 777 + 300 + k         (per-k cells)
+All family pools are prefix-stable in n (same rng stream), so raised or
+lowered --gate-n stays episode-comparable on the shared prefix.
+Gate cells (frozen): U = the R5 capacity-matched primary cell K=2, R=1,
+decor_frac=0.5, split into gate_u_latest / gate_u_retain (rev_theory T4)
+plus gate_u_decor = the recency-decorrelated cell (latest-probe episodes
+with realized post_writes >= 1 — R2; "emit the most recent value" is wrong
+on every episode of that cell). FF = R=6, the hardest trained load (D8),
+logged every gate (not criterion-driving — gate_families.md). PAR = the
+curve at train-k: adjacent-parity-pair cells of k_hi (par_gate_ks; both
+parities always present, so a parity-constant readout scores min EM = 0),
+gate_par = min over them (M11's criterion restricted to the trained
+range, T22).
+
+Criterion (P8_DESIGN §2.8/O3): the stopping rule is a pre-registered
+CONJUNCTION over the families present in the run's mixture — encoded in
+criterion_keys() and the Criterion tracker; train.py logs the config in
+every run header. All families are logged every gate regardless of which
+keys drive the criterion.
 """
 
 from __future__ import annotations
@@ -27,8 +56,90 @@ from __future__ import annotations
 import torch
 
 from p7.data import V, eval_episodes
+from p7.data_tasks import (V31, ff_eval_episodes, par_eval_episodes,
+                           u_eval_episodes)
 
 PAD_T = 512
+
+# family eval-seed offsets over the shared base 777 (REC uses base + K)
+U_SEED_OFF, FF_SEED_OFF, PAR_SEED_OFF = 100, 200, 300
+# frozen gate cells (gate_families.md)
+U_GATE_K, U_GATE_R, U_GATE_DECOR = 2, 1, 0.5     # R5 primary cell
+FF_GATE_R = 6                                    # hardest trained load (D8)
+
+
+def par_gate_ks(k_hi: int) -> tuple[int, ...]:
+    """Train-k curve cells for gate_par: ADJACENT-PARITY PAIRS at half
+    and full trained load, {k_hi/2-1, k_hi/2, k_hi-1, k_hi} (deduped,
+    floored at 0). k_hi=16 -> (7, 8, 15, 16). Both parities are always
+    present (the adjacent pair at k_hi), so a parity-constant readout is
+    capped at min EM = 0 and a coarse count estimate must resolve k to
+    +-1 — the 120-step T2 smoke measured a constant-"even" checkpoint at
+    EM 1.000 on every even cell / 0.000 on every odd cell
+    (results/p8/bench/smoke_t2_mix.txt), which an all-even quartile set
+    would have scored as a criterion pass (the R15/R2 shortcut class,
+    caught before any PAR arm launched)."""
+    return tuple(sorted({max(0, k_hi // 2 - 1), k_hi // 2,
+                         max(0, k_hi - 1), k_hi}))
+
+
+# ------------------------------------------------- criterion (§2.8/O3)
+
+CRIT_BAR, CRIT_CONSEC, CRIT_CONSOLIDATE = 0.9, 2, 2000
+
+
+def criterion_keys(recipe: str, data: str) -> tuple[str, ...]:
+    """The pre-registered stopping conjunction per run family
+    (gate_families.md). episodes/f* = P7 verbatim (gate_k4); mix =
+    gate_k4 AND gate_u_latest (FF logged, not gating); par = gate_par
+    (min over train-k cells). bytes mode has no criterion (trains to
+    cap; train.py passes no Criterion there)."""
+    if data == "par":
+        return ("gate_par",)
+    if recipe == "mix":
+        return ("gate_k4", "gate_u_latest")
+    return ("gate_k4",)
+
+
+class Criterion:
+    """Conjunction stopping rule: every key >= bar on the same gate
+    record, `need` times consecutively -> stop_at = it + consolidate.
+    Single-key ("gate_k4",) reproduces the P7 rule verbatim (0.9 twice
+    -> +2k consolidation). `consec` is checkpointed by train.py and
+    restored across --resume-full."""
+
+    def __init__(self, keys, bar: float = CRIT_BAR,
+                 need: int = CRIT_CONSEC,
+                 consolidate: int = CRIT_CONSOLIDATE, consec: int = 0):
+        self.keys = tuple(keys)
+        self.bar = bar
+        self.need = need
+        self.consolidate = consolidate
+        self.consec = consec
+
+    def update(self, it: int, rec: dict) -> int | None:
+        """Feed one gate record; returns stop_at when the rule fires
+        (caller latches it — later updates are then ignored by design)."""
+        ok = all(rec[k] >= self.bar for k in self.keys)
+        self.consec = self.consec + 1 if ok else 0
+        return it + self.consolidate if self.consec >= self.need else None
+
+    def config(self) -> dict:
+        """Run-header form (logged by train.py per package T2)."""
+        return {"keys": list(self.keys), "bar": self.bar,
+                "consec": self.need, "consolidate": self.consolidate}
+
+
+def _pad_tensors(seqs: list[list[int]], golds: list[int], device: str):
+    """Fixed-pad episode tensors (x, last, gold) — the shared fast-lane
+    encoding (right-padding exact under strict causality)."""
+    assert max(len(s) for s in seqs) <= PAD_T, "episode exceeds gate pad"
+    x = torch.zeros((len(seqs), PAD_T), dtype=torch.long)
+    for j, s in enumerate(seqs):
+        x[j, :len(s)] = torch.tensor(s)
+    last = torch.tensor([len(s) - 1 for s in seqs])
+    gold = torch.tensor(golds)
+    return x.to(device), last.to(device), gold.to(device)
 
 
 def _gate_tensors(K: int, n: int, seed: int, trunc: int | None,
@@ -38,13 +149,15 @@ def _gate_tensors(K: int, n: int, seed: int, trunc: int | None,
     seqs = [V.enc(ep["ctx"] + ep["probe"]) for ep in eps]
     if trunc is not None:
         seqs = [s[-trunc:] for s in seqs]
-    assert max(len(s) for s in seqs) <= PAD_T, "episode exceeds gate pad"
-    x = torch.zeros((n, PAD_T), dtype=torch.long)
-    for j, s in enumerate(seqs):
-        x[j, :len(s)] = torch.tensor(s)
-    last = torch.tensor([len(s) - 1 for s in seqs])
-    gold = torch.tensor([V.stoi[ep["answer"]] for ep in eps])
-    return x.to(device), last.to(device), gold.to(device)
+    return _pad_tensors(seqs, [V.stoi[ep["answer"]] for ep in eps], device)
+
+
+def _family_tensors(eps: list[dict], device: str):
+    """Task-family episodes (T1 generators) -> fast-lane tensors. V3.1
+    encoding (FF/PAR answers include P8 tokens; V3 ids are identical
+    under V3.1, so U/REC content encodes as in P7)."""
+    return _pad_tensors([V31.enc(ep["ctx"] + ep["probe"]) for ep in eps],
+                        [V31.stoi[ep["answer"]] for ep in eps], device)
 
 
 class GateRunner:
@@ -68,21 +181,11 @@ class GateRunner:
                 print(f"gate compile failed, running eager: {e}", flush=True)
         self._cache: dict = {}
 
-    @torch.no_grad()
-    def preds(self, K: int, n: int = 64, seed: int = 777,
-              trunc: int | None = None, batch: int = 64,
-              gap_hi: int = 8, long_tail: bool = True):
-        """Per-episode argmax predictions at the answer position.
-        Returns (pred, gold) device tensors, no host sync."""
-        was_training = self.model.training
-        self.model.eval()
-        key = (K, n, seed, trunc, gap_hi, long_tail)
-        if key not in self._cache:
-            self._cache[key] = _gate_tensors(K, n, seed, trunc, gap_hi,
-                                             long_tail, self.device)
-        x, last, gold = self._cache[key]
+    def _batched_argmax(self, x, last, batch: int):
+        """One pass over cached fixed-pad tensors: per-episode argmax at
+        the answer position (device tensor, no host sync)."""
         preds = []
-        for i in range(0, n, batch):
+        for i in range(0, x.size(0), batch):
             xb, lb = x[i:i + batch], last[i:i + batch]
             if self.cuda and not self.fp32:
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
@@ -91,15 +194,124 @@ class GateRunner:
                 lg = self.fwd(xb)
             preds.append(lg[torch.arange(xb.size(0), device=self.device),
                             lb].argmax(-1))
+        return torch.cat(preds)
+
+    def _run_cached(self, key, build, batch: int):
+        """Eval-mode guard + per-key tensor cache + one batched forward.
+        `build()` -> (x, last, gold, *extras); returns (pred, gold,
+        *extras)."""
+        was_training = self.model.training
+        self.model.eval()
+        if key not in self._cache:
+            self._cache[key] = build()
+        entry = self._cache[key]
+        pred = self._batched_argmax(entry[0], entry[1], batch)
         if was_training:
             self.model.train()
-        return torch.cat(preds), gold
+        return (pred,) + tuple(entry[2:])
+
+    @torch.no_grad()
+    def preds(self, K: int, n: int = 64, seed: int = 777,
+              trunc: int | None = None, batch: int = 64,
+              gap_hi: int = 8, long_tail: bool = True):
+        """Per-episode argmax predictions at the answer position.
+        Returns (pred, gold) device tensors, no host sync."""
+        key = (K, n, seed, trunc, gap_hi, long_tail)
+        return self._run_cached(
+            key, lambda: _gate_tensors(K, n, seed, trunc, gap_hi,
+                                       long_tail, self.device), batch)
 
     def gate(self, K: int, n: int = 64, seed: int = 777,
              trunc: int | None = None, batch: int = 64,
              gap_hi: int = 8, long_tail: bool = True) -> float:
         p, gold = self.preds(K, n, seed, trunc, batch, gap_hi, long_tail)
         return (p == gold).float().mean().item()   # the single host sync
+
+    # ------------------------------------ P8 task-family lanes (O3)
+
+    @torch.no_grad()
+    def _u_cell(self, n: int, seed: int, batch: int, K: int, R: int,
+                decor_frac: float):
+        """(pred, gold, split_masks, split_counts) for the U gate cell,
+        tensors cached, no host sync. Splits (T4/R2, on realized
+        metadata): latest / retain / decor (latest AND post_writes>=1)."""
+        def build():
+            eps = u_eval_episodes(seed + U_SEED_OFF + 10 * K + R, K, R,
+                                  n, decor_frac=decor_frac)
+            x, last, gold = _family_tensors(eps, self.device)
+            m = torch.stack([
+                torch.tensor([e["probe_kind"] == "latest" for e in eps]),
+                torch.tensor([e["probe_kind"] == "retain" for e in eps]),
+                torch.tensor([e["probe_kind"] == "latest"
+                              and e["post_writes"] >= 1 for e in eps])])
+            counts = [max(int(r.sum()), 1) for r in m]
+            return x, last, gold, m.to(self.device), counts
+        return self._run_cached(("u", n, seed, K, R, decor_frac), build,
+                                batch)
+
+    def preds_u(self, n: int = 64, seed: int = 777, batch: int = 64,
+                K: int = U_GATE_K, R: int = U_GATE_R,
+                decor_frac: float = U_GATE_DECOR):
+        """(pred, gold) device tensors for the U gate cell (default: the
+        R5 primary cell K=2 R=1, held-out pool), no host sync."""
+        return self._u_cell(n, seed, batch, K, R, decor_frac)[:2]
+
+    def gate_u(self, n: int = 64, seed: int = 777, batch: int = 64,
+               K: int = U_GATE_K, R: int = U_GATE_R,
+               decor_frac: float = U_GATE_DECOR) -> dict:
+        """U gate EMs: gate_u_latest / gate_u_retain (rev_theory T4)
+        plus gate_u_decor = the recency-decorrelated cell (R2) as its
+        own logged key. Single host sync."""
+        pred, gold, masks, counts = self._u_cell(n, seed, batch, K, R,
+                                                 decor_frac)
+        hits = pred == gold
+        sums = torch.stack([(hits & m).sum() for m in masks]).tolist()
+        lat, ret, dec = (s / c for s, c in zip(sums, counts))
+        return {"gate_u_latest": lat, "gate_u_retain": ret,
+                "gate_u_decor": dec}
+
+    @torch.no_grad()
+    def preds_ff(self, n: int = 64, seed: int = 777, batch: int = 64,
+                 R: int = FF_GATE_R):
+        """(pred, gold) for the FF gate cell (default R=6, the hardest
+        trained register load — D8), no host sync."""
+        return self._run_cached(
+            ("ff", n, seed, R),
+            lambda: _family_tensors(
+                ff_eval_episodes(seed + FF_SEED_OFF + R, R, n),
+                self.device), batch)
+
+    def gate_ff(self, n: int = 64, seed: int = 777, batch: int = 64,
+                R: int = FF_GATE_R) -> float:
+        p, gold = self.preds_ff(n, seed, batch, R)
+        return (p == gold).float().mean().item()
+
+    @torch.no_grad()
+    def preds_par(self, k: int, n: int = 64, seed: int = 777,
+                  batch: int = 64, unary_ref: bool = False):
+        """(pred, gold) for one PAR cell at exact marker count k."""
+        return self._run_cached(
+            ("par", k, n, seed, unary_ref),
+            lambda: _family_tensors(
+                par_eval_episodes(seed + PAR_SEED_OFF + k, k, n,
+                                  unary_ref=unary_ref), self.device),
+            batch)
+
+    def gate_par(self, k_hi: int, n: int = 64, seed: int = 777,
+                 batch: int = 64, unary_ref: bool = False) -> dict:
+        """PAR curve gate at train-k (M11/T22 restricted to the trained
+        range): EM per adjacent-parity-pair cell of k_hi (par_gate_ks)
+        as gate_par_k{k}, plus gate_par = min over the cells (the
+        criterion quantity). Single host sync."""
+        ks = par_gate_ks(k_hi)
+        hitsums = []
+        for k in ks:
+            p, gold = self.preds_par(k, n, seed, batch, unary_ref)
+            hitsums.append((p == gold).sum())
+        ems = [h / n for h in torch.stack(hitsums).tolist()]
+        out = {f"gate_par_k{k}": em for k, em in zip(ks, ems)}
+        out["gate_par"] = min(ems)
+        return out
 
 
 @torch.no_grad()
@@ -132,3 +344,23 @@ def clean_gate_ref(model, K: int, n: int = 64, seed: int = 777,
     if return_preds:
         return preds, golds
     return sum(p == g for p, g in zip(preds, golds)) / n
+
+
+@torch.no_grad()
+def family_gate_ref(model, eps: list[dict], is_bdh: bool = False,
+                    device: str = "cuda"):
+    """Sequential reference lane for the P8 task families: one episode
+    per forward, exact length, no padding, eager fp32 (the family
+    analogue of clean_gate_ref — test_gates.py asserts the fp32 fast
+    lane equals this exactly, per the gate_dtype.md lane-C precedent).
+    Never used in training. Returns (preds, golds)."""
+    model.eval()
+    preds, golds = [], []
+    for ep in eps:
+        s = V31.enc(ep["ctx"] + ep["probe"])
+        x = torch.tensor(s, device=device, dtype=torch.long)[None]
+        logits = model(x, need_state=False)[0] if is_bdh else model(x)[0]
+        preds.append(int(logits[0, len(s) - 1].argmax()))
+        golds.append(V31.stoi[ep["answer"]])
+    model.train()
+    return preds, golds

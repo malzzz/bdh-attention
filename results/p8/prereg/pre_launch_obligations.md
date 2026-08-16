@@ -19,3 +19,14 @@ Related but already owned elsewhere: episode-aligned batching for PAR/U
 queue).
 
 Amendments (append-only) below this line.
+
+---
+**2026-08-16 (package T2).** Row 3 is **landed**: `gate_u`/`gate_ff`/
+`gate_par` on the `p7/gates.py` fast-lane template, plus the O3 criterion
+conjunction (`criterion_keys`/`Criterion`) wired into `p7/train.py` behind
+`--recipe mix` / `--data par`, criterion config stamped in every non-bytes
+run header, `--cap` default 48000 per §A3. Pre-registration + measurement:
+`results/p8/prereg/gate_families.md`, `results/p8/bench/smoke_t2_mix.txt`
+(the PAR smoke caught and fixed an even-only gate-cell shortcut before any
+PAR arm). Rows 1–2 (delta production kernel, `--require-compile`) remain
+open with the B1/B3 kernel package.

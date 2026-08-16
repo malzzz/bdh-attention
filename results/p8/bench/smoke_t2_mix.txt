@@ -1,0 +1,66 @@
+# T2 smoke record: --recipe mix (300 steps) + --data par (120 steps), RTX 4090
+# 2026-08-16, branch fable-phase8, torch 2.13.0+cu126, driver 580.178.04.
+# Pre-registration: results/p8/prereg/gate_families.md. All runs under the
+# GPU lock; outdir was session scratch (smokes are not runs — no results/p8
+# tags consumed). Model: bdh mult-32 raw (6.59M params, vocab 581).
+
+## 1. Mixture smoke: 300 steps, --recipe mix, --gate-every 100, gate_n 256
+# cmd: p7/train.py --model bdh --mult 32 --norm raw --recipe mix --cap 300
+#      --gate-every 100 --seed 0 --tag smoke_t2_mix
+# Header criterion config (as logged): {"keys": ["gate_k4", "gate_u_latest"],
+#  "bar": 0.9, "consec": 2, "consolidate": 2000, "cap": 300, "gate_n": 256,
+#  "gate_every": 100, "gate_dtype": "bf16", "seed_base": 777, "cells":
+#  {"rec": {"K": [1, 4], "gap_hi": 8, "long_tail": true},
+#   "u": {"K": 2, "R": 1, "decor_frac": 0.5}, "ff": {"R": 6}}}
+
+{"it": 0, "loss": 6.451236724853516, "gate_k1": 0.0, "gate_k4": 0.00390625, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "gate_ff": 0.0, "lr": 1e-05, "dt": 16.2}
+{"it": 100, "loss": 0.8482339978218079, "gate_k1": 0.0, "gate_k4": 0.00390625, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "gate_ff": 0.0078125, "lr": 0.00101, "dt": 21.9}
+{"it": 200, "loss": 6.52734375, "gate_k1": 0.0, "gate_k4": 0.0, "gate_u_latest": 0.007751937984496124, "gate_u_retain": 0.023622047244094488, "gate_u_decor": 0.0, "gate_ff": 0.00390625, "lr": 0.002, "dt": 27.6}
+{"it": 299, "loss": 6.19140625, "gate_k1": 0.0078125, "gate_k4": 0.0, "gate_u_latest": 0.0, "gate_u_retain": 0.007874015748031496, "gate_u_decor": 0.0, "gate_ff": 0.0, "lr": 0.00020044409567084156, "dt": 33.2}
+done tag=smoke_t2_mix it=300 censored=True
+
+# All family gate keys present in every record; no NaN anywhere. dt shows
+# ~5.7 s / 100 steps INCLUDING the 4-family n=256 bf16 gate (~17.5 it/s
+# effective on the smoke geometry).
+# The logged per-step loss alternates batch kinds (packed windows vs
+# aligned single-answer U rows), so the decrease is demonstrated per kind:
+# mean masked CE over 12 fresh batches of each kind, run-seed init weights
+# vs the step-300 checkpoint (eval script in session scratch):
+#   packed-batch mean CE : init 6.4549 -> step300 0.3703
+#   aligned-U   mean CE : init 6.5269 -> step300 6.3419
+# Both decrease (aligned-U supervises only the answer nonce; ~0.2 nats at
+# 300 steps is expected — recall acquisition is a multi-thousand-step
+# event, P7 record).
+
+## 2. PAR smoke v1 (120 steps) — CAUGHT A CRITERION SHORTCUT (pre-launch)
+# cmd: p7/train.py --model bdh --mult 32 --norm raw --data par --cap 120
+#      --gate-every 60 --seed 0 --tag smoke_t2_par
+# First-draft gate cells were quartiles of k_hi: (4, 8, 12, 16) — ALL EVEN.
+
+{"it": 0, "loss": 6.459930896759033, "gate_par_k4": 0.0, "gate_par_k8": 0.0, "gate_par_k12": 0.0, "gate_par_k16": 0.0, "gate_par": 0.0, "lr": 1e-05, "dt": 2.3}
+{"it": 60, "loss": 0.7288838624954224, "gate_par_k4": 0.0, "gate_par_k8": 0.0, "gate_par_k12": 0.0, "gate_par_k16": 0.0, "gate_par": 0.0, "lr": 0.00061, "dt": 6.1}
+{"it": 119, "loss": 0.29007387161254883, "gate_par_k4": 1.0, "gate_par_k8": 1.0, "gate_par_k12": 1.0, "gate_par_k16": 1.0, "gate_par": 1.0, "lr": 0.0012, "dt": 9.9}
+
+# gate_par = 1.000 at 119 steps is NOT parity competence. Probe of the
+# step-119 checkpoint across parities (n=64/cell):
+#   k= 4 EM 1.000   k= 5 EM 0.000   k= 7 EM 0.000   k= 8 EM 1.000
+#   k=11 EM 0.000   k=15 EM 0.000   k=16 EM 1.000
+# i.e. a constant-"even" readout — the even-only quartile set would have
+# fired the PAR stopping criterion on a parity-blind model (the R15/R2
+# shortcut class). Fix: par_gate_ks -> adjacent-parity pairs at half and
+# full trained load {k_hi/2-1, k_hi/2, k_hi-1, k_hi}; both parities always
+# present, min EM over the set is 0 for any parity-constant readout, and a
+# coarse count estimate must resolve k to +-1. Pre-registered in
+# gate_families.md before any PAR arm launch.
+
+## 3. PAR smoke v2 (120 steps, fixed cells (7, 8, 15, 16))
+# cmd: as v1, --tag smoke_t2_par2
+
+{"it": 0, "loss": 6.459930896759033, "gate_par_k7": 0.0, "gate_par_k8": 0.0, "gate_par_k15": 0.0, "gate_par_k16": 0.0, "gate_par": 0.0, "lr": 1e-05, "dt": 2.3}
+{"it": 60, "loss": 0.7307341694831848, "gate_par_k7": 1.0, "gate_par_k8": 0.0, "gate_par_k15": 1.0, "gate_par_k16": 0.0, "gate_par": 0.0, "lr": 0.00061, "dt": 6.1}
+{"it": 119, "loss": 0.29005780816078186, "gate_par_k7": 0.0, "gate_par_k8": 1.0, "gate_par_k15": 0.0, "gate_par_k16": 1.0, "gate_par": 0.0, "lr": 0.0012, "dt": 9.9}
+
+# The model passes through constant-"odd" (it=60) and constant-"even"
+# (it=119) phases; the parity-paired cells hold gate_par at 0.0 through
+# both — the criterion cannot fire on a parity-blind readout. Loss curve
+# identical to v1 (same seed/stream; the gate never feeds training).
