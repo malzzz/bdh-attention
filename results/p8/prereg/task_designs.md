@@ -515,3 +515,49 @@ primary-cell splits still 129/127/83), so no frozen number moves.
   applies to REC only, and these mixtures contain none; gap_hi/long_tail sit
   at hardest-stage defaults with zero behavioral effect. The constant gap_hi
   in their stream state is by design, not a bug.
+
+---
+
+## Amendment 2 (2026-08-16, post-validity-verdict; measurements in
+## results/p8/bench/ff_severing_survival.{py,txt}, commit c238b7a)
+
+The 9/9 validity censoring decomposes into THREE mechanisms (supersedes the
+single-dilution reading of validity_gates_verdict.md §Reading):
+
+1. **U — budget-limited real acquisition.** 0→0.403 at 48k, still climbing
+   (decelerating: 0.054@19k, 0.333@28.5k, 0.403@48k). The aligned U lane
+   already realizes 15.2/16 = 95% of its geometric answers/step ceiling —
+   there is NO density headroom, and packing U was measured a 32% net LOSS
+   (24.9 raw/step × 0.416 survival = 10.3 vs aligned 15.2); it would also
+   import a distance skew into the one family whose realized-distance
+   distribution is a pre-registered endpoint. **Remedy: budget — the U
+   validity rows re-run at cap 96k (single cosine, --lr-horizon 96000),
+   geometry unchanged.** Pre-stated reading order: if U censors again with a
+   plateau below bar, the budget explanation is closed and the task-lever
+   axes (episode length D3, batch size, probe economics R3) get their turn.
+2. **FF — structural severing (lane assignment).** Only 42.5% of packed FF
+   answer tokens survived the (correct) O2 mask, and survival tracks
+   (T−L)/T, so packing also under-weighted long command→probe distances — a
+   train/eval distance mismatch on the R2/R13 axis, worse than the rate
+   loss. **Remedy (landed, c238b7a): FF rides the aligned lane in ffmix AND
+   the frozen mix recipe** (generator untouched; eval pools byte-identical;
+   ffmix 10.6→15.2 and mix 2.9→5.0 effective answers/step). The frozen-mix
+   scope matters: every planned 8B arm inherited the defect, invisible to
+   mix stopping rules (FF is not a criterion term) — the validity gate is
+   what exposed it. FF validity rows re-run under the amended lane at 48k.
+3. **PAR — shortcut adoption, not starvation.** Constant-even for the full
+   48k (the paired-cell instrument caught it as designed). Density remedies
+   are not indicated. Remedy design deferred to its own decision; leading
+   candidate: a k-curriculum (train small k first — the F3 lesson), motivated
+   by the BDH pilot's small-k counting signal (k7=0.977).
+
+REC stays packed deliberately: it is the one family with direct evidence that
+packed training suffices (all of P7); recorded in the bench file.
+
+Attribution note: the trainer half of the FF lane change (u_queue→
+align_queue) rode into K2's commit ea85921 via a staging sweep of in-flight
+edits — HEAD was broken for mixture runs between ea85921 and c238b7a (any
+such run died at first save_full; none were launched in the window). The
+repair and the data_tasks half are c238b7a. Mix golden hashes are superseded
+by this intentional distribution change; retired values preserved in test
+comments.

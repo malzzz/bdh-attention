@@ -24,3 +24,6 @@
   `ALL HARNESS TESTS PASS`).
 - Fleet/cloud conventions: `p8ops/README.md` and
   `results/p8/prereg/fleet_ops.md`.
+- **Staging**: before `git add`, check `git status` for unexpected
+  modified paths — explicit-path staging still sweeps up another agent's
+  in-flight edits to a file you both touch.
