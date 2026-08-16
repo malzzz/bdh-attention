@@ -266,7 +266,7 @@ if d.get("actual_status") == "running":
 
     # -- ssh up? (-n: no stdin steal in this loop) --
     ok=0
-    for _ in $(seq 1 10); do
+    for _ in $(seq 1 40); do
       # shellcheck disable=SC2086
       ssh -n $S -p "$port" "root@$ip" 'echo ok' >/dev/null 2>&1 && \
         { ok=1; break; }
