@@ -1,0 +1,74 @@
+# p8ops — P8 fleet tooling
+
+Implements perf_review items 2/6/13 and P8_DESIGN §2.7 manifest discipline
+(as amended by §A1: LPT replaces idx%N, one-run-per-pod). Policies are
+pre-registered in `results/p8/prereg/fleet_ops.md`. Tests:
+`python p8ops/test_p8ops.py` (CPU) / `... gpu` (adds lane asserts; run under
+`.gpu.lock` locally).
+
+## Lifecycle
+
+```
+spec.json ──manifest_gen.py──▶ manifest.jsonl ──worker.sh (per pod)──▶ runs
+   │        (LPT, immutable,       │                │ per run: bootstrap.py
+   │         sha-stamped)          │                │ lane assert + env wrap
+   │                               ▼                ▼
+   │                        commit to git    {tag}.{host}.{uuid}.jsonl
+   │                                                │
+   └── mirror.sh local (after every run) ───────────┤
+       mirror.sh lacie (nightly / on demand)        ▼
+                                     merge_jsonl.py ──▶ {tag}.merged.jsonl
+```
+
+1. **Spec**: JSON list of `{tag, cmd, est_minutes, vram_mb, lane}` (lane ∈
+   `sm_89|sm_120`). `example_spec.json` is the Days-0–2 shape (8Z + validity
+   gates + 8D.1); its 8Z cmds reference the pending byte-loader trainer.
+2. **Manifest**: `manifest_gen.py spec.json --workers N --out m.jsonl`
+   (`--simulate` prints LPT-vs-idx%N makespans; `--lane` splits mixed specs —
+   one manifest = one lane). Deterministic bytes; spec sha256 in the header.
+   Commit it, then **never edit it** — workers read it once at start
+   (phantom-twin lesson); a new wave gets a new manifest.
+3. **Workers**: `worker.sh m.jsonl <id>` on each pod — executes only worker
+   `<id>`'s rows, strictly one at a time (one-run-per-pod). Per run:
+   `bootstrap.py --lane` assert (violation kills the worker), persistent
+   `TORCHINDUCTOR_CACHE_DIR`/`TRITON_CACHE_DIR` under `--cache-root` (default
+   `/workspace/torchcache` on pods, `/data/torchcache` locally),
+   `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. `--dry-run` echoes.
+   `--local --max-concurrent K` allows K slots gated on each row's declared
+   `vram_mb` + `--margin-mb` (replaces p7's `wait_mem` constants). During the
+   multi-agent dev window, wrap local invocations in the repo `.gpu.lock`.
+4. **Mirror**: `mirror.sh local` after every run (→ `/home/mallory/bdh-mirror`,
+   the / spindle); `mirror.sh lacie` nightly/on-demand (→
+   `/mnt/lacie/bdh-mirror`, NFS automount: unreachable ⇒ warn + exit 0,
+   never fatal). Nothing excluded — checkpoints are the disk-only artifacts
+   the mirror exists for. No `--delete`, ever.
+5. **Merge**: `merge_jsonl.py --dir results/p8 --tag T` dedups
+   `(tag, instance, it)`, last writer wins (lexicographic file order, line
+   order). Refuses any `results/p7` path (frozen).
+
+## Lane contracts (bootstrap.py, exit ≠ 0 ⇒ run nothing)
+
+- **sm_89** (all 4090 lanes + local): `torch.version.cuda == "12.6"` —
+  toolchain-identical to the local box (2.13.0+cu126, triton 3.7.1).
+- **sm_120** (5090, only if revived): `"sm_120" in torch.cuda.get_arch_list()`
+  **and** driver ≥ 580.65.06.
+- Both: CUDA available and device sm covered by the wheel's arch list
+  (same-major SASS or PTX — the cu126 wheel covers the 4090 via sm_86, and
+  nothing covers sm_120: "no kernel image" caught before the run, not 40 min
+  into it). Prints a one-line JSON env stamp (wheel/cuda/driver/gpu/hostname)
+  for the trainer jsonl header.
+
+## Pod recipe (RunPod default lane / Vast if 5090 revived)
+
+- **sm_89**: image `pytorch/pytorch:2.13.0-cuda12.6-cudnn9-runtime`
+  (RunPod on-demand 4090; any driver ≥ 525.60.13). One run per pod; hold the
+  pod and loop the manifest rather than re-provisioning (cold start 2–5 min).
+- **sm_120** (decision-pending per §A1; dropped if the delta dtype +
+  co-residency benches land): image
+  `pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime`, filter offers to driver
+  ≥ 580.65.06, per-lane equivalence pass before use.
+- **Banned**: bare `pip install torch` (PyPI default 2.13 is a CUDA-13 build
+  that hard-fails on common cloud 4090 drivers). Extra deps only via
+  `--index-url https://download.pytorch.org/whl/cu126`.
+- First-pod smoke (perf_review §5): reproduce 46.4 / 118.7 ms anchors within
+  ~10%, time a save on the network volume, record cold-vs-warm cache dt0.

@@ -1,0 +1,228 @@
+{
+ "runs": [
+  {
+   "tag": "8z_bdh_s0",
+   "cmd": "python p8/train_bytes.py --model bdh --mult 32 --norm raw --tag 8z_bdh_s0 --seed 0 --outdir results/p8 > results/p8/8z_bdh_s0.log 2>&1",
+   "est_minutes": 240,
+   "vram_mb": 12000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8z_bdh_s1",
+   "cmd": "python p8/train_bytes.py --model bdh --mult 32 --norm raw --tag 8z_bdh_s1 --seed 1 --outdir results/p8 > results/p8/8z_bdh_s1.log 2>&1",
+   "est_minutes": 240,
+   "vram_mb": 12000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8z_bdh_s2",
+   "cmd": "python p8/train_bytes.py --model bdh --mult 32 --norm raw --tag 8z_bdh_s2 --seed 2 --outdir results/p8 > results/p8/8z_bdh_s2.log 2>&1",
+   "est_minutes": 240,
+   "vram_mb": 12000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8z_gpt_s0",
+   "cmd": "python p8/train_bytes.py --model gptrope --tag 8z_gpt_s0 --seed 0 --outdir results/p8 > results/p8/8z_gpt_s0.log 2>&1",
+   "est_minutes": 270,
+   "vram_mb": 8000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8z_gpt_s1",
+   "cmd": "python p8/train_bytes.py --model gptrope --tag 8z_gpt_s1 --seed 1 --outdir results/p8 > results/p8/8z_gpt_s1.log 2>&1",
+   "est_minutes": 270,
+   "vram_mb": 8000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8z_gpt_s2",
+   "cmd": "python p8/train_bytes.py --model gptrope --tag 8z_gpt_s2 --seed 2 --outdir results/p8 > results/p8/8z_gpt_s2.log 2>&1",
+   "est_minutes": 270,
+   "vram_mb": 8000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_u_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_u_s0 --seed 0 --outdir results/p8 > results/p8/gate_u_s0.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_u_s1",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_u_s1 --seed 1 --outdir results/p8 > results/p8/gate_u_s1.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_ff_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_ff_s0 --seed 0 --outdir results/p8 > results/p8/gate_ff_s0.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_ff_s1",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_ff_s1 --seed 1 --outdir results/p8 > results/p8/gate_ff_s1.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_par_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_par_s0 --seed 0 --outdir results/p8 > results/p8/gate_par_s0.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_par_s1",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_par_s1 --seed 1 --outdir results/p8 > results/p8/gate_par_s1.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_2hop_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_2hop_s0 --seed 0 --outdir results/p8 > results/p8/gate_2hop_s0.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "gate_2hop_s1",
+   "cmd": "python p7/train.py --model gptrope --recipe f3 --tag gate_2hop_s1 --seed 1 --outdir results/p8 > results/p8/gate_2hop_s1.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i0d0",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 0 --seed-data 0 --tag lot_r_i0d0 --outdir results/p8 > results/p8/lot_r_i0d0.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i0d1",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 0 --seed-data 1 --tag lot_r_i0d1 --outdir results/p8 > results/p8/lot_r_i0d1.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i0d2",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 0 --seed-data 2 --tag lot_r_i0d2 --outdir results/p8 > results/p8/lot_r_i0d2.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i1d0",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 1 --seed-data 0 --tag lot_r_i1d0 --outdir results/p8 > results/p8/lot_r_i1d0.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i1d1",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 1 --seed-data 1 --tag lot_r_i1d1 --outdir results/p8 > results/p8/lot_r_i1d1.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i1d2",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 1 --seed-data 2 --tag lot_r_i1d2 --outdir results/p8 > results/p8/lot_r_i1d2.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i2d0",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 2 --seed-data 0 --tag lot_r_i2d0 --outdir results/p8 > results/p8/lot_r_i2d0.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i2d1",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 2 --seed-data 1 --tag lot_r_i2d1 --outdir results/p8 > results/p8/lot_r_i2d1.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_r_i2d2",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --seed-init 2 --seed-data 2 --tag lot_r_i2d2 --outdir results/p8 > results/p8/lot_r_i2d2.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i0d0",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 0 --seed-data 0 --tag lot_d_i0d0 --outdir results/p8 > results/p8/lot_d_i0d0.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i0d1",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 0 --seed-data 1 --tag lot_d_i0d1 --outdir results/p8 > results/p8/lot_d_i0d1.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i0d2",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 0 --seed-data 2 --tag lot_d_i0d2 --outdir results/p8 > results/p8/lot_d_i0d2.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i1d0",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 1 --seed-data 0 --tag lot_d_i1d0 --outdir results/p8 > results/p8/lot_d_i1d0.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i1d1",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 1 --seed-data 1 --tag lot_d_i1d1 --outdir results/p8 > results/p8/lot_d_i1d1.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i1d2",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 1 --seed-data 2 --tag lot_d_i1d2 --outdir results/p8 > results/p8/lot_d_i1d2.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i2d0",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 2 --seed-data 0 --tag lot_d_i2d0 --outdir results/p8 > results/p8/lot_d_i2d0.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i2d1",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 2 --seed-data 1 --tag lot_d_i2d1 --outdir results/p8 > results/p8/lot_d_i2d1.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "lot_d_i2d2",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm denom --recipe f3 --seed-init 2 --seed-data 2 --tag lot_d_i2d2 --outdir results/p8 > results/p8/lot_d_i2d2.log 2>&1",
+   "est_minutes": 35,
+   "vram_mb": 6000,
+   "lane": "sm_89"
+  }
+ ]
+}
