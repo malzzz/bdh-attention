@@ -88,3 +88,73 @@ spec.json ──manifest_gen.py──▶ manifest.jsonl ──worker.sh (per pod
   `--index-url https://download.pytorch.org/whl/cu126`.
 - First-pod smoke (perf_review §5): reproduce 46.4 / 118.7 ms anchors within
   ~10%, time a save on the network volume, record cold-vs-warm cache dt0.
+
+## Vast.ai lane (`vast_setup.sh`) — UNTESTED pending API key
+
+Vendor decision 2026-08-16: future waves move off RunPod (observed ~40%
+lemon rate — pods that die, never expose ssh, or surface the wrong
+hardware) onto Vast.ai. `vast_setup.sh` is the fleet adapter, drop-in
+identical to the RunPod setup scripts from the worker's perspective: same
+rsync of the repo (minus `results/` and lock files), same manifest scp,
+same detached launch (`ssh -n` + `(nohup … < /dev/null &)`), same registry
+line format `NAME|INSTANCE_ID|IP:PORT`, and `bootstrap.py --lane sm_89`
+still gates every run on-instance — Vast hosts carry varied drivers, the
+offer query only pre-filters, the assert is the contract.
+
+**Status: no Vast API key exists yet; no authenticated call has ever been
+made.** Everything is key-gated on `~/.config/vastai/api_key`
+(`VAST_KEY_FILE` overrides) and validated offline only: `bash -n` +
+shellcheck 0.11.0 clean; vastai-CLI 1.5.4 syntax checked against
+`--help`/`--curl` (search query encoding incl. dotted `driver_version`,
+`-o dph` → `dph_total asc`, create/destroy endpoint shapes); dry-run,
+destroy, and all three embedded JSON parsers exercised under a stub CLI
+(`VAST_BIN` env hook — tests only, the `BDH_BOOTSTRAP` pattern). First
+live use follows the checklist below, nothing else.
+
+- **Lifecycle**:
+  `vast_setup.sh up --manifest m.jsonl --workers "0 1 2"` `[--name-prefix
+  p8vX] [--suffix b] [--corpus] [--dry-run] [--registry FILE] [--query Q]
+  [--max-dph X]` · `vast_setup.sh list` · `vast_setup.sh destroy
+  NAME_OR_ID ...`. Per worker id, `up` runs: search offers → cheapest
+  fresh offer, one **machine** per invocation (machine diversity is the
+  lemon hedge) under the `--max-dph` ceiling (default $0.60/hr) →
+  `create instance` with the pinned sm_89 image
+  (`pytorch/pytorch:2.13.0-cuda12.6-cudnn9-runtime`), `--disk 30 --ssh
+  --direct --cancel-unavail`, onstart = `~/.no_auto_tmux` + rsync install
+  → poll to `running` (≤10 min), resolve the direct `ip:port` from the
+  `22/tcp` mapping (proxy `ssh_host:ssh_port` fallback) → the RunPod
+  flow: rsync repo, numpy install, optional corpus prep (`--corpus` →
+  `prep_corpus.py`; urllib fallback, no HF token needed), scp manifest to
+  `/workspace/`, detached `worker.sh <manifest> <id> --cache-root
+  /workspace/torchcache` → registry append. A bootstrap FATAL in the
+  launch tail is flagged as a lemon with its destroy hint. `--dry-run`
+  stops before `create instance` (selection + exact create command
+  printed; ssh-key registration reported, not performed). An instance
+  created but never launched is registered as `NAME|ID|-` so
+  `destroy NAME` still finds it (last row wins on name reuse). Teardown
+  is per-instance `vastai destroy instance` — destroy promptly; on
+  Vast a *stopped* instance still bills storage.
+- **Key file convention**: `~/.config/vastai/api_key`, one line, chmod
+  600 (`mkdir -p ~/.config/vastai && (umask 077; cat >
+  ~/.config/vastai/api_key)`). Caveat: vastai-CLI 1.5.4's own stored-key
+  default is the *different* file `~/.config/vastai/vast_api_key`; the
+  script never reads or writes the CLI store — it passes `--api-key` from
+  `api_key` explicitly on every call. The CLI itself is auto-installed if
+  absent (`pip install vastai` into `VAST_PY`'s env, default the bdh-poc
+  venv; installable and `--help`-checkable without any key).
+- **Offer query** (override with `--query`): `gpu_name=RTX_4090
+  num_gpus=1 verified=True rentable=True reliability>0.98
+  driver_version>=525.60.13 inet_down>200 disk_space>=30
+  direct_port_count>=2`, ordered `dph` ascending. The driver floor is
+  bootstrap's cu126 floor; `disk_space`/`direct_port_count` make
+  `--disk 30 --ssh --direct` satisfiable. The query is a pre-filter, not
+  a contract — the contract is bootstrap on the instance.
+- **First use (once the key exists) — one smoke instance before any
+  wave**, mirroring the RunPod first-pod smoke: (1) write the key file;
+  (2) `up --workers 0 --name-prefix p8vsmoke --dry-run` on a 1-row
+  manifest, inspect offer + create command; (3) re-run without
+  `--dry-run` — ONE instance; confirm the worker log's bootstrap env
+  stamp (wheel 2.13.0+cu126, sm_89 pass) and the run completes; (4)
+  anchor bench on the instance (perf_review §5): 46.4 / 118.7 ms within
+  ~10%, time a save, record cold-vs-warm cache dt0; (5) `destroy
+  p8vsmoke-w0`, commit the smoke numbers, and only then a full wave.
