@@ -284,12 +284,15 @@ below n=200 eval episodes or 2 seeds promoted past "pilot".
 ## 5. Milestone 4 — what Phase 7 established (draft pending adversarial
 ## self-review; numbers in P7_RESULTS.md)
 
-**The central answer.** The Hebbian state *is* a learnable content-
-addressable working memory — the capability the previous six phases never
-elicited exists, replicates across seeds and norm variants, and lives
-demonstrably in S (full/reset/nofact = 0.94/0.00/0.00; deleting a fact's
-~7 writes ablates it; transplanting them into a fresh state carries it at
-0.98). What stood between the architecture and this capability was never
+**The central answer (as restated by the R6 adversarial review).** The
+Hebbian state *is* a learnable content-addressable working memory — the
+capability the previous six phases never elicited exists, is
+**demonstrated and partially replicated** (3 of 4 completed rope-BDH
+runs across both norm variants; cold acquisition a lottery for denom —
+see R1f's disclosure), and lives demonstrably in S (full/reset/nofact =
+0.945/0.00/0.01, `battery_bdh32d_f3_s0x.json`, reproduced under fresh
+eval seeds; deleting a fact's ~7 writes ablates it; transplanting them
+into a fresh state carries it at 0.98 with a donor-only floor of 0.000). What stood between the architecture and this capability was never
 capacity or mechanism at 10M — it was the loss landscape: both
 architectures sit in a query-blind basin under every recipe the old
 program used, and both escape it under a distance curriculum that makes
@@ -299,32 +302,39 @@ rhymes with why BDH-CQ needed its effort curriculum and target-is-loss
 recipe.
 
 **What is architecturally real, measured:**
-1. *The store is physically weak but trainable toward strength.* At init
-   the state retrieves at chance even with perfect read keys (coherent
-   crosstalk of dense positive codes; n-scaling inert at matched
+1. *The store is physically weak at init and trainable past a fair
+   baseline.* At init the state retrieves at chance even with perfect
+   read keys (the template write burden + code geometry; a burden-
+   matched independent-code null reproduces the curves, so the write
+   *structure* is the binding constraint; n-scaling inert at matched
    density). Training executes the paper's "key preparation"
-   (sparsification 55→20%, template down-weighting, decorrelation) yet
-   still lands well below the independent-code bound; M* ≈ 8 facts at
-   mult 32.
-2. *Rotation is a scaffold, not (only) a patch or a shortcut.* Phase 6
-   showed RoPE phases can be the whole learned solution; Phase 7 shows
-   the other side — with rotation removed, acquisition of binding fails
-   or slows drastically (seed-split), while the content channels carry
-   the key-specific signal once learned. The architecture's positional
-   and content subspaces are functionally coupled during learning.
+   (sparsification 55→20%, template down-weighting, decorrelation) and
+   lifts trained retrieval **above** the burden-matched null (0.25 vs
+   ~0.11 at M=32); behavioral M* = 4 facts at mult 32 by the
+   pre-stated rule (pilot n).
+2. *Rotation is a strong acquisition accelerant, plausibly a scaffold.*
+   Phase 6 showed RoPE phases can be the whole learned solution; Phase 7
+   shows the other side — with the positional encoding removed, no run
+   left the query-blind basin within 24–48k steps (both seeds + one
+   extension; censored ≠ cannot), while the content channels carry the
+   key-specific signal once learned. The architecture's positional and
+   content subspaces are functionally coupled during learning.
 3. *The recipe selects the read structure.* Same architecture, three
    trained read types: narrowband delay filter (fixed distance),
    broadband query-blind retrieval (randomized distance), key-
    conditioned binding under a positional envelope (curriculum).
-4. *Normalization trades acquisition speed for capacity.* Paper-faithful
-   raw: fastest cold criterion (18.5k) but K8 0.395; denom + long
-   training: 0.825. (Seed-scoped; replication in flight.)
-5. *Weight-shared depth is a pipeline at 10M*: ±2 iterations off trained
-   depth halves or zeroes performance, in all three probed arms.
+4. *Both norm variants learn; no norm-level speed or capacity ordering
+   is supported at n=2 seeds* (criterion steps overlap; K8 spans
+   .255–.825 uncorrelated with training length). The earlier
+   speed-for-capacity tradeoff reading was withdrawn by the R6 review.
+5. *Weight-shared depth is a dome peaked at the trained L*: L≤3 and
+   L≥12 collapse to ~0 in every probed arm; near-depth robustness
+   varies by arm. A pipeline for large deviations, not a loop.
 6. *Acquisition, not converged competence, separates the architectures*:
-   BDH needs 2–5× the control's steps to criterion with ~2× seed
-   variance; at K≤4 converged behavior is near parity, and no BDH
-   behavioral advantage survived two-seed controls.
+   BDH needs ~1.5–4.6× the control's steps to criterion with ~2× seed
+   variance (and cold-acquisition failures at fixed budget); at K≤4
+   converged behavior is near parity, and no BDH behavioral advantage
+   survived two-seed controls.
 
 **Standing corrections to prior phases:** the old program's "content
 addressing is the blocker" was true of its recipes, not of the

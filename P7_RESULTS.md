@@ -151,17 +151,20 @@ over the positions probes occupy in training. Scope note per H7: this
 is content addressing *through* a positional envelope, not pure
 position-invariant retrieval.
 
-## R1d. No-RoPE: rotation is an acquisition scaffold (H5 falsified)
+## R1d. No-RoPE: rotation is a strong acquisition accelerant,
+## plausibly a scaffold (H5 falsified; R6-corrected phrasing)
 
-`bdh32dnorope_f3_s0` @ cap, censored: K=1 0.885 but K=4 **0.235** with
-query_blind_rate 0.99 — never left the query-blind basin in the budget
-where stock BDH reached 0.78. With zero positional information the
-quasi-static channels are sufficient *in principle* (they are exactly
-what remains), yet acquisition fails. RoPE-on-codes is therefore not
-merely the paper's stale-context patch nor merely Phase-6's shortcut
-vector: under a shortcut-proof curriculum it functions as an
-**acquisition scaffold** for content addressing. (Single seed, censored;
-seed-1 replicate queued.)
+Both no-RoPE seeds, plus seed-1's +24k warm extension, ended
+query-blind at cap (K=4 0.235 / 0.280, blind 0.99–1.00) in budgets
+where every stock rope-BDH run that acquired did so by 16.5k–34.5k.
+Scope per the review: "no positional information" overstates —
+`rope=False` removes the positional *encoding*, but causal write order
+and denominator-occupancy gradients remain as weak order cues; and
+censored ≠ cannot (a longer budget was not run). The defensible
+statement: under the F3 curriculum at 10M, rotation is a **strong
+accelerant** of content-addressing acquisition, and no run without it
+left the query-blind basin within 24–48k steps. Whether it is strictly
+necessary (a scaffold) is open pending longer budgets.
 
 ## R1e. F1 K=1 transport clause (battery_bdh32d_s0.json)
 
@@ -181,19 +184,30 @@ positional envelope.
 
 ## R2. Trained capacity physics (capacity_bdh32d_f3_s0.json)
 
-Behavioral capacity M* (EM ≥ 0.5) ≈ **8 facts**. Training moved every
-physics lever the theory said it must ("prepared keys", Claim 7):
-density 0.55 → 0.198 (a = 203), template writes down-weighted to 0.71–
-0.79 of key-write norm, level-wise correlation growth flattened
-(key-cos 0.21–0.28 vs 0.22–0.45 at init), physical write-key retrieval
-at M=16 up 5× vs init (0.46 vs 0.09). Two decisive decompositions:
+Behavioral capacity by the pre-stated EM ≥ 0.5 rule: **M* = 4**
+(M=8: 0.484, 31/64 — n=64 probes, single seed, pilot; the earlier
+"M* ≈ 8" rounded past its own rule). Training moved every physics
+lever the theory said it must ("prepared keys", Claim 7): density
+0.55 → 0.198 (a = 203), template writes down-weighted to 0.71–0.79 of
+key-write norm, level-wise correlation growth flattened (key-cos
+0.21–0.28 vs 0.22–0.45 at init), physical write-key retrieval at M=16
+up 5× vs init (0.46 vs 0.09). Two decisive decompositions:
 (i) **derotation quadruples the content read** (noun 0.11 → 0.44 at
 M=8): at random distances the phase mismatch is the dominant read cost;
-(ii) the store still sits **far below the independent-code null**
-(0.25 vs 1.00 at M=32 at matched N, a): the dense-positive-code
-crosstalk ceiling binds even after training. Census: x 15–28%, gate
-3–5% per level — the paper's "~5% sparsity" matches only the gate
-product, and only after training.
+(ii) **[R6-corrected, sign reversed]** the original "far below the
+independent-code null" comparison was unfair: that null grants one
+write per fact with the value bound to the read key — a storage
+problem structurally easier than the architecture ever faces. Against
+a **burden-matched null** (7 writes per fact incl. shared template
+writes, measured key→value route, independent codes), which retrieves
+~0.11 at M=32, trained BDH's 0.25 sits **above** the fair baseline:
+training beats independent random codes under the real write burden.
+Likewise R0b's "coherent-crosstalk law, observed" over-attributed: the
+template-burden null with *independent* codes reproduces the init
+curves at both N, so the inertness attributes to write structure, not
+code coherence alone. Census: x 15–28%, gate 3–5% per level — the
+paper's "~5% sparsity" matches only the gate product, and only after
+training.
 
 ## R3. Binding anatomy (surgery_bdh32d_f3_s0.json, n=100, K=2,
 ## every condition identity-gated ≤1e-2)
@@ -207,46 +221,104 @@ product, and only after training.
 - Channel split: content channels alone 0.36, rotating alone 0.06 —
   the key-specific signal lives in the quasi-static subspace; rotation
   gates/envelopes it (consistent with R1c's dome and R1d).
+  **[R6 scope]** s0-specific: on the extended s0x checkpoint,
+  static-only carries 1.00 — with more training the read becomes fully
+  content-channel-supported. (n=100, per-checkpoint.)
 - Level profile: deletion hurts most at L0 (0.54) and L4–L5
   (0.62/0.57); L1–L3 mild (0.83) — write concentration at input
   encoding and near readout.
+- **[R6 addition]** Donor-only control (filler state, no transplant):
+  EM 0.000 — the transplant number measures the binding, not a donor
+  prior. Surgery replicated on s0x with fresh seeds; SURVIVES was the
+  review's verdict for this section.
 
-## R1f. Replication table (the head-to-head, all completed arms)
+## R1f. Replication table (post-review revision; original readings 1–3
+## corrected by the R6 adversarial pass)
+
+Steps under a single convention (criterion-met step, per the trainer's
+own logs; consolidation +2k excluded everywhere):
 
 | arm | steps→criterion | K2 | K4 EM [n=200] | K8 | blind | wrong-key leak |
 |---|---|---|---|---|---|---|
 | ropegpt_f3_s0 | **7.5k** (cold) | .970 | .920 | .745 | .00 | .27 |
 | ropegpt_f3_s1 | **9.5k** (cold) | .980 | .985 | .825 | .00 | .42 |
-| bdh32d_f3_s0(+x) | **36.5k** (24k + 12.5k warm ext.) | .995 | .960 | .825 | .00 | .29 |
-| bdh32d_f3_s1 | **17k** (cold) | 1.000 | .905 | .255 | .00 | .56 |
-| bdh32r_f3_s0 (raw) | **18.5k** (cold) | 1.000 | .970 | .395 | .00 | .07 |
+| bdh32d_f3_s0(+x) | **34.5k** (24k censored + 10.5k warm) | .995 | .960 | .825 | .00 | .29 |
+| bdh32d_f3_s1 (3090 run) | **15k** (cold) | 1.000 | .905 | .255 | .00 | .56 |
+| bdh32d_f3_s1 (4090 twin) | **censored @24k**, gate_k4 ≤ .36 | — | — | — | — | — |
+| bdh32r_f3_s0 (raw) | **16.5k** (cold) | 1.000 | .970 | .395 | .00 | .07 |
+| bdh32r_f3_s1 (raw) | **14.5k** (cold) | .985 | .935 | .805 | .00 | .46 |
 | bdh32dnorope_f3_s0 | censored @24k | .475 | .235 | — | .99 | .92 |
-| bdh32dnorope_f3_s1 | (in flight; 0.31 @19k, ext. armed) | | | | | |
-| bdh128d_f3_s0 | (in flight) | | | | | |
+| bdh32dnorope_f3_s1(+x) | censored @24k, +24k warm ext. | .505 | .280 | .145 | 1.00 | .99 |
+| bdh128d_f3_s0 | see R7 | | | | | |
 
-Readings: (1) **Content addressing replicates across both BDH seeds and
-both norms** — every completed rope-BDH arm reaches K4 ≥ 0.90 with
-query-blindness 0.00. (2) **Acquisition cost is the robust
-architectural difference**: BDH needs 2–5× the control's steps, with
-large seed variance (17k vs 36.5k — the L1-twin stochasticity, now
-measured on BDH). (3) **Raw (paper-faithful) acquires fastest of the
-BDH arms cold but saturates lowest at high K** (K8 .395 vs denom-ext
-.825): normalization trades acquisition speed for interference
-tolerance — the direction the crosstalk physics predicts. K8 also
-tracks post-criterion consolidation (s1 stopped early: K8 .255).
-(4) At K≤4 converged behavior is near-parity between architectures;
-no BDH behavioral advantage survives seed-1 controls (see R1c
-correction).
+**Disclosure (found by the R6 review, 3 referees concurring).** Two
+identically-configured seed-1 denom runs exist under one tag: the 3090
+run (jsonl + battery committed; criterion 15k) and a 4090 twin —
+accidentally spawned by an in-place edit of a running queue script —
+which ran 24k without acquiring (gate_k4 ≤ 0.36) and **overwrote
+`ckpt_bdh32d_f3_s1.pt`**, so the published s1 battery is genuine but no
+longer reproducible from artifacts. The twin is a valid additional
+attempt and is counted below. A fresh cold denom seed (s2) is running
+as the review's #1 remedy; see R7.
+
+Corrected readings: (1) **Content addressing replicated in 3 of 4
+completed rope-BDH training runs** (both norms; K4 ≥ 0.905, blindness
+0.00), with cold-within-24k acquisition succeeding 3/5 times
+(raw 2/2, denom 1/3). The capability replicates; cold acquisition is a
+lottery for denom. (2) **Acquisition cost: ~1.5–4.6× the control's
+steps** (seed-paired range under the single convention). (3) **No
+norm-level speed or capacity ordering is supported at n=2 seeds**:
+criterion steps overlap (denom 15k/34.5k vs raw 14.5k/16.5k) and K8
+spans .255–.825 uncorrelated with post-criterion training (raw s1,
+least-trained, scores .805). The earlier "raw fastest / K8 tracks
+consolidation" readings are withdrawn. (4) At K≤4 converged behavior
+is near-parity between architectures; no BDH behavioral advantage
+survives seed-1 controls (see R1c correction). (5) The norope-s1x
+extension technically violated §6d eligibility (final-gate 0.281 <
+0.3; the launch used max-of-last-4 = 0.3125) — its result (query-blind
+at +24k) only reinforces the no-RoPE negative and is retained with
+this flag.
 
 ## R4. Depth is a fixed-horizon program
 
-Eval L-sweep on bdh32d_f3_s0 (trained L=6): L=4 → 0.00, L=6 → 1.00/0.82
-(K1/K4), L=8 → 0.65/0.35, L=12+ → 0.00. Replicated on the raw arm
-(L=4 0.26, L=6 1.00, L=8 0.73, L=12 0.00) and the extension (L=3 0.21,
-L=6 0.98, L=8 0.61). No iteration flexibility at 10M: weight-shared
-depth here is a pipeline, not a loop — the theory-falsifier's predicted
-direction for the BDH-CQ "effort dial" question at this scale
-(untrained-R caveat: BDH-CQ trains variable R; these models did not).
+**[R6-corrected]** Eval-time depth is a **dome peaked at the trained
+L=6** with no gross iteration flexibility: L ≤ 3 and L ≥ 12 collapse to
+~0 in every probed arm, while the near-depth boundaries vary widely by
+arm (L=4 spans 0.00–0.51, L=8 spans 0.35–0.97 — the s1 checkpoint was
+markedly more depth-robust). "Pipeline, not a loop" stands for large
+deviations; the sharp cliff-at-±2 wording from the first draft does
+not. (Untrained-R caveat: BDH-CQ trains variable R; these models did
+not.)
+
+## R6. Adversarial self-review (C9 discipline)
+
+Method: 5 hostile CPU auditors (leakage, arithmetic, no-RoPE, capacity-
+null, scoping) + 3 sequential GPU re-measurers with fresh eval seeds
+(binding battery, surgery incl. new donor-only control, depth sweep) +
+a synthesis critic. Full outputs: `results/p7/review/`. Outcome ledger:
+binding and surgery **survive** (fresh-seed reproduction within CI);
+arithmetic survives (every EM/CI reproduces from committed files);
+leakage survives substantively (0 held-out violations in 25k
+regenerated training episodes; the "answer never in context" *wording*
+corrected — the answer appears exactly once, inside the probed fact,
+as a recall task requires; never in the probe, never after it). Six
+claims were weakened or refuted and the corrections are applied in
+place above, marked [R6]: the replication overstatement + undisclosed
+censored twin + overwritten s1 checkpoint (R1f), the step-accounting
+convention and 2–5×→1.5–4.6× (R1f), the raw/K8 norm stories
+(withdrawn), the capacity-null sign reversal (R2 — now pro-thesis),
+the M*=4-not-8 rounding (R2), the scaffold→accelerant scoping (R1d),
+the depth-cliff→dome correction (R4), and the channel-split scope
+(R3). **H7 adjudication**: the pre-registered wrong-key-leak bar
+(≤0.10) is failed by 3 of 4 BDH arms *and both GPT controls* (0.27–
+0.77); the bar was mis-calibrated for this task family, so arms are
+marked non-compliant on that clause rather than the clause silently
+dropped — leak is a graded property on which BDH-raw-s0 (0.07) is
+best-in-table. The review's verdict on the central answer: **stands,
+restated** — "the Hebbian state is a learnable content-addressable
+memory (causally verified), the blocker was the loss landscape;
+demonstrated-and-partially-replicated (3 of 4 completed rope-BDH runs;
+cold acquisition a lottery for denom), not replicated-across-all-seeds."
 
 ## R5. Velocity engineering (methods note)
 

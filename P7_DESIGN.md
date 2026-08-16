@@ -58,9 +58,12 @@ wall-clock allows, explicitly non-core): `bdh32d-qk` (separate encoder_q),
 AdamW lr 2e-3 (β .9/.95, wd 0.1), warmup 200, cosine fixed to the **cap**
 (24k steps) for every arm regardless of early stop; batch 16 × 512; bf16
 autocast; clip 1.0; answer-masked loss as in N2. Clean gate (context =
-facts+filler only, answer never in context, position-correct concatenated
-forward) every 500 steps on n=64 held-out-pairing episodes, K ∈ {1,4}
-reported separately. **Criterion**: gate-EM(K=4) ≥ 0.9 on two consecutive
+facts+filler+probe; the answer appears exactly once, inside the probed
+fact — never in the probe, never teacher-forced after it; position-
+correct concatenated forward) every 500 steps on n=64 held-out-pairing
+episodes, K ∈ {1,4} reported separately. *(Wording corrected post-R6;
+the original "answer never in context" phrase described the
+no-teacher-forcing property, not literal context absence.)* **Criterion**: gate-EM(K=4) ≥ 0.9 on two consecutive
 gates → train 2k more steps, then stop. Cap 24k = censored, labeled as
 such, never "cannot". `bdh128d` may stop at 12k if clearly converged or
 clearly plateaued (report which). Trainer must pass a config round-trip

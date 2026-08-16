@@ -4,8 +4,10 @@ Fixes relative to n2/train.py, all pre-registered:
   - model config built from explicit args and saved as the CONSTRUCTED
     config (asdict), with a save->reload->assert round trip. No vars(args)
     lies (the seed-1 depth trap).
-  - clean gate: context = facts+filler+probe, answer never in context,
-    held-out pairings, n=64, K=1 and K=4 reported separately.
+  - clean gate: context = facts+filler+probe; the answer token appears
+    exactly once, inside the probed fact (as a recall task requires) —
+    never in the probe and never teacher-forced after it; held-out
+    pairings, n=64, K=1 and K=4 reported separately.
   - train-to-criterion: gate_k4 >= 0.9 twice consecutively -> +2k steps ->
     stop. Cosine schedule fixed to the cap regardless of stop step.
   - checkpoint filename encodes {model}{mult}{norm}{rope}{trunc}_{seed}.
