@@ -493,3 +493,25 @@ primary-cell splits still 129/127/83), so no frozen number moves.
    unknown recipes and pre-wires the §5 umix/ffmix conjunctions +
    vocab-581 pin; the four umix/ffmix wiring touchpoints are enumerated
    in `pre_launch_obligations.md` and `validity_gates.json` `_blockers`.
+
+---
+
+## Amendment 1 (2026-08-16, post-wiring, pre-launch; from commit 9208d9c's findings)
+
+- **gate_ff reporting rule**: the FF gate cell (seed 983, R=6, n=256) has a
+  constant-answer floor of 0.30859 (the <unset> share); both architectures
+  sit exactly on it by step 500 in smokes. Every reported gate_ff number
+  carries the cell's <unset> share alongside it; 0.309 is a null result.
+  (FF analogue of the PAR positional-readout ceiling.)
+- **Supervised-token composition (measured, D11 consequence, no number
+  changed)**: episode draws match §3 exactly, but supervised tokens are
+  LM-dominated — U answers are 0.85% of supervised tokens in mix, 3.31% in
+  umix; FF ≤3.4% in ffmix. Pre-stated: if a validity gate returns 0/2, this
+  supervision dilution is the FIRST alternative explanation to rule out
+  before the §8 family-uncalibrated verdict; the remedy iteration (raising
+  family supervision density) would be a recipe amendment, not a task
+  redesign.
+- **Curriculum scope**: umix/ffmix never call set_stage — D5's F3 ramp
+  applies to REC only, and these mixtures contain none; gap_hi/long_tail sit
+  at hardest-stage defaults with zero behavioral effect. The constant gap_hi
+  in their stream state is by design, not a bug.
