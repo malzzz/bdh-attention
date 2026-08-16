@@ -25,6 +25,33 @@ results/p8/prereg/kernel_b1.md):
     dual implementation) carrying the erase-mass probe s_t*||k_hat^T S||
     (O7's ledger replacement) via forward(..., erase_mass=[]).
   - erase='none' is bit-identical to the pre-kernel BDH (golden test).
+
+P8 addition (P8_DESIGN §1/§4 B3; frozen contract
+results/p8/prereg/kernel_b3.md):
+  - gated=True: the B3 input-gated per-address diagonal decay (GLA form,
+    the rev_theory T10 promotion; scalar-per-head variant NOT built)
+        S <- diag(gamma_t) S + k_t v_t^T,  gamma_t = sigma(U x_t + b) in R^N
+    per-head gate U (`gate_u`, [nh, D, N]) shared across levels; b =
+    cfg.gated_bias (fixed scalar, default 2.2 -> gamma_init ~ 0.9). Under
+    norm='denom' the denominator decays IDENTICALLY (z <- gamma*z + k):
+    decay applies to scores BEFORE the denominator sum (rev_ops O10's
+    ordering note) — the deliberate contrast with B1's un-erased z (T19).
+  - fast path: the fp64-validated corrected GLA fold of
+    results/p8/bench/bench_gla.py (§A1: the ONLY admissible production
+    form) — fp32 log-space cumsum with per-chunk rebase in an
+    autocast-disabled region (O10), q~/k~ rebased factors in the work
+    dtype, fp32 S accumulator (gla_scan / _level_gated); per-chunk
+    fold-validity assert (GATE_REBASE_MAX). Per-level grad-ckpt via
+    gated_ckpt (the VRAM form).
+  - stateful path: token-sequential decay->strict-read->write recurrence
+    (_attend_gated; the O6 dual implementation) with the per-step
+    decay-weight log (log gamma, fp32, per level) via
+    forward(..., decay_log=[]) — S_t stays a per-address-reweighted sum
+    of writes, so ledger/surgery remain EXACT given the log
+    (kernel_b3.md §3; the executable witness is
+    test_gated_decay_ledger).
+  - gated=False is bit-identical to the pre-kernel BDH (same golden
+    test: the default config is erase='none' AND gated=False).
 """
 
 from __future__ import annotations
@@ -53,6 +80,9 @@ class BDHConfig:
     grad_ckpt: bool = False
     erase: str = "none"          # none | b1a | b1b (B1 delta-erase)
     erase_ckpt: bool = False     # per-level grad-ckpt on the erase fast path
+    gated: bool = False          # B3 per-address diagonal gated decay (GLA)
+    gated_ckpt: bool = False     # per-level grad-ckpt on the gated fast path
+    gated_bias: float = 2.2      # B3 gate logit bias b: gamma = sigma(Ux+b)
 
 
 def get_freqs(n, theta=2 ** 16, dtype=torch.float32):
@@ -147,6 +177,82 @@ def erase_scan(kn, c, v, s, S, z, chunk, eye, smax):
     return o, den, S, z
 
 
+# B3 fold-validity bound (kernel_b3.md §2): per chunk, assert
+# max_n (base - c_t) < GATE_REBASE_MAX before exponentiating. The k~
+# factor is exp(base - c_t); fp32 and bf16 overflow at exp(~88.7), and
+# the largest intermediate carrying the factor is the k~^T v write path
+# (measured work-dtype coefficients k <= ~26, v <= ~16 at trained
+# scale, so ~e^6 of magnitude rides on top of the exponential). 80
+# leaves exp(88.7 - 80) ~ 6000x headroom over the exponential alone
+# (~15x over the measured k.v coefficient). Beyond the envelope the
+# fold's arithmetic genuinely overflows (inf), so unlike B1's
+# gate-saturation assert a trip marks invalid numbers, not a benign
+# state — the G2' early-stop event. Measured landscape (kernel_b3.md
+# §2 table): gamma~0.9 regimes peak at ~25-35 at C=128 (2.3x margin);
+# gamma~0.7 regimes peak at 76-100 at C=128 (OUT of envelope — the
+# per-address tail under common-direction residuals, not the mean,
+# binds) and 40-52 at C=64. A trip's recorded remedy is halving
+# cfg.chunk (the envelope scales with C; chunk-size invariance is a
+# standing test); the sequential path has no envelope.
+GATE_REBASE_MAX = 80.0
+
+
+def gla_scan(qk, c, v, S, chunk):
+    """B3 chunked gated-decay fold, repo orientation S in R^{N x Dv} —
+    the fp64-validated corrected recurrence of
+    results/p8/bench/bench_gla.py (P8_DESIGN §A1: the ONLY admissible
+    production form; the v2 patch sketch's two bugs — chunk-boundary
+    rebase double-count and double k~ scaling — are fixed here). Per
+    token: S <- diag(gamma_t) S + k_t v_t^T with gamma_t in (0,1)^N and
+    c_t = cumsum log gamma (fp32, O10). Within a chunk entered at state
+    S0 with base = c of the previous chunk's last token:
+
+        q~_i = k_i * exp(c_i - base)      (<= 1 factors, work dtype)
+        k~_j = k_j * exp(base - c_j)      (>= 1 factors, work dtype)
+        o    = q~ S0 + tril(q~ k~^T, -1) v   # decay-weighted strict read
+        S    = diag(exp(c_last - base)) (S0 + k~^T v)   # fp32 fold
+
+    so the read at i weighs write j by exp(c_i - c_j) = prod gamma over
+    (j, i] — decay applied BEFORE any denominator sum (the ones-column
+    of an augmented v carries the decayed denominator; rev_ops O10).
+
+    Dtype contract: matmuls in qk.dtype (bf16 under the training
+    autocast, fp32 in the equivalence lanes); c, exp/rebase arithmetic
+    and the S accumulator fp32; per-chunk exp factors cast to the work
+    dtype at the multiply.
+
+    Args: qk keys [B,nh,T,N] (work dtype); c fp32 cumulative log-gamma
+    [B,nh,T,N]; v values [B,nh,T,Dv] (work dtype; Dv = D+1 with the
+    denom ones-column, D for raw); S fp32 [B,nh,N,Dv].
+    Returns (o [B,nh,T,Dv] work dtype, S fp32). Last-chunk state IS
+    returned folded (unlike erase_scan the fold is one line), but the
+    stateless caller discards it."""
+    wdt = qk.dtype
+    T = qk.shape[2]
+    outs = []
+    base = torch.zeros_like(c[:, :, :1])   # c at previous chunk's last token
+    for i in range(0, T, chunk):
+        cb = c[:, :, i:i + chunk]
+        torch._assert_async(
+            ((base - cb).max() < GATE_REBASE_MAX),
+            "B3 fold-validity invariant tripped: max(base - c) >= "
+            "GATE_REBASE_MAX (kernel_b3.md contract check; G2' "
+            "early-stop — the decay regime left the fold's numeric "
+            "envelope; halve cfg.chunk)")
+        qc = qk[:, :, i:i + chunk]
+        vc = v[:, :, i:i + chunk]
+        qt = qc * (cb - base).exp().to(wdt)
+        kt = qc * (base - cb).exp().to(wdt)
+        scores = torch.tril(torch.matmul(qt, kt.transpose(-1, -2)), -1)
+        outs.append(torch.matmul(qt, S.to(wdt))
+                    + torch.matmul(scores, vc))
+        decay_row = (cb[:, :, -1:] - base).exp().transpose(-1, -2)  # fp32
+        S = decay_row * (S + torch.matmul(kt.transpose(-1, -2),
+                                          vc).float())
+        base = cb[:, :, -1:]
+    return torch.cat(outs, dim=2), S
+
+
 class BDHState:
     """Per-level Hebbian states S [B, nh, N, D] (+ denominator z [B, nh, N])."""
 
@@ -173,6 +279,8 @@ class BDH(nn.Module):
         super().__init__()
         assert config.norm in ("raw", "denom")
         assert config.erase in ("none", "b1a", "b1b")
+        assert not (config.gated and config.erase != "none"), \
+            "B1 x B3 composition is not pre-registered (kernel_b3.md §1)"
         self.config = config
         nh, D = config.n_head, config.n_embd
         N = config.mlp_internal_dim_multiplier * D // nh
@@ -192,6 +300,14 @@ class BDH(nn.Module):
             # with B0 at matched --seed-init (paired analyses).
             self.erase_w = nn.Parameter(
                 torch.zeros((nh, D)).normal_(std=0.02))
+        if config.gated:
+            # B3 per-head per-address decay gate U, shared across levels
+            # (the T21 discipline: one parameter, per-level gamma via
+            # each level's residual input). Created after every
+            # pre-existing parameter for the same RNG/state-dict-identity
+            # reasons as erase_w (paired analyses at matched --seed-init).
+            self.gate_u = nn.Parameter(
+                torch.zeros((nh, D, N)).normal_(std=0.02))
         self.register_buffer(
             "freqs", get_freqs(N, dtype=torch.float32).view(1, 1, 1, N),
             persistent=False)
@@ -312,9 +428,80 @@ class BDH(nn.Module):
             probe.append(pr)
         return outs.to(V.dtype)
 
+    # -- B3 gated decay (P8_DESIGN §1/§4; results/p8/prereg/kernel_b3.md) --
+    def _gate_lgamma(self, x_seq: torch.Tensor) -> torch.Tensor:
+        """log gamma_t = logsigmoid(U x_t + b) per head per address,
+        computed fp32 regardless of autocast (rev_ops O10: bf16 log-decay
+        corrupts exactly the strong-decay regime the arm probes); U
+        (`gate_u`) shared across levels — per-level gamma via each
+        level's residual. Returns fp32 [B, nh, T, N]."""
+        with torch.amp.autocast("cuda", enabled=False):
+            return F.logsigmoid(
+                torch.einsum("btd,hdn->bhtn", x_seq.float(),
+                             self.gate_u.float())
+                + self.config.gated_bias)
+
+    def _attend_gated(self, Q: torch.Tensor, V: torch.Tensor, layer: int,
+                      state: BDHState | None, lg: torch.Tensor,
+                      decay_log: list | None = None):
+        """B3 token-sequential recurrence (eval instruments; the O6 dual
+        implementation), fp32 throughout. Per token, decay -> strict
+        read -> write (the O10 ordering: gamma multiplies S AND z before
+        the read, so the denominator normalizes by the decayed score
+        mass):
+            S'_t = diag(gamma_t) S_{t-1}     z'_t = gamma_t * z_{t-1}
+            o_t  = k_t^T S'_t                (/ (k_t.z'_t + eps) denom)
+            S_t  = S'_t + k_t v_t^T          z_t  = z'_t + k_t
+        gamma_t = exp(lg_t) — shared rounding with the fold's log-domain
+        form. Decay-weight log (kernel_b3.md §3, B3's surgery/ledger
+        preservation): lg (fp32 log gamma, [B, nh, T, N]) appended to
+        `decay_log`, one tensor per level — S_t stays the
+        per-address-reweighted sum of writes, exactly reconstructible
+        from the log."""
+        cfg = self.config
+        B, nh, T, N = Q.shape
+        use_denom = cfg.norm == "denom"
+        S_prev = state.S[layer] if state is not None else None
+        if S_prev is None:
+            S_prev = torch.zeros((B, nh, N, V.shape[-1]), device=Q.device,
+                                 dtype=torch.float32)
+        z_prev = None
+        if use_denom:
+            z_prev = state.z[layer] if state is not None else None
+            if z_prev is None:
+                z_prev = torch.zeros((B, nh, N), device=Q.device,
+                                     dtype=torch.float32)
+        Kf = Q.to(torch.float32)
+        Vf = V.to(torch.float32)
+        gam = lg.exp()                                 # fp32 [B,nh,T,N]
+        outs = torch.empty((B, nh, T, Vf.shape[-1]), device=Q.device,
+                           dtype=torch.float32)
+        for t in range(T):
+            kt = Kf[:, :, t]                           # [B,nh,N]
+            gt = gam[:, :, t]                          # [B,nh,N]
+            S_prev = gt.unsqueeze(-1) * S_prev
+            o = torch.einsum("bhn,bhnd->bhd", kt, S_prev)
+            if use_denom:
+                z_prev = gt * z_prev
+                den = torch.einsum("bhn,bhn->bh", kt,
+                                   z_prev).unsqueeze(-1)
+                o = o / (den + cfg.eps)
+            outs[:, :, t] = o
+            S_prev = S_prev + kt.unsqueeze(-1) * Vf[:, :, t].unsqueeze(-2)
+            if use_denom:
+                z_prev = z_prev + kt
+        if state is not None:
+            state.S[layer] = S_prev
+            if use_denom:
+                state.z[layer] = z_prev
+        if decay_log is not None:
+            decay_log.append(lg)
+        return outs.to(V.dtype)
+
     def _level(self, x_seq: torch.Tensor, r_phases: torch.Tensor,
                level: int, state: BDHState | None,
-               erase_mass: list | None = None):
+               erase_mass: list | None = None,
+               decay_log: list | None = None):
         # state=None here means "do not persist" — attend still accumulates
         # across chunks internally, which is all a fresh-context pass needs.
         cfg = self.config
@@ -330,6 +517,9 @@ class BDH(nn.Module):
         if cfg.erase != "none":
             yKV = self._attend_erase(QR, Vv, level, state,
                                      self._erase_gate(x_seq), erase_mass)
+        elif cfg.gated:
+            yKV = self._attend_gated(QR, Vv, level, state,
+                                     self._gate_lgamma(x_seq), decay_log)
         else:
             yKV = self.attend(QR, Vv, level, state)
         yKV = self.ln(yKV)
@@ -405,6 +595,45 @@ class BDH(nn.Module):
                     @ self.decoder)
         return self.ln(x_seq + y.squeeze(1))
 
+    # -- B3 fast path: the bench_gla.py fold (kernel_b3.md) ----------------
+    def _level_gated(self, x_seq: torch.Tensor, cos, sin):
+        """One level, stateless, B3 gated decay: the gla_scan() fold at
+        C = cfg.chunk, epilogue identical to _level_fast. Dtype contract:
+        pre/epilogue run under the ambient autocast; log-gate, cumsum,
+        rebase arithmetic and the S accumulator are fp32 inside an
+        autocast-disabled region (O10); q~/k~ factor matmuls run in the
+        work dtype (bf16 iff cuda autocast is on — the bench_gla.py
+        measurement regime). Under norm='denom' the value is augmented
+        with a ones column whose decayed accumulation IS the denominator
+        (decay before the sum — the O10 ordering)."""
+        cfg = self.config
+        B, T, D = x_seq.shape
+        nh = cfg.n_head
+        x_latent = torch.einsum("btd,hdn->bhtn", x_seq, self.encoder)
+        x_sparse = F.relu(x_latent)
+        QR = rope_cs(cos, sin, x_sparse) if cfg.rope else x_sparse
+        lg = self._gate_lgamma(x_seq)                  # fp32 [B,nh,T,N]
+        wdt = torch.bfloat16 if torch.is_autocast_enabled("cuda") \
+            else QR.dtype
+        qk = QR.to(wdt)
+        Vv = x_seq.unsqueeze(1).expand(-1, nh, -1, -1)
+        if cfg.norm == "denom":
+            Vv = torch.cat([Vv, torch.ones_like(Vv[..., :1])], dim=-1)
+        vw = Vv.to(wdt)
+        with torch.amp.autocast("cuda", enabled=False):
+            c = lg.cumsum(2)                           # fp32 cumsum (O10)
+            S = torch.zeros((B, nh, self.N, vw.shape[-1]),
+                            device=x_seq.device, dtype=torch.float32)
+            o, _ = gla_scan(qk, c, vw, S, cfg.chunk)
+            if cfg.norm == "denom":
+                o = o[..., :D] / (o[..., D:] + cfg.eps)
+        yKV = self.ln(o.to(x_seq.dtype))
+        y_sparse = F.relu(yKV @ self.encoder_v)
+        xy = self.drop(x_sparse * y_sparse)
+        y = self.ln(xy.transpose(1, 2).reshape(B, 1, T, nh * self.N)
+                    @ self.decoder)
+        return self.ln(x_seq + y.squeeze(1))
+
     def _forward_fast(self, idx: torch.Tensor, pos0: int, L: int):
         x_seq = self.ln(self.embed(idx))
         T = idx.shape[1]
@@ -412,6 +641,16 @@ class BDH(nn.Module):
                     .view(1, 1, -1, 1).to(self.freqs.dtype) * self.freqs)
         ph = (r_phases % 1) * (2 * math.pi)
         cos, sin = torch.cos(ph), torch.sin(ph)
+        if self.config.gated:
+            use_ckpt = ((self.config.gated_ckpt or self.config.grad_ckpt)
+                        and self.training and torch.is_grad_enabled())
+            for _ in range(L):
+                if use_ckpt:
+                    x_seq = checkpoint(self._level_gated, x_seq, cos, sin,
+                                       use_reentrant=False)
+                else:
+                    x_seq = self._level_gated(x_seq, cos, sin)
+            return self.lm_head(x_seq), None
         if self.config.erase != "none":
             use_ckpt = ((self.config.erase_ckpt or self.config.grad_ckpt)
                         and self.training and torch.is_grad_enabled())
@@ -437,21 +676,26 @@ class BDH(nn.Module):
                 write: bool = True, pos0: int = 0,
                 n_layer_override: int | None = None,
                 need_state: bool = True,
-                erase_mass: list | None = None):
+                erase_mass: list | None = None,
+                decay_log: list | None = None):
         if not need_state and state is None:
             assert erase_mass is None, \
                 "erase-mass probe needs the stateful path"
+            assert decay_log is None, \
+                "decay-weight log needs the stateful path"
             L = n_layer_override if n_layer_override is not None \
                 else self.config.n_layer
             return self._forward_fast(idx, pos0, L)
         return self._forward_stateful(idx, state, write, pos0,
-                                      n_layer_override, erase_mass)
+                                      n_layer_override, erase_mass,
+                                      decay_log)
 
     def _forward_stateful(self, idx: torch.Tensor,
                           state: BDHState | None = None,
                           write: bool = True, pos0: int = 0,
                           n_layer_override: int | None = None,
-                          erase_mass: list | None = None):
+                          erase_mass: list | None = None,
+                          decay_log: list | None = None):
         cfg = self.config
         B, T = idx.shape
         L = n_layer_override if n_layer_override is not None else cfg.n_layer
@@ -476,7 +720,7 @@ class BDH(nn.Module):
                                    use_reentrant=False)
             else:
                 x_seq = self._level(x_seq, r_phases, level, state,
-                                    erase_mass)
+                                    erase_mass, decay_log)
         return self.lm_head(x_seq), state
 
     def cfg_dict(self) -> dict:

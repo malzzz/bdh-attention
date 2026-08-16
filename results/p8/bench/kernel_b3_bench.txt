@@ -1,0 +1,13 @@
+platform: NVIDIA GeForce RTX 4090, driver 580.178.04, torch 2.13.0+cu126, matmul_precision highest, tf32 False
+(0) COMPILED baseline _level_fast [46.4]                 46.3 ms/step (reps ['46.4', '46.3', '46.3'])  peak  5.83 GB (reserved  5.93)
+/data/repos/bdh-poc/.venv/lib/python3.13/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+(a) gated denom level-compiled [2.55x/14.62GB]          120.3 ms/step (reps ['120.3', '120.3', '120.3'])  peak 14.94 GB (reserved 15.51)
+(b) gated raw level-compiled                            117.8 ms/step (reps ['117.8', '117.8', '117.8'])  peak 14.98 GB (reserved 15.63)
+(c) gated denom + PER-LEVEL ckpt (VRAM form)            165.0 ms/step (reps ['165.0', '165.0', '165.0'])  peak  2.92 GB (reserved  3.65)
+(d) gated denom whole-model fullgraph (trainer)         119.7 ms/step (reps ['119.7', '119.7', '119.7'])  peak 14.54 GB (reserved 15.69)
+(e) gated denom + gated_ckpt whole-model fullgraph      149.3 ms/step (reps ['149.3', '149.3', '149.3'])  peak  7.15 GB (reserved  7.88)
+
+planning ratios vs (0): (a) 2.60x  (b) 2.54x  (c) 3.56x  (d) 2.58x  (e) 3.22x
+contract: (a) 120.3 ms = 2.60x (target 2.55+-0.13) -> PASS; peak 14.94 GB (target 14.62+-0.75) -> PASS; VRAM form (c) 165.0 ms / 3.65 GB reserved, trainer-form (e) 149.3 ms / 7.88 GB
+total wall 143s
