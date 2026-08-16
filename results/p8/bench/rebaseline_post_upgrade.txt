@@ -1,0 +1,10 @@
+cand5 equivalence: max|level_out diff| fp32 = 2.921e-06
+COMPILED baseline _level_fast                    46.4 ms/step (reps ['46.5', '46.4', '46.4'])  peak  5.83 GB
+COMPILED delta C=128 orig                       118.7 ms/step (reps ['118.7', '118.7', '118.7'])  peak 11.16 GB
+COMPILED delta C=128 T20-reassoc (cand5)         92.1 ms/step (reps ['92.2', '92.1', '92.1'])  peak  9.74 GB
+  cand5 vs orig: 1.288x speedup, peak 11.16 -> 9.74 GB
+delta C=128 orig + PER-LEVEL ckpt (cand2)       159.8 ms/step (reps ['161.3', '159.8', '159.8'])  peak  2.44 GB
+  cand2 vs orig: 1.35x time, peak 11.16 -> 2.44 GB
+delta C=128 orig + CHUNK-BODY ckpt (cand6)      139.8 ms/step (reps ['139.8', '139.8', '139.8'])  peak  8.93 GB
+  cand6 vs orig: 1.18x time, peak 11.16 -> 8.93 GB
+total wall 54s

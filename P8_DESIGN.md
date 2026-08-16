@@ -653,3 +653,14 @@ above untouched.
   speed-claim run.
 - Consolidated equivalence/pre-registration flags: perf_review.md §3 (8
   items) — anything shipping without its flag is a protocol violation.
+- **Platform upgrade completed 2026-08-16** (driver 560.35.05→580.178.04-open,
+  kernel 6.8.12→7.0.0-28 HWE; cu126 wheel unchanged): full harness pass
+  (identities ~1e-6 both norms, grad_cos 0.9998) and anchors reproduced
+  within noise — compiled baseline 46.4 ms (was 45.6, +1.8%), delta C=128
+  118.7 ms (was 116.6), T20 1.288× (was 1.289×), per-level ckpt 2.44 GB
+  (identical), equivalence 2.921e-6 (identical). Ratios unchanged to three
+  digits; §9 planning constants stand. Record:
+  `results/p8/bench/rebaseline_post_upgrade.txt`. These are the phase's
+  official velocity anchors. (Side effect: kernel-mft-dkms removed —
+  Mellanox mst/firmware ops need a newer MFT before use; mlx5 data path
+  unaffected.)
