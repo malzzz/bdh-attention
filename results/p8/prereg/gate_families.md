@@ -120,3 +120,33 @@ REC gate's episode count; a mix-run gate step ≈ 2× the P7 pair (four 256-
 episode families vs two), well inside the §A1 fast-lane budget.
 
 Amendments (append-only) below this line.
+
+---
+**2026-08-16 (shortcut-hunt fix pass — SH-U1, BLOCKER).** The mix stopping
+conjunction is now **`gate_k4` AND `gate_u_latest` AND `gate_u_retain`**
+(`p7/gates.py::criterion_keys`); the criterion-table row and the
+"`gate_u_retain`/`gate_u_decor` are … not stopping terms" clause above are
+superseded for `gate_u_retain`. Reason (measured on the frozen n=256
+pools, re-verified independently by the fix agent): the query-blind
+chain-tracking readout "emit the last value of the most-repeated key"
+scores `gate_u_latest` **1.000** AND `gate_u_decor` **1.000** on every
+plain U eval cell (seeds 898/899/900/901/908/918; splits at 898 reproduce
+129/127/83) and `gate_u_retain` **0.000** — so the T2 conjunction was
+satisfiable by the cheapest query-blind family (the twice-realized P7 SGD
+attractor, P7 F1/F2). The R2 decor cell kills emit-latest (decor split
+0.000 at every plain cell) but not chain tracking; only the retain split
+kills it. `gate_u_retain` was already computed and logged every gate, so
+the change costs nothing at runtime, and no mix arm has launched (the
+umix/ffmix wiring is still unlanded), so no realized run is affected.
+`gate_u_decor` remains an endpoint/audit key for mix (it separates
+emit-latest, not chain tracking; §4 battery bars unchanged). The umix
+conjunction is unchanged (already latest AND retain AND decor).
+Regression test: `test_gates.py::test_criterion` feeds the chain-tracking
+gate signature (latest/decor 1.0, retain 0.0) and asserts the mix
+criterion never fires on it.
+
+Additionally (PR1, fail-closed hardening): `criterion_keys` now RAISES on
+unknown recipe values instead of silently defaulting to `("gate_k4",)`,
+and carries the task_designs.md §5 umix/ffmix conjunctions (pinned by
+tests) — argparse still rejects those recipes until the trainer
+micro-package lands, so this is pre-wiring, not wiring.

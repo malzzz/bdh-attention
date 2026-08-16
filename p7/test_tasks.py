@@ -143,18 +143,42 @@ def test_u_generator():
     eps = u_eval_episodes(4, 2, 1, 300)
     decor = sum(1 for e in eps if e["post_writes"] >= 1) / len(eps)
     assert decor >= 1 / 3, f"decorrelation cell frac {decor} < 1/3 (R2)"
-    # straddle (T5): d1 before first rebind AND after last rebind
+    # straddle (T5): d1 before first rebind AND after last rebind; at
+    # K=2 a forced post-restate same-pairing write of the non-probed
+    # key follows the restate (SH-U2 / D7 amended), so the restate is
+    # never the final fact and neither probe kind is a 2-fact read
     for _ in range(100):
         ep = make_u_episode(rng, 2, 2, pool="train", straddle=True)
-        d1 = ep["d_pairs"][0][0]
+        d1, v1 = ep["d_pairs"][0]
         occ = [i for i, e in enumerate(ep["events"]) if e[0] == d1]
         a_idx = [i for i, e in enumerate(ep["events"])
                  if e[0] == ep["a_key"]]
-        assert len(occ) == 2, "straddle restate missing"
-        assert occ[0] < a_idx[1] < a_idx[-1] < occ[1], \
+        chain = a_idx[:3]           # R=2 -> 3 chain (rebind) events
+        assert occ[0] < chain[1] <= chain[-1] < occ[1], \
             "straddle evidence does not straddle the rebind block"
         if ep["probe_kind"] == "retain":
             assert ep["probe_key"] == d1, "straddle retain probes d1"
+            assert len(occ) == 2 and len(a_idx) == 4
+            assert ep["events"][-1] == (ep["a_key"], ep["a_vals"][-1]), \
+                "forced post-restate a-write missing (SH-U2)"
+            assert ep["post_writes"] >= 1, \
+                "emit-latest survives on straddle-retain (SH-U2)"
+        else:
+            assert len(occ) == 3 and len(a_idx) == 3
+            assert ep["events"][-1] == (d1, v1) \
+                and ep["events"][-2] == (d1, v1), \
+                "restate + forced d1-write missing (SH-U2)"
+    # SH-U2 eval-cell regression at the committed straddle seeds: the
+    # positional readouts the referee measured at EM 1.000 are dead
+    for seed, R in ((948, 1), (951, 4)):
+        eps = u_eval_episodes(seed, 2, R, 128, straddle=True)
+        ret = [e for e in eps if e["probe_kind"] == "retain"]
+        lat = [e for e in eps if e["probe_kind"] == "latest"]
+        assert all(e["events"][-1][1] != e["answer"] for e in ret), \
+            "emit-latest solves straddle-retain (SH-U2)"
+        assert all(e["events"][-2][1] != e["answer"] for e in lat), \
+            "emit-second-latest solves straddle-latest (SH-U2)"
+        assert all(e["post_writes"] >= 1 for e in eps)
     print(f"U generator OK: 400 replayed (latest frac {frac:.2f}), "
           f"heldout/train pools, force_post, decor frac {decor:.2f}, "
           "straddle geometry, single-probe rows")

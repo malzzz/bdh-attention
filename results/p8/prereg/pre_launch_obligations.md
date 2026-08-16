@@ -80,3 +80,33 @@ the pre-8B remainder restated so this ledger stays the single list.
 *Trigger discipline*: the validity gates RUN and score before any BDH
 mixture/PAR arm is interpreted (§2.1); the §4 mixture numbers freeze at
 validity-gate close (task_designs.md §3).
+
+---
+**2026-08-16 (shortcut-hunt fix pass).** Audit record:
+`results/p8/prereg/shortcut_audit.md`; binding changes in the
+`gate_families.md` and `task_designs.md` amendments of this date (mix
+criterion now `gate_k4` AND `gate_u_latest` AND `gate_u_retain` — SH-U1
+BLOCKER; straddle D7′ generator fix — SH-U2 MAJOR; PAR ceiling family
+extended — SH-P1).
+
+*umix/ffmix row sharpened (PR1)*: the wiring blocker has FOUR load-bearing
+touchpoints, not argparse alone. (1) `gates.criterion_keys` umix/ffmix
+conjunctions — **landed this commit**, plus a fail-closed raise on unknown
+recipes (previously any unknown recipe silently defaulted to
+`("gate_k4",)`, which would have gated a umix run on REC EM it never
+trains and censored it at cap); (2) `train.py::build_model` vocab-581
+selection for umix/ffmix — **landed this commit** (previously umix would
+have built at V3 size 573 without crashing, violating the task_designs.md
+§3 vocab pin); (3) the gate-block logged-key set (train.py's non-mix
+episodes branch logs REC keys today; §5 binds umix → u keys only, ffmix →
+`gate_ff` only); (4) family-pure streamer wiring + `stream_state`/resume
+coverage + argparse choices + mode guards. (3)+(4) remain with the trainer
+micro-package; `validity_gates.json` `_blockers` now enumerates all four.
+Tests pin (1) (`test_gates.py::test_criterion`); the micro-package must add
+tests pinning the realized vocab and logged-key set on real umix/ffmix runs.
+
+*New row (PR3 — the eval battery had no owner anywhere)*:
+
+| obligation | source | must land before | proposed owner |
+|---|---|---|---|
+| battery/eval scoring package for the task_designs.md §4 cells: per-cell endpoints incl. the **R13 realized-distance distributions** (per-episode `dist`/`ep_len` metadata already exposed by the T1 generators), query-blind probe swaps, leak keys vs control, isolation/position riders, PAR pair-min curve + positional-readout ceiling (as amended: + marker-presence, band-count parity) + single-marker-flip counterfactual, U straddle w-fact-lookback ceiling (SH-U2 rider) | P8_DESIGN §4 (R13 bullet); task_designs.md §4 + fix-pass amendment | any 8B U/FF/PAR cell is scored | eval/battery package |

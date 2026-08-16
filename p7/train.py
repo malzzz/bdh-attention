@@ -62,7 +62,8 @@ P8 additions (P8_DESIGN):
     always; + gate_u_latest/retain/decor and gate_ff for mix;
     gate_par_k{k} + gate_par for par); the stopping rule is the
     pre-registered conjunction (gates.criterion_keys: f* = gate_k4
-    verbatim; mix = gate_k4 AND gate_u_latest; par = gate_par at
+    verbatim; mix = gate_k4 AND gate_u_latest AND gate_u_retain —
+    SH-U1 amendment, gate_families.md; par = gate_par at
     train-k) >= 0.9 twice consecutively -> +2k consolidation, and the
     criterion config is stamped into the run header. --cap default is
     48000 (§A3: 48k single cosine is the phase-wide protocol;
@@ -118,8 +119,13 @@ DEVICE = "cuda"
 def build_model(args, device: str = DEVICE):
     if args.data == "bytes":
         vocab = BYTES_VOCAB
-    elif args.data == "par" or args.recipe == "mix":
-        vocab = V31.size       # V3.1 mixture/PAR arms (R24 discipline)
+    elif args.data == "par" or args.recipe in ("mix", "umix", "ffmix"):
+        # V3.1 mixture/PAR arms (R24 discipline). umix/ffmix are
+        # pre-wired here per the task_designs.md §3 vocab-581 pin so
+        # the trainer micro-package cannot silently build the validity
+        # arms at V3 size (PR1); argparse still rejects them until the
+        # family-pure streamer wiring lands.
+        vocab = V31.size
     else:
         vocab = V.size
     if args.model == "bdh":

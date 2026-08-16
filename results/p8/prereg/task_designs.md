@@ -402,3 +402,94 @@ B0 U capacity arm scheduled with the 8B wave.
 
 ---
 Amendments (append-only) below this line.
+
+---
+## Amendment 2026-08-16 — shortcut-hunt fix pass (SH-U1 / SH-U2 / SH-P1 / PR1–PR4)
+
+Audit record: `results/p8/prereg/shortcut_audit.md`. All changes landed
+before any mixture/PAR/validity arm exists; the plain U eval pools are
+**byte-identical** before/after (sha256 over ctx/probe/answer/probe_kind/
+post_writes across all six plain cells equal pre- and post-change;
+primary-cell splits still 129/127/83), so no frozen number moves.
+
+1. **§5 mix conjunction (SH-U1, BLOCKER).** The `episodes mix` row now
+   reads **`gate_k4` AND `gate_u_latest` AND `gate_u_retain`**. The
+   query-blind chain-tracking readout ("emit the last value of the
+   most-repeated key") scores latest 1.000 AND decor 1.000 on every plain
+   U cell while never reading the probe; only the retain split (0.000)
+   kills it. Full record + regression test: `gate_families.md` amendment.
+   umix/ffmix/par rows unchanged.
+
+2. **§2 D7 amended (SH-U2, MAJOR) — D7′, binding, generator changed in
+   place** (`p7/data_tasks.py`, docstring updated to match; the §2 quote
+   above remains the verbatim `28b9af0` text). New clause:
+
+   > D7′. Straddle: the FIRST distractor's fact appears once before the
+   >     first rebind and is restated (same pairing) after the last
+   >     rebind; at K=2 one forced SAME-PAIRING re-write of the
+   >     non-probed key is appended after the restate (retain-probes:
+   >     the chain key at its current value; latest-probes: the
+   >     straddled key again). Straddle retain-probes probe the
+   >     straddled key; straddle eval cells use force_post=None;
+   >     realized post_writes >= 1 on every K=2 straddle episode by
+   >     construction.
+
+   Reason: at K=2 the restate insert range is degenerate (the sole
+   distractor precedes the first rebind), so the restate was
+   deterministically the FINAL fact in 256/256 episodes of both committed
+   straddle cells — emit-latest scored 1.000 on straddle-retain,
+   emit-second-latest 1.000 on straddle-latest, and the 2-fact-lookback
+   rule 1.000 on every split: the cells were a positional window read.
+   Post-fix (measured at seeds 948/951): emit-latest 0.000 on both probe
+   kinds, emit-second-latest 0.000, 2-fact-lookback 0.000 on
+   straddle-latest. Training distribution affected only in the ~4.5%
+   straddle-K2 draws (0.15 × P(K=2)=0.3); straddle pool composition
+   re-randomizes (948: 122 latest / 134 retain, 951: 121/135) — no
+   straddle cell was ever scored. Regression tests:
+   `test_tasks.py::test_u_generator` (geometry + eval-cell predictor
+   kills at the committed seeds).
+
+3. **§4.1 straddle rider (SH-U2): the w-fact-lookback readout ceiling**
+   — analogous to PAR's positional-readout ceiling, bound here: every
+   straddle-cell report computes, on the same episode pool, the EM of
+   the key-conditional w-fact-lookback readout ("probe key ∈ last w
+   facts → its most recent value there, else the w-th-from-last value")
+   for w ∈ {1, 2, 3}, per split; a straddle split counts as
+   above-ceiling evidence only where the model's EM CI lies above the
+   w=2 ceiling. Stated honestly: the straddle-RETAIN 2-fact ceiling is
+   **1.000 by construction** (the restate is the 2nd-from-final fact —
+   inherent to any design that restates after the last rebind), so
+   straddle-retain EM alone is never above-ceiling evidence; its
+   pre-registered uses are (i) the T5 cross-arm retention CONTRAST at
+   matched ceiling (every arm faces the same readout ceiling, so the
+   B1a-vs-B3 contrast still reads), (ii) the conjunctive blindness/
+   probe-swap term, and (iii) the state-space instruments. The
+   straddle-LATEST 2-fact ceiling is 0.000 post-fix (clean split).
+   Owner: the battery/eval package (obligations row, this date).
+
+4. **§4.3 positional-readout ceiling family extended (SH-P1, MINOR).**
+   The closed-form family now additionally contains **marker-presence**
+   (odd iff any `<mark>` present) and **parity(band-marker-count)**
+   (parity of `<mark>` count in the band [Lc−96, Lc−1]). Measured
+   pair-min on the committed pools: both score **1.000 at {0,1}**
+   (exact by construction — k=1's single marker is band-constrained,
+   k=0 has none) vs the previous family's ≈0.59 there, and ≤ 0.508 at
+   every other committed pair (presence 0.000; band-parity 0.332–0.508;
+   constants 0.000 everywhere; ep_len exactly 390). Consequence, stated:
+   the {0,1} pair is **presence-confounded** — its ceiling is 1.000, so
+   it can never contribute above-ceiling counting evidence (the k ≤ 32
+   ≥ 0.9 criterion clause is unaffected: both new readouts are dead at
+   every other pair).
+
+5. **Records (no §-text change).** PR2: the §6.1 divergence entry (FF
+   absent from the mix stopping rule vs P8_DESIGN §2.8's plain language)
+   was referee-checked with both quotes and **stands** — a T3-or-later
+   design-review sign-off remains the open formality. PR3: the
+   battery/eval scoring package (incl. the P8_DESIGN §4 **R13
+   realized-distance per-cell reporting**, which §4.1 above never
+   restated — it is binding and now has an owner row) is opened in
+   `pre_launch_obligations.md`, this date. PR4: `tasks_t1_decisions.md`
+   carries its supersession amendment. PR1: `criterion_keys` raises on
+   unknown recipes and pre-wires the §5 umix/ffmix conjunctions +
+   vocab-581 pin; the four umix/ffmix wiring touchpoints are enumerated
+   in `pre_launch_obligations.md` and `validity_gates.json` `_blockers`.

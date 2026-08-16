@@ -70,9 +70,16 @@ tasks_t1_decisions.md):
       explicitly, primary cell K=2 R=1 (R5).
   D7. Straddle: the FIRST distractor's fact appears once before the
       first rebind and is restated (same pairing) after the last
-      rebind. Straddle retain-probes probe the straddled key; straddle
-      eval cells use force_post=None (the restate already decorrelates
-      latest-probes; realized post_writes metadata splits the cell).
+      rebind; at K=2 one forced SAME-PAIRING re-write of the
+      non-probed key is appended after the restate (SH-U2 amendment,
+      task_designs.md: the K=2 restate insert range is degenerate, so
+      without the append the restate is deterministically the
+      episode's final fact — emit-latest solves straddle-retain and
+      emit-second-latest solves straddle-latest at EM 1.000).
+      Straddle retain-probes probe the straddled key; straddle eval
+      cells use force_post=None (the restate + forced post-restate
+      write decorrelate both probe kinds; realized post_writes >= 1
+      on every K=2 straddle episode by construction).
   D8. FF semantics: register's first command is SET k v; later commands
       per register are 50/50 SET-with-fresh-nonce / RESET; commands are
       "<set> k v ." / "<reset> k ."; probe reuses the P7 probe
@@ -241,6 +248,14 @@ def make_u_episode(rng: random.Random, K: int = 2, R: int = 1,
         # restate after the last rebind (T5: evidence straddles)
         events.insert(rng.randint(chain_idx(R) + 1, len(events)),
                       (d_keys[0], d_vals[0]))
+        if K == 2:
+            # forced post-restate same-pairing write of the non-probed
+            # key (SH-U2/D7 amended): at K=2 the restate insert range
+            # is degenerate (nothing can follow it), so without this
+            # the restate is deterministically the final fact and both
+            # probe kinds collapse to a 2-fact window read.
+            events.append((a_key, a_vals[-1]) if p_kind == "retain"
+                          else (d_keys[0], d_vals[0]))
 
     probe = probe_tokens(rng, p_key)
     answer = a_vals[-1] if p_kind == "latest" else dict(

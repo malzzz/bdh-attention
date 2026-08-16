@@ -85,3 +85,11 @@ vocab_size = V31.size; no cross-vocab number is quoted vs P7 (R24).
   unary-ref structure (T22).
 
 Amendments (append-only) below this line.
+
+---
+**2026-08-16 (PR4).** Superseded as draft by
+`results/p8/prereg/task_designs.md` §2 (T3, commit `a2178c9`), which
+adopted D1–D11 verbatim and is the binding record — the status header
+above is stale; task_designs.md governs. D7 was subsequently amended
+(D7′: K=2 straddle forced post-restate write, finding SH-U2) by the
+task_designs.md fix-pass amendment of this date.

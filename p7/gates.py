@@ -90,15 +90,30 @@ CRIT_BAR, CRIT_CONSEC, CRIT_CONSOLIDATE = 0.9, 2, 2000
 
 def criterion_keys(recipe: str, data: str) -> tuple[str, ...]:
     """The pre-registered stopping conjunction per run family
-    (gate_families.md). episodes/f* = P7 verbatim (gate_k4); mix =
-    gate_k4 AND gate_u_latest (FF logged, not gating); par = gate_par
-    (min over train-k cells). bytes mode has no criterion (trains to
-    cap; train.py passes no Criterion there)."""
+    (gate_families.md as amended; task_designs.md §5). episodes/f* =
+    P7 verbatim (gate_k4); mix = gate_k4 AND gate_u_latest AND
+    gate_u_retain (SH-U1 fix: latest+decor are both satisfied at 1.000
+    by a query-blind chain-tracking readout — "emit the last value of
+    the most-repeated key" — and only the retain split kills that
+    family; FF logged, not gating); par = gate_par (min over train-k
+    cells); umix/ffmix = the family-pure validity conjunctions bound
+    in task_designs.md §5 (trainer wiring still unlanded — argparse
+    rejects them today). Unknown recipes RAISE instead of defaulting
+    (PR1: a silently-wrong stopping rule is a censoring hazard). bytes
+    mode has no criterion (trains to cap; train.py passes no Criterion
+    there)."""
     if data == "par":
         return ("gate_par",)
     if recipe == "mix":
-        return ("gate_k4", "gate_u_latest")
-    return ("gate_k4",)
+        return ("gate_k4", "gate_u_latest", "gate_u_retain")
+    if recipe == "umix":
+        return ("gate_u_latest", "gate_u_retain", "gate_u_decor")
+    if recipe == "ffmix":
+        return ("gate_ff",)
+    if recipe in ("f1", "f2", "f3"):
+        return ("gate_k4",)
+    raise ValueError(f"criterion_keys: unknown recipe {recipe!r} "
+                     "(fail-closed — no default stopping rule)")
 
 
 class Criterion:

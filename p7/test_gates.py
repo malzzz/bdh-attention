@@ -171,9 +171,17 @@ def test_criterion():
     against synthetic gate sequences."""
     assert criterion_keys("f1", "episodes") == ("gate_k4",)
     assert criterion_keys("f3", "episodes") == ("gate_k4",)
-    assert criterion_keys("mix", "episodes") == ("gate_k4",
-                                                 "gate_u_latest")
+    assert criterion_keys("mix", "episodes") == (
+        "gate_k4", "gate_u_latest", "gate_u_retain")   # SH-U1
+    assert criterion_keys("umix", "episodes") == (
+        "gate_u_latest", "gate_u_retain", "gate_u_decor")
+    assert criterion_keys("ffmix", "episodes") == ("gate_ff",)
     assert criterion_keys("f1", "par") == ("gate_par",)
+    try:                       # PR1: unknown recipes fail closed
+        criterion_keys("nosuch", "episodes")
+        raise AssertionError("unknown recipe did not raise")
+    except ValueError:
+        pass
 
     def feed(keys, seq, consec=0):
         c = Criterion(keys, consec=consec)
@@ -188,13 +196,23 @@ def test_criterion():
                               for v in (0.92, 0.89, 0.92, 0.92)])
     assert out[:3] == [None, None, None] and out[3] == 1500 + 2000
     # mix conjunction: k4 at ceiling never fires alone
-    seq = [{"gate_k4": 0.95, "gate_u_latest": u, "gate_ff": 0.0}
+    seq = [{"gate_k4": 0.95, "gate_u_latest": u, "gate_u_retain": 0.95,
+            "gate_ff": 0.0}
            for u in (0.85, 0.85, 0.92, 0.91)]
-    out = feed(("gate_k4", "gate_u_latest"), seq)
+    out = feed(criterion_keys("mix", "episodes"), seq)
     assert out == [None, None, None, 1500 + 2000], out
     # ... and u_latest alone doesn't either (conjunction, not disjunction)
-    seq = [{"gate_k4": 0.5, "gate_u_latest": 0.95} for _ in range(4)]
-    assert feed(("gate_k4", "gate_u_latest"), seq) == [None] * 4
+    seq = [{"gate_k4": 0.5, "gate_u_latest": 0.95, "gate_u_retain": 0.95}
+           for _ in range(4)]
+    assert feed(criterion_keys("mix", "episodes"), seq) == [None] * 4
+    # SH-U1 regression: the query-blind chain-tracking signature
+    # (latest/decor at 1.0, retain at 0.0) must NEVER fire the mix
+    # criterion — only retain recovering does
+    seq = [{"gate_k4": 0.95, "gate_u_latest": 1.0, "gate_u_decor": 1.0,
+            "gate_u_retain": r, "gate_ff": 0.0}
+           for r in (0.0, 0.0, 0.92, 0.91)]
+    out = feed(criterion_keys("mix", "episodes"), seq)
+    assert out == [None, None, None, 1500 + 2000], out
     # par: min-over-curve is the caller's job (gate_par key); rule is same
     out = feed(("gate_par",), [{"gate_par": v, "gate_par_k16": 1.0}
                                for v in (0.91, 0.89, 0.9, 0.9)])
