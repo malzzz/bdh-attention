@@ -6,7 +6,7 @@
 # assert still gates every run (Vast hosts carry varied drivers — the assert
 # is the contract, this script only pre-filters offers).
 #
-# *** UNTESTED against the live API: no Vast API key exists yet. ***
+# *** LIVE since 2026-08-16 ~22:57Z (vg2 wave); see README §Vast status. ***
 # Every call is key-gated on ~/.config/vastai/api_key (VAST_KEY_FILE to
 # override); the CLI syntax below is validated against vastai 1.5.4 --help
 # and --curl offline. First use with a real key: ONE smoke instance + the

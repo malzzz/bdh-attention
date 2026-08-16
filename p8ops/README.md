@@ -101,7 +101,14 @@ line format `NAME|INSTANCE_ID|IP:PORT`, and `bootstrap.py --lane sm_89`
 still gates every run on-instance — Vast hosts carry varied drivers, the
 offer query only pre-filters, the assert is the contract.
 
-**Status: no Vast API key exists yet; no authenticated call has ever been
+**Status (updated 2026-08-16 ~23:00): LIVE.** Key at ~/.config/vastai/api_key
+(600) since 21:48Z; pre-adapter authenticated calls by the coordinator:
+account verify, SSH-key registration, market searches (search/asks PUT is
+the working endpoint). First live use: vg2 wave, instance 47899090
+($0.296/h, driver 595.71, bootstrap sm_89 green, worker training). The
+pre-registered anchor-bench smoke runs on a dedicated instance (record in
+results/p8/bench/ when landed). Historical line follows:
+~~Status: no Vast API key exists yet; no authenticated call has ever been
 made.** Everything is key-gated on `~/.config/vastai/api_key`
 (`VAST_KEY_FILE` overrides) and validated offline only: `bash -n` +
 shellcheck 0.11.0 clean; vastai-CLI 1.5.4 syntax checked against
