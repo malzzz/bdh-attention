@@ -11,6 +11,12 @@ Fixes relative to n2/train.py, all pre-registered:
   - train-to-criterion: gate_k4 >= 0.9 twice consecutively -> +2k steps ->
     stop. Cosine schedule fixed to the cap regardless of stop step.
   - checkpoint filename encodes {model}{mult}{norm}{rope}{trunc}_{seed}.
+
+P8 additions (P8_DESIGN):
+  - seed split (8D.1/M17): --seed-init drives torch/cuda manual_seed,
+    --seed-data drives the Streamer; both default to --seed (backward
+    compatible: old invocations produce the identical run). Both logged
+    in the run-header json line.
 """
 
 from __future__ import annotations
@@ -100,6 +106,10 @@ def main():
     ap.add_argument("--block", type=int, default=512)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed-init", type=int, default=None,
+                    help="torch/cuda init seed (default: --seed)")
+    ap.add_argument("--seed-data", type=int, default=None,
+                    help="Streamer data seed (default: --seed)")
     ap.add_argument("--k-hi", type=int, default=4)
     ap.add_argument("--recipe", choices=["f1", "f2", "f3"], default="f1")
     ap.add_argument("--compile", action=argparse.BooleanOptionalAction,
@@ -111,7 +121,11 @@ def main():
     ap.add_argument("--outdir", default="results/p7")
     args = ap.parse_args()
 
-    torch.manual_seed(args.seed)
+    if args.seed_init is None:
+        args.seed_init = args.seed
+    if args.seed_data is None:
+        args.seed_data = args.seed
+    torch.manual_seed(args.seed_init)
     os.makedirs(args.outdir, exist_ok=True)
     model, cfg = build_model(args)
     if args.resume:
@@ -125,8 +139,14 @@ def main():
                          capture_output=True, text=True,
                          cwd=os.path.dirname(os.path.dirname(
                              os.path.abspath(__file__)))).stdout.strip()
-    print(f"tag={args.tag} params={n_params/1e6:.2f}M vocab={V.size} "
-          f"git={git} args={vars(args)}", flush=True)
+    log_path = os.path.join(args.outdir, f"{args.tag}.jsonl")
+    header = {"header": 1, "tag": args.tag, "seed": args.seed,
+              "seed_init": args.seed_init, "seed_data": args.seed_data,
+              "params": n_params, "vocab": V.size, "git": git,
+              "args": vars(args)}
+    print(json.dumps(header), flush=True)
+    with open(log_path, "a") as f:
+        f.write(json.dumps(header) + "\n")
 
     is_bdh = args.model == "bdh"
     fwd_model = model
@@ -141,7 +161,7 @@ def main():
             return fwd_model(xb, need_state=False)[0]
         return fwd_model(xb)[0]
 
-    stream = Streamer(args.seed + 1, k_hi=args.k_hi, trunc=args.trunc,
+    stream = Streamer(args.seed_data + 1, k_hi=args.k_hi, trunc=args.trunc,
                       recipe=args.recipe)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
                             betas=(0.9, 0.95), weight_decay=0.1)
@@ -153,7 +173,6 @@ def main():
         r = (it - warmup) / max(1, args.cap - warmup)
         return args.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * r)))
 
-    log_path = os.path.join(args.outdir, f"{args.tag}.jsonl")
     ckpt_path = os.path.join(args.outdir, f"ckpt_{args.tag}.pt")
 
     def save(step):
