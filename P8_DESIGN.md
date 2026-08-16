@@ -596,3 +596,60 @@ noted so the discrepancy the referee flagged is resolved rather than left
 open. rev_theory T7's worry that level ablation is ill-defined was withdrawn
 by the referee itself upon checking the per-level state structure; recorded
 as verified-clean.
+
+---
+
+## §A1 Amendment (2026-08-16): performance review re-pricings — measured, append-only
+
+An 8-agent performance review (report: `results/p8/perf_review.md`; raw data
+`perf_review.json`; bench scripts `results/p8/bench/`; 10 same-session
+benchmarks on the local 4090) amends §9's planning constants. Original text
+above untouched.
+
+- **B3 re-priced**: the gated-decay fold measured **2.55× / 14.62 GB** — not
+  the assumed near-free — making B3 delta-class in time and near-exclusive in
+  VRAM; the §9 "B3×5 ≈ 7 GPU-h" line is ~2× undersized. The bench also found
+  two bugs in the v2 patch sketch (chunk-boundary rebase double-count;
+  double k̃ scaling); **the fp64-validated recurrence in
+  `results/p8/bench/bench_gla.py` is the only admissible production form.**
+- **Delta package improved**: T20 reassociation measured **1.29×** (fp32
+  equivalence 2.92e-6, declared fp-order change) and per-level grad-ckpt puts
+  delta peak VRAM at **2.44 GB** (+35% time) — B1 is no longer
+  VRAM-exclusive on 24 GB. A delta **dtype-policy bench** (queue-gap, <10
+  min) may take the 2.56× planning constant to ~1.2–1.7×; the §9 **Vast 5090
+  lane is now decision-pending** on that bench plus a 2-process co-residency
+  test — if both land, the 5090 lane (and its cu130 toolchain fork) is
+  dropped.
+- **Gate fast lane**: batched fixed-pad-512 compiled gates measured
+  **3.85×/3.21×** (mult-32/128); at P8 gate load (5 families × n=256) this
+  saves an estimated 15–40 GPU-h phase-wide. Ships inside the O3 gate
+  rewrite with a pre-registered single gate dtype (bf16 A/B on record;
+  norope sweep to close before launch).
+- **Cloud policy amended**: **one run per pod** (co-scheduling measured ~−11%
+  aggregate steps/$ from P7 jsonls) + LPT manifest assignment (replaces §2.7's
+  idx%N). SDPA ropegpt (1.41× vs compiled hand-rolled, −34% VRAM) lands
+  pre-registered before the task-validity gates. Persistent
+  `TORCHINDUCTOR_CACHE_DIR`/`TRITON_CACHE_DIR` + variable-L warmup;
+  cache-blob/image machinery rejected.
+- **Toolchain pins (§9 compute strategy amended)**: torch 2.13.0+cu126
+  **cannot drive RTX 5090** (SASS sm_50–90, no PTX; no cu128 build of 2.13
+  exists). Pin `pytorch/pytorch:2.13.0-cuda12.6-cudnn9-runtime` for **all
+  sm_89 lanes** (toolchain-identical to local); any 5090 lane requires the
+  cuda13.0 image + driver ≥580.65.06 host filter + per-lane equivalence
+  pass; bare `pip install torch` is banned (PyPI default is a CUDA-13 build
+  that hard-fails on common cloud drivers); wheel/driver/GPU stamped into
+  every jsonl header.
+- **8Z prerequisite surfaced**: the assumed byte data-loader does not exist;
+  a memmap uint8 loader (~0.5 day, sampling/doc-boundary/token-accounting
+  pre-registered) joins the Days-0–2 code list. 8Z keeps single-chunk
+  attention through T=1024 (crossover arithmetic; no chunked-kernel work at
+  these T).
+- **Local platform decision**: driver 560→580 + HWE kernel upgrade executes
+  **now, before any baseline is frozen** (satisfying both the
+  fix-from-the-start directive and the review's no-mid-phase-changes rule);
+  the cu126 venv/wheel is retained as the phase's sm_89 platform.
+  Acceptance: reproduce the 45.6 / 116.4 ms anchors within noise + one full
+  equivalence-harness pass post-reboot, committed before the first
+  speed-claim run.
+- Consolidated equivalence/pre-registration flags: perf_review.md §3 (8
+  items) — anything shipping without its flag is a protocol violation.
