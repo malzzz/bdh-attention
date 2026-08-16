@@ -110,3 +110,20 @@ tests pinning the realized vocab and logged-key set on real umix/ffmix runs.
 | obligation | source | must land before | proposed owner |
 |---|---|---|---|
 | battery/eval scoring package for the task_designs.md §4 cells: per-cell endpoints incl. the **R13 realized-distance distributions** (per-episode `dist`/`ep_len` metadata already exposed by the T1 generators), query-blind probe swaps, leak keys vs control, isolation/position riders, PAR pair-min curve + positional-readout ceiling (as amended: + marker-presence, band-count parity) + single-marker-flip counterfactual, U straddle w-fact-lookback ceiling (SH-U2 rider) | P8_DESIGN §4 (R13 bullet); task_designs.md §4 + fix-pass amendment | any 8B U/FF/PAR cell is scored | eval/battery package |
+
+---
+**2026-08-16 (package K3 — certificate harness).** Restated row 3 is
+**discharged**: the R14 mirror equivalence gate ran first and PASSED
+(worst rel 2.1e-6 vs `p7/modeling.py`, both norms, RoPE on, trained
+checkpoints included, 0 argmax flips; `results/p8/certs/gate_mirror.json`),
+then the B0 anti-write certificate (rev_theory T8) **PASSED with a
+measured boundary** (flip +0.653 / mass-war control +0.364 / 98.5%
+state-space cancellation; fixed-gain anti-write bounded at old-mass ≤ 2,
+chain R ≤ 2), and the B1a flip-flop certificate PASSED (battery 1.00
+all-correct; s≡0 ablation 0.30, final-RESET registers 0.099). Binding
+pre-registration: `results/p8/prereg/certificates.md` — including the
+§4 rule that the anti-write probe must first detect the certificate's
+constructed anti-write (positive control) before its trained-checkpoint
+verdicts are interpreted, and that the production delta kernel (rows 1–2,
+still open) must be equivalence-tested against
+`p7/certs/mirror_ext.MirrorBDH._delta_read` (the fp64 reference form).
