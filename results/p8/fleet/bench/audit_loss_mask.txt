@@ -1,0 +1,7 @@
+audit_loss_mask: Streamer(seed=1, f3, stage 8) — 2048 windows of B=16, T=512
+supervised tokens (raw stream): 138,274 (4,206 answer; 134,068 LM)
+before — severed answer tokens trained on: 1,745 / 4,206 = 41.49%
+before — severed LM tokens trained on: 14,851 / 134,068 = 11.08%
+before — severed overall: 16,596 / 138,274 = 12.00%
+after — severed supervised tokens remaining: 0 (asserted per token against EOS ground truth)
+after — supervision retained: 121,678 / 138,274 = 88.00%

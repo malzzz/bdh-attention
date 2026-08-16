@@ -1,0 +1,16 @@
+torch 2.13.0+cu126, NVIDIA GeForce RTX 4090
+[P7   B=16 T=512 D=256 L=12 V=573] fp32 equivalence old-vs-new: max|dlogit| = 1.431e-06
+[P7   B=16 T=512 D=256 L=12 V=573] COMPILED hand-rolled (old)     18.0 ms/step (reps ['18.0', '18.0', '18.0'])  peak  2.71 GB
+[P7   B=16 T=512 D=256 L=12 V=573] COMPILED SDPA (new)      9.3 ms/step (reps ['9.3', '9.3', '9.3'])  peak  1.25 GB
+[P7   B=16 T=512 D=256 L=12 V=573] old/new = 1.93x, peak 2.71 -> 1.25 GB (54% less)
+
+[8Z   B=16 T=512 D=512 L=10 V=256] fp32 equivalence old-vs-new: max|dlogit| = 2.146e-06
+[8Z   B=16 T=512 D=512 L=10 V=256] COMPILED hand-rolled (old)     25.9 ms/step (reps ['25.9', '25.9', '25.9'])  peak  3.15 GB
+[8Z   B=16 T=512 D=512 L=10 V=256] COMPILED SDPA (new)     18.9 ms/step (reps ['18.9', '18.9', '18.9'])  peak  2.05 GB
+[8Z   B=16 T=512 D=512 L=10 V=256] old/new = 1.37x, peak 3.15 -> 2.05 GB (35% less)
+
+[P7w64 window=64 (SDPA attn_mask)] fp32 equivalence old-vs-new: max|dlogit| = 1.490e-06
+[P7w64 window=64 (SDPA attn_mask)] COMPILED hand-rolled (old)     18.0 ms/step (reps ['18.1', '18.0', '18.0'])  peak  2.71 GB
+[P7w64 window=64 (SDPA attn_mask)] COMPILED SDPA (new)     11.9 ms/step (reps ['11.9', '11.9', '11.9'])  peak  1.20 GB
+[P7w64 window=64 (SDPA attn_mask)] old/new = 1.51x, peak 2.71 -> 1.20 GB (56% less)
+

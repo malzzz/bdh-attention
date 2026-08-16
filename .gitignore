@@ -8,3 +8,5 @@ __pycache__/
 
 .gpu.lock
 .git.lock
+results/p8/fleet/*.pt*
+results/p8/*.pt*
