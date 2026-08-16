@@ -32,6 +32,15 @@ P8 additions (P8_DESIGN):
     record keys unchanged. Model .pt saves are atomic with no per-save
     load-back verify (perf_review item 11; cfg integrity is enforced by
     the resume-time cfg assert instead).
+  - gate fast lane (perf_review items 1+3, §A1): clean_gate moved to
+    p7/gates.py — fixed-pad-512 batched compiled forward, bf16 by default
+    (--gate-fp32 = compiled-fp32 fallback), single host sync; metric
+    semantics unchanged (gate_k1/gate_k4, held-out pool, seed 777). Gate
+    dtype is pre-registered phase-wide: results/p8/prereg/gate_dtype.md.
+    Criterion gate n=256 via --gate-n (§2.3/M16; the stopping rule text —
+    two consecutive gate_k4 >= 0.9 — is unchanged). gap_hi/long_tail
+    plumbed through the gate (O17) for F4's stage-graded variant;
+    defaults = hardest stage = P7 behavior.
 """
 
 from __future__ import annotations
@@ -51,7 +60,8 @@ import torch.nn.functional as F
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from p7.data import V, Streamer, eval_episodes
+from p7.data import V, Streamer
+from p7.gates import GateRunner
 from p7.modeling import BDH, BDHConfig
 
 sys.path.insert(0, os.path.join(
@@ -59,35 +69,6 @@ sys.path.insert(0, os.path.join(
 from gpt_rope import RoPEGPT, RoPEGPTConfig
 
 DEVICE = "cuda"
-
-
-@torch.no_grad()
-def clean_gate(model, K: int, n: int = 64, seed: int = 777,
-               trunc: int | None = None, batch: int = 64,
-               is_bdh: bool = False, device: str = DEVICE) -> float:
-    """Held-out-pairing clean EM: argmax after the probe == value.
-    Batched with right-padding — exact under strict causality (logits at
-    position t depend only on tokens <= t); read at each row's own last
-    real index."""
-    model.eval()
-    eps = eval_episodes(seed + K, K, n, pool="heldout")
-    seqs = [V.enc(ep["ctx"] + ep["probe"]) for ep in eps]
-    if trunc is not None:
-        seqs = [s[-trunc:] for s in seqs]
-    golds = [V.stoi[ep["answer"]] for ep in eps]
-    hits = 0
-    for i in range(0, n, batch):
-        chunk = seqs[i:i + batch]
-        L = max(len(s) for s in chunk)
-        x = torch.zeros((len(chunk), L), device=device, dtype=torch.long)
-        for j, s in enumerate(chunk):
-            x[j, :len(s)] = torch.tensor(s, device=device)
-        logits = model(x, need_state=False)[0] if is_bdh else model(x)[0]
-        for j, s in enumerate(chunk):
-            if int(logits[j, len(s) - 1].argmax()) == golds[i + j]:
-                hits += 1
-    model.train()
-    return hits / n
 
 
 def build_model(args, device: str = DEVICE):
@@ -176,6 +157,12 @@ def main():
                     help="full-checkpoint cadence, decoupled from gates")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--gate-every", type=int, default=500)
+    ap.add_argument("--gate-n", type=int, default=256,
+                    help="criterion-gate episodes (P8_DESIGN §2.3/M16; "
+                         "P7 used 64 — n=256 draws are a superset)")
+    ap.add_argument("--gate-fp32", action="store_true",
+                    help="compiled-fp32 gate fallback (default bf16; "
+                         "results/p8/prereg/gate_dtype.md)")
     ap.add_argument("--tag", required=True)
     ap.add_argument("--outdir", default="results/p7")
     args = ap.parse_args()
@@ -241,6 +228,8 @@ def main():
             fwd_model = torch.compile(model)
         except Exception as e:      # compile is an optimization, never a gate
             print(f"torch.compile failed, running eager: {e}", flush=True)
+    gate = GateRunner(model, is_bdh, device=device, fp32=args.gate_fp32,
+                      compile=args.compile)
 
     def train_logits(xb):
         if is_bdh:
@@ -341,10 +330,8 @@ def main():
         if it % args.gate_every == 0 or it == args.cap - 1 \
                 or (stop_at is not None and it >= stop_at):
             gb = 16 if (is_bdh and args.mult >= 64) else 64
-            g1 = clean_gate(model, 1, trunc=args.trunc, is_bdh=is_bdh,
-                            batch=gb, device=device)
-            g4 = clean_gate(model, 4, trunc=args.trunc, is_bdh=is_bdh,
-                            batch=gb, device=device)
+            g1 = gate.gate(1, n=args.gate_n, trunc=args.trunc, batch=gb)
+            g4 = gate.gate(4, n=args.gate_n, trunc=args.trunc, batch=gb)
             rec = {"it": it, "loss": float(loss.detach()), "gate_k1": g1,
                    "gate_k4": g4, "lr": get_lr(it),
                    "dt": round(elapsed0 + time.time() - t0, 1)}
