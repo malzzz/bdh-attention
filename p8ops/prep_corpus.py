@@ -44,10 +44,21 @@ def download(data_dir: str) -> dict[str, str]:
     need = [f for f in SOURCES.values()
             if not os.path.exists(os.path.join(raw, f))]
     if need:
-        hf = shutil.which("hf") or os.path.join(
-            os.path.dirname(sys.executable), "hf")
-        subprocess.run([hf, "download", REPO, *need, "--type", "dataset",
-                        "--local-dir", raw], check=True)
+        os.makedirs(raw, exist_ok=True)
+        hf = shutil.which("hf")
+        if hf:
+            subprocess.run([hf, "download", REPO, *need, "--type", "dataset",
+                            "--local-dir", raw], check=True)
+        else:
+            # hf CLI absent (fresh pods; pip may refuse under PEP 668) —
+            # sha256 pins in meta.json still gate integrity either way.
+            import urllib.request
+            for f in need:
+                url = (f"https://huggingface.co/datasets/{REPO}"
+                       f"/resolve/main/{f}")
+                tmp = os.path.join(raw, f + ".tmp")
+                urllib.request.urlretrieve(url, tmp)
+                os.replace(tmp, os.path.join(raw, f))
     return {k: os.path.join(raw, f) for k, f in SOURCES.items()}
 
 
