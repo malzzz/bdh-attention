@@ -1,0 +1,543 @@
+"""P8 task generators: U (rebind/update), FF (multi-flip-flop), PAR
+(marker parity), VocabV3.1, and the mixture / episode-aligned streamers.
+
+Pre-registered designs: P8_DESIGN §4 "Task designs" as driven by
+rev_residue R2/R3/R5/R6/R13/R15 and rev_theory T4/T5/T10/T15/T22. What
+the prereg fixes, this module implements exactly:
+  - U: bind A->B then 1-4 rebinds; ONE probe per episode (R3), uniform
+    over {rebound key, distractor key}; distractor untouched in-episode;
+    recency-decorrelation eval cells (>=1/3 of eval episodes carry a
+    value write AFTER the probed key's final binding — R2); episode
+    length held ~constant across rebind counts by budgeted gap fill
+    (R13, realized dist/len exposed per episode); held-out discipline
+    over EVERY pairing incl. superseded and distractor (R6);
+    straddling-distractor variant (T5).
+  - FF: >=3 independently SET/RESET registers interleaved (register
+    count = load axis, sweepable past n_head — T10), probe uniform over
+    registers, randomized command->probe distance (R2), values from the
+    nonce pool under the same held-out discipline.
+  - PAR: parity of <mark> occurrences; FIXED episode length, k drawn
+    independently, last-marker position drawn from a fixed band
+    independent of k (R15/T22 decorrelation, self-tested in
+    test_tasks.py); train k<=16, eval sweep to 64; unary-reference-
+    stream variant (T22's designed rescue) behind `unary_ref=True`.
+  - Mixture (frozen numbers, P8_DESIGN §4): recall fraction 0.75 split
+    REC:U:FF = 2:1:1 (=> episode-draw fractions REC .375 / U .1875 /
+    FF .1875), LM filler .25. PAR is a separate stream family.
+  - Batching: packed windows (with the O2 severing mask) stay the
+    default for REC/FF/LM; U and PAR train EPISODE-ALIGNED — one
+    episode per row, right-padded, pos0=0 — the gate-lane exactness
+    precedent (loss_mask.md §4 assigns this half of the O2 remedy
+    here).
+
+VocabV3.1 (R24 discipline): append-only extension of VocabV3 — ids
+0..V3.size-1 are IDENTICAL to V3, new tokens appended after, so V3
+checkpoint embedding rows are prefix-compatible and REC/LM episodes
+encode byte-identically under either vocab. ALL Phase-8 mixture arms
+train on V3.1 (model vocab_size = V31.size); no cross-vocab number is
+quoted against P7 runs. New tokens (order frozen):
+  <set> <reset> <unset> <mark> <ref> parity even odd
+
+Decisions this module binds where the prereg is silent (each flagged
+for the T3 prereg package; see also results/p8/prereg/
+tasks_t1_decisions.md):
+  D1. Rebinds reuse the SAME fact template as the initial bind ("the
+      word for K is V .") — no lexical update cue: the erase decision
+      in delta arms must be content-based (erasure-by-lookalike), and
+      "another fact/rebind" stays surface-symmetric for the R2
+      decorrelation cells.
+  D2. U probe: rebound key w.p. 1/2, else uniform over distractors
+      (== the prereg's {rebound, distractor} coin at K=2). probe_kind
+      "latest"/"retain" is the T4 endpoint split.
+  D3. Length constancy: fixed token target U_TARGET=300 (=FF_TARGET);
+      the probe-side final gap is drawn with the P7 stage-8 rule
+      (uniform 0..8 filler sentences, 25% long tail 8..30) IDENTICALLY
+      across cells, then interior gaps are budget-filled to the target.
+      No length-rejection resampling exists (R13's bias removed by
+      construction); long-tail episodes may exceed the target (bounded
+      <=460 for U), identically across R up to a few tokens of
+      truncation asymmetry.
+  D4. U/FF value draws filter each key's candidate nonces by the
+      held_out predicate directly (train: non-held-out only, eval: held
+      out only) instead of P7's episode-level rejection loop — exact
+      exclusion, zero resampling. All values distinct within episode.
+  D5. U/FF geometry is FIXED at the hardest stage (gap_hi=8,
+      long_tail=True); the F3 curriculum (set_stage) applies to the REC
+      component of the mixture only.
+  D6. U training draws K ~ F3_K_WEIGHTS {2,3,4}, R ~ uniform{1..4},
+      straddle at rate 0.15 (so the straddle structure is
+      in-distribution for the T5 eval cell); eval cells fix (K, R)
+      explicitly, primary cell K=2 R=1 (R5).
+  D7. Straddle: the FIRST distractor's fact appears once before the
+      first rebind and is restated (same pairing) after the last
+      rebind. Straddle retain-probes probe the straddled key; straddle
+      eval cells use force_post=None (the restate already decorrelates
+      latest-probes; realized post_writes metadata splits the cell).
+  D8. FF semantics: register's first command is SET k v; later commands
+      per register are 50/50 SET-with-fresh-nonce / RESET; commands are
+      "<set> k v ." / "<reset> k ."; probe reuses the P7 probe
+      templates; answer = current value nonce, or "<unset>" if the last
+      command was RESET. Held-out discipline binds every SET pairing
+      (RESET carries no pairing). Training draws R ~ uniform{3..6},
+      per-register command count ~ uniform{1..3}; eval fixes R (<=12).
+  D9. PAR: body length fixed at 384 tokens (192 content + 192 <ref> in
+      the unary variant); k ~ uniform{0..k_hi} at train (k=0 counts,
+      parity even); last marker at a content position uniform in the
+      fixed band [Lc-96, Lc-1] independent of k, remaining k-1 markers
+      uniform below it; markers OVERWRITE filler tokens; probe
+      "parity ? answer :", answer token "even"/"odd".
+  D10. PAR stream mixes PAR rows 0.75 / LM rows 0.25 (phase convention
+      applied to the separate family), all episode-aligned.
+  D11. Mixture proportions are per-EPISODE-DRAW (the P7 recall_frac
+      convention); MixedStreamer.counts exposes realized draws. U rows
+      queue up during packed refills and emit as an aligned batch
+      whenever B are available, so realized proportions equal the draw
+      fractions exactly.
+
+New checkpoints only; V3.1 mixture arms are never scored against P7
+numbers (R24)."""
+
+from __future__ import annotations
+
+import random
+
+from p7.data import (V, VocabV3, Streamer, held_out, fact_tokens,
+                     probe_tokens, lm_episode, recall_episode_packed_f3,
+                     _tok, _filler, F3_K_WEIGHTS, MAX_EP_TOKENS)
+from n2.data import KEY_NOUNS, FILLER
+
+# ---------------------------------------------------------------- vocab
+
+P8_TOKENS = ["<set>", "<reset>", "<unset>", "<mark>", "<ref>",
+             "parity", "even", "odd"]
+
+
+class VocabV31(VocabV3):
+    """V3.1 = V3 + P8_TOKENS appended (append-only ids: rows
+    0..V3.size-1 of any V3 embedding line up under V3.1 — R24)."""
+
+    def __init__(self):
+        super().__init__()
+        for w in P8_TOKENS:
+            assert w not in self.stoi, f"V3.1 token collides with V3: {w}"
+            self.stoi[w] = self.size
+            self.itos[self.size] = w
+            self.size += 1
+
+
+V31 = VocabV31()
+
+# ------------------------------------------------------------- helpers
+
+U_TARGET = 300          # D3: fixed token target for U episode rows
+FF_TARGET = 300
+GAP_HI, LONG_TAIL = 8, True   # D5: hardest-stage geometry, fixed
+
+
+def _draw_val(rng: random.Random, key: str, pool: str,
+              used: list[str]) -> str:
+    """One value nonce for `key` under the held-out discipline (D4):
+    train -> non-held-out candidates only, heldout -> held-out only,
+    any -> all; always distinct from `used` (appended in place)."""
+    if pool == "train":
+        cand = [v for v in V31.nonces if not held_out(key, v)
+                and v not in used]
+    elif pool == "heldout":
+        cand = [v for v in V31.nonces if held_out(key, v)
+                and v not in used]
+    else:
+        cand = [v for v in V31.nonces if v not in used]
+    v = rng.choice(cand)
+    used.append(v)
+    return v
+
+
+def _final_gap(rng: random.Random, gap_hi: int, long_tail: bool):
+    """The probe-side gap, P7 stage rule, identical across cells (D3)."""
+    n = rng.randint(0, gap_hi)
+    if long_tail and rng.random() < 0.25:
+        n = rng.randint(gap_hi, 30)
+    return _filler(rng, n)
+
+
+def _interior_fill(rng: random.Random, n_slots: int, budget: int):
+    """Distribute filler sentences over n_slots interior gaps until the
+    token budget is exhausted (D3: no rejection, length ~ target)."""
+    slots: list[list[str]] = [[] for _ in range(n_slots)]
+    used = 0
+    while True:
+        s = _tok(rng.choice(FILLER))
+        if used + len(s) > budget:
+            break
+        slots[rng.randrange(n_slots)].extend(s)
+        used += len(s)
+    return slots
+
+
+# ------------------------------------------------------------------- U
+
+def make_u_episode(rng: random.Random, K: int = 2, R: int = 1,
+                   pool: str = "train", gap_hi: int = GAP_HI,
+                   long_tail: bool = LONG_TAIL, straddle: bool = False,
+                   force_post: bool | None = None):
+    """One U episode: key A bound then rebound R times, K-1 distractors
+    bound once (untouched in-episode), ONE probe (R3). See module
+    docstring D1-D7. force_post: True -> >=1 value write after the
+    probed key's final binding (R2 decorrelation cell), False -> none,
+    None -> natural interleave; realized count is metadata
+    `post_writes` either way. Constraints: straddle requires
+    force_post=None (D7)."""
+    assert K >= 2 and 1 <= R <= 4
+    assert not (straddle and force_post is not None), \
+        "straddle cells use force_post=None (D7)"
+    keys = rng.sample(KEY_NOUNS, K)
+    a_key, d_keys = keys[0], keys[1:]
+    used: list[str] = []
+    a_vals = [_draw_val(rng, a_key, pool, used) for _ in range(R + 1)]
+    d_vals = [_draw_val(rng, dk, pool, used) for dk in d_keys]
+
+    # probe key first (placement constraints depend on it) — D2
+    if rng.random() < 0.5:
+        p_key, p_kind = a_key, "latest"
+        d_star = None
+    else:
+        p_kind = "retain"
+        d_star = d_keys[0] if straddle else rng.choice(d_keys)
+        p_key = d_star
+
+    # events: (key, val); chain order preserved by construction
+    events: list[tuple[str, str]] = [(a_key, v) for v in a_vals]
+
+    def chain_idx(i):   # current index of chain event i (all a_key)
+        return [j for j, e in enumerate(events) if e[0] == a_key][i]
+
+    d_order = list(zip(d_keys, d_vals))
+    rng.shuffle(d_order)
+    deferred = None
+    for dk, dv in d_order:
+        if straddle and dk == d_keys[0]:
+            # first evidence before the first rebind (T5)
+            events.insert(rng.randint(0, chain_idx(1)), (dk, dv))
+        elif force_post is True and (
+                (p_kind == "latest" and deferred is None and
+                 dk == d_order[-1][0]) or dk == d_star):
+            deferred = (dk, dv)     # placed under a post/anti constraint
+        elif force_post is False and p_kind == "latest":
+            events.insert(rng.randint(0, chain_idx(R)), (dk, dv))
+        elif force_post is False and dk == d_star:
+            deferred = (dk, dv)     # goes last
+        else:
+            events.insert(rng.randint(0, len(events)), (dk, dv))
+    if deferred is not None:
+        dk, dv = deferred
+        if force_post is True and p_kind == "latest":
+            events.insert(rng.randint(chain_idx(R) + 1, len(events)),
+                          (dk, dv))
+        elif force_post is True:                   # probe = d*, not last
+            events.insert(rng.randint(0, len(events) - 1), (dk, dv))
+        else:                                      # False, probe = d*
+            events.append((dk, dv))
+    if straddle:
+        # restate after the last rebind (T5: evidence straddles)
+        events.insert(rng.randint(chain_idx(R) + 1, len(events)),
+                      (d_keys[0], d_vals[0]))
+
+    probe = probe_tokens(rng, p_key)
+    answer = a_vals[-1] if p_kind == "latest" else dict(
+        zip(d_keys, d_vals))[p_key]
+
+    n_fact = 7 * len(events)
+    fin = _final_gap(rng, gap_hi, long_tail)
+    budget = U_TARGET - n_fact - len(fin) - len(probe) - 2
+    slots = _interior_fill(rng, len(events), max(budget, 0))
+
+    toks: list[str] = []
+    fact_val_pos: list[int] = []
+    for i, (k, v2) in enumerate(events):
+        toks.extend(slots[i])
+        ft = fact_tokens(k, v2)
+        fact_val_pos.append(len(toks) + ft.index(v2))
+        toks.extend(ft)
+    toks.extend(fin)
+
+    idx_final = max(i for i, e in enumerate(events) if e[0] == p_key)
+    post_writes = len(events) - 1 - idx_final
+    if force_post is True:
+        assert post_writes >= 1
+    if force_post is False:
+        assert post_writes == 0
+    ep_len = len(toks) + len(probe) + 2
+    assert ep_len <= MAX_EP_TOKENS, f"U episode too long: {ep_len}"
+    return {
+        "ctx": toks, "probe": probe, "answer": answer,
+        "keys": keys, "a_key": a_key, "a_vals": a_vals,
+        "d_pairs": list(zip(d_keys, d_vals)),
+        "probe_key": p_key, "probe_kind": p_kind,
+        "events": events, "fact_val_pos": fact_val_pos,
+        "post_writes": post_writes, "straddle": straddle,
+        "dist": len(toks) + len(probe) - fact_val_pos[idx_final],
+        "ep_len": ep_len, "K": K, "R": R,
+    }
+
+
+def u_eval_episodes(seed: int, K: int, R: int, n: int,
+                    decor_frac: float = 0.5, straddle: bool = False,
+                    pool: str = "heldout"):
+    """Eval cell (K, R): every pairing held out (R6). decor_frac of
+    episodes force a post-final-binding write (R2, >=1/3 required;
+    default 1/2); the rest interleave naturally. Split cells on the
+    per-episode `post_writes` metadata."""
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n):
+        fp = None
+        if not straddle and rng.random() < decor_frac:
+            fp = True
+        out.append(make_u_episode(rng, K, R, pool=pool,
+                                  straddle=straddle, force_post=fp))
+    return out
+
+
+def u_train_row(rng: random.Random, straddle_frac: float = 0.15):
+    """Training U episode as an aligned (ids, mask) row (D6)."""
+    K = rng.choice(F3_K_WEIGHTS)
+    R = rng.randint(1, 4)
+    ep = make_u_episode(rng, K, R, pool="train",
+                        straddle=rng.random() < straddle_frac)
+    ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"])
+    mask = [0] * len(ids)
+    mask[-2] = 1                       # single probe -> single answer
+    return ids, mask
+
+
+# ------------------------------------------------------------------ FF
+
+def make_ff_episode(rng: random.Random, R: int = 3, pool: str = "train",
+                    gap_hi: int = GAP_HI, long_tail: bool = LONG_TAIL,
+                    flips_hi: int = 3):
+    """One multi-flip-flop episode: R registers, interleaved
+    "<set> k v ." / "<reset> k ." commands (first per register is SET),
+    ONE probe uniform over registers; answer = current value or
+    "<unset>" (D8). Command->probe distance randomized by interleaving
+    + gap draws (R2)."""
+    assert 3 <= R <= 12 and flips_hi >= 1
+    keys = rng.sample(KEY_NOUNS, R)
+    used: list[str] = []
+    scripts = []
+    for k in keys:
+        cmds = [("set", k, _draw_val(rng, k, pool, used))]
+        for _ in range(rng.randint(1, flips_hi) - 1):
+            if rng.random() < 0.5:
+                cmds.append(("set", k, _draw_val(rng, k, pool, used)))
+            else:
+                cmds.append(("reset", k))
+        scripts.append(cmds)
+    events = []                        # weighted merge, per-reg order
+    rem = [list(c) for c in scripts]
+    while any(rem):
+        i = rng.choices(range(R), weights=[len(c) for c in rem])[0]
+        events.append(rem[i].pop(0))
+    probe_key = keys[rng.randrange(R)]
+
+    state: dict[str, str] = {}
+    for cmd in events:
+        state[cmd[1]] = cmd[2] if cmd[0] == "set" else "<unset>"
+    answer = state[probe_key]
+
+    probe = probe_tokens(rng, probe_key)
+    n_cmd = sum(4 if c[0] == "set" else 3 for c in events)
+    fin = _final_gap(rng, gap_hi, long_tail)
+    budget = FF_TARGET - n_cmd - len(fin) - len(probe) - 2
+    slots = _interior_fill(rng, len(events), max(budget, 0))
+
+    toks: list[str] = []
+    cmd_pos: list[int] = []
+    for i, cmd in enumerate(events):
+        toks.extend(slots[i])
+        cmd_pos.append(len(toks))
+        if cmd[0] == "set":
+            toks.extend(["<set>", cmd[1], cmd[2], "."])
+        else:
+            toks.extend(["<reset>", cmd[1], "."])
+    toks.extend(fin)
+    last_i = max(i for i, c in enumerate(events) if c[1] == probe_key)
+    ep_len = len(toks) + len(probe) + 2
+    assert ep_len <= 512, f"FF episode too long: {ep_len}"
+    return {
+        "ctx": toks, "probe": probe, "answer": answer,
+        "keys": keys, "events": events, "cmd_pos": cmd_pos,
+        "probe_key": probe_key, "state": state,
+        "set_pairs": [(c[1], c[2]) for c in events if c[0] == "set"],
+        "dist": len(toks) + len(probe) - cmd_pos[last_i],
+        "ep_len": ep_len, "R": R,
+    }
+
+
+def ff_eval_episodes(seed: int, R: int, n: int, pool: str = "heldout"):
+    rng = random.Random(seed)
+    return [make_ff_episode(rng, R, pool=pool) for _ in range(n)]
+
+
+def ff_train_packed(rng: random.Random):
+    """Training FF episode as a packed (ids, mask) episode (rides the
+    packed stream + O2 severing mask; loss_mask.md §4)."""
+    ep = make_ff_episode(rng, rng.randint(3, 6), pool="train")
+    ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"])
+    mask = [0] * len(ids)
+    mask[-2] = 1
+    return ids, mask
+
+
+# ----------------------------------------------------------------- PAR
+
+PAR_BODY = 384          # D9: fixed body length, all PAR episodes
+PAR_BAND = 96           # last-marker band width (content positions)
+PAR_EVAL_K_MAX = 64
+
+
+def make_par_episode(rng: random.Random, k: int | None = None,
+                     k_hi: int = 16, unary_ref: bool = False):
+    """One parity episode: exactly k "<mark>" tokens overwrite filler in
+    a fixed-length body; answer = parity of k. Geometry (R15/D9): the
+    LAST marker's content position ~ uniform over the fixed band
+    [Lc-96, Lc-1] independent of k; the other k-1 markers uniform below
+    it; body length constant, so k is decorrelated from both length and
+    last-marker position by construction (self-tested). unary_ref
+    (T22): every content token is followed by a "<ref>" tick (body
+    length unchanged, content halved)."""
+    Lc = PAR_BODY // 2 if unary_ref else PAR_BODY
+    if k is None:
+        k = rng.randint(0, k_hi)
+    assert 0 <= k <= PAR_EVAL_K_MAX <= Lc - PAR_BAND + 1
+    content: list[str] = []
+    while len(content) < Lc:
+        content.extend(_tok(rng.choice(FILLER)))
+    content = content[:Lc]
+    last = None
+    if k > 0:
+        last = rng.randint(Lc - PAR_BAND, Lc - 1)
+        pos = rng.sample(range(last), k - 1) + [last]
+        for p in pos:
+            content[p] = "<mark>"
+    if unary_ref:
+        body = []
+        for c in content:
+            body.extend([c, "<ref>"])
+        last_body = None if last is None else 2 * last
+    else:
+        body, last_body = content, last
+    probe = ["parity", "?", "answer", ":"]
+    answer = "even" if k % 2 == 0 else "odd"
+    return {
+        "ctx": body, "probe": probe, "answer": answer, "k": k,
+        "last_mark_pos": last_body, "unary_ref": unary_ref,
+        "ep_len": len(body) + len(probe) + 2,
+    }
+
+
+def par_eval_episodes(seed: int, k: int, n: int,
+                      unary_ref: bool = False):
+    """Eval cell at exact count k (sweep k<=64; curve criterion M11)."""
+    rng = random.Random(seed)
+    return [make_par_episode(rng, k=k, unary_ref=unary_ref)
+            for _ in range(n)]
+
+
+def par_row(rng: random.Random, k_hi: int = 16,
+            unary_ref: bool = False):
+    ep = make_par_episode(rng, k_hi=k_hi, unary_ref=unary_ref)
+    ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"])
+    mask = [0] * len(ids)
+    mask[-2] = 1
+    return ids, mask
+
+
+# ------------------------------------------------------------ streamers
+
+MIX_REC, MIX_U, MIX_FF, MIX_LM = 0.375, 0.1875, 0.1875, 0.25
+assert abs(MIX_REC + MIX_U + MIX_FF + MIX_LM - 1.0) < 1e-12
+
+
+def _aligned_batch(rows, T: int, device: str):
+    """Episode-aligned (x, y, m): one episode per row starting at
+    position 0, right-padded with <pad> — exact under strict causality
+    (the gate-lane precedent; harness right-pad test)."""
+    import torch
+    B = len(rows)
+    x = torch.zeros((B, T), dtype=torch.long)
+    y = torch.zeros((B, T), dtype=torch.long)
+    m = torch.zeros((B, T), dtype=torch.float32)
+    for b, (ids, mask) in enumerate(rows):
+        n = len(ids)
+        assert n - 1 <= T, f"aligned row too long: {n - 1} > {T}"
+        x[b, :n - 1] = torch.tensor(ids[:-1])
+        y[b, :n - 1] = torch.tensor(ids[1:])
+        m[b, :n - 1] = torch.tensor(mask[1:], dtype=torch.float32)
+    return x.to(device), y.to(device), m.to(device)
+
+
+class MixedStreamer(Streamer):
+    """P8 mixture stream (frozen numbers, P8_DESIGN §4): per episode
+    draw REC .375 / U .1875 / FF .1875 / LM .25. REC/FF/LM ride the
+    packed window stream (O2 severing mask, set_stage curriculum on REC
+    only — D5); U episodes queue and emit as episode-aligned batches
+    whenever B are available (loss_mask.md §4). Model vocab must be
+    V31.size. NOTE for --resume-full wiring: exact resume additionally
+    requires u_queue + counts in the saved stream state (open issue for
+    the trainer package)."""
+
+    def __init__(self, seed: int, straddle_frac: float = 0.15):
+        super().__init__(seed, recipe="f3")
+        self.straddle_frac = straddle_frac
+        self.u_queue: list = []
+        self.counts = {"rec": 0, "u": 0, "ff": 0, "lm": 0}
+
+    def _draw_episode(self):
+        r = self.rng.random()
+        if r < MIX_REC:
+            self.counts["rec"] += 1
+            return recall_episode_packed_f3(self.rng, self.gap_hi,
+                                            self.long_tail)
+        if r < MIX_REC + MIX_U:
+            self.counts["u"] += 1
+            self.u_queue.append(u_train_row(self.rng,
+                                            self.straddle_frac))
+            return None
+        if r < MIX_REC + MIX_U + MIX_FF:
+            self.counts["ff"] += 1
+            return ff_train_packed(self.rng)
+        self.counts["lm"] += 1
+        return lm_episode(self.rng)
+
+    def batch(self, B: int, T: int, device: str):
+        if len(self.u_queue) >= B:
+            rows = self.u_queue[:B]
+            del self.u_queue[:B]
+            return _aligned_batch(rows, T, device)
+        return super().batch(B, T, device)
+
+
+class ParStreamer:
+    """PAR run family (separate stream, P8_DESIGN §4): episode-aligned
+    rows only — PAR .75 / LM .25 (D10). No curriculum (set_stage is a
+    trainer-compat no-op). Model vocab must be V31.size."""
+
+    def __init__(self, seed: int, k_hi: int = 16,
+                 unary_ref: bool = False, par_frac: float = 0.75):
+        self.rng = random.Random(seed)
+        self.k_hi = k_hi
+        self.unary_ref = unary_ref
+        self.par_frac = par_frac
+
+    def set_stage(self, gap_hi: int, long_tail: bool) -> None:
+        pass
+
+    def batch(self, B: int, T: int, device: str):
+        rows = []
+        for _ in range(B):
+            if self.rng.random() < self.par_frac:
+                rows.append(par_row(self.rng, self.k_hi,
+                                    self.unary_ref))
+            else:
+                rows.append(lm_episode(self.rng))
+        return _aligned_batch(rows, T, device)

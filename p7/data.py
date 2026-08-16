@@ -214,18 +214,26 @@ class Streamer:
         self.gap_hi = gap_hi
         self.long_tail = long_tail
 
+    def _draw_episode(self):
+        """One packed-stream episode as (ids, mask) — the P8 extension
+        point (data_tasks.MixedStreamer overrides this; returning None
+        routes an episode to an aligned queue instead of the packed
+        buffer). Baseline behavior and rng call order are unchanged."""
+        if self.rng.random() < self.recall_frac:
+            if self.recipe == "f3":
+                return recall_episode_packed_f3(
+                    self.rng, self.gap_hi, self.long_tail)
+            if self.recipe == "f2":
+                return recall_episode_packed_f2(self.rng, self.k_hi)
+            return recall_episode_packed(self.rng, self.k_hi)
+        return lm_episode(self.rng)
+
     def _refill(self, need: int) -> None:
         while len(self.buf_ids) < need:
-            if self.rng.random() < self.recall_frac:
-                if self.recipe == "f3":
-                    ids, mask = recall_episode_packed_f3(
-                        self.rng, self.gap_hi, self.long_tail)
-                elif self.recipe == "f2":
-                    ids, mask = recall_episode_packed_f2(self.rng, self.k_hi)
-                else:
-                    ids, mask = recall_episode_packed(self.rng, self.k_hi)
-            else:
-                ids, mask = lm_episode(self.rng)
+            out = self._draw_episode()
+            if out is None:            # routed out of the packed stream
+                continue
+            ids, mask = out
             self.buf_ids.extend(ids)
             self.buf_mask.extend(mask)
             self.buf_dist.extend(range(len(ids)))

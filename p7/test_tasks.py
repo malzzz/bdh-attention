@@ -1,0 +1,372 @@
+"""P8 task-generator validation (package T1), run before any mixture/PAR
+training (repo method: instrument validation before interpretation).
+Covers: V3.1 prefix-compatibility, REC byte-identity through the
+_draw_episode refactor (golden hashes recorded on the pre-edit code at
+commit f6d5362), generator determinism, held-out discipline property
+tests (R6), single-probe invariant (R3), recency-decorrelation forcing
+(R2), length constancy across rebind counts (R13), FF replay ground
+truth + randomized command->probe distance (R2/T10), PAR decorrelation
+statistics (R15) incl. the unary-reference variant (T22), and the
+mixture/aligned batching contracts."""
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import torch
+
+from p7.data import V, EOS, Streamer, held_out, lm_episode
+from p7.data_tasks import (P8_TOKENS, V31, MIX_REC, MIX_U, MIX_FF, MIX_LM,
+                           PAR_BODY, PAR_BAND, MixedStreamer, ParStreamer,
+                           ff_eval_episodes, ff_train_packed,
+                           make_ff_episode, make_par_episode,
+                           make_u_episode, par_eval_episodes, par_row,
+                           u_eval_episodes, u_train_row)
+
+# sha256 over 40 (B=8, T=512) cpu batches (x, y, m), recorded by
+# scratchpad/golden_stream.py on the PRE-refactor p7/data.py at commit
+# f6d5362 (branch fable-phase8) — REC under default flags must stay
+# byte-identical through the P8 extension point.
+GOLDEN_F1_SEED2 = "58530fd21c2bce6b1984a8ad73f1f19405bc8b0b6b8e8cf9c2eedc7e4bf7039e"
+GOLDEN_F3_SEED1 = "8d39f754004d98ef5e5e734f595798ca90ce4dec38897f2ea4a2f8a8324faa81"
+
+
+def _u_pairings(ep):
+    """Every pairing in a U episode: current, superseded, distractor
+    (R6's 'every pairing' predicate surface)."""
+    return [(ep["a_key"], v) for v in ep["a_vals"]] + ep["d_pairs"]
+
+
+def test_vocab_v31():
+    assert V31.size == V.size + len(P8_TOKENS)
+    for i in range(V.size):
+        assert V31.itos[i] == V.itos[i], f"prefix broken at id {i}"
+    for j, w in enumerate(P8_TOKENS):
+        assert V31.stoi[w] == V.size + j, "append-only order broken"
+    # REC/LM token strings encode identically under either vocab
+    rng = random.Random(0)
+    for _ in range(20):
+        ids, _ = lm_episode(rng)
+        toks = [V.itos[i] for i in ids]
+        assert V31.enc(toks) == ids
+    print(f"vocab v3.1 OK: {V.size} -> {V31.size} "
+          f"(+{len(P8_TOKENS)} appended, prefix identical)")
+
+
+def test_rec_byte_identity():
+    import hashlib
+    for seed, recipe, want in ((2, "f1", GOLDEN_F1_SEED2),
+                               (1, "f3", GOLDEN_F3_SEED1)):
+        s = Streamer(seed) if recipe == "f1" else Streamer(seed,
+                                                           recipe=recipe)
+        h = hashlib.sha256()
+        for _ in range(40):
+            x, y, m = s.batch(8, 512, "cpu")
+            h.update(x.numpy().tobytes())
+            h.update(y.numpy().tobytes())
+            h.update(m.numpy().tobytes())
+        assert h.hexdigest() == want, \
+            f"REC stream changed ({recipe} seed={seed}) — refactor broke " \
+            "byte-identity with the pre-edit streamer"
+    print("REC byte-identity OK (f1+f3 golden hashes match pre-refactor)")
+
+
+def test_determinism():
+    a = u_eval_episodes(5, 2, 1, 50)
+    b = u_eval_episodes(5, 2, 1, 50)
+    assert a == b, "u_eval_episodes not deterministic"
+    assert ff_eval_episodes(7, 4, 50) == ff_eval_episodes(7, 4, 50)
+    assert par_eval_episodes(9, 17, 50) == par_eval_episodes(9, 17, 50)
+    s1, s2 = MixedStreamer(11), MixedStreamer(11)
+    for _ in range(30):
+        x1, y1, m1 = s1.batch(8, 512, "cpu")
+        x2, y2, m2 = s2.batch(8, 512, "cpu")
+        assert torch.equal(x1, x2) and torch.equal(y1, y2) \
+            and torch.equal(m1, m2), "MixedStreamer not deterministic"
+    p1, p2 = ParStreamer(13), ParStreamer(13)
+    for _ in range(10):
+        x1, _, m1 = p1.batch(8, 512, "cpu")
+        x2, _, m2 = p2.batch(8, 512, "cpu")
+        assert torch.equal(x1, x2) and torch.equal(m1, m2)
+    print("determinism OK (U/FF/PAR evals, MixedStreamer, ParStreamer)")
+
+
+def _parse_facts(toks):
+    """Independent replay of 'the word for K is V .' writes from raw
+    context tokens (ground truth for answers and post_writes)."""
+    out = []
+    for i in range(len(toks) - 6):
+        if (toks[i:i + 3] == ["the", "word", "for"]
+                and toks[i + 4] == "is" and toks[i + 6] == "."):
+            out.append((toks[i + 3], toks[i + 5], i + 5))
+    return out
+
+
+def test_u_generator():
+    rng = random.Random(1)
+    kinds = {"latest": 0, "retain": 0}
+    for _ in range(400):
+        K, R = rng.randint(2, 4), rng.randint(1, 4)
+        ep = make_u_episode(rng, K, R, pool="train")
+        assert not any(held_out(k, v) for k, v in _u_pairings(ep)), \
+            "train episode contains a held-out pairing (R6)"
+        # replay ground truth from raw tokens
+        facts = _parse_facts(ep["ctx"])
+        assert len(facts) == len(ep["events"])
+        final = {}
+        for k, v, _p in facts:
+            final[k] = v
+        assert ep["answer"] == final[ep["probe_key"]], "answer wrong"
+        last_p = max(p for k, v, p in facts if k == ep["probe_key"])
+        post = sum(1 for k, v, p in facts if p > last_p)
+        assert post == ep["post_writes"], "post_writes metadata wrong"
+        assert ep["dist"] == len(ep["ctx"]) + len(ep["probe"]) - last_p
+        kinds[ep["probe_kind"]] += 1
+        # single-probe invariant (R3): one supervised token per row
+    frac = kinds["latest"] / sum(kinds.values())
+    assert 0.4 < frac < 0.6, f"probe coin off: latest frac {frac}"
+    for _ in range(100):
+        ids, mask = u_train_row(rng)
+        assert sum(mask) == 1 and mask[-2] == 1, "single-probe broken"
+        assert ids[-1] == V31.stoi["<eos>"]
+    # held-out pool: EVERY pairing held out (R6)
+    for ep in u_eval_episodes(3, 4, 4, 60):
+        assert all(held_out(k, v) for k, v in _u_pairings(ep)), \
+            "eval episode has a non-held-out pairing (R6)"
+    # force_post forcing (R2)
+    for _ in range(100):
+        K, R = rng.randint(2, 4), rng.randint(1, 4)
+        assert make_u_episode(rng, K, R, force_post=True)[
+            "post_writes"] >= 1
+        assert make_u_episode(rng, K, R, force_post=False)[
+            "post_writes"] == 0
+    eps = u_eval_episodes(4, 2, 1, 300)
+    decor = sum(1 for e in eps if e["post_writes"] >= 1) / len(eps)
+    assert decor >= 1 / 3, f"decorrelation cell frac {decor} < 1/3 (R2)"
+    # straddle (T5): d1 before first rebind AND after last rebind
+    for _ in range(100):
+        ep = make_u_episode(rng, 2, 2, pool="train", straddle=True)
+        d1 = ep["d_pairs"][0][0]
+        occ = [i for i, e in enumerate(ep["events"]) if e[0] == d1]
+        a_idx = [i for i, e in enumerate(ep["events"])
+                 if e[0] == ep["a_key"]]
+        assert len(occ) == 2, "straddle restate missing"
+        assert occ[0] < a_idx[1] < a_idx[-1] < occ[1], \
+            "straddle evidence does not straddle the rebind block"
+        if ep["probe_kind"] == "retain":
+            assert ep["probe_key"] == d1, "straddle retain probes d1"
+    print(f"U generator OK: 400 replayed (latest frac {frac:.2f}), "
+          f"heldout/train pools, force_post, decor frac {decor:.2f}, "
+          "straddle geometry, single-probe rows")
+
+
+def test_u_lengths():
+    stats = {}
+    for K, R in ((2, 1), (4, 4)):
+        rng = random.Random(42)
+        lens, dists = [], []
+        for _ in range(400):
+            ep = make_u_episode(rng, K, R, pool="train")
+            lens.append(ep["ep_len"])
+            dists.append(ep["dist"])
+        lens.sort()
+        stats[(K, R)] = (sum(lens) / len(lens), lens[len(lens) // 2],
+                         lens[-1], sorted(dists)[len(dists) // 2])
+        assert lens[-1] <= 460
+    (m1, md1, mx1, dd1), (m2, md2, mx2, dd2) = stats[(2, 1)], stats[(4, 4)]
+    print(f"U length constancy: K2R1 mean/med/max = {m1:.1f}/{md1}/{mx1} "
+          f"(med dist {dd1}), K4R4 = {m2:.1f}/{md2}/{mx2} (med dist {dd2})")
+    assert abs(m1 - m2) < 12, f"mean length drifts with R: {m1} vs {m2}"
+    assert abs(md1 - md2) <= 8, "median length drifts with R (R13)"
+
+
+def test_ff_generator():
+    rng = random.Random(2)
+    probed, dists, unset = {}, [], 0
+    for _ in range(600):
+        R = rng.randint(3, 6)
+        ep = make_ff_episode(rng, R, pool="train")
+        assert not any(held_out(k, v) for k, v in ep["set_pairs"]), \
+            "train FF episode contains a held-out SET pairing (R6)"
+        # replay ground truth from raw command tokens
+        state, toks = {}, ep["ctx"]
+        for i, t in enumerate(toks):
+            if t == "<set>":
+                state[toks[i + 1]] = toks[i + 2]
+            elif t == "<reset>":
+                state[toks[i + 1]] = "<unset>"
+        assert ep["answer"] == state[ep["probe_key"]], "FF answer wrong"
+        probed[ep["probe_key"]] = probed.get(ep["probe_key"], 0) + 1
+        dists.append(ep["dist"])
+        unset += ep["answer"] == "<unset>"
+        assert ep["ep_len"] <= 512
+    assert unset > 30, "RESET-final answers never occur"
+    assert 600 - unset > 300, "value answers rare"
+    mean = sum(dists) / len(dists)
+    sd = (sum((d - mean) ** 2 for d in dists) / len(dists)) ** 0.5
+    assert sd > 15 and len(set(dists)) > 30, \
+        f"command->probe distance not randomized (sd {sd:.1f}) (R2)"
+    for ep in ff_eval_episodes(6, 5, 60):
+        assert all(held_out(k, v) for k, v in ep["set_pairs"]), \
+            "eval FF episode has a non-held-out SET pairing (R6)"
+    # register count sweepable past n_head=8 (T10 load axis)
+    ep = make_ff_episode(random.Random(3), R=10, pool="heldout")
+    assert len(ep["keys"]) == 10 and ep["ep_len"] <= 512
+    for _ in range(50):
+        ids, mask = ff_train_packed(rng)
+        assert sum(mask) == 1 and mask[-2] == 1, "FF single answer broken"
+    print(f"FF generator OK: 600 replayed, unset-answers {unset}, "
+          f"dist sd {sd:.1f}, probes over {len(probed)} keys, R=10 cell")
+
+
+def _corr(xs, ys):
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sx = (sum((x - mx) ** 2 for x in xs)) ** 0.5
+    sy = (sum((y - my) ** 2 for y in ys)) ** 0.5
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (sx * sy)
+
+
+def test_par_generator():
+    for unary in (False, True):
+        rng = random.Random(4)
+        Lc = PAR_BODY // 2 if unary else PAR_BODY
+        ks, lasts, answers = [], [], set()
+        for _ in range(2000):
+            ep = make_par_episode(rng, k_hi=16, unary_ref=unary)
+            assert len(ep["ctx"]) == PAR_BODY, "PAR length not fixed"
+            assert ep["ctx"].count("<mark>") == ep["k"]
+            assert ep["answer"] == ("even" if ep["k"] % 2 == 0 else "odd")
+            answers.add(ep["answer"])
+            if ep["k"] > 0:
+                last = max(i for i, t in enumerate(ep["ctx"])
+                           if t == "<mark>")
+                assert last == ep["last_mark_pos"]
+                lc_last = last // 2 if unary else last
+                assert Lc - PAR_BAND <= lc_last < Lc, "band broken"
+                ks.append(ep["k"])
+                lasts.append(last)
+            else:
+                assert ep["last_mark_pos"] is None
+            if unary:
+                assert ep["ctx"].count("<ref>") == Lc
+                assert all(t == "<ref>" for t in ep["ctx"][1::2])
+        r = _corr(ks, lasts)
+        assert abs(r) < 0.1, \
+            f"corr(k, last_marker_pos) = {r:.3f} not ~0 (R15)"
+        assert answers == {"even", "odd"}
+        # eval sweep reaches k=64 (M11 curve criterion)
+        for ep in par_eval_episodes(8, 64, 20, unary_ref=unary):
+            assert ep["k"] == 64 and ep["ctx"].count("<mark>") == 64
+        print(f"PAR generator OK (unary_ref={unary}): 2000 eps, "
+              f"corr(k, last_pos) = {r:+.3f}, fixed len {PAR_BODY}, "
+              "k=64 cell constructible")
+    rng = random.Random(5)
+    for _ in range(50):
+        ids, mask = par_row(rng)
+        assert sum(mask) == 1 and mask[-2] == 1
+        assert ids[-2] in (V31.stoi["even"], V31.stoi["odd"])
+
+
+def test_mixture():
+    s = MixedStreamer(17)
+    aligned = packed = 0
+    B, T = 16, 512
+    for _ in range(80):
+        x, y, m = s.batch(B, T, "cpu")
+        assert x.shape == y.shape == m.shape == (B, T)
+        row_sums = m.sum(1)
+        if torch.all(row_sums == 1):
+            aligned += 1
+            for b in range(B):
+                j = int(m[b].argmax())
+                assert y[b, j] >= 2, "supervised target is pad/eos"
+                assert y[b, j + 1] == V31.stoi["<eos>"]
+                assert x[b, 0] >= 2, "aligned row does not start at ep"
+                assert torch.all(x[b, j + 2:] == 0), "pad tail not zero"
+                assert torch.all(m[b, j + 1:] == 0)
+        else:
+            packed += 1
+    assert aligned > 0, "no aligned U batches emitted"
+    assert packed > 0, "no packed batches emitted"
+    tot = sum(s.counts.values())
+    fr = {k: v / tot for k, v in s.counts.items()}
+    print(f"mixture: {tot} draws -> rec {fr['rec']:.3f} u {fr['u']:.3f} "
+          f"ff {fr['ff']:.3f} lm {fr['lm']:.3f}; "
+          f"{aligned} aligned / {packed} packed batches")
+    for key, want in (("rec", MIX_REC), ("u", MIX_U), ("ff", MIX_FF),
+                      ("lm", MIX_LM)):
+        assert abs(fr[key] - want) < 0.03, f"{key} frac {fr[key]}"
+    s.set_stage(0, False)     # REC-only curriculum hook stays callable
+    s.batch(B, T, "cpu")
+    # max id in any batch stays under V31.size (model vocab contract)
+    assert int(x.max()) < V31.size and int(y.max()) < V31.size
+
+
+def test_par_streamer():
+    s = ParStreamer(19)
+    par_rows = lm_rows = 0
+    eo = (V31.stoi["even"], V31.stoi["odd"])
+    for _ in range(60):
+        x, y, m = s.batch(8, 512, "cpu")
+        assert x.shape == (8, 512)
+        for b in range(8):
+            if m[b].sum() == 1:
+                par_rows += 1
+                j = int(m[b].argmax())
+                assert int(y[b, j]) in eo, "PAR answer target not parity"
+            else:
+                lm_rows += 1
+                assert m[b].sum() > 1, "empty row"
+    frac = par_rows / (par_rows + lm_rows)
+    assert 0.65 < frac < 0.85, f"par row frac {frac} != ~0.75"
+    print(f"ParStreamer OK: {par_rows} PAR / {lm_rows} LM rows "
+          f"(frac {frac:.2f})")
+
+
+def test_train_smoke():
+    """Tiny-BDH CPU smoke: both batch kinds from both P8 streamers feed
+    the trainer's masked-CE at vocab_size=V31.size (end-to-end id-range
+    + shape contract)."""
+    import torch.nn.functional as F
+    from p7.modeling import BDH, BDHConfig
+    torch.manual_seed(0)
+    cfg = BDHConfig(n_layer=2, n_embd=32, n_head=4,
+                    mlp_internal_dim_multiplier=4, vocab_size=V31.size)
+    model = BDH(cfg)
+    s = MixedStreamer(23)
+    seen = set()
+    for _ in range(12):
+        x, y, m = s.batch(4, 512, "cpu")
+        seen.add("aligned" if bool(torch.all(m.sum(1) == 1)) else "packed")
+        lg = model(x, need_state=False)[0]
+        ce = F.cross_entropy(lg.view(-1, lg.size(-1)), y.view(-1),
+                             reduction="none")
+        loss = (ce * m.view(-1)).sum() / m.sum().clamp_min(1)
+        loss.backward()
+        assert torch.isfinite(loss), "mixture loss not finite"
+        if seen == {"aligned", "packed"}:
+            break
+    assert seen == {"aligned", "packed"}, f"kinds seen: {seen}"
+    x, y, m = ParStreamer(29).batch(4, 512, "cpu")
+    lg = model(x, need_state=False)[0]
+    ce = F.cross_entropy(lg.view(-1, lg.size(-1)), y.view(-1),
+                         reduction="none")
+    loss = (ce * m.view(-1)).sum() / m.sum().clamp_min(1)
+    assert torch.isfinite(loss)
+    print(f"train smoke OK: {'+'.join(sorted(seen))} mixture batches and "
+          f"a PAR batch through BDH @ vocab {V31.size}")
+
+
+if __name__ == "__main__":
+    test_vocab_v31()
+    test_rec_byte_identity()
+    test_determinism()
+    test_u_generator()
+    test_u_lengths()
+    test_ff_generator()
+    test_par_generator()
+    test_mixture()
+    test_par_streamer()
+    test_train_smoke()
+    print("ALL TASK TESTS PASS")
