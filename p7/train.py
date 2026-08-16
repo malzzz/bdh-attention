@@ -78,6 +78,15 @@ P8 additions (P8_DESIGN):
     counts) and the PAR stream rng. --parse-only validates an
     invocation and prints its resolved contract without touching disk
     or the GPU (p8ops/spec_parse_check.py dry-runs whole specs).
+  - K1 B1 kernel wiring (P8_DESIGN §1/§4; results/p8/prereg/kernel_b1.md):
+    --erase {none,b1a,b1b} + --erase-ckpt select the delta-erase BDH
+    (BDHConfig fields; bdh only). --require-compile (O12) compiles
+    fullgraph and lets any compile/trace failure kill the run instead of
+    falling back to eager (which doubles the delta footprint); it is
+    FORCED ON whenever --erase != none and default off elsewhere.
+    check_cfg treats checkpoints saved before the erase fields existed as
+    erase='none' (CFG_COMPAT_DEFAULTS) so pre-kernel warm extensions and
+    resumes keep working.
   - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
     amendments): CRITICAL_ARGS extended with the stopping/eval
     instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
@@ -151,7 +160,8 @@ def build_model(args, device: str = DEVICE):
         cfg = BDHConfig(n_layer=args.n_layer_bdh, n_embd=args.n_embd,
                         n_head=args.nh, mlp_internal_dim_multiplier=args.mult,
                         vocab_size=vocab, norm=args.norm, rope=args.rope,
-                        grad_ckpt=args.grad_ckpt)
+                        grad_ckpt=args.grad_ckpt, erase=args.erase,
+                        erase_ckpt=args.erase_ckpt)
         return BDH(cfg).to(device), cfg
     cfg = RoPEGPTConfig(n_layer=args.n_layer_gpt, n_embd=args.n_embd,
                         n_head=8, block_size=args.block + 1,
@@ -172,12 +182,22 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "val_windows", "val_batch")
 
 
+# BDHConfig fields added after checkpoints already existed, with the
+# defaults those checkpoints were trained under: a pre-kernel ckpt IS an
+# erase='none' model, so its saved cfg compares as one. Filled only for
+# keys the CURRENT model's cfg actually has (a gptrope cfg gains nothing).
+CFG_COMPAT_DEFAULTS = {"erase": "none", "erase_ckpt": False}
+
+
 def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
     """Assert saved cfg == current cfg on ANY resume (silent mismatched
     loads succeed today — verified live corruption hazard, rev_ops O8).
     Full resume also checks CRITICAL_ARGS. --allow-cfg-change downgrades
     to a logged diff (warm extensions legitimately change cap/lr)."""
     pc = prev.get("cfg") or {}
+    if pc:
+        pc = {**{k: v for k, v in CFG_COMPAT_DEFAULTS.items()
+                 if k in cfg_d}, **pc}
     diffs = [f"cfg.{k}: saved={pc.get(k)!r} current={cfg_d.get(k)!r}"
              for k in sorted(set(pc) | set(cfg_d))
              if pc.get(k) != cfg_d.get(k)]
@@ -207,6 +227,19 @@ def main():
     ap.add_argument("--n-layer-gpt", type=int, default=12)
     ap.add_argument("--n-embd", type=int, default=256)
     ap.add_argument("--grad-ckpt", action="store_true")
+    ap.add_argument("--erase", choices=["none", "b1a", "b1b"],
+                    default="none",
+                    help="B1 delta-erase arm (P8_DESIGN §1/§4; frozen "
+                         "kernel contract results/p8/prereg/kernel_b1.md; "
+                         "bdh only). Forces --require-compile on.")
+    ap.add_argument("--erase-ckpt", action="store_true",
+                    help="per-level grad checkpoint on the erase fast "
+                         "path (the non-exclusive form: ~2.7x at ~6 GB "
+                         "whole-model — kernel_b1_bench.txt)")
+    ap.add_argument("--require-compile", action="store_true",
+                    help="torch.compile(fullgraph=True); compile/trace "
+                         "failure is fatal instead of eager fallback "
+                         "(rev_ops O12). Forced on for --erase arms.")
     ap.add_argument("--trunc", type=int, default=None,
                     help="data-level truncation (the honest floor arm)")
     ap.add_argument("--cap", type=int, default=48000,
@@ -336,6 +369,25 @@ def main():
     if par_mode and (args.recipe != "f1" or args.k_hi != 4):
         print("WARNING: --recipe/--k-hi are inert with --data par "
               "(ParStreamer has no curriculum)", flush=True)
+    # K1 erase-arm guards (O12): delta arms never run eager — an eager
+    # fallback doubles their footprint mid-queue, so compile failure is
+    # promoted from a print to a fatal error via --require-compile
+    if args.erase != "none" and args.model != "bdh":
+        ap.error("--erase requires --model bdh (the B1 mutation is a BDH "
+                 "state-transition change)")
+    if args.erase == "none" and args.erase_ckpt:
+        ap.error("--erase-ckpt without --erase (the default arm uses "
+                 "--grad-ckpt)")
+    if args.require_compile and not args.compile:
+        ap.error("--require-compile contradicts --no-compile")
+    if args.erase != "none":
+        if not args.compile:
+            ap.error("--erase arms require --compile (O12: eager doubles "
+                     "the delta footprint)")
+        if not args.require_compile:
+            print("NOTE: --require-compile forced on for --erase arm "
+                  "(O12)", flush=True)
+            args.require_compile = True
     parts = os.path.realpath(args.outdir).split(os.sep)
     if any(a == "results" and b == "p7" for a, b in zip(parts, parts[1:])):
         ap.error("--outdir points into results/p7 (frozen)")
@@ -353,6 +405,8 @@ def main():
              "recipe": args.recipe, "data": args.data,
              "vocab": model_vocab(args), "criterion": crit_keys,
              "gate_families": list(fams), "cap": args.cap,
+             "erase": args.erase,
+             "require_compile": int(args.require_compile),
              "seed_init": args.seed_init, "seed_data": args.seed_data,
              "stream": ("ByteStreamer" if bytes_mode else "ParStreamer"
                         if par_mode else f"MixedStreamer:{args.recipe}"
@@ -441,10 +495,16 @@ def main():
     is_bdh = args.model == "bdh"
     fwd_model = model
     if args.compile:
-        try:
-            fwd_model = torch.compile(model)
-        except Exception as e:      # compile is an optimization, never a gate
-            print(f"torch.compile failed, running eager: {e}", flush=True)
+        if args.require_compile:
+            # O12: fullgraph — a graph break or backend failure raises at
+            # the first training step and kills the run (no eager path)
+            fwd_model = torch.compile(model, fullgraph=True)
+        else:
+            try:
+                fwd_model = torch.compile(model)
+            except Exception as e:  # compile is an optimization, not a gate
+                print(f"torch.compile failed, running eager: {e}",
+                      flush=True)
     gate = None if bytes_mode else \
         GateRunner(model, is_bdh, device=device, fp32=args.gate_fp32,
                    compile=args.compile)

@@ -1,0 +1,58 @@
+K1 — production B1 kernel: planning-constant reproduction
+==========================================================
+2026-08-16 · script results/p8/bench/bench_kernel_b1.py · RTX 4090,
+driver 580.178.04, torch 2.13.0+cu126, matmul_precision highest, tf32 off.
+Protocol: bench_delta_v2/bench_delta_dtype form — B=16 T=512 mult-32 L=6
+C=128, compiled, 3 warm + 30 steps x 3 reps, median, same-session baseline;
+serial under .gpu.lock. Kernel under test: the PRODUCTION split form
+(p7/modeling.py erase_scan/_level_erase — raw write k, normalized erase
+direction, denom z un-erased per T19), not the bench series' fully
+normalized D+1-ones-column form.
+
+1. Results
+----------
+  lane                                             ms/step  x base  alloc/resv GB
+  (0) baseline _level_fast (anchor 46.4)             46.4    1.00    5.83/ 5.93
+  (a) b1a raw,   level-compiled                      86.3    1.86    9.71/10.00
+  (b) b1a denom, level-compiled                      91.4    1.97    9.87/10.37
+  (c) b1b raw,   level-compiled                      86.3    1.86    9.82/10.39
+  (d) b1a raw + per-level ckpt (bench form)         118.9    2.56    2.03/ 2.32
+  (e) b1a raw, whole-model fullgraph (trainer)       85.1    1.84    9.32/ 9.65
+  (f) b1a raw + erase_ckpt, whole-model fullgraph   123.6    2.67    5.51/ 6.15
+
+2. Contract adjudication (kernel_b1.md)
+---------------------------------------
+- Anchor exact: baseline 46.4 = rebaseline 46.4.
+- The D1 anchor form carried its denominator as an ERASED D+1 ones-column,
+  so the protocol-matched lane is (b) denom: **91.4 ms — the D1
+  T20+policy number to the decimal** (delta_dtype.txt: 91.4), inside the
+  92.1±2 contract window. planning ratio 1.97x as pinned.
+- raw (a/c/e): 85.1-86.3 ms (1.84-1.86x) — FASTER than the planning
+  constant because the raw-norm arm computes no denominator at all
+  (the §2 default for all 8B training arms). Both b1a and b1b identical
+  cost, as expected (same graph, one scalar multiply).
+- ckpt: (d) bench-form 118.9 ms / 2.32 GB reserved vs the ~125 / ~2.4
+  target (raw-norm lane of the same effect); (f) the actual trainer path
+  (--erase-ckpt, checkpoint inside the fullgraph-compiled forward)
+  123.6 ms / 6.15 GB reserved — the in-graph checkpoint retains more
+  than the outside-compile form but both are far off the 10-12 GB
+  exclusive regime; ckpt tax vs own base +37-45%, in family with D1's
+  +37%.
+- Planning constants stand, conservatively: 1.97x plain / 2.69x ckpt
+  (measured production: 1.84-1.97x / 2.56-2.67x). The §9 B1 lane budget
+  is unchanged (raw arms come in under it).
+
+3. Raw output (verbatim)
+------------------------
+platform: NVIDIA GeForce RTX 4090, driver 580.178.04, torch 2.13.0+cu126, matmul_precision highest, tf32 False
+(0) COMPILED baseline _level_fast [46.4]                 46.4 ms/step (reps ['46.4', '46.3', '46.4'])  peak  5.83 GB (reserved  5.93)
+(a) b1a raw level-compiled [92.1+-2]                     86.3 ms/step (reps ['86.3', '86.3', '86.3'])  peak  9.71 GB (reserved 10.00)
+(b) b1a denom level-compiled                             91.4 ms/step (reps ['91.4', '91.4', '91.4'])  peak  9.87 GB (reserved 10.37)
+(c) b1b raw level-compiled                               86.3 ms/step (reps ['86.3', '86.3', '86.3'])  peak  9.82 GB (reserved 10.39)
+(d) b1a raw + PER-LEVEL ckpt [~125 / ~2.4GB]            118.9 ms/step (reps ['118.9', '123.1', '118.9'])  peak  2.03 GB (reserved  2.32)
+(e) b1a raw whole-model fullgraph (trainer form)         85.1 ms/step (reps ['85.1', '85.1', '85.1'])  peak  9.32 GB (reserved  9.65)
+(f) b1a raw + erase_ckpt whole-model fullgraph          123.6 ms/step (reps ['123.6', '123.6', '123.6'])  peak  5.51 GB (reserved  6.15)
+
+planning ratios vs (0): (a) 1.86x  (b) 1.97x  (c) 1.86x  (d) 2.56x  (e) 1.84x  (f) 2.67x
+contract: (b) denom 91.4 ms in 92.1+-2 -> PASS; (a) raw 86.3 <= (b) -> PASS; ckpt (d) 118.9 ms / 2.32 GB reserved (target ~125 / ~2.4), trainer-form (f) 123.6 ms / 6.15 GB
+total wall 73s
