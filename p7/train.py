@@ -41,6 +41,17 @@ P8 additions (P8_DESIGN):
     two consecutive gate_k4 >= 0.9 — is unchanged). gap_hi/long_tail
     plumbed through the gate (O17) for F4's stage-graded variant;
     defaults = hardest stage = P7 behavior.
+  - 8Z bytes mode (P8_DESIGN §3; results/p8/prereg/8z_configs.md +
+    bytes_corpus.md): --data bytes swaps Streamer for ByteStreamer
+    (vocab 256), skips recall gates and the criterion/consolidation
+    logic (trains to --cap, no early stop) and instead logs, every
+    --gate-every steps, val bits/byte + the pre-registered ICL score
+    over the first --val-windows sequential val windows; the full val
+    sweep (the C-i measurement form) is logged once at the end as a
+    final_val record (no "it" key — it would collide with the last
+    step record under merge_jsonl's (instance, it) dedup). Full resume
+    covers the ByteStreamer PCG64 state. --data episodes (default) is
+    behavior-identical to the P7 trainer.
 """
 
 from __future__ import annotations
@@ -61,6 +72,8 @@ import torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from p7.data import V, Streamer
+from p7.data_bytes import (DATA_DIR as BYTES_DIR, VOCAB_SIZE as BYTES_VOCAB,
+                           ByteStreamer)
 from p7.gates import GateRunner
 from p7.modeling import BDH, BDHConfig
 
@@ -72,15 +85,16 @@ DEVICE = "cuda"
 
 
 def build_model(args, device: str = DEVICE):
+    vocab = BYTES_VOCAB if args.data == "bytes" else V.size
     if args.model == "bdh":
         cfg = BDHConfig(n_layer=args.n_layer_bdh, n_embd=args.n_embd,
                         n_head=args.nh, mlp_internal_dim_multiplier=args.mult,
-                        vocab_size=V.size, norm=args.norm, rope=args.rope,
+                        vocab_size=vocab, norm=args.norm, rope=args.rope,
                         grad_ckpt=args.grad_ckpt)
         return BDH(cfg).to(device), cfg
     cfg = RoPEGPTConfig(n_layer=args.n_layer_gpt, n_embd=args.n_embd,
                         n_head=8, block_size=args.block + 1,
-                        vocab_size=V.size)
+                        vocab_size=vocab)
     return RoPEGPT(cfg).to(device), cfg
 
 
@@ -88,7 +102,7 @@ def build_model(args, device: str = DEVICE):
 # corrupts the continued run (cosine shape, stream, mixture) — O8.
 CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "n_layer_gpt", "n_embd", "trunc", "cap", "batch", "accum",
-                 "block", "lr", "k_hi", "recipe", "seed_data")
+                 "block", "lr", "k_hi", "recipe", "seed_data", "data")
 
 
 def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
@@ -140,6 +154,16 @@ def main():
                     help="Streamer data seed (default: --seed)")
     ap.add_argument("--k-hi", type=int, default=4)
     ap.add_argument("--recipe", choices=["f1", "f2", "f3"], default="f1")
+    ap.add_argument("--data", choices=["episodes", "bytes"],
+                    default="episodes",
+                    help="bytes = 8Z natural-text mode (P8_DESIGN §3; "
+                         "results/p8/prereg/8z_configs.md)")
+    ap.add_argument("--bytes-dir", default=BYTES_DIR,
+                    help="corpus dir for --data bytes (p8ops/prep_corpus.py)")
+    ap.add_argument("--val-windows", type=int, default=1024,
+                    help="bytes: sequential val windows per periodic eval "
+                         "(the full sweep runs once at the end regardless)")
+    ap.add_argument("--val-batch", type=int, default=32)
     ap.add_argument("--compile", action=argparse.BooleanOptionalAction,
                     default=True)
     ap.add_argument("--resume-warm", default=None,
@@ -179,6 +203,10 @@ def main():
         args.resume_warm = args.resume_alias
     if args.resume_full and args.resume_warm:
         ap.error("--resume-full and --resume-warm are mutually exclusive")
+    bytes_mode = args.data == "bytes"
+    if bytes_mode and args.block < 512:
+        ap.error("--data bytes needs --block >= 512 (ICL bins, "
+                 "bytes_corpus.md §4)")
     torch.manual_seed(args.seed_init)
     os.makedirs(args.outdir, exist_ok=True)
     device = args.device
@@ -214,7 +242,8 @@ def main():
     header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
               "seed": args.seed, "seed_init": args.seed_init,
               "seed_data": args.seed_data, "params": n_params,
-              "vocab": V.size, "git": git, "torch": torch.__version__,
+              "vocab": BYTES_VOCAB if bytes_mode else V.size, "git": git,
+              "torch": torch.__version__,
               "cuda": torch.version.cuda, "driver": driver, "gpu": gpu,
               "args": vars(args)}
     print(json.dumps(header), flush=True)
@@ -228,16 +257,19 @@ def main():
             fwd_model = torch.compile(model)
         except Exception as e:      # compile is an optimization, never a gate
             print(f"torch.compile failed, running eager: {e}", flush=True)
-    gate = GateRunner(model, is_bdh, device=device, fp32=args.gate_fp32,
-                      compile=args.compile)
+    gate = None if bytes_mode else \
+        GateRunner(model, is_bdh, device=device, fp32=args.gate_fp32,
+                   compile=args.compile)
 
     def train_logits(xb):
         if is_bdh:
             return fwd_model(xb, need_state=False)[0]
         return fwd_model(xb)[0]
 
-    stream = Streamer(args.seed_data + 1, k_hi=args.k_hi, trunc=args.trunc,
-                      recipe=args.recipe)
+    stream = ByteStreamer(args.seed_data + 1, data_dir=args.bytes_dir) \
+        if bytes_mode else \
+        Streamer(args.seed_data + 1, k_hi=args.k_hi, trunc=args.trunc,
+                 recipe=args.recipe)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
                             betas=(0.9, 0.95), weight_decay=0.1)
     it0, consec0, stop_at0, elapsed0 = 0, 0, None, 0.0
@@ -248,11 +280,14 @@ def main():
         model.load_state_dict(fc["model"])
         opt.load_state_dict(fc["opt"])
         st = fc["stream"]
-        stream.rng.setstate(st["rng"])
-        stream.buf_ids = list(st["buf_ids"])
-        stream.buf_mask = list(st["buf_mask"])
-        stream.buf_dist = list(st["buf_dist"])
-        stream.set_stage(st["gap_hi"], st["long_tail"])
+        if bytes_mode:
+            stream.rng.bit_generator.state = st["np_state"]
+        else:
+            stream.rng.setstate(st["rng"])
+            stream.buf_ids = list(st["buf_ids"])
+            stream.buf_mask = list(st["buf_mask"])
+            stream.buf_dist = list(st["buf_dist"])
+            stream.set_stage(st["gap_hi"], st["long_tail"])
         torch.set_rng_state(fc["torch_rng"])
         if device == "cuda" and fc.get("cuda_rng") is not None:
             torch.cuda.set_rng_state_all(fc["cuda_rng"])
@@ -269,6 +304,38 @@ def main():
         r = (it - warmup) / max(1, args.cap - warmup)
         return args.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * r)))
 
+    EARLY, LATE = slice(40, 104), slice(448, 512)   # bytes_corpus.md §4
+
+    @torch.no_grad()
+    def byte_val(n_win=None):
+        """bits/byte + ICL (mean CE late − early, nats) over the first
+        n_win sequential val windows (None = full sweep, the C-i form).
+        bf16 autocast forward on cuda, fp32 CE accumulation, single host
+        sync. Protocol frozen in bytes_corpus.md §3-4."""
+        model.eval()
+        acc = torch.zeros(3, dtype=torch.float32, device=device)
+        seen = 0
+        for x, y, _ in stream.val_iter(args.val_batch, args.block, device):
+            if n_win is not None and seen + x.shape[0] > n_win:
+                x, y = x[:n_win - seen], y[:n_win - seen]
+            if device.startswith("cuda"):
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                    lg = train_logits(x)
+            else:
+                lg = train_logits(x)
+            ce = F.cross_entropy(lg.float().reshape(-1, lg.size(-1)),
+                                 y.reshape(-1),
+                                 reduction="none").view(x.shape[0], -1)
+            acc += torch.stack([ce.sum(), ce[:, EARLY].sum(),
+                                ce[:, LATE].sum()])
+            seen += x.shape[0]
+            if n_win is not None and seen >= n_win:
+                break
+        model.train()
+        tot, early, late = acc.tolist()
+        return (tot / (seen * args.block) / math.log(2),
+                (late - early) / (seen * 64), seen)
+
     ckpt_path = os.path.join(args.outdir, f"ckpt_{args.tag}.pt")
     full_path = os.path.join(args.outdir, f"full_{args.tag}.pt")
 
@@ -284,12 +351,14 @@ def main():
         """Atomic (tmp + os.replace), rolling last-2 (.prev)."""
         payload = {"model": model.state_dict(), "opt": opt.state_dict(),
                    "it": it, "consec": consec, "stop_at": stop_at,
-                   "stream": {"rng": stream.rng.getstate(),
-                              "buf_ids": list(stream.buf_ids),
-                              "buf_mask": list(stream.buf_mask),
-                              "buf_dist": list(stream.buf_dist),
-                              "gap_hi": stream.gap_hi,
-                              "long_tail": stream.long_tail},
+                   "stream": ({"np_state": stream.rng.bit_generator.state}
+                              if bytes_mode else
+                              {"rng": stream.rng.getstate(),
+                               "buf_ids": list(stream.buf_ids),
+                               "buf_mask": list(stream.buf_mask),
+                               "buf_dist": list(stream.buf_dist),
+                               "gap_hi": stream.gap_hi,
+                               "long_tail": stream.long_tail}),
                    "torch_rng": torch.get_rng_state(),
                    "cuda_rng": (torch.cuda.get_rng_state_all()
                                 if device == "cuda" else None),
@@ -329,16 +398,23 @@ def main():
 
         if it % args.gate_every == 0 or it == args.cap - 1 \
                 or (stop_at is not None and it >= stop_at):
-            gb = 16 if (is_bdh and args.mult >= 64) else 64
-            g1 = gate.gate(1, n=args.gate_n, trunc=args.trunc, batch=gb)
-            g4 = gate.gate(4, n=args.gate_n, trunc=args.trunc, batch=gb)
-            rec = {"it": it, "loss": float(loss.detach()), "gate_k1": g1,
-                   "gate_k4": g4, "lr": get_lr(it),
-                   "dt": round(elapsed0 + time.time() - t0, 1)}
+            if bytes_mode:   # 8Z: no recall gates, no early stop (§3)
+                vb, vi, _ = byte_val(args.val_windows)
+                rec = {"it": it, "loss": float(loss.detach()),
+                       "val_bpb": round(vb, 5), "icl": round(vi, 5),
+                       "lr": get_lr(it),
+                       "dt": round(elapsed0 + time.time() - t0, 1)}
+            else:
+                gb = 16 if (is_bdh and args.mult >= 64) else 64
+                g1 = gate.gate(1, n=args.gate_n, trunc=args.trunc, batch=gb)
+                g4 = gate.gate(4, n=args.gate_n, trunc=args.trunc, batch=gb)
+                rec = {"it": it, "loss": float(loss.detach()), "gate_k1": g1,
+                       "gate_k4": g4, "lr": get_lr(it),
+                       "dt": round(elapsed0 + time.time() - t0, 1)}
             print(json.dumps(rec), flush=True)
             with open(log_path, "a") as f:
                 f.write(json.dumps(rec) + "\n")
-            if stop_at is None:
+            if stop_at is None and not bytes_mode:
                 consec = consec + 1 if g4 >= 0.9 else 0
                 if consec >= 2:
                     stop_at = it + 2000
@@ -353,6 +429,14 @@ def main():
         it += 1
 
     save(it)
+    if bytes_mode:
+        vb, vi, nw = byte_val(None)   # full sweep: the C-i endpoint form
+        rec = {"final_val": 1, "step": it, "val_bpb": round(vb, 5),
+               "icl": round(vi, 5), "n_win": nw,
+               "dt": round(elapsed0 + time.time() - t0, 1)}
+        print(json.dumps(rec), flush=True)
+        with open(log_path, "a") as f:
+            f.write(json.dumps(rec) + "\n")
     print(f"done tag={args.tag} it={it} "
           f"censored={stop_at is None and it >= args.cap - 1}", flush=True)
 
