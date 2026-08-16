@@ -74,8 +74,10 @@ P8 additions (P8_DESIGN):
     consolidation, and the criterion config is stamped into the run
     header. --cap default is 48000 (§A3: 48k single cosine is the
     phase-wide protocol; --lr-horizon 0 keeps the cosine denominator =
-    cap). Full resume covers every mixture stream exactly (u_queue +
-    counts) and the PAR stream rng. --parse-only validates an
+    cap). Full resume covers every mixture stream exactly (align_queue +
+    counts) and the PAR stream rng; a pre-Amendment-2 checkpoint (old
+    u_queue key, different FF lane under the same --recipe name) is
+    refused rather than silently resumed. --parse-only validates an
     invocation and prints its resolved contract without touching disk
     or the GPU (p8ops/spec_parse_check.py dry-runs whole specs).
   - K1 B1 kernel wiring (P8_DESIGN §1/§4; results/p8/prereg/kernel_b1.md):
@@ -87,6 +89,14 @@ P8 additions (P8_DESIGN):
     check_cfg treats checkpoints saved before the erase fields existed as
     erase='none' (CFG_COMPAT_DEFAULTS) so pre-kernel warm extensions and
     resumes keep working.
+  - K2 B3 kernel wiring (P8_DESIGN §1/§4 B3; results/p8/prereg/
+    kernel_b3.md): --gated + --gated-ckpt + --gated-bias select the B3
+    per-address diagonal gated-decay BDH (BDHConfig fields; bdh only;
+    mutually exclusive with --erase — the composition is not
+    pre-registered). --require-compile is FORCED ON for --gated arms
+    exactly as for --erase arms (O12: the obligations ledger names
+    delta AND gated). CFG_COMPAT_DEFAULTS extended: pre-K2 checkpoints
+    are gated=False models.
   - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
     amendments): CRITICAL_ARGS extended with the stopping/eval
     instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
@@ -161,7 +171,9 @@ def build_model(args, device: str = DEVICE):
                         n_head=args.nh, mlp_internal_dim_multiplier=args.mult,
                         vocab_size=vocab, norm=args.norm, rope=args.rope,
                         grad_ckpt=args.grad_ckpt, erase=args.erase,
-                        erase_ckpt=args.erase_ckpt)
+                        erase_ckpt=args.erase_ckpt, gated=args.gated,
+                        gated_ckpt=args.gated_ckpt,
+                        gated_bias=args.gated_bias)
         return BDH(cfg).to(device), cfg
     cfg = RoPEGPTConfig(n_layer=args.n_layer_gpt, n_embd=args.n_embd,
                         n_head=8, block_size=args.block + 1,
@@ -184,9 +196,12 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
 
 # BDHConfig fields added after checkpoints already existed, with the
 # defaults those checkpoints were trained under: a pre-kernel ckpt IS an
-# erase='none' model, so its saved cfg compares as one. Filled only for
-# keys the CURRENT model's cfg actually has (a gptrope cfg gains nothing).
-CFG_COMPAT_DEFAULTS = {"erase": "none", "erase_ckpt": False}
+# erase='none' (K1) and gated=False (K2) model, so its saved cfg compares
+# as one. Filled only for keys the CURRENT model's cfg actually has
+# (a gptrope cfg gains nothing).
+CFG_COMPAT_DEFAULTS = {"erase": "none", "erase_ckpt": False,
+                       "gated": False, "gated_ckpt": False,
+                       "gated_bias": 2.2}
 
 
 def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
@@ -236,10 +251,24 @@ def main():
                     help="per-level grad checkpoint on the erase fast "
                          "path (the non-exclusive form: ~2.7x at ~6 GB "
                          "whole-model — kernel_b1_bench.txt)")
+    ap.add_argument("--gated", action="store_true",
+                    help="B3 per-address diagonal gated-decay arm "
+                         "(P8_DESIGN §1/§4 B3; frozen kernel contract "
+                         "results/p8/prereg/kernel_b3.md; bdh only; "
+                         "mutually exclusive with --erase). Forces "
+                         "--require-compile on.")
+    ap.add_argument("--gated-ckpt", action="store_true",
+                    help="per-level grad checkpoint on the gated fast "
+                         "path (the VRAM form — kernel_b3_bench.txt)")
+    ap.add_argument("--gated-bias", type=float, default=2.2,
+                    help="B3 gate logit bias b in gamma = sigma(Ux+b) "
+                         "(default 2.2 -> gamma_init ~ 0.9, the "
+                         "bench_gla.py regime; kernel_b3.md §1)")
     ap.add_argument("--require-compile", action="store_true",
                     help="torch.compile(fullgraph=True); compile/trace "
                          "failure is fatal instead of eager fallback "
-                         "(rev_ops O12). Forced on for --erase arms.")
+                         "(rev_ops O12). Forced on for --erase and "
+                         "--gated arms.")
     ap.add_argument("--trunc", type=int, default=None,
                     help="data-level truncation (the honest floor arm)")
     ap.add_argument("--cap", type=int, default=48000,
@@ -378,14 +407,28 @@ def main():
     if args.erase == "none" and args.erase_ckpt:
         ap.error("--erase-ckpt without --erase (the default arm uses "
                  "--grad-ckpt)")
+    # K2 gated-arm guards (kernel_b3.md; same O12 discipline as --erase)
+    if args.gated and args.model != "bdh":
+        ap.error("--gated requires --model bdh (the B3 mutation is a BDH "
+                 "state-transition change)")
+    if args.gated and args.erase != "none":
+        ap.error("--gated and --erase are mutually exclusive (the B1 x "
+                 "B3 composition is not pre-registered — kernel_b3.md §1)")
+    if not args.gated and args.gated_ckpt:
+        ap.error("--gated-ckpt without --gated (the default arm uses "
+                 "--grad-ckpt)")
+    if not args.gated and args.gated_bias != 2.2:
+        ap.error("--gated-bias without --gated (the bias is inert "
+                 "outside B3 arms — refusing a silently no-op flag)")
     if args.require_compile and not args.compile:
         ap.error("--require-compile contradicts --no-compile")
-    if args.erase != "none":
+    if args.erase != "none" or args.gated:
+        arm = "--erase" if args.erase != "none" else "--gated"
         if not args.compile:
-            ap.error("--erase arms require --compile (O12: eager doubles "
-                     "the delta footprint)")
+            ap.error(f"{arm} arms require --compile (O12: eager doubles "
+                     "the delta/gated footprint)")
         if not args.require_compile:
-            print("NOTE: --require-compile forced on for --erase arm "
+            print(f"NOTE: --require-compile forced on for {arm} arm "
                   "(O12)", flush=True)
             args.require_compile = True
     parts = os.path.realpath(args.outdir).split(os.sep)
@@ -405,7 +448,7 @@ def main():
              "recipe": args.recipe, "data": args.data,
              "vocab": model_vocab(args), "criterion": crit_keys,
              "gate_families": list(fams), "cap": args.cap,
-             "erase": args.erase,
+             "erase": args.erase, "gated": int(args.gated),
              "require_compile": int(args.require_compile),
              "seed_init": args.seed_init, "seed_data": args.seed_data,
              "stream": ("ByteStreamer" if bytes_mode else "ParStreamer"
@@ -551,8 +594,16 @@ def main():
             stream.buf_dist = list(st["buf_dist"])
             stream.set_stage(st["gap_hi"], st["long_tail"])
             if mix_mode:   # aligned-queue exactness, every mixture
-                stream.u_queue = [(list(i), list(m))
-                                  for i, m in st["u_queue"]]
+                if "align_queue" not in st:
+                    raise SystemExit(
+                        "--resume-full: this checkpoint predates the "
+                        "aligned-FF lane change (task_designs.md "
+                        "Amendment 2) — it carries the old u_queue "
+                        "state and was trained on a DIFFERENT mixture "
+                        "distribution under the same --recipe name, "
+                        "which check_cfg cannot see. Start a fresh run.")
+                stream.align_queue = [(list(i), list(m))
+                                      for i, m in st["align_queue"]]
                 stream.counts = dict(st["counts"])
         torch.set_rng_state(fc["torch_rng"])
         if dev_type == "cuda" and fc.get("cuda_rng") is not None:
@@ -633,8 +684,8 @@ def main():
               "long_tail": stream.long_tail}
         if mix_mode:   # exact resume needs the aligned queue + counts
             # (mix AND the family-pure umix/ffmix configurations)
-            st["u_queue"] = [(list(i), list(m))
-                             for i, m in stream.u_queue]
+            st["align_queue"] = [(list(i), list(m))
+                                 for i, m in stream.align_queue]
             st["counts"] = dict(stream.counts)
         return st
 

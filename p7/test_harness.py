@@ -6,7 +6,18 @@ kernel equivalence suite — golden erase='none' bitwise identity, fast
 (chunked WY) vs stateful (sequential) both norms, split-read at pos0,
 chunk-size invariance C in {64,128,256}, fp64 token-sequential reference
 at trained-key statistics, grad-ckpt parity, and the 0-graph-breaks
-compile obligation (O12)."""
+compile obligation (O12).
+
+P8 K2 additions (results/p8/prereg/kernel_b3.md): the B3 gated-decay
+kernel equivalence suite — fast (GLA fold) vs stateful (sequential)
+both norms at gamma~0.9 and ~0.7, split-read, chunk-size invariance
+inside the fold's validity envelope, fp64 token-sequential reference at
+trained-key statistics in both gamma regimes (the O10 acceptance),
+denominator-ordering test (decay BEFORE the denominator sum), the
+decay-weight ledger reconstruction (surgery-preservation witness),
+grad-ckpt parity, 0-graph-breaks compile, and the trainer flag guards.
+gated=False bit-identity is witnessed by test_erase_none_golden (the
+golden config is erase='none' AND gated=False)."""
 import os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
@@ -24,6 +35,20 @@ def _b1_cfg(norm, mode, chunk=128, n_layer=6, erase_ckpt=False):
                      mlp_internal_dim_multiplier=32, vocab_size=V.size,
                      norm=norm, erase=mode, chunk=chunk,
                      erase_ckpt=erase_ckpt)
+
+
+# B3 gamma regimes (rev_ops O10 acceptance): bias = logit(gamma) puts the
+# random-init gate at gamma ~ 0.9 / ~ 0.7 — the bench_gla.py protocol.
+B3_BIAS_09 = 2.1972245773362196     # log(0.9/0.1)
+B3_BIAS_07 = 0.8472978603872034     # log(0.7/0.3)
+
+
+def _b3_cfg(norm, chunk=128, n_layer=6, gated_ckpt=False, bias=2.2):
+    torch.manual_seed(0)
+    return BDHConfig(n_layer=n_layer, n_embd=256, n_head=8,
+                     mlp_internal_dim_multiplier=32, vocab_size=V.size,
+                     norm=norm, gated=True, gated_bias=bias, chunk=chunk,
+                     gated_ckpt=gated_ckpt)
 
 def test_data():
     rng = random.Random(0)
@@ -426,6 +451,361 @@ def test_erase_compile():
           "grads finite)")
 
 
+def test_gated_fast_vs_stateful():
+    """K2: GLA fold fast path == token-sequential stateful path, fp32,
+    both norms x gamma~{0.9, 0.7} regimes. Gate 1e-5 (fp-order class:
+    log-domain cumsum/exp vs sequential multiply — the same declared
+    class as K1's T20 deviation, kernel_b3.md §4); the binding numerics
+    contract is the fp64 trained-key gate below. Also validates the
+    decay-log probe surface. Chunk per regime: C=128 (the production
+    default) at gamma~0.9, C=64 at gamma~0.7 — the fold's validity
+    envelope couples C to the decay regime (kernel_b3.md §2: at C=128
+    the gamma~0.7 per-address tail reaches exp-overflow and the
+    GATE_REBASE_MAX assert correctly refuses it)."""
+    for norm in ("raw", "denom"):
+        for bias, gtag, C in ((B3_BIAS_09, "0.9", 128),
+                              (B3_BIAS_07, "0.7", 64)):
+            cfg = _b3_cfg(norm, bias=bias, chunk=C)
+            m = BDH(cfg).cuda().eval()
+            ids = torch.randint(2, V.size, (2, 200), device="cuda")
+            log = []
+            with torch.no_grad():
+                a, _ = m(ids, decay_log=log)             # sequential
+                b, _ = m(ids, need_state=False)          # GLA fold
+            rel = ((a - b).abs().max() / a.abs().max()).item()
+            print(f"gated fast-vs-stateful norm={norm} gamma~{gtag}: "
+                  f"rel={rel:.2e}")
+            assert rel < 1e-5, "fast/stateful gated paths diverge"
+            assert len(log) == 6 and log[0].shape == (2, 8, 200, 1024)
+            for p in log:                    # log gamma: finite, < 0
+                assert torch.isfinite(p).all() and (p < 0).all()
+
+
+def test_gated_identity():
+    """K2: split-state read at true position == single forward, gated
+    (A8 standard), plus write=False idempotency. The sequential
+    recurrence is op-order identical across the split, so the gate is
+    the shared 1e-5."""
+    for norm in ("raw", "denom"):
+        cfg = _b3_cfg(norm)
+        m = BDH(cfg).cuda().eval()
+        ids = torch.randint(2, V.size, (1, 200), device="cuda")
+        with torch.no_grad():
+            full, _ = m(ids)
+            _, st = m(ids[:, :150])
+            part, _ = m(ids[:, 150:], state=st, pos0=150)
+            ro, _ = m(ids[:, 150:], state=st, write=False, pos0=150)
+            ro2, _ = m(ids[:, 150:], state=st, write=False, pos0=150)
+        rel = ((full[:, 150:] - part).abs().max()
+               / full[:, 150:].abs().max()).item()
+        print(f"gated split-read norm={norm}: rel={rel:.2e}")
+        assert rel < 1e-5, "gated split-read identity FAILED"
+        assert torch.equal(ro, ro2), "gated write=False not idempotent"
+
+
+def test_gated_chunk_invariance():
+    """K2: chunk-size invariance INSIDE the fold's validity envelope
+    (kernel_b3.md §2: max per-chunk cumulative log-decay < 80, so the
+    admissible C set couples to the gamma regime — at gamma~0.7, C=128
+    genuinely overflows the k~ factors at trained/deep-level statistics
+    and trips the GATE_REBASE_MAX assert; those C are excluded BY
+    CONTRACT, not convenience). fp32, T=512, both norms crossed with
+    both regimes."""
+    for norm, bias, gtag, Cs in (
+            ("raw", B3_BIAS_09, "0.9", (64, 128, 256)),
+            ("denom", B3_BIAS_09, "0.9", (64, 128, 256)),
+            ("raw", B3_BIAS_07, "0.7", (16, 32, 64)),
+            ("denom", B3_BIAS_07, "0.7", (16, 32, 64))):
+        outs = {}
+        for C in Cs:
+            cfg = _b3_cfg(norm, chunk=C, bias=bias)
+            m = BDH(cfg).cuda().eval()
+            torch.manual_seed(1)
+            ids = torch.randint(2, V.size, (2, 512), device="cuda")
+            with torch.no_grad():
+                outs[C] = m(ids, need_state=False)[0]
+        sc = outs[Cs[1]].abs().max()
+        worst = 0.0
+        for i in range(len(Cs)):
+            for j in range(i + 1, len(Cs)):
+                worst = max(worst, ((outs[Cs[i]] - outs[Cs[j]]).abs()
+                                    .max() / sc).item())
+        print(f"gated chunk-invariance {norm}/gamma~{gtag}: worst "
+              f"pairwise rel={worst:.2e} over C in {Cs}")
+        assert worst < 1e-5, "gated chunk-size invariance FAILED"
+
+
+def test_gated_fp64_reference():
+    """K2/O10 acceptance: the production gla_scan fold (fp32) vs an
+    INDEPENDENT fp64 token-sequential reference (sigmoid-form gate,
+    per-token decay->read->write — the bench_gla.py gla_seq_fp64
+    formulation) at trained-key statistics (ckpt_bdh32d_f3_s0x codes
+    over a packed held-out K=4 stream), at gamma~0.9 AND gamma~0.7.
+    Scored on the PRE-division read o (all columns, denominator column
+    included) and S_final — the K1-referee F4 lesson: out/(den+eps) is
+    a shared-instrument amplifier, not kernel numerics. Chunk per
+    regime (validity envelope, kernel_b3.md §2): C=128 at gamma~0.9,
+    C=64 at gamma~0.7. Gate: <= 1e-4 worst rel over all 6 levels
+    (bench measured 2.18e-6 / 2.98e-6)."""
+    import math
+    import torch.nn.functional as F
+    from p7.modeling import gla_scan, rope_cs
+    if not os.path.exists(B1_REF_CKPT):
+        raise SystemExit(f"fp64 reference needs {B1_REF_CKPT} (local eval "
+                         "box); refusing to pass vacuously")
+    Bn, T, nh, D = 4, 512, 8, 256
+    sd = torch.load(B1_REF_CKPT, map_location="cpu", weights_only=False)
+    cfg = BDHConfig(**sd["cfg"])
+    m = BDH(cfg).cuda().eval()
+    m.load_state_dict(sd["model"])
+    N = m.N
+    r = (torch.arange(0, T, device="cuda").view(1, 1, -1, 1)
+         .to(m.freqs.dtype) * m.freqs)
+    ph = (r % 1) * (2 * math.pi)
+    cos, sin = torch.cos(ph), torch.sin(ph)
+    mask = ~torch.tril(torch.ones(T, T, device="cuda", dtype=torch.bool),
+                       diagonal=-1)
+    stream = []
+    for ep in eval_episodes(777 + 4, 4, 64, pool="heldout"):
+        stream += V.enc(ep["ctx"] + ep["probe"] + [ep["answer"]]) + [EOS]
+    idx = torch.tensor(stream[:Bn * T], device="cuda").view(Bn, T)
+    with torch.no_grad():
+        x_levels = []
+        x = m.ln(m.embed(idx)).float()
+        for _ in range(cfg.n_layer):
+            x_levels.append(x.clone())
+            x = m._level_fast(x, cos, sin, mask)
+    torch.manual_seed(0)
+    gate_u = torch.zeros(nh, D, N, device="cuda").normal_(std=0.02)
+
+    @torch.no_grad()
+    def seq_ref64(Kr, xl, bias):
+        """fp64 sequential: decay -> strict read -> write, sigmoid gate
+        (independent of the production logsigmoid/cumsum form)."""
+        K6 = Kr.double()
+        gam = torch.sigmoid(
+            torch.einsum("btd,hdn->bhtn", xl.double(), gate_u.double())
+            + bias)
+        v6 = xl.double().unsqueeze(1).expand(-1, nh, -1, -1)
+        v6 = torch.cat([v6, torch.ones_like(v6[..., :1])], dim=-1)
+        S = torch.zeros(Bn, nh, N, D + 1, dtype=torch.float64,
+                        device="cuda")
+        os_ = torch.empty(Bn, nh, T, D + 1, dtype=torch.float64,
+                          device="cuda")
+        for t in range(T):
+            S = gam[:, :, t].unsqueeze(-1) * S
+            os_[:, :, t] = torch.einsum("bhn,bhnd->bhd", K6[:, :, t], S)
+            S = S + K6[:, :, t].unsqueeze(-1) * v6[:, :, t].unsqueeze(-2)
+        return os_, S
+
+    for bias, gtag, C in ((B3_BIAS_09, "0.9", 128),
+                          (B3_BIAS_07, "0.7", 64)):
+        worst = 0.0
+        with torch.no_grad():
+            for xl in x_levels:
+                xs = F.relu(torch.einsum("btd,hdn->bhtn", xl, m.encoder))
+                Kr = rope_cs(cos, sin, xs)
+                o_ref, S_ref = seq_ref64(Kr, xl, bias)
+                lg = F.logsigmoid(
+                    torch.einsum("btd,hdn->bhtn", xl, gate_u) + bias)
+                c = lg.cumsum(2)
+                v = xl.unsqueeze(1).expand(-1, nh, -1, -1)
+                v = torch.cat([v, torch.ones_like(v[..., :1])], dim=-1)
+                S0 = torch.zeros(Bn, nh, N, D + 1, device="cuda",
+                                 dtype=torch.float32)
+                o_, S_ = gla_scan(Kr, c, v.contiguous(), S0, C)
+                ro = ((o_.double() - o_ref).abs().max()
+                      / o_ref.abs().max()).item()
+                rs = ((S_.double() - S_ref).abs().max()
+                      / S_ref.abs().max()).item()
+                worst = max(worst, ro, rs)
+        print(f"gated fp64 trained-key reference gamma~{gtag} C={C}: "
+              f"worst rel o/S = {worst:.2e}")
+        assert worst <= 1e-4, "gated fp64 reference gate FAILED"
+
+
+def test_gated_denom_ordering():
+    """K2/O10 ordering note: the fold's denominator is the DECAYED score
+    mass (decay applied to scores before the denominator sum). The
+    denominator column of gla_scan's augmented output is checked against
+    an independent fp64 rebase-free direct form
+    den_i = sum_{j<i} sum_n q_i[n] k_j[n] exp(c_i[n]-c_j[n]), and the
+    test proves its own teeth: at gamma~0.7 the decayed denominator must
+    differ from the un-decayed B0 denominator by a large factor."""
+    import math
+    import torch.nn.functional as F
+    from p7.modeling import gla_scan, rope_cs
+    Bn, T, nh, D = 2, 256, 8, 256
+    cfg = _b3_cfg("denom", chunk=64, bias=B3_BIAS_07)
+    m = BDH(cfg).cuda().eval()
+    ids = torch.randint(2, V.size, (Bn, T), device="cuda")
+    r = (torch.arange(0, T, device="cuda").view(1, 1, -1, 1)
+         .to(m.freqs.dtype) * m.freqs)
+    ph = (r % 1) * (2 * math.pi)
+    cos, sin = torch.cos(ph), torch.sin(ph)
+    with torch.no_grad():
+        x0 = m.ln(m.embed(ids)).float()
+        xs = F.relu(torch.einsum("btd,hdn->bhtn", x0, m.encoder))
+        Kr = rope_cs(cos, sin, xs)
+        lg = m._gate_lgamma(x0)
+        c = lg.cumsum(2)
+        v = x0.unsqueeze(1).expand(-1, nh, -1, -1)
+        v = torch.cat([v, torch.ones_like(v[..., :1])], dim=-1)
+        S0 = torch.zeros(Bn, nh, m.N, D + 1, device="cuda",
+                         dtype=torch.float32)
+        o, _ = gla_scan(Kr, c, v.contiguous(), S0, cfg.chunk)
+        den = o[..., D].double()                     # decayed denominator
+        # independent fp64 direct form (global q~/k~, no rebase — fp64
+        # has the range; c_256 ~ -92)
+        K6, c6 = Kr.double(), c.double()
+        A = K6 * c6.exp()
+        Bq = K6 * (-c6).exp()
+        W = torch.matmul(A, Bq.transpose(-1, -2))
+        W = torch.tril(W, -1)
+        den_ref = W.sum(-1)
+        # un-decayed (B0) denominator — the teeth control
+        W0 = torch.tril(torch.matmul(K6, K6.transpose(-1, -2)), -1)
+        den0 = W0.sum(-1)
+    rel = ((den - den_ref).abs().max() / den_ref.abs().max()).item()
+    # teeth: from the second chunk on, decayed and un-decayed denominators
+    # must be far apart (gamma~0.7 forgets ~everything across a chunk)
+    ratio = (den[:, :, 128:] / den0[:, :, 128:].clamp_min(1e-9))
+    print(f"gated denom-ordering: rel vs fp64 direct = {rel:.2e}; "
+          f"decayed/undecayed median ratio (t>=128) = "
+          f"{ratio.median().item():.3f}")
+    assert rel <= 1e-4, "denominator is not the decayed score mass"
+    assert ratio.median().item() < 0.5, \
+        "vacuous: decayed and un-decayed denominators indistinguishable"
+
+
+def test_gated_decay_ledger():
+    """K2 surgery-preservation witness (kernel_b3.md §3): S_T is the
+    per-address-reweighted sum of writes,
+    S_T = sum_s diag(w_{s->T}) k_s v_s^T with w = exp(sum lg) from the
+    per-step decay log — reconstructed here from the logged lg alone and
+    compared to the recurrence's own final state (S and z), level 0,
+    full production shape. This is the property that keeps
+    ledger/surgery EXACT on B3 (P8_DESIGN §4's surgery column; contrast
+    B1, where the sum decomposition is false and O7 replaced it)."""
+    import math
+    import torch.nn.functional as F
+    from p7.modeling import rope
+    cfg = _b3_cfg("denom", bias=B3_BIAS_07)
+    m = BDH(cfg).cuda().eval()
+    ids = torch.randint(2, V.size, (2, 96), device="cuda")
+    log = []
+    with torch.no_grad():
+        _, st = m(ids, decay_log=log)
+        assert len(log) == 6 and log[0].shape == (2, 8, 96, 1024)
+        # rebuild level-0 keys/values exactly as _level does
+        x0 = m.ln(m.embed(ids)).float()
+        xs = F.relu(torch.einsum("btd,hdn->bhtn", x0, m.encoder))
+        r = (torch.arange(0, 96, device="cuda").view(1, 1, -1, 1)
+             .to(m.freqs.dtype) * m.freqs)
+        Kr = rope(r, xs)
+        c = log[0].cumsum(2)
+        W = (c[:, :, -1:] - c).exp()                 # w_{s->T} [B,nh,T,N]
+        S_rebuilt = torch.einsum("bhtn,bhtd->bhnd", W * Kr,
+                                 x0.unsqueeze(1).expand(-1, 8, -1, -1))
+        z_rebuilt = (W * Kr).sum(2)
+    relS = ((S_rebuilt - st.S[0]).abs().max() / st.S[0].abs().max()).item()
+    relz = ((z_rebuilt - st.z[0]).abs().max() / st.z[0].abs().max()).item()
+    print(f"gated decay ledger: reconstruction rel S={relS:.2e} "
+          f"z={relz:.2e}")
+    assert relS < 1e-5 and relz < 1e-5, \
+        "decay log does not reconstruct the state (surgery broken)"
+
+
+def test_gated_grad_ckpt():
+    """K2: gated_ckpt fast path produces the same gradients as the plain
+    gated fast path (eager fp32)."""
+    cfg = _b3_cfg("raw", n_layer=2, gated_ckpt=True)
+    m = BDH(cfg).cuda().train()
+    ids = torch.randint(2, V.size, (2, 256), device="cuda")
+    lg, _ = m(ids, need_state=False)
+    lg.float().pow(2).mean().backward()
+    g1 = m.encoder.grad.clone()
+    gu1 = m.gate_u.grad.clone()
+    m.zero_grad()
+    m.config.gated_ckpt = False
+    lg, _ = m(ids, need_state=False)
+    lg.float().pow(2).mean().backward()
+    rel = ((g1 - m.encoder.grad).abs().max()
+           / m.encoder.grad.abs().max()).item()
+    relu_ = ((gu1 - m.gate_u.grad).abs().max()
+             / m.gate_u.grad.abs().max()).item()
+    print(f"gated_ckpt vs plain grad rel: encoder={rel:.2e} "
+          f"gate_u={relu_:.2e}")
+    assert rel < 1e-4 and relu_ < 1e-4
+
+
+def test_gated_compile():
+    """K2/O12: the gated fast path traces with 0 graph breaks (both
+    norms x ckpt on/off — denom adds the augmented column and division
+    to the graph), and a fullgraph-compiled train step runs — inductor
+    lowering including the per-chunk GATE_REBASE_MAX _assert_async —
+    with finite grads including gate_u."""
+    import torch._dynamo as dyn
+    dyn.config.cache_size_limit = 64
+    dyn.reset()
+    for norm in ("raw", "denom"):
+        for ck in (False, True):
+            cfg = _b3_cfg(norm, n_layer=2, gated_ckpt=ck)
+            m = BDH(cfg).cuda().train()
+            ids = torch.randint(2, V.size, (4, 256), device="cuda")
+
+            def fwd(x):
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                    return m(x, need_state=False)[0]
+            ex = torch._dynamo.explain(fwd)(ids)
+            print(f"gated compile explain norm={norm} ckpt={ck}: "
+                  f"graphs={ex.graph_count} breaks={ex.graph_break_count}")
+            assert ex.graph_break_count == 0, \
+                "gated fast path graph-breaks under dynamo (O12)"
+    dyn.reset()
+    cfg = _b3_cfg("denom", n_layer=2)
+    m = BDH(cfg).cuda().train()
+    fwd = torch.compile(m, fullgraph=True)
+    ids = torch.randint(2, V.size, (4, 256), device="cuda")
+    for _ in range(2):
+        m.zero_grad()
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+            lg, _ = fwd(ids, need_state=False)
+            loss = lg.float().pow(2).mean()
+        loss.backward()
+    assert torch.isfinite(m.gate_u.grad).all() \
+        and torch.isfinite(m.encoder.grad).all()
+    print(f"gated fullgraph compiled step OK (loss={loss.item():.4f}, "
+          "grads finite)")
+
+
+def test_gated_flags():
+    """K2 trainer wiring (O12): --require-compile is forced on for
+    --gated arms; the composition/model/inert-flag guards refuse."""
+    import subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = dict(os.environ, PYTHONPATH=root)
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--tag", "kx", "--parse-only"]
+
+    def run(extra):
+        return subprocess.run(base + extra, env=env, capture_output=True,
+                              text=True)
+    r = run(["--gated"])
+    assert r.returncode == 0 and '"require_compile": 1' in r.stdout \
+        and "forced on for --gated" in r.stdout, r.stdout + r.stderr
+    for extra, frag in ((["--gated", "--erase", "b1a"],
+                         "mutually exclusive"),
+                        (["--gated", "--no-compile"], "require --compile"),
+                        (["--gated-ckpt"], "--gated-ckpt without"),
+                        (["--gated-bias", "1.0"], "--gated-bias without")):
+        r = run(extra)
+        assert r.returncode != 0 and frag in (r.stderr + r.stdout), \
+            f"guard missing for {extra}"
+    print("gated trainer flags OK (require-compile forced on; "
+          "4 guards refuse)")
+
+
 def test_full_resume():
     """P8 O8: full-save/resume reproduces an uninterrupted run exactly
     (CPU, tiny model, deterministic); cfg-mismatch assert fires and
@@ -488,12 +868,14 @@ def test_full_resume():
     torch.save(fF, fullF)
     o = run(["--tag", "resF", "--resume-full", fullF], expect_fail=True)
     assert "refusing --resume-full" in o and "finished" in o
-    # K1 compat: a checkpoint saved before the erase fields existed is an
-    # erase='none' model — the cfg assert must accept it via the
-    # CFG_COMPAT_DEFAULTS shim, not refuse every pre-kernel resume
+    # K1/K2 compat: a checkpoint saved before the erase/gated fields
+    # existed is an erase='none', gated=False model — the cfg assert must
+    # accept it via the CFG_COMPAT_DEFAULTS shim, not refuse every
+    # pre-kernel resume
     fG = dict(f5)
     fG["cfg"] = {k: v for k, v in f5["cfg"].items()
-                 if k not in ("erase", "erase_ckpt")}
+                 if k not in ("erase", "erase_ckpt", "gated",
+                              "gated_ckpt", "gated_bias")}
     fullG = os.path.join(out, "full_resG_src.pt")
     torch.save(fG, fullG)
     run(["--tag", "resG", "--resume-full", fullG])
@@ -518,5 +900,14 @@ if __name__ == "__main__":
     test_erase_fp64_reference()
     test_erase_grad_ckpt()
     test_erase_compile()
+    test_gated_fast_vs_stateful()
+    test_gated_identity()
+    test_gated_chunk_invariance()
+    test_gated_fp64_reference()
+    test_gated_denom_ordering()
+    test_gated_decay_ledger()
+    test_gated_grad_ckpt()
+    test_gated_compile()
+    test_gated_flags()
     test_full_resume()
     print("ALL HARNESS TESTS PASS")
