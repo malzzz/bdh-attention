@@ -155,6 +155,58 @@ def test_train_math_parity():
     assert cos > 0.995
 
 
+def test_full_resume():
+    """P8 O8: full-save/resume reproduces an uninterrupted run exactly
+    (CPU, tiny model, deterministic); cfg-mismatch assert fires and
+    --allow-cfg-change escapes it; --resume alias warns."""
+    import subprocess, tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = tempfile.mkdtemp(prefix="p8_resume_")
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--mult", "4", "--nh", "4", "--n-embd", "64",
+            "--n-layer-bdh", "2", "--batch", "2", "--block", "64",
+            "--cap", "10", "--ckpt-every", "5", "--gate-every", "1000",
+            "--recipe", "f3", "--device", "cpu", "--no-compile",
+            "--seed", "5", "--outdir", out]
+    env = dict(os.environ, PYTHONPATH=root, OMP_NUM_THREADS="1",
+               MKL_NUM_THREADS="1")
+    def run(extra, expect_fail=False):
+        r = subprocess.run(base + extra, env=env, capture_output=True,
+                           text=True)
+        if expect_fail:
+            assert r.returncode != 0, "expected failure:\n" + r.stdout
+        else:
+            assert r.returncode == 0, r.stdout + r.stderr
+        return r.stdout + r.stderr
+    run(["--tag", "resA"])            # full ckpts at it=0 (.prev) and it=5
+    full = os.path.join(out, "full_resA.pt")
+    run(["--tag", "resB", "--resume-full", full])       # continues 6..9
+    a = torch.load(os.path.join(out, "ckpt_resA.pt"), map_location="cpu",
+                   weights_only=False)
+    b = torch.load(os.path.join(out, "ckpt_resB.pt"), map_location="cpu",
+                   weights_only=False)
+    f5 = torch.load(full, map_location="cpu", weights_only=False)
+    assert a["step"] == b["step"] == 10 and f5["it"] == 5
+    dmax = max((a["model"][k].float() - b["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    dmov = max((a["model"][k].float() - f5["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    print(f"full resume: N+M vs resumed max param diff = {dmax:.2e} "
+          f"(params moved {dmov:.2e} after save)")
+    assert dmov > 1e-6, "vacuous: no training happened after the full save"
+    assert dmax <= 1e-6, "resumed run diverged from uninterrupted run"
+    o = run(["--tag", "resC", "--resume-full", full, "--cap", "12"],
+            expect_fail=True)
+    assert "mismatch" in o and "args.cap" in o
+    o = run(["--tag", "resD", "--resume-full", full, "--cap", "12",
+             "--allow-cfg-change"])
+    assert "allow-cfg-change" in o
+    o = run(["--tag", "resE", "--resume",
+             os.path.join(out, "ckpt_resA.pt")])
+    assert "deprecated" in o and "stage 0" in o
+    print("full resume OK (exact continuation, cfg assert, alias warns)")
+
+
 if __name__ == "__main__":
     test_data()
     test_loss_mask_severing()
@@ -165,4 +217,5 @@ if __name__ == "__main__":
     test_grad_ckpt()
     test_fast_path_equivalence()
     test_train_math_parity()
+    test_full_resume()
     print("ALL HARNESS TESTS PASS")
