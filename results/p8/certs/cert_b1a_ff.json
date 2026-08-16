@@ -1,0 +1,143 @@
+{
+ "constants": {
+  "gK": 1.0,
+  "mu": 0.05,
+  "oq": 0.2,
+  "c1": 240.0,
+  "c2": 60.0
+ },
+ "margin_bar": 0.2,
+ "d": 64,
+ "n": 8192,
+ "beta": 0.55,
+ "exhibit": {
+  "b1a_rst_L1": {
+   "answers": {
+    "K1": {
+     "got": "ansV2",
+     "margin": 1.284195257980787
+    },
+    "K2": {
+     "got": "ansU",
+     "margin": 5.65671830165933
+    },
+    "K3": {
+     "got": "ansV4",
+     "margin": 5.6567323259675195
+    }
+   },
+   "all_correct": true,
+   "min_margin": 1.284195257980787
+  },
+  "b1a_rst_L2": {
+   "answers": {
+    "K1": {
+     "got": "ansV2",
+     "margin": 1.6779030611915315
+    },
+    "K2": {
+     "got": "ansU",
+     "margin": 7.3909403170084556
+    },
+    "K3": {
+     "got": "ansV4",
+     "margin": 7.3909536637740825
+    }
+   },
+   "all_correct": true,
+   "min_margin": 1.6779030611915315
+  },
+  "b1a_cmd_L1": {
+   "answers": {
+    "K1": {
+     "got": "ansV2",
+     "margin": 5.656777428750388
+    },
+    "K2": {
+     "got": "ansU",
+     "margin": 5.65671830165855
+    },
+    "K3": {
+     "got": "ansV4",
+     "margin": 5.656732325967518
+    }
+   },
+   "all_correct": true,
+   "min_margin": 5.65671830165855
+  },
+  "ablation_s0_L1": {
+   "answers": {
+    "K1": {
+     "got": "ansV2",
+     "margin": 4.211791981845181e-08
+    },
+    "K2": {
+     "got": "ansV3",
+     "margin": 4.5242865008582225
+    },
+    "K3": {
+     "got": "ansV4",
+     "margin": 5.6567323259675195
+    }
+   },
+   "all_correct": false,
+   "min_margin": 4.211791981845181e-08
+  }
+ },
+ "instruments": {
+  "erase_mass_at_RST": [
+   3.857421726116369,
+   11.57226516057869
+  ],
+  "erase_mass_max_elsewhere": 3.594850818398973e-14,
+  "k_norm_min_nonpad": 0.4175802393162747,
+  "k_norm_max": 0.6469125250308959,
+  "s_at_RST_L1": [
+   1.0,
+   1.0
+  ]
+ },
+ "battery": {
+  "b1a_rst": {
+   "episodes": 100,
+   "episode_all_correct": 1.0,
+   "register_acc": 1.0,
+   "final_SET_acc": 1.0,
+   "final_RESET_acc": 1.0,
+   "n_registers": 316,
+   "s_drive_min": 1.0,
+   "s_other_max": 4.6596549189736705e-15
+  },
+  "ablation_rst_grammar": {
+   "episodes": 100,
+   "episode_all_correct": 0.3,
+   "register_acc": 0.7120253164556962,
+   "final_SET_acc": 0.96,
+   "final_RESET_acc": 0.0989010989010989,
+   "n_registers": 316,
+   "s_drive_min": null,
+   "s_other_max": null
+  },
+  "b1a_cmd": {
+   "episodes": 100,
+   "episode_all_correct": 1.0,
+   "register_acc": 1.0,
+   "final_SET_acc": 1.0,
+   "final_RESET_acc": 1.0,
+   "n_registers": 309,
+   "s_drive_min": 1.0,
+   "s_other_max": 4.659654918973637e-15
+  },
+  "ablation_cmd_grammar": {
+   "episodes": 100,
+   "episode_all_correct": 0.38,
+   "register_acc": 0.7184466019417476,
+   "final_SET_acc": 0.9324324324324325,
+   "final_RESET_acc": 0.1724137931034483,
+   "n_registers": 309,
+   "s_drive_min": null,
+   "s_other_max": null
+  }
+ },
+ "verdict": "PASS"
+}
