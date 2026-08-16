@@ -295,3 +295,110 @@ Not checked here:
   there is no fast-path equivalent to cross-check it against.
 - `_attend_erase`'s state persistence into `BDHState` across a split, beyond
   what `test_erase_identity` covers.
+
+---
+
+## Addendum (2026-08-16, post K-fix) — referee verification, round 2
+
+Verification of the F1/F4 fix phase: code `1478640` (K-fix 1/2), prereg
+`527862d` (K-fix 2/2, kernel_b1.md Amendment 1). Verdict up front:
+**fix verified — F1 and F4 are CLOSED faithfully; B1 arms are clear to
+launch from this referee's side.**
+
+### What the fix is, and that it matches the recommendation
+
+`1478640` implements the report's recommended shape exactly: the per-chunk
+`torch._assert_async` is removed from both paths; `erase_scan` computes
+`s_real = s.detach().max()` and returns it as a first-class 5th value; both
+paths fold it into the non-persistent buffer `erase_smax_real` (created
+conditionally and after `erase_w` — state-dict and RNG identity preserved);
+`train.py` reads the buffer at gate cadence, logs it into every gate record,
+and raises a clean `SystemExit` on `s_real > smax + ERASE_TOL` (1e-3,
+tolerance **above** the bound) *after* the record is written; the sequential
+path checks host-side in place with a catchable `RuntimeError`. Amendment 1
+(`527862d`) withdraws the §1 saturation=divergence clause, adopts the F4
+denom-lane amendment **verbatim**, records F5's conditioning numbers as the
+"why C=128 is safe" line, states F6's normalization convention, and
+discharges the certificates clause against `MirrorBDH._delta_read`
+(3.4e-07). The F4 discharge is real, not just textual:
+`test_erase_fp64_reference` now drives `erase_scan` with `z` and gates
+`den`/`z_final` pre-division (measured 1.54e-07 at `1478640`).
+
+### Independent re-verification (this referee, at `1478640`+`527862d`)
+
+- **The fix changes no numerics — proven by A/A control.** The re-run
+  cross-check's §A/B values differ from the committed baseline
+  `xcheck_b1_fp64.txt` in the third digit on the ragged/multi-chunk lanes
+  (C=128/256) while C=64 is identical. Attribution was settled by running
+  the **unfixed 92cdf16 kernel in a worktree under today's conditions**: it
+  reproduces today's numbers, not the baseline's — and its full §A–F output
+  is **byte-identical** to the fixed kernel's at matched environment. The
+  drift is environmental (CPU GEMM scheduling between the two days), the
+  code contribution is exactly zero, and every value remains in its
+  original class (raw ≤ 6.1e-07, denom 1e-5 eps-amplifier class), so no
+  conclusion moves.
+- **`p7/test_erase_invariant.py`: 5/5 PASS on CUDA, under the GPU lock,
+  re-run by the referee** — closed bound accepted on both paths; algebra at
+  s = smax exact to ≤1e-7 (the anti-clamp tripwire: b1a complete-erase row
+  is exactly zero, b1b reflection exact, chunked and cross-chunk);
+  rejection at smax+0.5 host-observable via the extra return, eager and
+  compiled; **CUDA context alive after the trip** — the measured
+  context-death of the pre-fix kernel (device-side assert at
+  `TensorCompare.cu:109`, then `AcceleratorError` on a trivial matmul) is
+  gone. At 92cdf16 this file was 4-FAIL/1-PASS; that baseline was the
+  finding.
+- **Full harness re-run by the referee under the lock: ALL HARNESS TESTS
+  PASS**, independently confirming the fixers' own run (golden bitwise
+  identity, fp64 gates incl. the new den/z lane, 0 graph breaks with the
+  buffer fold, fullgraph step).
+- **Ownership protocol note, for the record.** The fix agent committed the
+  referee's then-uncommitted test file inside `1478640`, applying the
+  5-tuple unpack under the file's reserved-ownership clause and adding a
+  docstring paragraph asserting 5/5 PASS. Diff review: the five test
+  bodies, tolerances, and violation-signal contract are **byte-identical**
+  to the referee's version — the judge was not weakened — and the claimed
+  result is now independently reproduced above. Accepted post-hoc; the
+  cleaner order next time is fixer-proposes/referee-commits.
+- **`xcheck_b1_fp64.py` disposal (referee's file, referee's call):
+  adapted to HEAD**, superseding Amendment 1's pinned "re-run at 92cdf16"
+  note — the referee instrument should verify the kernel that ships. Two
+  changes: the 5-tuple unpack, and §G rewritten from "demonstrate the
+  assert cannot separate bound from divergence" to "report the host-side
+  separation": s=1.5/2.0 → in-spec, s=2.5 → `HOST FLAGS (G2' stop)`, eager
+  and fullgraph-compiled both. §A–F are untouched.
+  `xcheck_b1_fp64.txt` is regenerated at `1478640` alongside; the 92cdf16
+  original remains retrievable at `07cf722`.
+
+### Carried nits and scoping (with wire-umix corrections adopted)
+
+- **F1 scope, bounded.** Every current validity-gates row resolves to
+  `erase='none'`, `require_compile=0` — no running lane could ever reach
+  the old assert; F1 was a defect of the *first B1a/B1b arm of the 8B
+  wave*, fixed before any such arm launched. The measured CUDA face made
+  this scoping more load-bearing, not less: context death with the
+  diagnostic lost is exactly the failure a scheduler cannot debug after
+  the fact (wire-umix, concurring, with the nine-row evidence). Three
+  independent routes now witness `erase='none'` bit-identity: golden
+  logits, the trainer package's full `test_gates.py` EM reproduction at
+  zero flips, and the textual diff.
+- **`require_compile` resume nit, corrected downward.** A full `--resume`
+  re-derives `require_compile` from `--erase` in argparse, and `erase` is
+  cfg-covered — the flag self-heals for erase arms; no O12 gap. Residual:
+  a non-erase arm explicitly hardened with `--require-compile` then
+  resumed bare silently loses the hardening. One optional `CRITICAL_ARGS`
+  entry; fix-phase fodder.
+- **GPU-lock discoverability, adopted mid-window.** The convention was
+  documented (`p8ops/README.md`, `test_gates.py`, `test_p8ops.py`) but not
+  at the point of use; a sweep (wire-umix, verified here) found exactly
+  two CUDA-using test files missing it: `p7/test_harness.py` and
+  `p7/test_sdpa.py` — the concrete hazard being spurious reds on
+  timing-asserting instruments (`test_speed_smoke`'s >2× bar), not memory.
+  Repo-root `CLAUDE.md` (`c579d12`) has since made the convention travel
+  by repo — the fix, since only a root pointer covers files not yet
+  written; the two per-file docstring lines remain as backstop for
+  whoever owns those files next. `p7/test_erase_invariant.py` carries the
+  pointer in its run instructions.
+
+**Referee sign-off**: findings 1, 4, 5, 6 closed (2 fixed and verified, 2
+adopted into the pre-registration); finding 2 was green at review; finding
+3 was a confirmation. No findings remain open against the B1 kernel.

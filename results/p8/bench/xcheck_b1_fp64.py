@@ -104,8 +104,9 @@ def scan_out(K, s, Vv, use_denom, chunk, dt=torch.float32, smax=1e9):
     B, nh, T, N = K.shape
     S = torch.zeros(B, nh, N, Vv.shape[-1], dtype=torch.float32)
     z = torch.zeros(B, nh, N, dtype=torch.float32) if use_denom else None
-    o, den, S, z = erase_scan(kn, c, Vv.to(dt), s.float(), S, z, chunk,
-                              torch.eye(chunk, dtype=torch.float32), smax)
+    o, den, S, z, _sr = erase_scan(kn, c, Vv.to(dt), s.float(), S, z, chunk,
+                                   torch.eye(chunk, dtype=torch.float32),
+                                   smax)
     if den is not None:
         o = o / (den.unsqueeze(-1) + EPS)
     return o, S, z
@@ -274,8 +275,15 @@ kg = kg / kg.norm(dim=-1, keepdim=True)
 cg_ = torch.rand(1, 1, 8) + 1.0
 vg = torch.randn(1, 1, 8, 16)
 Sg = torch.zeros(1, 1, Ng, 16)
-print("  erase_scan(smax=2.0) trip test — the assert cannot separate the "
-      "b1b bound from real divergence:")
+print("  erase_scan(smax=2.0) trip test. At 92cdf16 the in-kernel assert "
+      "raised identically\n  at the benign bound and at real divergence. "
+      "Post-fix (K-fix 1/2): no in-kernel\n  assert; the realized max s_t "
+      "is returned and the HOST compares it to\n  smax + ERASE_TOL "
+      "(train.py, gate cadence) — shown here per case:")
+try:
+    from p7.modeling import ERASE_TOL
+except ImportError:            # running against a pre-fix checkout
+    ERASE_TOL = None
 for lab, sval in (("s=1.5  in bounds", 1.5),
                   ("s=2.0  b1b bound (benign per D)", 2.0),
                   ("s=2.5  genuinely divergent", 2.5)):
@@ -285,9 +293,15 @@ for lab, sval in (("s=1.5  in bounds", 1.5),
             dyn.reset()
             fn = torch.compile(erase_scan, fullgraph=True)
         try:
-            fn(kg, cg_, vg, torch.full((1, 1, 8), sval), Sg.clone(), None,
-               8, torch.eye(8), 2.0)
-            r = "no trip"
+            ret = fn(kg, cg_, vg, torch.full((1, 1, 8), sval), Sg.clone(),
+                     None, 8, torch.eye(8), 2.0)
+            if len(ret) > 4 and ERASE_TOL is not None:
+                sr = float(ret[4])
+                host = ("HOST FLAGS (G2' stop)"
+                        if sr > 2.0 + ERASE_TOL else "host: in-spec")
+                r = f"no trip; s_real={sr:.3f} -> {host}"
+            else:
+                r = "no trip"
         except Exception as ex:
             r = f"{type(ex).__name__}"
         print(f"    {'compiled' if compiled else 'eager   '}  {lab:34s} "

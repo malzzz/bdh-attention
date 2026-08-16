@@ -1,11 +1,11 @@
-torch 2.13.0+cu126 | HEAD 92cdf16 | ERASE_DELTA 1e-06
+torch 2.13.0+cu126 | HEAD 527862d | ERASE_DELTA 1e-06
 
 === A/B  erase_scan vs fp64 token-sequential (B2 nh4 T192 N96 D32; T=192 is ragged at C=128) ===
     keys: ||k||^2 med 12.63 max 44.47, nnz 0.423
-  b1a denom=1 | C= 64 o 2.75e-05 S 2.24e-07 | C=128 o 3.14e-05 S 2.57e-07 dC 2.20e-05 | C=256 o 4.10e-05 S 3.30e-07 dC 2.60e-05
-  b1a denom=0 | C= 64 o 3.33e-07 S 2.24e-07 | C=128 o 2.80e-07 S 2.57e-07 dC 2.73e-07 | C=256 o 5.41e-07 S 3.30e-07 dC 6.11e-07
-  b1b denom=1 | C= 64 o 2.31e-05 S 3.25e-07 | C=128 o 2.63e-05 S 2.78e-07 dC 2.12e-05 | C=256 o 3.40e-05 S 4.32e-07 dC 2.52e-05
-  b1b denom=0 | C= 64 o 3.29e-07 S 3.25e-07 | C=128 o 3.57e-07 S 2.78e-07 dC 3.74e-07 | C=256 o 3.47e-07 S 4.32e-07 dC 4.00e-07
+  b1a denom=1 | C= 64 o 2.75e-05 S 2.24e-07 | C=128 o 3.13e-05 S 2.47e-07 dC 2.20e-05 | C=256 o 4.08e-05 S 3.29e-07 dC 2.60e-05
+  b1a denom=0 | C= 64 o 3.33e-07 S 2.24e-07 | C=128 o 2.61e-07 S 2.47e-07 dC 3.28e-07 | C=256 o 3.89e-07 S 3.29e-07 dC 4.92e-07
+  b1b denom=1 | C= 64 o 2.31e-05 S 3.25e-07 | C=128 o 2.63e-05 S 3.43e-07 dC 2.12e-05 | C=256 o 3.42e-05 S 3.35e-07 dC 2.51e-05
+  b1b denom=0 | C= 64 o 3.29e-07 S 3.25e-07 | C=128 o 3.11e-07 S 3.43e-07 dC 3.74e-07 | C=256 o 4.75e-07 S 3.35e-07 dC 4.80e-07
 
 === C  cost of the k/(||k||+1e-6) guard vs the literal spec (fp64 both sides) ===
   denom: o 1.79e-05  S 7.71e-07  z 2.80e-07
@@ -44,14 +44,17 @@ torch 2.13.0+cu126 | HEAD 92cdf16 | ERASE_DELTA 1e-06
   |den + eps| over tokens: min 1.000e-03  p1 1.545e+02  med 4.930e+03  -> the divisor bottoms out at eps=0.001, a 1/eps = 1000x amplifier that B0 and B1 share.
 
 === G  graph breaks + contract-assert trip behaviour (CPU trace; dynamo's decisions here are device-independent) ===
-  [b1a] _level_erase breaks=0 (graphs 1, ops 91) | full forward breaks=0 | fullgraph compile+run: OK
-  [b1b] _level_erase breaks=0 (graphs 1, ops 92) | full forward breaks=0 | fullgraph compile+run: OK
-  erase_scan(smax=2.0) trip test — the assert cannot separate the b1b bound from real divergence:
-    eager     s=1.5  in bounds                   -> no trip
-    compiled  s=1.5  in bounds                   -> no trip
-    eager     s=2.0  b1b bound (benign per D)    -> RuntimeError
-    compiled  s=2.0  b1b bound (benign per D)    -> RuntimeError
-    eager     s=2.5  genuinely divergent         -> RuntimeError
-    compiled  s=2.5  genuinely divergent         -> RuntimeError
+  [b1a] _level_erase breaks=0 (graphs 1, ops 88) | full forward breaks=0 | fullgraph compile+run: OK
+  [b1b] _level_erase breaks=0 (graphs 1, ops 89) | full forward breaks=0 | fullgraph compile+run: OK
+  erase_scan(smax=2.0) trip test. At 92cdf16 the in-kernel assert raised identically
+  at the benign bound and at real divergence. Post-fix (K-fix 1/2): no in-kernel
+  assert; the realized max s_t is returned and the HOST compares it to
+  smax + ERASE_TOL (train.py, gate cadence) — shown here per case:
+    eager     s=1.5  in bounds                   -> no trip; s_real=1.500 -> host: in-spec
+    compiled  s=1.5  in bounds                   -> no trip; s_real=1.500 -> host: in-spec
+    eager     s=2.0  b1b bound (benign per D)    -> no trip; s_real=2.000 -> host: in-spec
+    compiled  s=2.0  b1b bound (benign per D)    -> no trip; s_real=2.000 -> host: in-spec
+    eager     s=2.5  genuinely divergent         -> no trip; s_real=2.500 -> HOST FLAGS (G2' stop)
+    compiled  s=2.5  genuinely divergent         -> no trip; s_real=2.500 -> HOST FLAGS (G2' stop)
 
 done
