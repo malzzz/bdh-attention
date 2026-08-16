@@ -1,6 +1,7 @@
 # P7 results
 
-Design: `P7_DESIGN.md` (committed before any run). Status: **in progress**.
+Design: `P7_DESIGN.md` (committed before any run). Status: **phase closed** (2026-08-16).
+Rendered report: <https://claude.ai/code/artifact/6a8c21ee-d957-47e9-8cc7-372cf3f54bf1>
 All numbers cite files under `results/p7/`.
 
 ## R0. Capacity physics at random init (P7-B pilot, pre-registered H6)
