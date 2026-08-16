@@ -1,0 +1,222 @@
+D1 — delta dtype-policy bench (perf_review §5 bench-first queue item 1)
+=======================================================================
+2026-08-16 · script results/p8/bench/bench_delta_dtype.py · RTX 4090,
+driver 580.178.04, torch 2.13.0+cu126, matmul_precision highest, tf32 off
+(the §A2 post-upgrade platform). Protocol: bench_delta_v2.py form — C=128,
+B=16 T=512 mult-32 L=6, compiled, 30 steps x 3 reps, same-session
+baselines. All three anchors reproduced within noise: baseline 46.4 ms
+(rebaseline 46.4), delta orig 118.6 (118.7), T20 92.1->92.2. GPU idle
+(1 MiB used) before the run; serial under the .gpu.lock.
+
+Dtype policy under test: bf16 matmuls, fp32 triangular solve, fp32 S-chunk
+accumulator (S read downcast to bf16 per chunk matmul, write-back
+accumulated fp32). Ceiling rung: same but S stored/accumulated bf16.
+
+1. Ranked timing table
+----------------------
+rank by ms/step; "x base" = planning constant vs compiled _level_fast
+(46.4 ms); peak = allocated/reserved GB.
+
+  rank variant                                   ms/step  x base  peak GB
+  1    T20 all-bf16 incl. S (ceiling; REJECTED)    89.5    1.93   9.68/10.56
+  2    (b) T20 + dtype-policy                      91.4    1.97   9.67/10.37
+  3    T20 bf16-autocast (anchor)                  92.2    1.99   9.74/10.62
+  4    orig + dtype-policy                        116.3    2.51  11.04/11.97
+  5    (a) orig bf16-autocast (current planning)  118.6    2.56  11.16/11.82
+  6    (c) T20 + policy + per-level ckpt          125.0    2.69   1.88/ 2.40
+  -    compiled baseline _level_fast               46.4    1.00   5.83/ 5.93
+
+  (b) vs (a) 1.30x — but essentially all of it is T20; (b) vs T20-alone
+  1.01x. (c) vs (a) 0.95x, i.e. the non-exclusive production candidate
+  costs only +5% over the current exclusive planning form while dropping
+  reserved VRAM 11.82 -> 2.40 GB. (c) supersedes the §A1 per-level-ckpt
+  number (orig+ckpt was 159.8 ms / 2.44 GB; T20+policy+ckpt is 125.0 /
+  2.40 — the T20 gain survives recompute-in-backward; the ckpt tax vs its
+  own base is +37%, unchanged from the review's +35%).
+
+2. Headline finding: the dtype policy is a null lever (~1%), and why
+--------------------------------------------------------------------
+The predicted bands (70–90 ms orig, 55–75 ms with T20) are REFUTED:
+measured 116.3 and 91.4. The premise was wrong, not the arithmetic: under
+bf16 autocast the WY chunk recurrence ALREADY runs the policy —
+  - every matmul autocasts to bf16 (including k@S with the fp32 S operand);
+  - the triangular solve runs fp32, because its operands are forced fp32
+    by promotion against the fp32 eye/diag_embed constants;
+  - S stays an fp32 accumulator by type promotion (fp32 init + bf16
+    product add -> fp32).
+Explicit dtype control therefore purchases only the per-matmul recast
+traffic: 118.6->116.3 (orig), 92.2->91.4 (T20). All three mechanisms
+verified by a direct eager dtype probe on this platform (matmul(fp32,fp32)
+-> bf16 out under autocast, k@S included; eye+A and diag_embed(b) fp32 ->
+solve out fp32; S + bf16-product -> fp32), and a bf16 solve is not an
+option at all: "triangular_solve_cuda" not implemented for BFloat16. The
+all-bf16-S ceiling rung (89.5 ms, -2%) shows there is no further dtype
+headroom anywhere in the stack; the remaining time lives in the solve +
+intra-chunk structure and memory traffic. T20 reassociation stays the
+only real time lever (1.29x). The 2.56x -> ~1.2–1.7x hope for the B1
+lane is dead.
+
+3. Numerics (d) — lanes vs fp64 token-sequential at trained-key statistics
+--------------------------------------------------------------------------
+Method (rev_ops O1): ckpt_bdh32d_f3_s0x.pt codes over a packed held-out
+K=4 episode stream (eval_episodes(781, 4, 64), gate seed convention;
+Bn=8 x T=512), level inputs captured from the trained eager-fp32 forward,
+identical fp32 K/beta/V fed to every lane, C=128. Keys L2-normalized as
+in every delta bench of this series. Raw ||k||^2 med 557–883 / p90
+1945–2520 per level — same regime as O1's table (674–791 / 1700–3558;
+different episode packing). beta in [0.24, 0.78] (random seed-0 gate).
+Reported: max rel diff = max|d|/max|ref| on o (attention out) and S_final,
+worst over the 6 levels.
+
+  lane            o          S_final     1e-4 gate
+  fp32-orig       6.224e-07  4.877e-07   PASS  (margin >2 orders)
+  fp32-T20        6.026e-07  6.389e-07   PASS  (T20 fp-order change
+                                               stays in class at trained
+                                               stats; cf. declared 2.92e-6)
+  bf16auto-orig   7.057e-03  5.742e-03   documented (bf16 lane)
+  bf16auto-T20    7.833e-03  5.742e-03   documented
+  policy-orig     6.473e-03  3.631e-03   documented
+  policy-T20      6.095e-03  3.971e-03   documented
+  allbf16-T20     6.095e-03  6.607e-03   documented (S error worst)
+
+The bf16 training lanes sit at 4e-3–8e-3 relative regardless of policy —
+as expected, since the policy formalizes what autocast already does; the
+explicit form is marginally better on both o and S. Storing S in bf16
+degrades S_final (4.0e-3 -> 6.6e-3) for a 2% speedup: dominated, rejected
+— the fp32 S accumulator stays.
+
+4. VRAM / computed 2-process co-residency (NOT run — one-GPU-process rule)
+--------------------------------------------------------------------------
+Context measured 0.51 GB/process; device reports 25.25 GB usable
+(nominal 24 GB card). need = 2 x (peak reserved + context):
+
+  (a) orig autocast      2x(11.82+0.51) = 24.64 GB  <0.7 GB margin: NOT SAFE
+      orig + policy      2x(11.97+0.51) = 24.96 GB  <0.3 GB margin: NOT SAFE
+      T20 autocast       2x(10.62+0.51) = 22.26 GB  ~3.0 GB margin: plausible
+  (b) T20 + policy       2x(10.37+0.51) = 21.75 GB  ~3.5 GB margin: plausible
+  (c) T20+policy+ckpt    2x( 2.40+0.51) =  5.81 GB  trivially fits; VRAM
+                                                    would admit 4–8 procs
+                                                    (compute-bound anyway)
+The raw log prints FITS whenever need <= 25.25; the margins above are the
+honest reading (two independent allocators fragment worse than one). The
+actual 2-proc co-residency aggregate-it/s test remains its own queue item.
+
+5. Recommendation — new B1-lane planning constants
+--------------------------------------------------
+- **B1 planning constant: 1.97x (was 2.56x)** — T20 + dtype-policy,
+  91.4 ms at the bench shape, solo/exclusive (the §A1 one-run-per-pod
+  cloud case). §9's "B1a x5, B1b x5 ~13 GPU-h" line re-prices to ~10.
+- **Non-exclusive form: 2.69x at 2.40 GB** — (c) T20 + policy +
+  per-level ckpt; use wherever the delta arm must share 24 GB (local
+  co-scheduling, eval-box co-residency). Per-process it costs only +5%
+  vs the OLD exclusive planning form (which §9 budgeted anyway), so
+  non-exclusivity is now nearly free against plan.
+- **Adopt the explicit dtype policy in the production kernel anyway**
+  (zero measured cost, -0.25–0.45 GB reserved, marginally better
+  numerics): it pins the numerics contract in code instead of inheriting
+  it from autocast promotion accidents (the fp32 solve currently exists
+  only because eye/diag_embed happen to be fp32). Not as a speedup — the
+  55–75 ms band is refuted and should not be re-benched.
+- **Reject the bf16 S accumulator** (dominated: 2% for the worst S error).
+- **5090-lane input**: the dtype lever is dead, so the lane decision rests
+  on the measured 1.97x/2.69x constants plus the still-pending 2-proc
+  co-residency test. From computed peaks, 2x(b) fits with ~3.5 GB margin
+  and 2x(c) trivially — the 24 GB VRAM argument for the 5090 is gone;
+  only the co-residency throughput question remains.
+
+Scope caveats: (i) bench form = fully L2-normalized keys (as bench_delta.py
+onward); the production B1 split form (normalized erase direction / raw
+write k, P8_DESIGN §1) is owned by the B1 kernel package and needs its own
+equivalence pass (pre_launch_obligations.md row 1). (ii) The erase gate is
+a random seed-0 init; trained-gate beta distributions may differ. (iii)
+Timing model is random-init per the bench-series protocol; numerics are at
+trained-checkpoint codes. (iv) No full-fp32 timing lane was measured (the
+fp32 lanes here are numerics references); if a 1e-4-class training lane is
+ever wanted, time it first.
+
+Raw output (verbatim)
+---------------------
+platform: NVIDIA GeForce RTX 4090, driver 580.178.04, torch 2.13.0+cu126, matmul_precision highest, tf32 False
+COMPILED baseline _level_fast                            46.4 ms/step (reps ['46.4', '46.4', '46.4'])  peak  5.83 GB (reserved  5.93)
+(a) delta C=128 orig bf16-autocast                      118.6 ms/step (reps ['118.6', '118.6', '118.7'])  peak 11.16 GB (reserved 11.82)
+    delta C=128 T20 bf16-autocast                        92.2 ms/step (reps ['92.1', '92.2', '92.2'])  peak  9.74 GB (reserved 10.62)
+    delta C=128 orig + dtype-policy                     116.3 ms/step (reps ['116.3', '116.3', '116.3'])  peak 11.04 GB (reserved 11.97)
+(b) delta C=128 T20 + dtype-policy                       91.4 ms/step (reps ['91.4', '91.4', '91.4'])  peak  9.67 GB (reserved 10.37)
+    delta C=128 T20 all-bf16 incl. S (ceiling)           89.5 ms/step (reps ['89.5', '89.5', '89.5'])  peak  9.68 GB (reserved 10.56)
+(c) T20 + dtype-policy + PER-LEVEL ckpt                 125.0 ms/step (reps ['125.0', '125.0', '125.0'])  peak  1.88 GB (reserved  2.40)
+  (b) vs (a): 1.30x   (b) vs T20: 1.01x   (c) vs (a): 0.95x
+  planning ratios vs baseline: (a) 2.56x  T20 1.99x  (b) 1.97x  (c) 2.69x
+
+CUDA context+driver overhead this process: 0.51 GB (total 25.25 GB; assumes exclusive GPU under the lock)
+2-process co-residency (COMPUTED from peak reserved + context; not run — one-GPU-process rule):
+  COMPILED baseline _level_fast                        2x( 5.93+0.51) = 12.87 GB -> FITS 24 GB
+  (a) delta C=128 orig bf16-autocast                   2x(11.82+0.51) = 24.64 GB -> FITS 24 GB
+      delta C=128 T20 bf16-autocast                    2x(10.62+0.51) = 22.26 GB -> FITS 24 GB
+      delta C=128 orig + dtype-policy                  2x(11.97+0.51) = 24.96 GB -> FITS 24 GB
+  (b) delta C=128 T20 + dtype-policy                   2x(10.37+0.51) = 21.75 GB -> FITS 24 GB
+      delta C=128 T20 all-bf16 incl. S (ceiling)       2x(10.56+0.51) = 22.14 GB -> FITS 24 GB
+  (c) T20 + dtype-policy + PER-LEVEL ckpt              2x( 2.40+0.51) =  5.81 GB -> FITS 24 GB
+
+==== numerics: lanes vs fp64 token-sequential reference ====
+ckpt ckpt_bdh32d_f3_s0x.pt: norm=denom, n_layer=6
+
+per-level raw ||k||^2 (pre-normalization; O1 comparison) and per-lane max rel diff (max|d|/max|ref|) on o / S_final:
+  L0: ||k||^2 med   883.2 p90  2519.8 | beta [0.242,0.780]
+      fp32-orig 5.01e-07/2.11e-07
+      fp32-T20 4.87e-07/2.11e-07
+      bf16auto-orig 6.59e-03/5.74e-03
+      bf16auto-T20 6.65e-03/5.74e-03
+      policy-orig 5.62e-03/3.45e-03
+      policy-T20 5.77e-03/3.97e-03
+      allbf16-T20 5.42e-03/6.61e-03
+  L1: ||k||^2 med   635.2 p90  2315.6 | beta [0.298,0.745]
+      fp32-orig 5.93e-07/1.91e-07
+      fp32-T20 5.65e-07/2.30e-07
+      bf16auto-orig 7.06e-03/2.87e-03
+      bf16auto-T20 7.83e-03/2.08e-03
+      policy-orig 6.47e-03/2.95e-03
+      policy-T20 6.09e-03/2.08e-03
+      allbf16-T20 6.09e-03/4.17e-03
+  L2: ||k||^2 med   557.3 p90  1980.0 | beta [0.275,0.777]
+      fp32-orig 5.38e-07/4.88e-07
+      fp32-T20 5.36e-07/4.30e-07
+      bf16auto-orig 6.29e-03/3.45e-03
+      bf16auto-T20 6.48e-03/2.45e-03
+      policy-orig 5.83e-03/2.57e-03
+      policy-T20 5.39e-03/2.24e-03
+      allbf16-T20 5.39e-03/4.47e-03
+  L3: ||k||^2 med   559.1 p90  1945.4 | beta [0.270,0.700]
+      fp32-orig 6.21e-07/3.97e-07
+      fp32-T20 6.03e-07/3.99e-07
+      bf16auto-orig 6.38e-03/3.15e-03
+      bf16auto-T20 6.20e-03/3.19e-03
+      policy-orig 5.86e-03/3.63e-03
+      policy-T20 5.59e-03/2.60e-03
+      allbf16-T20 5.75e-03/6.20e-03
+  L4: ||k||^2 med   593.7 p90  2046.1 | beta [0.268,0.699]
+      fp32-orig 5.31e-07/3.18e-07
+      fp32-T20 4.44e-07/3.40e-07
+      bf16auto-orig 5.26e-03/3.65e-03
+      bf16auto-T20 4.80e-03/3.07e-03
+      policy-orig 3.99e-03/3.51e-03
+      policy-T20 4.45e-03/3.51e-03
+      allbf16-T20 4.32e-03/5.43e-03
+  L5: ||k||^2 med   596.3 p90  1961.7 | beta [0.268,0.712]
+      fp32-orig 6.22e-07/3.78e-07
+      fp32-T20 4.71e-07/6.39e-07
+      bf16auto-orig 5.99e-03/3.45e-03
+      bf16auto-T20 5.20e-03/3.93e-03
+      policy-orig 4.76e-03/3.19e-03
+      policy-T20 5.65e-03/3.15e-03
+      allbf16-T20 4.53e-03/6.18e-03
+
+worst-over-levels max rel diff (o / S_final) vs fp64 sequential; gate: fp32 lanes <= 1e-4:
+  fp32-orig      6.224e-07 / 4.877e-07  [1e-4 gate: PASS]
+  fp32-T20       6.026e-07 / 6.389e-07  [1e-4 gate: PASS]
+  bf16auto-orig  7.057e-03 / 5.742e-03
+  bf16auto-T20   7.833e-03 / 5.742e-03
+  policy-orig    6.473e-03 / 3.631e-03
+  policy-T20     6.095e-03 / 3.971e-03
+  allbf16-T20    6.095e-03 / 6.607e-03
+
+total wall 94s
