@@ -173,3 +173,30 @@ alike.
 probe over natural distractors (its episode generator is not yet
 designed — it gets its own prereg before any such probe is scored); the
 C-i 10% bar recalibration (P8_DESIGN §0, after the pilot).
+
+## 7. Amendments (append-only)
+
+- **2026-08-16 (referee fix pass), §1**: the "curriculum flags inert"
+  clause is tightened for the flag that names an experimental arm:
+  `--trunc` with `--data bytes` is now **refused at argparse** (a
+  silently inert floor-arm flag would train full-context with no
+  warning); `--recipe`/`--k-hi` off their defaults now print a warning.
+  Wiring otherwise unchanged; covered by
+  `p7/test_train_bytes.py::test_data_mode_assert`.
+- **2026-08-16, §6**: the smoke measurement-of-record jsonls are now
+  committed files —
+  `results/p8/bench/smoke8z_bdh.mallory-dev-3.b57ba2db.jsonl` and
+  `results/p8/bench/smoke8z_gpt.mallory-dev-3.9ec75a50.jsonl`
+  (byte-for-byte the records embedded above), closing the
+  every-number-ships-with-its-measurement-file gap; the embedded table
+  stays as the human-readable summary.
+- **2026-08-16, §5 scope note** (pre-registered before any 8D.1 run):
+  the 8D.1 grid measures init-vs-stream variance attribution on the
+  **F3 REC mixture** (unchanged P7 semantics, as §5 specifies — the U/FF
+  generators do not exist yet). Its transfer to the P8 REC:U:FF 2:1:1
+  mixture, whose seed budgets it sets, is an **assumption**, to be
+  restated as such in the 8D.1 writeup.
+- **2026-08-16, §4/§5 specs**: log redirection in spec cmds changed
+  `>` → `>>` (a worker re-run no longer truncates the previous
+  attempt's log); no training-semantics change; per-instance jsonls
+  were already append-safe.

@@ -66,3 +66,19 @@ measured number governs.
 4. This fix is the packing half of the O2 remedy; episode-aligned batching
    for PAR/U (the "better for PAR" option) is owned by the task-generator
    package and is not superseded by this change.
+
+---
+**Amendment (2026-08-16, referee fix pass, append-only).** The
+§Measurement audit now ships as a committed script + output:
+`results/p8/bench/audit_loss_mask.py` / `audit_loss_mask.txt` (the
+original run used a session-scratchpad script — the number was right, the
+artifact was missing). The committed form is EOS-ground-truth: episode
+starts derived from `<eos>` delimiters plus an explicit buffer-head flag,
+fully independent of the `buf_dist` bookkeeping under test, and asserts
+`emitted mask == raw mask AND answerable` per token. It reproduces the
+table above exactly (severed answer 1,745/4,206 = 41.49%; LM
+14,851/134,068 = 11.08%; overall 16,596/138,274 = 12.00%; retained
+121,678 = 88.00%). `test_loss_mask_severing` (§3 above) gained the same
+independence: it now asserts the `buf_dist` chain against `<eos>` ground
+truth (dist==0 iff the previous token is `<eos>`, else previous+1), so a
+dist-misalignment bug can no longer corrupt both sides of the check.

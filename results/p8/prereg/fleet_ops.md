@@ -108,3 +108,71 @@ this date).
 
 ---
 Amendments (append-only):
+
+- **2026-08-16, referee fix pass** (3-referee close-out of the Days-0–2
+  build; MAJORs: FQDN merge drop, backup overwrite on tag reuse,
+  CRITICAL_ARGS instrument gap, resume-past-stop_at):
+  - **§4 instance naming**: `train.py` now writes a dot-free host
+    (`socket.gethostname().split(".")[0]`) — an FQDN pod hostname
+    previously produced a filename the merge pattern silently excluded,
+    vanishing the instance from every merge. `merge_jsonl.py` now parses
+    `{host}` greedily from the right (uuid = last dot-free component), so
+    legacy dotted-host files still merge, and WARN-lists on stderr any
+    `{tag}.*.jsonl` file matching neither form instead of dropping it
+    silently.
+  - **§1 manifest integrity**: header gains `rows_sha256` (sha256 over
+    the raw row bytes); `worker.sh` recomputes it at startup and refuses
+    a mismatch; `manifest_gen.py` refuses to overwrite an existing
+    manifest path and chmods the output 0444. Immutability is now
+    checked, not just conventional.
+  - **§2 worker**: cwd pinned to the repo root before any row runs (spec
+    cmds are repo-relative — previously a worker launched from any other
+    cwd failed every row); an absolute `BDH_PY`/venv is prepended to PATH
+    for row cmds (`python` resolves to the pinned interpreter);
+    `--max-concurrent` validated ≥ 1 (0 hung the slot gate forever); the
+    `--local` VRAM gate queries the `CUDA_VISIBLE_DEVICES` target GPU,
+    not GPU 0; a bootstrap failure mid-wave drains already-launched local
+    rows (their rcs reported) before exiting 3. Spec log redirections
+    changed `>` → `>>` so a re-run no longer truncates the previous
+    attempt's log.
+  - **§5 mirror**: `--partial` → `--partial-dir=.rsync-partial` (an
+    interrupted transfer can no longer occupy a final filename in the
+    backup as truncated bytes); files an rsync pass would overwrite are
+    preserved under `<dest>/.overwritten/<UTC-stamp>/` (`--backup
+    --backup-dir`) — a tag reused across waves can no longer destroy the
+    only backup of the earlier wave's checkpoint. Trainer side:
+    checkpoint payloads stamp the run `uuid`/`host` (provenance of a
+    surviving file is decidable), and `train.py` refuses to overwrite an
+    existing `ckpt_{tag}.pt`/`full_{tag}.pt` unless it is resuming that
+    tag's own full checkpoint or `--clobber` is passed (cross-wave
+    tag-reuse guard; `manifest_gen`'s duplicate-tag check is per-spec
+    only). `--outdir` now defaults to `results/p8` and refuses any
+    `results/p7` path (frozen), matching the merge tool.
+  - **§3 sm_89 lane contract strengthened**: device capability must be
+    exactly (8, 9) and driver ≥ 525.60.13 (cu126 minor-version-compat
+    floor) — a mislabeled A100/H100/3090 pod now fails bootstrap instead
+    of polluting 4090-calibrated est_minutes. Verified on this box
+    (4090, driver 580.178.04 passes; sm_120 still refused).
+  - **§4 merged-analysis note**: a `--resume-full` recovery legitimately
+    yields two instances sharing a tag with overlapping `it` rows
+    (instances are never collapsed — pre-registered above). By-`it`
+    aggregation over a merged file must select the terminal instance per
+    tag; the trainer now stamps provenance as a
+    `{"resumed": 1, "from": ..., "from_it": ...}` row (no `it` key: it
+    rides the header path, like `final_val` per 8z_configs.md §1).
+  - **§1 acceptance table superseded**: `example_spec.json`'s six 8Z rows
+    invoked a never-landed `p8/train_bytes.py`; regenerated from the
+    frozen 8z_configs.md §2 invocations with the smoke-measured
+    constants (est 130/30 min, vram 18000/3000 MB). New sha256
+    `4f17f7e0f0abbefe..` (32 runs, 1470 min total); re-run acceptance
+    simulation:
+
+    | workers | ideal | LPT makespan | idx%N makespan | ratio |
+    |---|---|---|---|---|
+    | 3 | 490 | 500 | 505 | 0.990 |
+    | 4 | 367.5 | **380** | 395 | **0.962** |
+    | 6 | 245 | **265** | 325 | **0.815** |
+
+    LPT is never worse and stays within 8.2% of ideal; conclusions of
+    the original table unchanged (skew-dependent idx%N tail risk is what
+    LPT removes).
