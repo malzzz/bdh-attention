@@ -58,7 +58,11 @@ main() {
     esac
     mkdir -p "$ndest" 2>/dev/null || {
       echo "mirror: WARN cannot mkdir $ndest; retry later" >&2; return 0; }
-    if rsync "${rflags[@]}" --backup-dir="$ndest/.overwritten/$stamp" \
+    # NFS exports (macOS-hosted lacie) refuse chown/chgrp; content still
+    # transfers but rsync exits 23 and the run reads as failed — drop
+    # ownership/group preservation on this leg only.
+    local nflags=("${rflags[@]}" --no-owner --no-group)
+    if rsync "${nflags[@]}" --backup-dir="$ndest/.overwritten/$stamp" \
         "$src/" "$ndest/"; then
       echo "mirror: lacie OK -> $ndest"
     else
