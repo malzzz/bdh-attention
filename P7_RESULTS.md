@@ -290,6 +290,37 @@ deviations; the sharp cliff-at-±2 wording from the first draft does
 not. (Untrained-R caveat: BDH-CQ trains variable R; these models did
 not.)
 
+## R7. The n≫d arm (H3): storage scales, selection doesn't follow
+
+`bdh128d_f3_s0` (25.5M, N=4096/head — the paper's 25M-class geometry,
+first trained in this lineage; third launch after two power-loss
+restarts, crash logs preserved): **behaviorally censored at the
+query-blind ceiling** (K1 1.000, K4 0.245, blind 0.98 at cap; final
+gate ≤ 0.3 ⇒ no §6d extension). At one seed this is indistinguishable
+from the denom-32 acquisition lottery (1-of-3 cold), so H3's
+behavioral clause is **indeterminate**. The physics clause is not
+(`capacity_bdh128d_f3_s0.json` vs `capacity_bdh32d_f3_s0.json`,
+matched instrument):
+
+| M | write-key read, N=4096 | N=1024 |
+|---|---|---|
+| 4 | 0.94 | 0.72 |
+| 8 | **0.94** | 0.50 |
+| 16 | **0.91** | 0.46 |
+| 32 | **0.81** | 0.25 |
+
+Trained code density falls with n: 0.55 (init) → 0.198 (N=1024) →
+**0.142** (N=4096; census per level 0.10–0.20) — the paper's
+sparsity-with-scale direction, now with a capacity payoff measured
+through the real update rule. **H3 physics: confirmed in the paper's
+direction** — the n≫d store holds several-fold more retrievable
+content at matched write burden. The dissociation is the finding:
+scaling n improves what the state *can hold* without, at this budget,
+improving what SGD *learns to read from it* — consistent with the
+phase's central claim that selection is the curriculum-bound
+bottleneck. (Single seed; behavioral clause needs seeds; physics
+probe n=8 episodes × M probes, eval-only, pilot-flagged.)
+
 ## R6. Adversarial self-review (C9 discipline)
 
 Method: 5 hostile CPU auditors (leakage, arithmetic, no-RoPE, capacity-
