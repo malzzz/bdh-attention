@@ -1,0 +1,70 @@
+{
+  "_prereg": "P8_DESIGN §2.1 task-validity gates; binding design results/p8/prereg/task_designs.md §8 (package T3). gptrope positive controls on family-pure mixtures (umix = U .75/LM .25, ffmix = FF .75/LM .25, par = ParStreamer) x 2 init seeds, 48k single cosine (§A3), criterion = the family conjunction of task_designs.md §5; plus one bdh-B0 1-seed pilot per family (tag *_pilot: recipe sanity only, NOT part of any matrix). 2-hop gate deferred to the 8C.2/VocabV4 package (task_designs.md §6.8). Verdict rule: 2/2 seeds clear = valid; 0/2 = family uncalibrated, halt; 1/2 = adjudicating seed-init 2, majority governs. PAR verdict reads gate_par (trained range) only — the transformer is a negative control at high k (§2.1 exception).",
+  "_blockers": "DO NOT MANIFEST until the umix/ffmix single-family recipe wiring lands (pre_launch_obligations.md, T3 amendment row): p7/train.py --recipe accepts only f1/f2/f3/mix at 6ffb98f, so the umix/ffmix rows below fail argparse today. The par rows and bdh par pilot are runnable now.",
+  "_costing": "est_minutes/vram provenance in task_designs.md §8: bdh pilots from the T2 smoke (results/p8/bench/smoke_t2_mix.txt: mix ~17.5 it/s incl. gates -> 48k ~46 min, est 60; par ~15.5 it/s -> ~52 min, est 65; vram 7000 MB = the 8d1 precedent at B=16 T=512). gptrope: no T2 smoke exists — priced from P7 velocity + sdpa.md 1.93x at the P7 shape and §9's ~45 min validity-gate allocation; vram 3000 MB (8Z gptrope smoke measured 2.4 GB at same B/T on a larger model). Simulated makespan (manifest_gen --simulate, 455 min total): 3 workers LPT 155 min (ideal 151.7); 6 workers LPT 90 min (ideal 75.8).",
+  "runs": [
+    {
+      "tag": "vg_u_gpt_s0",
+      "cmd": "python p7/train.py --model gptrope --recipe umix --cap 48000 --seed-init 0 --seed-data 0 --tag vg_u_gpt_s0 --outdir results/p8 >> results/p8/vg_u_gpt_s0.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_u_gpt_s1",
+      "cmd": "python p7/train.py --model gptrope --recipe umix --cap 48000 --seed-init 1 --seed-data 1 --tag vg_u_gpt_s1 --outdir results/p8 >> results/p8/vg_u_gpt_s1.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_ff_gpt_s0",
+      "cmd": "python p7/train.py --model gptrope --recipe ffmix --cap 48000 --seed-init 0 --seed-data 0 --tag vg_ff_gpt_s0 --outdir results/p8 >> results/p8/vg_ff_gpt_s0.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_ff_gpt_s1",
+      "cmd": "python p7/train.py --model gptrope --recipe ffmix --cap 48000 --seed-init 1 --seed-data 1 --tag vg_ff_gpt_s1 --outdir results/p8 >> results/p8/vg_ff_gpt_s1.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_par_gpt_s0",
+      "cmd": "python p7/train.py --model gptrope --data par --cap 48000 --seed-init 0 --seed-data 0 --tag vg_par_gpt_s0 --outdir results/p8 >> results/p8/vg_par_gpt_s0.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_par_gpt_s1",
+      "cmd": "python p7/train.py --model gptrope --data par --cap 48000 --seed-init 1 --seed-data 1 --tag vg_par_gpt_s1 --outdir results/p8 >> results/p8/vg_par_gpt_s1.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_u_bdh_pilot",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe umix --cap 48000 --seed-init 0 --seed-data 0 --tag vg_u_bdh_pilot --outdir results/p8 >> results/p8/vg_u_bdh_pilot.log 2>&1",
+      "est_minutes": 60,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_ff_bdh_pilot",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe ffmix --cap 48000 --seed-init 0 --seed-data 0 --tag vg_ff_bdh_pilot --outdir results/p8 >> results/p8/vg_ff_bdh_pilot.log 2>&1",
+      "est_minutes": 60,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "vg_par_bdh_pilot",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --cap 48000 --seed-init 0 --seed-data 0 --tag vg_par_bdh_pilot --outdir results/p8 >> results/p8/vg_par_bdh_pilot.log 2>&1",
+      "est_minutes": 65,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    }
+  ]
+}

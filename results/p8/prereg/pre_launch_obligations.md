@@ -30,3 +30,53 @@ run header, `--cap` default 48000 per §A3. Pre-registration + measurement:
 (the PAR smoke caught and fixed an even-only gate-cell shortcut before any
 PAR arm). Rows 1–2 (delta production kernel, `--require-compile`) remain
 open with the B1/B3 kernel package.
+
+---
+**2026-08-16 (package T3).** Task-generator obligations closed and bound;
+the pre-8B remainder restated so this ledger stays the single list.
+
+*Closed*:
+
+- Task generators + gate families are DONE and now **binding**: T1
+  `28b9af0` (U/FF/PAR generators, VocabV3.1, mixture/aligned streamers),
+  T2 `6ffb98f` (gate_u/gate_ff/gate_par + criterion conjunction — row 3
+  above). The binding pre-registration is
+  `results/p8/prereg/task_designs.md` (this commit): D1–D11 adopted
+  verbatim, eval cells/bars/seeds, criterion table, §A3 protocol,
+  divergence ledger. `tasks_t1_decisions.md` is superseded as draft.
+- Validity-gate spec committed: `p8ops/specs/validity_gates.json` —
+  gptrope × {umix, ffmix, par} × 2 init seeds + 3 bdh-B0 1-seed `_pilot`
+  rows (recipe sanity, no matrix membership); 9 runs / 455 min, LPT
+  makespan 155 min at 3 workers (ideal 151.7), 90 at 6; verdict rule and
+  PAR trained-range exception in task_designs.md §8.
+
+*New rows (no landed owner)*:
+
+| obligation | source | must land before | proposed owner |
+|---|---|---|---|
+| `--recipe umix` / `--recipe ffmix` single-family validity mixtures (U .75 / LM .25, FF .75 / LM .25; semantics + criterion conjunctions bound in task_designs.md §3/§5 — MixedStreamer/ParStreamer generalize directly) | P8_DESIGN §2.1 + §9 run table; task_designs.md §6.7 | `validity_gates.json` is manifested (its umix/ffmix rows fail argparse today) | trainer micro-package |
+| `capacity.py` load curve at the U write burden, committed | rev_residue R5 / P8_DESIGN §4 | any U-training arm launches | eval/battery package |
+| provisional-bar calibrations frozen by amendment: U read-space projection ratio (one P7 ckpt + first gptrope validity ckpt), PAR state-parity probe (first acquired PAR ckpt) | task_designs.md §4.1/§4.3; M12 | their cells are scored | eval/battery package |
+
+*Restated, unchanged owners (rows 1–2 above + §2/§0 brackets)*:
+
+1. B1/B3 production kernel: T20 reassociation + per-level grad-ckpt in
+   the production delta level. D1's delta dtype-policy bench is executed
+   and committed (`ff89817`): the dtype policy (bf16 matmuls, fp32 solve,
+   fp32 S-chunk accumulator) is a **null lever (~1%)** — bf16 autocast
+   already runs the recurrence exactly that way (probe-verified; no bf16
+   CUDA solve exists) — so no separate dtype lever ships with the kernel;
+   planning constants: B1 1.97× (T20+policy 91.4 ms), non-exclusive
+   T20+policy+ckpt 2.69× @ 2.40 GB; B3's only admissible production form
+   is the fp64-validated recurrence in `results/p8/bench/bench_gla.py`
+   (§A1). Trigger unchanged: any B1/B3 arm launch.
+2. `--require-compile` fatal on delta/gated arms. Trigger unchanged.
+3. B0 anti-write certificate (rev_theory T8) before any 8B launch, built
+   on the bdh-investigation mirror only **after** the R14 mirror
+   equivalence gate vs `p7/modeling.py` (both norms, RoPE on, stated
+   tolerance, output committed). Owner: certificate harness package.
+4. mult-128 B0 U capacity-control arm scheduled with the 8B wave (R5).
+
+*Trigger discipline*: the validity gates RUN and score before any BDH
+mixture/PAR arm is interpreted (§2.1); the §4 mixture numbers freeze at
+validity-gate close (task_designs.md §3).
