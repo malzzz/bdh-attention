@@ -247,6 +247,7 @@ own logs; consolidation +2k excluded everywhere):
 | bdh32d_f3_s1 (4090 twin) | **censored @24k**, gate_k4 ≤ .36 | — | — | — | — | — |
 | bdh32r_f3_s0 (raw) | **16.5k** (cold) | 1.000 | .970 | .395 | .00 | .07 |
 | bdh32r_f3_s1 (raw) | **14.5k** (cold) | .985 | .935 | .805 | .00 | .46 |
+| bdh32d_f3_s2(+x) | **40.5k** (24k censored + 16.5k warm) | .995 | .980 | .740 | .00 | .29 |
 | bdh32dnorope_f3_s0 | censored @24k | .475 | .235 | — | .99 | .92 |
 | bdh32dnorope_f3_s1(+x) | censored @24k, +24k warm ext. | .505 | .280 | .145 | 1.00 | .99 |
 | bdh128d_f3_s0 | see R7 | | | | | |
@@ -261,11 +262,14 @@ longer reproducible from artifacts. The twin is a valid additional
 attempt and is counted below. A fresh cold denom seed (s2) is running
 as the review's #1 remedy; see R7.
 
-Corrected readings: (1) **Content addressing replicated in 3 of 4
-completed rope-BDH training runs** (both norms; K4 ≥ 0.905, blindness
-0.00), with cold-within-24k acquisition succeeding 3/5 times
-(raw 2/2, denom 1/3). The capability replicates; cold acquisition is a
-lottery for denom. (2) **Acquisition cost: ~1.5–4.6× the control's
+Corrected readings, final after the s2 remedy run: (1) **Content
+addressing replicated in 5 of 6 completed rope-BDH training runs**
+(both norms, 3 seeds; K4 ≥ 0.905, blindness 0.00; state isolation
+reproduced on s2x at 0.96/0.00/0.00), the exception being the
+never-extended s1-4090 twin. Cold-within-24k acquisition: raw 2/2,
+denom 1/4; **warm extensions rescued 2 of 2** censored denom arms to
+criterion (+10.5k, +16.5k). The capability replicates; cold
+acquisition at fixed budget is a lottery for denom. (2) **Acquisition cost: ~1.5–4.6× the control's
 steps** (seed-paired range under the single convention). (3) **No
 norm-level speed or capacity ordering is supported at n=2 seeds**:
 criterion steps overlap (denom 15k/34.5k vs raw 14.5k/16.5k) and K8

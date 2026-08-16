@@ -287,9 +287,10 @@ below n=200 eval episodes or 2 seeds promoted past "pilot".
 **The central answer (as restated by the R6 adversarial review).** The
 Hebbian state *is* a learnable content-addressable working memory — the
 capability the previous six phases never elicited exists, is
-**demonstrated and partially replicated** (3 of 4 completed rope-BDH
-runs across both norm variants; cold acquisition a lottery for denom —
-see R1f's disclosure), and lives demonstrably in S (full/reset/nofact =
+**demonstrated and replicated** (5 of 6 completed rope-BDH runs across
+both norm variants and 3 seeds; cold acquisition at fixed budget a
+lottery for denom, warm extensions 2-for-2 — see R1f's disclosure),
+and lives demonstrably in S (full/reset/nofact =
 0.945/0.00/0.01, `battery_bdh32d_f3_s0x.json`, reproduced under fresh
 eval seeds; deleting a fact's ~7 writes ablates it; transplanting them
 into a fresh state carries it at 0.98 with a donor-only floor of 0.000). What stood between the architecture and this capability was never
