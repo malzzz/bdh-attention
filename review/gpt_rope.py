@@ -7,9 +7,16 @@ control has learned ABSOLUTE position embeddings, which must synthesize a
 relative offset. If swapping only that makes the transformer learn the same
 task, then the N2 'D' contrast is about positional encoding, not about
 plasticity / recurrent state.
+
+P8 change (P8_DESIGN §A1; perf_review §3 item 3): attention is
+F.scaled_dot_product_attention with cos/sin hoisted out of the per-layer
+loop — the hand-rolled masked_fill form is removed, one implementation
+phase-wide. RoPE semantics identical (build_rope/apply_rope unchanged);
+parity vs the old form is asserted in p7/test_sdpa.py, which preserves the
+old implementation as its reference. State-dict keys unchanged (P7
+checkpoints load).
 """
 from __future__ import annotations
-import math
 from dataclasses import dataclass
 import torch
 import torch.nn as nn
@@ -47,24 +54,23 @@ class Attn(nn.Module):
         self.qkv = nn.Linear(cfg.n_embd, 3 * cfg.n_embd, bias=False)
         self.proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
         self.n_head, self.n_embd, self.window = cfg.n_head, cfg.n_embd, cfg.window
-        self.theta = cfg.theta
 
-    def forward(self, x):
+    def forward(self, x, cos, sin):
         B, T, C = x.size()
         q, k, v = self.qkv(x).split(self.n_embd, dim=2)
         hs = C // self.n_head
         q = q.view(B, T, self.n_head, hs).transpose(1, 2)
         k = k.view(B, T, self.n_head, hs).transpose(1, 2)
         v = v.view(B, T, self.n_head, hs).transpose(1, 2)
-        cos, sin = build_rope(hs, T, self.theta, x.device, q.dtype)
+        cos, sin = cos.to(q.dtype), sin.to(q.dtype)
         q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
-        att = (q @ k.transpose(-2, -1)) / (hs ** 0.5)
-        mask = torch.tril(torch.ones(T, T, device=x.device, dtype=torch.bool))
-        if self.window is not None:
-            idx = torch.arange(T, device=x.device)
-            mask = mask & ((idx.unsqueeze(1) - idx.unsqueeze(0)) <= self.window)
-        att = att.masked_fill(~mask, float('-inf'))
-        y = F.softmax(att, dim=-1) @ v
+        if self.window is None:
+            y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        else:
+            i = torch.arange(T, device=x.device)
+            mask = (i.unsqueeze(1) >= i.unsqueeze(0)) & \
+                   ((i.unsqueeze(1) - i.unsqueeze(0)) <= self.window)
+            y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
         return self.proj(y.transpose(1, 2).contiguous().view(B, T, C))
 
 
@@ -77,8 +83,8 @@ class Block(nn.Module):
         self.mlp = nn.Sequential(nn.Linear(cfg.n_embd, 4 * cfg.n_embd), nn.GELU(),
                                  nn.Linear(4 * cfg.n_embd, cfg.n_embd))
 
-    def forward(self, x):
-        x = x + self.attn(self.ln1(x))
+    def forward(self, x, cos, sin):
+        x = x + self.attn(self.ln1(x), cos, sin)
         return x + self.mlp(self.ln2(x))
 
 
@@ -87,10 +93,15 @@ class RoPEGPT(nn.Module):
         super().__init__()
         self.config = cfg
         self.wte = nn.Embedding(cfg.vocab_size, cfg.n_embd)
-        self.blocks = nn.Sequential(*[Block(cfg) for _ in range(cfg.n_layer)])
+        self.blocks = nn.ModuleList([Block(cfg) for _ in range(cfg.n_layer)])
         self.lnf = nn.LayerNorm(cfg.n_embd)
         self.head = nn.Linear(cfg.n_embd, cfg.vocab_size, bias=False)
 
     def forward(self, idx, targets=None):
-        x = self.lnf(self.blocks(self.wte(idx)))
-        return self.head(x), None
+        cfg = self.config
+        cos, sin = build_rope(cfg.n_embd // cfg.n_head, idx.shape[1],
+                              cfg.theta, idx.device, torch.float32)
+        x = self.wte(idx)
+        for blk in self.blocks:
+            x = blk(x, cos, sin)
+        return self.head(self.lnf(x)), None
