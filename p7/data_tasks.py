@@ -23,7 +23,11 @@ the prereg fixes, this module implements exactly:
     stream variant (T22's designed rescue) behind `unary_ref=True`.
   - Mixture (frozen numbers, P8_DESIGN §4): recall fraction 0.75 split
     REC:U:FF = 2:1:1 (=> episode-draw fractions REC .375 / U .1875 /
-    FF .1875), LM filler .25. PAR is a separate stream family.
+    FF .1875), LM filler .25. PAR is a separate stream family. The
+    family-pure validity mixtures umix (U .75 / LM .25) and ffmix
+    (FF .75 / LM .25) are the same streamer under a different draw
+    table (task_designs.md §3 — the D10 PAR convention applied to U and
+    FF; used only by the §8 task-validity gates).
   - Batching: packed windows (with the O2 severing mask) stay the
     default for REC/FF/LM; U and PAR train EPISODE-ALIGNED — one
     episode per row, right-padded, pos0=0 — the gate-lane exactness
@@ -472,6 +476,21 @@ def par_row(rng: random.Random, k_hi: int = 16,
 MIX_REC, MIX_U, MIX_FF, MIX_LM = 0.375, 0.1875, 0.1875, 0.25
 assert abs(MIX_REC + MIX_U + MIX_FF + MIX_LM - 1.0) < 1e-12
 
+# Family-pure validity mixtures (task_designs.md §3, bound there): the
+# D10 PAR convention applied to U and FF — .75 family / .25 LM, same
+# per-episode-draw rule (D11), same D5/D6/D8 draw laws, vocab V3.1.
+# Used ONLY by the §8 task-validity gates. The `mix` row's thresholds
+# are dyadic and unchanged, so the mix stream stays byte-identical
+# through this generalization (golden hashes in test_tasks.py).
+FAMILY_PURE = 0.75
+MIX_FRACS: dict[str, tuple[float, float, float, float]] = {
+    "mix":   (MIX_REC, MIX_U, MIX_FF, MIX_LM),
+    "umix":  (0.0, FAMILY_PURE, 0.0, 1.0 - FAMILY_PURE),
+    "ffmix": (0.0, 0.0, FAMILY_PURE, 1.0 - FAMILY_PURE),
+}
+assert all(abs(sum(f) - 1.0) < 1e-12 for f in MIX_FRACS.values()), \
+    "a MIX_FRACS row does not sum to 1"
+
 
 def _aligned_batch(rows, T: int, device: str):
     """Episode-aligned (x, y, m): one episode per row starting at
@@ -492,33 +511,46 @@ def _aligned_batch(rows, T: int, device: str):
 
 
 class MixedStreamer(Streamer):
-    """P8 mixture stream (frozen numbers, P8_DESIGN §4): per episode
-    draw REC .375 / U .1875 / FF .1875 / LM .25. REC/FF/LM ride the
-    packed window stream (O2 severing mask, set_stage curriculum on REC
-    only — D5); U episodes queue and emit as episode-aligned batches
-    whenever B are available (loss_mask.md §4). Model vocab must be
-    V31.size. NOTE for --resume-full wiring: exact resume additionally
-    requires u_queue + counts in the saved stream state (open issue for
-    the trainer package)."""
+    """P8 mixture stream, one class per MIX_FRACS configuration:
 
-    def __init__(self, seed: int, straddle_frac: float = 0.15):
+      mixture="mix"   REC .375 / U .1875 / FF .1875 / LM .25 (§4 frozen
+                      numbers — every 8B arm)
+      mixture="umix"  U .75 / LM .25   (family-pure, §3/§8 validity)
+      mixture="ffmix" FF .75 / LM .25  (family-pure, §3/§8 validity)
+
+    Per-EPISODE draw (D11); REC/FF/LM ride the packed window stream (O2
+    severing mask, set_stage curriculum on REC only — D5); U episodes
+    queue and emit as episode-aligned batches whenever B are available
+    (loss_mask.md §4), so realized proportions equal the draw fractions
+    exactly in `counts`. A family absent from the configuration is never
+    drawn and its count stays 0 (umix emits aligned U + packed LM
+    batches; ffmix is packed-only). Model vocab must be V31.size.
+    --resume-full covers every configuration: train.py's stream_state
+    saves u_queue + counts alongside the packed buffers."""
+
+    def __init__(self, seed: int, straddle_frac: float = 0.15,
+                 mixture: str = "mix"):
+        assert mixture in MIX_FRACS, f"unknown mixture {mixture!r}"
         super().__init__(seed, recipe="f3")
+        self.mixture = mixture
+        self.fracs = MIX_FRACS[mixture]
         self.straddle_frac = straddle_frac
         self.u_queue: list = []
         self.counts = {"rec": 0, "u": 0, "ff": 0, "lm": 0}
 
     def _draw_episode(self):
+        f_rec, f_u, f_ff, _ = self.fracs
         r = self.rng.random()
-        if r < MIX_REC:
+        if r < f_rec:
             self.counts["rec"] += 1
             return recall_episode_packed_f3(self.rng, self.gap_hi,
                                             self.long_tail)
-        if r < MIX_REC + MIX_U:
+        if r < f_rec + f_u:
             self.counts["u"] += 1
             self.u_queue.append(u_train_row(self.rng,
                                             self.straddle_frac))
             return None
-        if r < MIX_REC + MIX_U + MIX_FF:
+        if r < f_rec + f_u + f_ff:
             self.counts["ff"] += 1
             return ff_train_packed(self.rng)
         self.counts["lm"] += 1

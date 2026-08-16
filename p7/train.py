@@ -60,16 +60,24 @@ P8 additions (P8_DESIGN):
     --par-unary); both build the model at vocab_size = V31.size (581,
     R24). Every non-bytes gate logs all families present (gate_k1/k4
     always; + gate_u_latest/retain/decor and gate_ff for mix;
-    gate_par_k{k} + gate_par for par); the stopping rule is the
-    pre-registered conjunction (gates.criterion_keys: f* = gate_k4
-    verbatim; mix = gate_k4 AND gate_u_latest AND gate_u_retain —
-    SH-U1 amendment, gate_families.md; par = gate_par at
-    train-k) >= 0.9 twice consecutively -> +2k consolidation, and the
-    criterion config is stamped into the run header. --cap default is
-    48000 (§A3: 48k single cosine is the phase-wide protocol;
-    --lr-horizon 0 keeps the cosine denominator = cap). Full resume
-    covers the mixture stream exactly (u_queue + counts) and the PAR
-    stream rng.
+    gate_par_k{k} + gate_par for par) — EXCEPT the family-pure validity
+    recipes, where O3 is scoped to the families actually present:
+    --recipe umix (U .75 / LM .25) logs gate_u_latest/retain/decor only
+    and --recipe ffmix (FF .75 / LM .25) logs gate_ff only, no REC keys
+    (task_designs.md §3/§5; these two recipes exist for the §8
+    task-validity gates, p8ops/specs/validity_gates.json). The stopping
+    rule is the pre-registered conjunction (gates.criterion_keys:
+    f* = gate_k4 verbatim; mix = gate_k4 AND gate_u_latest AND
+    gate_u_retain — SH-U1 amendment, gate_families.md; par = gate_par
+    at train-k; umix = gate_u_latest AND gate_u_retain AND
+    gate_u_decor; ffmix = gate_ff) >= 0.9 twice consecutively -> +2k
+    consolidation, and the criterion config is stamped into the run
+    header. --cap default is 48000 (§A3: 48k single cosine is the
+    phase-wide protocol; --lr-horizon 0 keeps the cosine denominator =
+    cap). Full resume covers every mixture stream exactly (u_queue +
+    counts) and the PAR stream rng. --parse-only validates an
+    invocation and prints its resolved contract without touching disk
+    or the GPU (p8ops/spec_parse_check.py dry-runs whole specs).
   - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
     amendments): CRITICAL_ARGS extended with the stopping/eval
     instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
@@ -104,7 +112,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from p7.data import V, Streamer
 from p7.data_bytes import (DATA_DIR as BYTES_DIR, VOCAB_SIZE as BYTES_VOCAB,
                            ByteStreamer)
-from p7.data_tasks import V31, MixedStreamer, ParStreamer
+from p7.data_tasks import MIX_FRACS, V31, MixedStreamer, ParStreamer
 from p7.gates import (FF_GATE_R, U_GATE_DECOR, U_GATE_K, U_GATE_R,
                       Criterion, GateRunner, criterion_keys, par_gate_ks)
 from p7.modeling import BDH, BDHConfig
@@ -116,18 +124,29 @@ from gpt_rope import RoPEGPT, RoPEGPTConfig
 DEVICE = "cuda"
 
 
-def build_model(args, device: str = DEVICE):
+# gate families logged per run (P8_DESIGN §2.8/O3 as scoped by
+# task_designs.md §5: every family PRESENT in the run's mixture is
+# logged every gate — REC keys are not logged by the family-pure
+# validity recipes, which do not train REC). --data par overrides with
+# ("par",); bytes mode logs no gates at all.
+GATE_FAMILIES = {"f1": ("rec",), "f2": ("rec",), "f3": ("rec",),
+                 "mix": ("rec", "u", "ff"),
+                 "umix": ("u",), "ffmix": ("ff",)}
+
+
+def model_vocab(args) -> int:
+    """Model vocab size per data/recipe. V3.1 (581) for every mixture
+    and PAR arm — the task_designs.md §3 R24 pin, so no validity arm can
+    be silently built at V3 size (PR1)."""
     if args.data == "bytes":
-        vocab = BYTES_VOCAB
-    elif args.data == "par" or args.recipe in ("mix", "umix", "ffmix"):
-        # V3.1 mixture/PAR arms (R24 discipline). umix/ffmix are
-        # pre-wired here per the task_designs.md §3 vocab-581 pin so
-        # the trainer micro-package cannot silently build the validity
-        # arms at V3 size (PR1); argparse still rejects them until the
-        # family-pure streamer wiring lands.
-        vocab = V31.size
-    else:
-        vocab = V.size
+        return BYTES_VOCAB
+    if args.data == "par" or args.recipe in MIX_FRACS:
+        return V31.size
+    return V.size
+
+
+def build_model(args, device: str = DEVICE):
+    vocab = model_vocab(args)
     if args.model == "bdh":
         cfg = BDHConfig(n_layer=args.n_layer_bdh, n_embd=args.n_embd,
                         n_head=args.nh, mlp_internal_dim_multiplier=args.mult,
@@ -206,12 +225,18 @@ def main():
     ap.add_argument("--seed-data", type=int, default=None,
                     help="Streamer data seed (default: --seed)")
     ap.add_argument("--k-hi", type=int, default=4)
-    ap.add_argument("--recipe", choices=["f1", "f2", "f3", "mix"],
+    ap.add_argument("--recipe",
+                    choices=["f1", "f2", "f3", "mix", "umix", "ffmix"],
                     default="f1",
                     help="mix = P8 REC+U+FF+LM mixture (frozen draw "
                          "fractions .375/.1875/.1875/.25, P8_DESIGN §4; "
                          "U rows episode-aligned; F3 curriculum on REC "
-                         "only; vocab V3.1)")
+                         "only; vocab V3.1). umix / ffmix = the "
+                         "family-pure validity mixtures of "
+                         "task_designs.md §3 (U .75 / LM .25 and "
+                         "FF .75 / LM .25), used by the §8 "
+                         "task-validity gates: family gate keys only, "
+                         "family criterion conjunction, vocab V3.1")
     ap.add_argument("--data", choices=["episodes", "bytes", "par"],
                     default="episodes",
                     help="bytes = 8Z natural-text mode (P8_DESIGN §3; "
@@ -259,6 +284,13 @@ def main():
     ap.add_argument("--clobber", action="store_true",
                     help="overwrite an existing ckpt/full for this tag "
                          "(default: refuse — cross-wave tag-reuse guard)")
+    ap.add_argument("--parse-only", action="store_true",
+                    help="validate the invocation (argparse + every "
+                         "mode guard) and print the resolved run "
+                         "contract — vocab, criterion conjunction, "
+                         "logged gate families, stream — then exit "
+                         "without touching disk, the GPU or the model "
+                         "(spec dry-runs: p8ops/specs/*.json)")
     args = ap.parse_args()
 
     if args.seed_init is None:
@@ -275,7 +307,8 @@ def main():
         ap.error("--resume-full and --resume-warm are mutually exclusive")
     bytes_mode = args.data == "bytes"
     par_mode = args.data == "par"
-    mix_mode = args.recipe == "mix"
+    mix_mode = args.recipe in MIX_FRACS      # any MixedStreamer recipe
+    rec_mix = args.recipe == "mix"           # the only one training REC
     if bytes_mode and args.block < 512:
         ap.error("--data bytes needs --block >= 512 (ICL bins, "
                  "bytes_corpus.md §4)")
@@ -286,23 +319,45 @@ def main():
         print("WARNING: --recipe/--k-hi are inert in bytes mode "
               "(no curriculum, no gates — 8z_configs.md §1)", flush=True)
     if mix_mode and args.data != "episodes":
-        ap.error("--recipe mix requires --data episodes (PAR is its own "
-                 "run family: --data par; bytes has no episode mixture)")
+        ap.error(f"--recipe {args.recipe} requires --data episodes (PAR "
+                 "is its own run family: --data par; bytes has no episode "
+                 "mixture)")
     if (mix_mode or par_mode) and args.trunc is not None:
-        ap.error("--trunc is inert with --recipe mix/--data par (aligned "
-                 "rows are untruncated) — refusing a silently no-op flag")
+        ap.error("--trunc is inert with --recipe mix/umix/ffmix and "
+                 "--data par (aligned rows are untruncated) — refusing a "
+                 "silently no-op flag")
     if (mix_mode or par_mode) and args.block < 512:
-        ap.error("--recipe mix/--data par need --block >= 512 (aligned "
-                 "episode rows are padded to the full window)")
+        ap.error("--recipe mix/umix/ffmix and --data par need "
+                 "--block >= 512 (aligned episode rows are padded to the "
+                 "full window)")
     if mix_mode and args.k_hi != 4:
-        print("WARNING: --k-hi is inert with --recipe mix (F3 K weights "
-              "fixed inside MixedStreamer)", flush=True)
+        print(f"WARNING: --k-hi is inert with --recipe {args.recipe} (F3 "
+              "K weights fixed inside MixedStreamer)", flush=True)
     if par_mode and (args.recipe != "f1" or args.k_hi != 4):
         print("WARNING: --recipe/--k-hi are inert with --data par "
               "(ParStreamer has no curriculum)", flush=True)
     parts = os.path.realpath(args.outdir).split(os.sep)
     if any(a == "results" and b == "p7" for a, b in zip(parts, parts[1:])):
         ap.error("--outdir points into results/p7 (frozen)")
+    # gate families this run logs (O3 scoped to the families present —
+    # GATE_FAMILIES) and the pre-registered stopping conjunction
+    fams = () if bytes_mode else ("par",) if par_mode \
+        else GATE_FAMILIES[args.recipe]
+    crit_keys = None if bytes_mode else criterion_keys(args.recipe,
+                                                       args.data)
+    if args.parse_only:
+        # spec dry-run: the invocation is fully validated above; report
+        # the resolved contract and exit before touching disk/GPU
+        print(json.dumps(
+            {"parse_only": 1, "tag": args.tag, "model": args.model,
+             "recipe": args.recipe, "data": args.data,
+             "vocab": model_vocab(args), "criterion": crit_keys,
+             "gate_families": list(fams), "cap": args.cap,
+             "seed_init": args.seed_init, "seed_data": args.seed_data,
+             "stream": ("ByteStreamer" if bytes_mode else "ParStreamer"
+                        if par_mode else f"MixedStreamer:{args.recipe}"
+                        if mix_mode else "Streamer")}), flush=True)
+        return
     torch.manual_seed(args.seed_init)
     os.makedirs(args.outdir, exist_ok=True)
     ckpt_path = os.path.join(args.outdir, f"ckpt_{args.tag}.pt")
@@ -353,20 +408,21 @@ def main():
     # (package T2: the criterion is a pre-registered conjunction over the
     # families in the run's mixture — gate_families.md; bytes mode has no
     # criterion and trains to cap)
-    crit = None if bytes_mode else \
-        Criterion(criterion_keys(args.recipe, args.data))
+    crit = None if bytes_mode else Criterion(crit_keys)
     if bytes_mode:
         crit_cfg = None
     else:
-        if par_mode:
-            cells = {"par": {"ks": list(par_gate_ks(args.par_k_hi)),
-                             "unary": bool(args.par_unary)}}
-        else:
-            cells = {"rec": {"K": [1, 4], "gap_hi": 8, "long_tail": True}}
-            if mix_mode:
-                cells["u"] = {"K": U_GATE_K, "R": U_GATE_R,
-                              "decor_frac": U_GATE_DECOR}
-                cells["ff"] = {"R": FF_GATE_R}
+        cells = {}
+        if "rec" in fams:
+            cells["rec"] = {"K": [1, 4], "gap_hi": 8, "long_tail": True}
+        if "u" in fams:
+            cells["u"] = {"K": U_GATE_K, "R": U_GATE_R,
+                          "decor_frac": U_GATE_DECOR}
+        if "ff" in fams:
+            cells["ff"] = {"R": FF_GATE_R}
+        if "par" in fams:
+            cells["par"] = {"ks": list(par_gate_ks(args.par_k_hi)),
+                            "unary": bool(args.par_unary)}
         crit_cfg = {**crit.config(), "cap": args.cap,
                     "gate_n": args.gate_n, "gate_every": args.gate_every,
                     "gate_dtype": "fp32" if args.gate_fp32 else "bf16",
@@ -404,7 +460,7 @@ def main():
         stream = ParStreamer(args.seed_data + 1, k_hi=args.par_k_hi,
                              unary_ref=args.par_unary)
     elif mix_mode:
-        stream = MixedStreamer(args.seed_data + 1)
+        stream = MixedStreamer(args.seed_data + 1, mixture=args.recipe)
     else:
         stream = Streamer(args.seed_data + 1, k_hi=args.k_hi,
                           trunc=args.trunc, recipe=args.recipe)
@@ -434,7 +490,7 @@ def main():
             stream.buf_mask = list(st["buf_mask"])
             stream.buf_dist = list(st["buf_dist"])
             stream.set_stage(st["gap_hi"], st["long_tail"])
-            if mix_mode:   # aligned-queue exactness (data_tasks note)
+            if mix_mode:   # aligned-queue exactness, every mixture
                 stream.u_queue = [(list(i), list(m))
                                   for i, m in st["u_queue"]]
                 stream.counts = dict(st["counts"])
@@ -516,6 +572,7 @@ def main():
               "gap_hi": stream.gap_hi,
               "long_tail": stream.long_tail}
         if mix_mode:   # exact resume needs the aligned queue + counts
+            # (mix AND the family-pure umix/ffmix configurations)
             st["u_queue"] = [(list(i), list(m))
                              for i, m in stream.u_queue]
             st["counts"] = dict(stream.counts)
@@ -553,7 +610,8 @@ def main():
     while it < args.cap:
         if stop_at is not None and it > stop_at:
             break    # belt-and-braces: never train past the stopping rule
-        if args.recipe in ("f3", "mix"):   # mix: REC-side curriculum (D5)
+        # REC-side curriculum only (D5) — umix/ffmix train no REC
+        if args.recipe == "f3" or rec_mix:
             if it < 2000:
                 stream.set_stage(0, False)
             elif it < 10000:
@@ -587,19 +645,19 @@ def main():
                 # (O3); only criterion_keys drive the stopping rule
                 gb = 16 if (is_bdh and args.mult >= 64) else 64
                 rec = {"it": it, "loss": float(loss.detach())}
-                if par_mode:
-                    rec.update(gate.gate_par(args.par_k_hi, n=args.gate_n,
-                                             batch=gb,
-                                             unary_ref=args.par_unary))
-                else:
+                if "rec" in fams:
                     rec["gate_k1"] = gate.gate(1, n=args.gate_n,
                                                trunc=args.trunc, batch=gb)
                     rec["gate_k4"] = gate.gate(4, n=args.gate_n,
                                                trunc=args.trunc, batch=gb)
-                    if mix_mode:
-                        rec.update(gate.gate_u(n=args.gate_n, batch=gb))
-                        rec["gate_ff"] = gate.gate_ff(n=args.gate_n,
-                                                      batch=gb)
+                if "u" in fams:
+                    rec.update(gate.gate_u(n=args.gate_n, batch=gb))
+                if "ff" in fams:
+                    rec["gate_ff"] = gate.gate_ff(n=args.gate_n, batch=gb)
+                if "par" in fams:
+                    rec.update(gate.gate_par(args.par_k_hi, n=args.gate_n,
+                                             batch=gb,
+                                             unary_ref=args.par_unary))
                 rec["lr"] = get_lr(it)
                 rec["dt"] = round(elapsed0 + time.time() - t0, 1)
             print(json.dumps(rec), flush=True)

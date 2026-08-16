@@ -1,0 +1,121 @@
+# T3 wiring smoke record: --recipe umix / --recipe ffmix, RTX 4090
+# 2026-08-16, branch fable-phase8, torch 2.13.0+cu126, driver 580.178.04.
+# Pre-registration: results/p8/prereg/task_designs.md §3 (mixtures) + §5
+# (criterion + logged keys) + §8 (the validity gates these recipes serve).
+# All runs under the GPU lock; outdir was session scratch (smokes are not
+# runs — no results/p8 tags consumed). Geometry = the validity_gates.json
+# rows: B=16, T=512, --lr-horizon 48000 (production cosine shape), gates
+# bf16 n=256. gptrope = 12x256 SDPA (9.76M params); bdh = mult-32 raw
+# (6.59M params). Both at vocab 581 (V3.1, R24 pin).
+
+## 1. Header contract (as logged) — the §5 criterion and cell set
+
+# umix : {"keys": ["gate_u_latest", "gate_u_retain", "gate_u_decor"],
+#         "bar": 0.9, "consec": 2, "consolidate": 2000, "gate_n": 256,
+#         "gate_dtype": "bf16", "seed_base": 777,
+#         "cells": {"u": {"K": 2, "R": 1, "decor_frac": 0.5}}}
+# ffmix: {"keys": ["gate_ff"], "bar": 0.9, "consec": 2,
+#         "consolidate": 2000, "gate_n": 256, "gate_dtype": "bf16",
+#         "seed_base": 777, "cells": {"ff": {"R": 6}}}
+# No REC cell and no gate_k1/gate_k4 key appears in either — O3 scoped to
+# the families present (§5). Pinned by p7/test_gates.py::
+# test_family_pure_runs on real runs, not by inspection.
+
+## 2. 300-step smokes, --gate-every 50 --gate-n 256, seed-init/data 0
+
+### umix, gptrope (27.5 s wall incl. compile; 1.63 GB maxrss host)
+{"it": 0, "loss": 6.609589576721191, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "lr": 1e-05, "dt": 19.2}
+{"it": 50, "loss": 6.203125, "gate_u_latest": 0.007751937984496124, "gate_u_retain": 0.0, "gate_u_decor": 0.012048192771084338, "lr": 0.00051, "dt": 20.1}
+{"it": 100, "loss": 6.650390625, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "lr": 0.00101, "dt": 20.9}
+{"it": 150, "loss": 6.224609375, "gate_u_latest": 0.0, "gate_u_retain": 0.007874015748031496, "gate_u_decor": 0.0, "lr": 0.00151, "dt": 21.7}
+{"it": 200, "loss": 6.404296875, "gate_u_latest": 0.0, "gate_u_retain": 0.007874015748031496, "gate_u_decor": 0.0, "lr": 0.002, "dt": 22.5}
+{"it": 250, "loss": 6.251953125, "gate_u_latest": 0.0, "gate_u_retain": 0.007874015748031496, "gate_u_decor": 0.0, "lr": 0.0019999951404496776, "dt": 23.4}
+{"it": 299, "loss": 6.3984375, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "lr": 0.0019999809486689842, "dt": 24.2}
+
+### umix, bdh mult-32 raw (20.6 s wall; ~18.5 it/s incl. gates)
+{"it": 0, "loss": 6.437289714813232, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "lr": 1e-05, "dt": 1.6}
+{"it": 150, "loss": 6.556640625, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "lr": 0.00151, "dt": 9.7}
+{"it": 299, "loss": 6.53125, "gate_u_latest": 0.0, "gate_u_retain": 0.0, "gate_u_decor": 0.0, "lr": 0.0019999809486689842, "dt": 17.8}
+
+### ffmix, gptrope (10.7 s wall)
+{"it": 0, "loss": 6.6090803146362305, "gate_ff": 0.0, "lr": 1e-05, "dt": 2.3}
+{"it": 50, "loss": 1.0156117677688599, "gate_ff": 0.30859375, "lr": 0.00051, "dt": 3.4}
+{"it": 150, "loss": 0.36363717913627625, "gate_ff": 0.30859375, "lr": 0.00151, "dt": 5.2}
+{"it": 299, "loss": 0.3402358889579773, "gate_ff": 0.30859375, "lr": 0.0019999809486689842, "dt": 8.0}
+
+### ffmix, bdh mult-32 raw (20.0 s wall)
+{"it": 0, "loss": 6.45051908493042, "gate_ff": 0.0, "lr": 1e-05, "dt": 1.5}
+{"it": 50, "loss": 1.0368553400039673, "gate_ff": 0.30859375, "lr": 0.00051, "dt": 4.2}
+{"it": 150, "loss": 0.36002033948898315, "gate_ff": 0.30859375, "lr": 0.00151, "dt": 9.4}
+{"it": 299, "loss": 0.34526294469833374, "gate_ff": 0.30859375, "lr": 0.0019999809486689842, "dt": 17.2}
+
+# Every expected key present in every record, no NaN, four runs rc=0.
+# Steady-state velocity (gate cadence 50 is ~10x the production cadence
+# 500, so these are floors): bdh ~18.5 it/s, gptrope ~62 it/s.
+
+## 3. 5000-step smokes (10.4% of the 48k cap), --gate-every 500
+
+# The per-step logged loss alternates BATCH KINDS in umix (aligned U rows
+# supervise one answer nonce; packed LM windows supervise ~7.3k tokens),
+# so the decrease is shown per kind — the smoke_t2_mix.txt method: mean
+# masked CE over 12 fresh batches of each kind, run-seed init weights vs
+# the step-5000 checkpoint.
+#
+#   umix  gptrope  packed    6.6242 -> 0.2863     aligned-U  6.5474 -> 6.0247
+#   umix  bdh      packed    6.4408 -> 0.2800     aligned-U  6.4619 -> 6.2093
+#   ffmix gptrope  packed    6.6182 -> 0.3492     (no aligned lane)
+#   ffmix bdh      packed    6.4512 -> 0.3518     (no aligned lane)
+#
+# Both kinds decrease in every run; the aligned-U lane moves 0.25 (bdh)
+# to 0.52 (gptrope) nats below its init CE in 5k steps, ending just
+# below the uniform-vocab-581 CE 6.365 (6.21 / 6.02) — about what
+# learning "the answer is a nonce" is worth, and the same slow shape the
+# T2 mix smoke measured (6.53 -> 6.34 at 300 steps).
+
+# Gate keys at 5k, both model families (n=256, seed 898 / 983):
+#   umix  gate_u_latest / retain / decor: 0.000-0.016 throughout, i.e. at
+#         the ~1/184 per-episode chance of the held-out answer pool.
+#   ffmix gate_ff: EXACTLY 0.30859375 from it=500 through it=5000 on both
+#         families (see §4.1).
+
+## 4. Two things the validity-gate readers need (flagged for amendment)
+
+### 4.1 gate_ff has a constant-answer FLOOR of 0.3086, not 0
+# The R=6 gate cell (seed 983, n=256) has 79 <unset> answers = 0.30859375,
+# and both smoked models hit that number to the bit within 500 steps and
+# sat on it to 5k: they emit a constant <unset>. This is the FF analogue
+# of the constant-parity readout the T2 PAR smoke caught (par_gate_ks was
+# built to kill it). It is NOT a criterion hazard — the bar is 0.9 and a
+# constant answer is capped at 0.31 — but gate_ff is not a "0 = knows
+# nothing" scale, and a reported 0.31 is a null result, not partial
+# credit. §4.2 already pre-registers the value-vs-<unset> EM split as an
+# audit key; the proposal is to also report the cell's <unset> share
+# (0.3086 here) next to every gate_ff number, as PAR reports its
+# positional-readout ceiling.
+
+### 4.2 Supervised-token composition of the family-pure mixtures
+# Measured over 200 batches at B=16 (episode draws are exactly the §3
+# fractions; SUPERVISED TOKENS are not, because D11 fixes episode shares,
+# not token shares, and LM episodes are supervised on every token):
+#   mix   0.85% of supervised tokens are U answers (74 aligned/126 packed)
+#   umix  3.31%                        (188 aligned / 12 packed batches)
+#   ffmix <=3.4% are FF answers (<=1 per FF episode drawn), rest LM
+# So umix does give U ~4x the relative weight it has in mix — the control
+# is doing its job — but ~97% of the gradient signal in every one of
+# these arms is LM next-token prediction. Stated because it is the first
+# thing to check if the gptrope controls fail to reach the family bar
+# within the 48k cap (a 0/2 verdict would read "family uncalibrated" and
+# halt the family, per §8, when the cause could be supervision dilution
+# inherent to the frozen D11 convention). No number is changed here.
+
+## 5. Spec dry-run: all 9 validity_gates.json rows
+
+# PYTHONPATH=. python p8ops/spec_parse_check.py p8ops/specs/validity_gates.json
+# -> 9/9 rows parse. Resolved contracts (abridged):
+#   vg_u_gpt_s0/s1    umix  vocab 581  crit [u_latest,u_retain,u_decor]  fams [u]
+#   vg_ff_gpt_s0/s1   ffmix vocab 581  crit [gate_ff]                    fams [ff]
+#   vg_par_gpt_s0/s1  par   vocab 581  crit [gate_par]                   fams [par]
+#   vg_u_bdh_pilot    umix  vocab 581  crit [u_latest,u_retain,u_decor]  fams [u]
+#   vg_ff_bdh_pilot   ffmix vocab 581  crit [gate_ff]                    fams [ff]
+#   vg_par_bdh_pilot  par   vocab 581  crit [gate_par]                   fams [par]
+# 8d1_grid.json (18/18) and 8z_pilot.json (2/2) still parse unchanged.

@@ -6,8 +6,10 @@ commit f6d5362), generator determinism, held-out discipline property
 tests (R6), single-probe invariant (R3), recency-decorrelation forcing
 (R2), length constancy across rebind counts (R13), FF replay ground
 truth + randomized command->probe distance (R2/T10), PAR decorrelation
-statistics (R15) incl. the unary-reference variant (T22), and the
-mixture/aligned batching contracts."""
+statistics (R15) incl. the unary-reference variant (T22), the
+mixture/aligned batching contracts, and the family-pure umix/ffmix
+mixture configurations (task_designs.md §3) incl. golden-hash
+byte-identity of the frozen §4 `mix` stream through them."""
 import os
 import random
 import sys
@@ -16,8 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 
 from p7.data import V, EOS, Streamer, held_out, lm_episode
-from p7.data_tasks import (P8_TOKENS, V31, MIX_REC, MIX_U, MIX_FF, MIX_LM,
-                           PAR_BODY, PAR_BAND, MixedStreamer, ParStreamer,
+from p7.data_tasks import (P8_TOKENS, V31, MIX_FRACS, MIX_REC, MIX_U,
+                           MIX_FF, MIX_LM, PAR_BODY, PAR_BAND,
+                           MixedStreamer, ParStreamer,
                            ff_eval_episodes, ff_train_packed,
                            make_ff_episode, make_par_episode,
                            make_u_episode, par_eval_episodes, par_row,
@@ -29,6 +32,13 @@ from p7.data_tasks import (P8_TOKENS, V31, MIX_REC, MIX_U, MIX_FF, MIX_LM,
 # byte-identical through the P8 extension point.
 GOLDEN_F1_SEED2 = "58530fd21c2bce6b1984a8ad73f1f19405bc8b0b6b8e8cf9c2eedc7e4bf7039e"
 GOLDEN_F3_SEED1 = "8d39f754004d98ef5e5e734f595798ca90ce4dec38897f2ea4a2f8a8324faa81"
+
+# Same, over 40 MixedStreamer("mix") batches, recorded on the
+# PRE-generalization streamer at commit 775761b: the umix/ffmix
+# configuration table must not move the frozen §4 mixture stream by a
+# byte (its draw thresholds are dyadic, so they are exact either way).
+GOLDEN_MIX_SEED17 = "27bfc54a9d3b04d6899a9eb1c0e7a7c304f206d3447d965aac083fa7237032e4"
+GOLDEN_MIX_SEED23 = "5462ffd21771596b06d3bf2105710bf0175418724028f8e35c576c4e151ef340"
 
 
 def _u_pairings(ep):
@@ -327,6 +337,75 @@ def test_mixture():
     assert int(x.max()) < V31.size and int(y.max()) < V31.size
 
 
+def _stream_sha(s, n=40, B=8, T=512):
+    import hashlib
+    h = hashlib.sha256()
+    for _ in range(n):
+        x, y, m = s.batch(B, T, "cpu")
+        h.update(x.numpy().tobytes())
+        h.update(y.numpy().tobytes())
+        h.update(m.numpy().tobytes())
+    return h.hexdigest()
+
+
+def test_family_pure_mixtures():
+    """umix/ffmix are MixedStreamer CONFIGURATIONS (task_designs.md §3:
+    U .75 / LM .25 and FF .75 / LM .25, the D10 PAR convention applied
+    to U and FF): the absent families are never drawn, U rows stay
+    episode-aligned and FF rows stay packed, and the frozen §4 `mix`
+    stream is byte-identical through the generalization."""
+    assert MIX_FRACS["umix"] == (0.0, 0.75, 0.0, 0.25)
+    assert MIX_FRACS["ffmix"] == (0.0, 0.0, 0.75, 0.25)
+    for seed, want in ((17, GOLDEN_MIX_SEED17), (23, GOLDEN_MIX_SEED23)):
+        assert _stream_sha(MixedStreamer(seed)) == want, \
+            f"mix stream changed (seed {seed}) — the family-pure " \
+            "configurations moved the frozen §4 mixture"
+    raised = False
+    try:                       # fail closed, like criterion_keys (PR1)
+        MixedStreamer(0, mixture="nosuch")
+    except AssertionError:
+        raised = True
+    assert raised, "unknown mixture did not raise"
+
+    B, T = 16, 512
+    for mixture, fam in (("umix", "u"), ("ffmix", "ff")):
+        s = MixedStreamer(31, mixture=mixture)
+        aligned = packed = sup = 0
+        for _ in range(60):
+            x, y, m = s.batch(B, T, "cpu")
+            assert x.shape == y.shape == m.shape == (B, T)
+            assert int(x.max()) < V31.size and int(y.max()) < V31.size
+            sup += int(m.sum())
+            if bool(torch.all(m.sum(1) == 1)):
+                aligned += 1
+                for b in range(B):
+                    j = int(m[b].argmax())
+                    assert y[b, j] >= 2, "supervised target is pad/eos"
+                    assert y[b, j + 1] == V31.stoi["<eos>"]
+                    assert x[b, 0] >= 2, "aligned row does not start at ep"
+                    assert torch.all(x[b, j + 2:] == 0), "pad tail nonzero"
+            else:
+                packed += 1
+        tot = sum(s.counts.values())
+        fr = {k: v / tot for k, v in s.counts.items()}
+        absent = [k for k in ("rec", "u", "ff") if k != fam]
+        for k in absent:
+            assert s.counts[k] == 0, f"{mixture} drew {k} episodes"
+        assert abs(fr[fam] - 0.75) < 0.03, f"{mixture} {fam} frac {fr[fam]}"
+        assert abs(fr["lm"] - 0.25) < 0.03, f"{mixture} lm frac {fr['lm']}"
+        assert sup > 0, f"{mixture} emitted no supervised tokens"
+        # U rows ride the aligned lane, FF rows the packed lane (§3)
+        if fam == "u":
+            assert aligned > 0 and packed > 0, \
+                "umix must emit both aligned U and packed LM batches"
+        else:
+            assert aligned == 0 and packed == 60, \
+                "ffmix must be packed-only (no U queue)"
+        print(f"{mixture} OK: {tot} draws -> {fam} {fr[fam]:.3f} / lm "
+              f"{fr['lm']:.3f}; {aligned} aligned / {packed} packed "
+              f"batches, {sup} supervised tokens")
+
+
 def test_par_streamer():
     s = ParStreamer(19)
     par_rows = lm_rows = 0
@@ -391,6 +470,7 @@ if __name__ == "__main__":
     test_ff_generator()
     test_par_generator()
     test_mixture()
+    test_family_pure_mixtures()
     test_par_streamer()
     test_train_smoke()
     print("ALL TASK TESTS PASS")

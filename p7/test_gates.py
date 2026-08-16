@@ -21,7 +21,11 @@ independently from episode metadata; (6) the Criterion conjunction:
 synthetic gate sequences -> stop decisions (P7-verbatim single key, mix
 conjunction, par min-curve, streak reset, resume-carried consec);
 (7) --recipe mix full resume is exact (u_queue + counts in the stream
-state; CPU subprocess, the trainer-side half of package T2).
+state; CPU subprocess, the trainer-side half of package T2); (8) the
+family-pure validity recipes on real runs — vocab 581 (task_designs.md
+§3 R24 pin), the §5 logged-key set (umix logs the gate_u family only,
+ffmix gate_ff only, no REC keys), the §5 criterion conjunction in the
+run header, and exact --resume-full for the umix configuration.
 """
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -327,6 +331,88 @@ def test_mix_full_resume():
           f"moved {dmov:.1e}; u_queue rows {len(f5['stream']['u_queue'])})")
 
 
+def test_family_pure_runs():
+    """CPU subprocess: --recipe umix / ffmix end to end. Pins the two
+    contracts the fix pass left to this package (PR1 touchpoints 3+4) on
+    REAL runs: the realized model vocab (581 — task_designs.md §3) and
+    the logged gate-key set (§5: umix logs gate_u_latest/retain/decor,
+    ffmix gate_ff, and neither logs REC keys it never trains), plus
+    exact --resume-full for the family-pure stream configuration."""
+    import json, subprocess, tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = tempfile.mkdtemp(prefix="p8_famipure_")
+    env = dict(os.environ, PYTHONPATH=root, OMP_NUM_THREADS="1",
+               MKL_NUM_THREADS="1")
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--mult", "4", "--nh", "4", "--n-embd",
+            "64", "--n-layer-bdh", "2", "--batch", "2", "--block", "512",
+            "--device", "cpu", "--no-compile", "--outdir", out]
+
+    def run(extra):
+        r = subprocess.run(base + extra, env=env, capture_output=True,
+                           text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        return [json.loads(ln) for ln in r.stdout.splitlines()
+                if ln.startswith("{")]
+
+    want = {"umix": {"gate_u_latest", "gate_u_retain", "gate_u_decor"},
+            "ffmix": {"gate_ff"}}
+    for recipe, keys in want.items():
+        rows = run(["--recipe", recipe, "--cap", "2", "--gate-every", "1",
+                    "--gate-n", "16", "--seed", "3", "--tag", f"fp_{recipe}"])
+        hdr = rows[0]
+        assert hdr.get("header") == 1
+        assert hdr["vocab"] == V31.size, \
+            f"{recipe} built at vocab {hdr['vocab']} != {V31.size} (R24)"
+        assert tuple(hdr["criterion"]["keys"]) == \
+            criterion_keys(recipe, "episodes"), "header criterion wrong"
+        assert set(hdr["criterion"]["cells"]) == \
+            ({"u"} if recipe == "umix" else {"ff"}), "gate cells wrong"
+        gates = [r for r in rows if "it" in r]
+        assert len(gates) == 2, f"{recipe}: {len(gates)} gate records"
+        for g in gates:
+            got = {k for k in g if k.startswith("gate_")}
+            assert got == keys, \
+                f"{recipe} logged {sorted(got)}, expected {sorted(keys)}"
+            assert all(0.0 <= g[k] <= 1.0 for k in got), "EM out of range"
+        st = torch.load(os.path.join(out, f"full_fp_{recipe}.pt"),
+                        map_location="cpu",
+                        weights_only=False)["stream"]
+        assert {"u_queue", "counts"} <= set(st), \
+            f"{recipe} stream state missing u_queue/counts"
+        absent = ("rec", "ff") if recipe == "umix" else ("rec", "u")
+        assert all(st["counts"][k] == 0 for k in absent), \
+            f"{recipe} drew {absent} episodes"
+        print(f"{recipe} run OK: vocab {hdr['vocab']}, criterion "
+              f"{hdr['criterion']['keys']}, logged {sorted(keys)}")
+
+    rbase = ["--recipe", "umix", "--cap", "10", "--ckpt-every", "5",
+             "--gate-every", "1000", "--gate-n", "16", "--seed", "9"]
+    run(rbase + ["--tag", "umixA"])
+    rows = run(rbase + ["--tag", "umixB", "--resume-full",
+                        os.path.join(out, "full_umixA.pt")])
+    assert any(r.get("resumed") == 1 for r in rows), \
+        "resume provenance row missing"
+    a = torch.load(os.path.join(out, "ckpt_umixA.pt"), map_location="cpu",
+                   weights_only=False)
+    b = torch.load(os.path.join(out, "ckpt_umixB.pt"), map_location="cpu",
+                   weights_only=False)
+    f5 = torch.load(os.path.join(out, "full_umixA.pt"), map_location="cpu",
+                    weights_only=False)
+    assert a["step"] == b["step"] == 10 and f5["it"] == 5
+    assert len(f5["stream"]["u_queue"]) > 0, \
+        "vacuous: the saved umix queue is empty, so resume never used it"
+    dmax = max((a["model"][k].float() - b["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    dmov = max((a["model"][k].float() - f5["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    assert dmov > 1e-6, "vacuous: no training after the full save"
+    assert dmax <= 1e-6, "umix resume diverged from uninterrupted run"
+    print(f"umix full resume OK: exact continuation (diff {dmax:.1e}; "
+          f"moved {dmov:.1e}; u_queue rows "
+          f"{len(f5['stream']['u_queue'])}, counts {f5['stream']['counts']})")
+
+
 if __name__ == "__main__":
     test_episode_semantics()
     test_family_semantics()
@@ -335,4 +421,5 @@ if __name__ == "__main__":
     test_family_fp32_equality()
     test_speed_smoke()
     test_mix_full_resume()
+    test_family_pure_runs()
     print("ALL GATE TESTS PASS")
