@@ -22,34 +22,50 @@ spec.json ──manifest_gen.py──▶ manifest.jsonl ──worker.sh (per pod
 
 1. **Spec**: JSON list of `{tag, cmd, est_minutes, vram_mb, lane}` (lane ∈
    `sm_89|sm_120`). `example_spec.json` is the Days-0–2 shape (8Z + validity
-   gates + 8D.1); its 8Z cmds reference the pending byte-loader trainer.
+   gates + 8D.1); its 8Z rows quote the frozen 8z_configs.md §2 invocations
+   (`p7/train.py --data bytes`, smoke-measured est/vram). Use `>>` for log
+   redirection (a re-run must not truncate the previous attempt's log).
 2. **Manifest**: `manifest_gen.py spec.json --workers N --out m.jsonl`
    (`--simulate` prints LPT-vs-idx%N makespans; `--lane` splits mixed specs —
-   one manifest = one lane). Deterministic bytes; spec sha256 in the header.
-   Commit it, then **never edit it** — workers read it once at start
-   (phantom-twin lesson); a new wave gets a new manifest.
-3. **Workers**: `worker.sh m.jsonl <id>` on each pod — executes only worker
-   `<id>`'s rows, strictly one at a time (one-run-per-pod). Per run:
-   `bootstrap.py --lane` assert (violation kills the worker), persistent
+   one manifest = one lane). Deterministic bytes; spec sha256 + rows sha256
+   in the header; written once (existing path refused), chmod 0444.
+   Commit it, then **never edit it** — workers read it once at start and
+   verify the rows hash (phantom-twin lesson); a new wave gets a new manifest.
+3. **Workers**: `worker.sh m.jsonl <id>` on each pod — verifies the manifest
+   rows hash, pins cwd to the repo root (spec cmds are repo-relative), then
+   executes only worker `<id>`'s rows, strictly one at a time
+   (one-run-per-pod). Per run: `bootstrap.py --lane` assert (violation kills
+   the worker, draining any launched local rows first), persistent
    `TORCHINDUCTOR_CACHE_DIR`/`TRITON_CACHE_DIR` under `--cache-root` (default
    `/workspace/torchcache` on pods, `/data/torchcache` locally),
-   `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. `--dry-run` echoes.
-   `--local --max-concurrent K` allows K slots gated on each row's declared
-   `vram_mb` + `--margin-mb` (replaces p7's `wait_mem` constants). During the
-   multi-agent dev window, wrap local invocations in the repo `.gpu.lock`.
+   `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`; an absolute
+   `BDH_PY`/venv is prepended to PATH so bare `python` in cmds resolves to
+   it. `--dry-run` echoes. `--local --max-concurrent K` (K ≥ 1) allows K
+   slots gated on each row's declared `vram_mb` + `--margin-mb` against the
+   `CUDA_VISIBLE_DEVICES` target GPU. During the multi-agent dev window,
+   wrap local invocations in the repo `.gpu.lock`.
 4. **Mirror**: `mirror.sh local` after every run (→ `/home/mallory/bdh-mirror`,
    the / spindle); `mirror.sh lacie` nightly/on-demand (→
    `/mnt/lacie/bdh-mirror`, NFS automount: unreachable ⇒ warn + exit 0,
    never fatal). Nothing excluded — checkpoints are the disk-only artifacts
-   the mirror exists for. No `--delete`, ever.
+   the mirror exists for. No `--delete`, ever. Overwritten files are
+   preserved under `DEST/.overwritten/<UTC stamp>/`; partial transfers stage
+   in `.rsync-partial`. (Trainer side of the same hazard: `train.py` refuses
+   tag reuse without `--clobber` and stamps run uuid into checkpoints.)
 5. **Merge**: `merge_jsonl.py --dir results/p8 --tag T` dedups
    `(tag, instance, it)`, last writer wins (lexicographic file order, line
-   order). Refuses any `results/p7` path (frozen).
+   order); host parsed greedily from the right (legacy dotted-FQDN hosts
+   merge; the trainer now writes dot-free hosts); unmatched `{tag}.*.jsonl`
+   files are WARN-listed, never silently dropped. Refuses any `results/p7`
+   path (frozen).
 
 ## Lane contracts (bootstrap.py, exit ≠ 0 ⇒ run nothing)
 
 - **sm_89** (all 4090 lanes + local): `torch.version.cuda == "12.6"` —
-  toolchain-identical to the local box (2.13.0+cu126, triton 3.7.1).
+  toolchain-identical to the local box (2.13.0+cu126, triton 3.7.1) — AND
+  device capability exactly (8, 9) (a mislabeled A100/H100/3090 pod fails
+  loudly instead of polluting 4090-calibrated est_minutes) AND driver
+  ≥ 525.60.13 (cu126 minor-version-compat floor).
 - **sm_120** (5090, only if revived): `"sm_120" in torch.cuda.get_arch_list()`
   **and** driver ≥ 580.65.06.
 - Both: CUDA available and device sm covered by the wheel's arch list

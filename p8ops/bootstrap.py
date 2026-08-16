@@ -1,7 +1,11 @@
 """Lane-contract assert + one-line env stamp (P8_DESIGN SA1 toolchain pins).
 
 sm_89 : wheel must be cu126 (toolchain-identical to the local 4090 platform);
-        bare `pip install torch` is banned -- PyPI's default 2.13 is a CUDA-13
+        device capability must be exactly (8, 9) -- a mislabeled A100/H100/
+        3090 pod would run at the wrong speed against 4090-calibrated
+        est_minutes and pollute cross-lane comparability; driver must be
+        >= 525.60.13 (the cu126 minor-version-compat floor); bare
+        `pip install torch` is banned -- PyPI's default 2.13 is a CUDA-13
         build that hard-fails on common cloud 4090 drivers.
 sm_120: wheel must carry sm_120 SASS (cuda13.0 image) and driver >= 580.65.06.
 Both  : CUDA must be up and the device's sm must be covered by the wheel's
@@ -13,6 +17,7 @@ consumable by the trainer jsonl header; printed even on violation.
 import argparse, json, socket, subprocess, sys
 
 DRIVER_FLOOR_SM120 = (580, 65, 6)
+DRIVER_FLOOR_CU126 = (525, 60, 13)
 
 
 def nvsmi(q):
@@ -82,6 +87,18 @@ def main():
             if not ok:
                 errs.append(f"device sm_{cc} not covered by wheel arch list "
                             f"{arch} (no-kernel-image hazard)")
+            if a.lane == "sm_89":
+                if cap != (8, 9):
+                    errs.append(f"sm_89 lane: device is sm_{cc} ({gpu}), "
+                                "not sm_89 — wrong-GPU pod (est_minutes and "
+                                "velocity anchors are 4090-class)")
+                dv = parse_ver(driver) if driver else None
+                if dv is None:
+                    errs.append("sm_89 lane: driver version unreadable "
+                                "via nvidia-smi")
+                elif dv < DRIVER_FLOOR_CU126:
+                    errs.append(f"sm_89 lane: driver {driver} < 525.60.13 "
+                                "(cu126 minor-version-compat floor)")
     if errs:
         for e in errs:
             print(f"BOOTSTRAP FAIL: {e}", file=sys.stderr)

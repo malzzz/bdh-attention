@@ -29,6 +29,14 @@ def test_manifest():
     lines = [json.loads(l) for l in open(m1)]
     hdr, rows = lines[0], lines[1:]
     assert hdr["spec_sha256"] == hashlib.sha256(open(SPEC, "rb").read()).hexdigest()
+    # rows hash covers the raw row bytes; file is written once, read-only
+    rest = b1.partition(b"\n")[2]
+    assert hdr["rows_sha256"] == hashlib.sha256(rest).hexdigest()
+    assert os.stat(m1).st_mode & 0o777 == 0o444, "manifest not chmod 0444"
+    r = run([sys.executable, os.path.join(HERE, "manifest_gen.py"), SPEC,
+             "--workers", "4", "--out", m1])
+    assert r.returncode != 0 and "immutable" in r.stderr, \
+        "regeneration onto an existing manifest path must refuse"
     runs, _ = load_spec(SPEC)
     assert len(rows) == len(runs) == hdr["n_runs"]
     assert {r["tag"] for r in rows} == {r["tag"] for r in runs}
@@ -91,6 +99,22 @@ def test_worker():
           " in order, env-wrapped")
     r = run(["bash", os.path.join(HERE, "worker.sh"), mpath, "7", "--dry-run"])
     assert r.returncode != 0, "out-of-range worker id accepted"
+    # a post-generation row edit must be fatal (rows_sha256 check)
+    mt = os.path.join(tmp, "tampered.jsonl")
+    shutil.copy(mpath, mt)
+    os.chmod(mt, 0o644)
+    with open(mt) as f:
+        lns = f.read().splitlines(keepends=True)
+    with open(mt, "w") as f:
+        f.writelines(lns + [lns[-1]])       # duplicate a row
+    r = run(["bash", os.path.join(HERE, "worker.sh"), mt, "1", "--dry-run"])
+    assert r.returncode != 0 and "rows_sha256" in r.stderr, \
+        "edited manifest accepted"
+    r = run(["bash", os.path.join(HERE, "worker.sh"), mpath, "1",
+             "--local", "--max-concurrent", "0", "--dry-run"])
+    assert r.returncode != 0 and "max-concurrent" in r.stderr, \
+        "--max-concurrent 0 must be refused (hangs the slot gate)"
+    print("worker OK: tampered manifest refused; --max-concurrent 0 refused")
     # real sequential execution + failure aggregation (BDH_BOOTSTRAP test hook)
     seq = os.path.join(tmp, "seq.txt")
     runs = [{"tag": f"t{i}", "cmd": f"echo t{i} >> {seq}" +
@@ -146,7 +170,19 @@ def test_mirror():
     assert open(os.path.join(ldest, "p8", "x.jsonl")).read() == '{"it":0}\n'
     assert os.path.getsize(os.path.join(ldest, "p8", "ckpt_x.pt")) == 4096, \
         "checkpoint excluded — mirror must exclude nothing"
-    # lacie target unreachable -> WARN + exit 0, never fatal
+    # an overwrite must preserve the previous backup copy (.overwritten/)
+    open(os.path.join(src, "p8", "ckpt_x.pt"), "wb").write(os.urandom(2048))
+    r = run(["bash", os.path.join(HERE, "mirror.sh"), "local", "--src", src,
+             "--local-dest", ldest])
+    assert r.returncode == 0, r.stderr
+    assert os.path.getsize(os.path.join(ldest, "p8", "ckpt_x.pt")) == 2048
+    ow = os.path.join(ldest, ".overwritten")
+    saved = [os.path.join(d, "p8", "ckpt_x.pt")
+             for d in (os.path.join(ow, s) for s in os.listdir(ow))
+             if os.path.exists(os.path.join(d, "p8", "ckpt_x.pt"))]
+    assert saved and os.path.getsize(saved[0]) == 4096, \
+        "overwritten backup copy not preserved (tag-reuse would destroy it)"
+    # lacie parent unreachable -> WARN + exit 0, never fatal (automount down)
     r = run(["bash", os.path.join(HERE, "mirror.sh"), "lacie", "--src", src,
              "--lacie-dest", os.path.join(tmp, "no_such_parent", "bdh-mirror")])
     assert r.returncode == 0 and "WARN" in r.stderr, (r.returncode, r.stderr)
@@ -156,11 +192,24 @@ def test_mirror():
     r = run(["bash", os.path.join(HERE, "mirror.sh"), "lacie", "--src", src,
              "--lacie-dest", ndest])
     assert r.returncode == 0 and os.path.exists(os.path.join(ndest, "p8", "x.jsonl"))
-    # a real /mnt path that is not a mountpoint -> WARN + exit 0
-    r = run(["bash", os.path.join(HERE, "mirror.sh"), "lacie", "--src", src,
-             "--lacie-dest", "/mnt/definitely_not_mounted_p8ops/bdh-mirror"])
-    assert r.returncode == 0 and "WARN" in r.stderr
-    print("mirror OK: local copies all (ckpt included); lacie failures warn+exit 0")
+    # the unmounted-automount-stub guard: an EXISTING /mnt entry that is not
+    # a mountpoint must hit the refuse-to-fill-the-local-disk branch (a
+    # nonexistent path only exercises the reachability WARN above)
+    stubs = [e for e in (os.listdir("/mnt") if os.path.isdir("/mnt") else [])
+             if os.path.isdir(os.path.join("/mnt", e))
+             and not os.path.ismount(os.path.join("/mnt", e))]
+    if stubs:
+        dest = os.path.join("/mnt", stubs[0], "bdh_p8ops_mirror_test")
+        r = run(["bash", os.path.join(HERE, "mirror.sh"), "lacie",
+                 "--src", src, "--lacie-dest", dest])
+        assert r.returncode == 0 and "refusing to fill the local disk" \
+            in r.stderr, (r.returncode, r.stderr)
+        assert not os.path.exists(dest), "guard wrote through an unmounted stub"
+        print(f"mirror OK: unmounted-stub guard covered via /mnt/{stubs[0]}")
+    else:
+        print("(mirror unmounted-stub guard untested: no non-mountpoint /mnt entry)")
+    print("mirror OK: local copies all (ckpt included); overwrites versioned; "
+          "lacie failures warn+exit 0")
     shutil.rmtree(tmp)
 
 
@@ -179,15 +228,27 @@ def test_merge():
     w("t1.hostB.bbbb2222.jsonl",
       [{"env_stamp": {"gpu": "4090b"}}, {"it": 0, "loss": 6.4},
        {"it": 500, "loss": 1.0}])
+    # legacy dotted-FQDN host: must merge (host parsed from the right),
+    # not silently vanish
+    w("t1.pod-4.internal.runpod.dddd4444.jsonl", [{"it": 0, "loss": 6.6}])
+    w("t1.stray.jsonl", [{"it": 0}])  # matches neither form: WARN, excluded
     w("t2.hostA.cccc3333.jsonl", [{"it": 0, "loss": 1.0}])  # other tag: ignored
-    out = merge(tmp, "t1")
+    import contextlib, io
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        out = merge(tmp, "t1")
+    assert "EXCLUDED" in err.getvalue() and "t1.stray.jsonl" in err.getvalue()
+    assert "pod-4" not in err.getvalue(), "FQDN instance wrongly warned"
     lines = [json.loads(l) for l in open(out)]
     hdr, rest = lines[0], lines[1:]
-    assert hdr["n_dupes_dropped"] == 1 and hdr["n_rows"] == 5
-    assert hdr["inputs"] == ["t1.hostA.aaaa1111.jsonl", "t1.hostB.bbbb2222.jsonl"]
+    assert hdr["n_dupes_dropped"] == 1 and hdr["n_rows"] == 6
+    assert hdr["inputs"] == ["t1.hostA.aaaa1111.jsonl", "t1.hostB.bbbb2222.jsonl",
+                             "t1.pod-4.internal.runpod.dddd4444.jsonl"]
     stamps = [r for r in rest if "it" not in r]
     data = [r for r in rest if "it" in r]
     assert len(stamps) == 2 and all("instance" in s for s in stamps)
+    assert any(r["instance"] == "pod-4.internal.runpod.dddd4444"
+               for r in data), "FQDN instance rows missing from merge"
     a500 = [r for r in data if r["it"] == 500 and r["instance"] == "hostA.aaaa1111"]
     assert a500 == [{"it": 500, "loss": 0.8, "instance": "hostA.aaaa1111"}], \
         "last-writer rule violated"
@@ -201,7 +262,7 @@ def test_merge():
              "--dir", p7dir, "--tag", "t1"])
     assert r.returncode != 0 and "frozen" in r.stderr
     print("merge OK: dedup(tag,instance,it) last-writer, instance stamped, "
-          "sorted, p7 refused")
+          "sorted, FQDN host merged, stray file warned, p7 refused")
     shutil.rmtree(tmp)
 
 

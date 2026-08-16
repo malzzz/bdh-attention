@@ -2,7 +2,9 @@
 
 Spec: [{"tag","cmd","est_minutes","vram_mb","lane"}, ...] or {"runs":[...]},
 lane in {sm_89, sm_120}. Manifest: one header line (manifest_version,
-spec_sha256, n_workers, assign, makespans) then one row per run
+spec_sha256, rows_sha256 over the row bytes — verified by worker.sh at
+startup — n_workers, assign, makespans) then one row per run; written once
+(existing path refused), chmod 0444
 {"idx","worker","tag","cmd","est_minutes","vram_mb","lane"}, grouped by worker
 in assignment order. Deterministic: same spec bytes -> same manifest bytes (no
 timestamps; git records when). Assignment is LPT (longest first to the
@@ -11,7 +13,7 @@ P8_DESIGN SA1. --simulate prints per-worker makespan LPT vs idx%N (the
 review's acceptance test). Mixed-lane specs must be split with --lane: one
 manifest = one lane = one toolchain contract (bootstrap.py).
 """
-import argparse, hashlib, json, sys
+import argparse, hashlib, json, os, sys
 
 LANES = ("sm_89", "sm_120")
 REQ = ("tag", "cmd", "est_minutes", "vram_mb", "lane")
@@ -102,22 +104,32 @@ def main():
         return
     if not a.out:
         raise SystemExit("--out required (or --simulate)")
-    hdr = {"manifest_version": 1, "spec_sha256": sha, "n_workers": a.workers,
+    if os.path.exists(a.out):
+        raise SystemExit(f"{a.out} exists: manifests are immutable — a new "
+                         "wave gets a new manifest file")
+    rows_out = []
+    for w in range(a.workers):
+        for i in buckets[w]:
+            r = runs[i]
+            rows_out.append(json.dumps({"idx": i, "worker": w,
+                                        "tag": r["tag"], "cmd": r["cmd"],
+                                        "est_minutes": float(r["est_minutes"]),
+                                        "vram_mb": int(r["vram_mb"]),
+                                        "lane": r["lane"]}) + "\n")
+    # rows hash: worker.sh recomputes this over the row bytes at startup and
+    # refuses a mismatch — immutability checked, not just conventional
+    rows_sha = hashlib.sha256("".join(rows_out).encode()).hexdigest()
+    hdr = {"manifest_version": 1, "spec_sha256": sha, "rows_sha256": rows_sha,
+           "n_workers": a.workers,
            "n_runs": len(runs), "lane": lane, "assign": "lpt",
            "total_est_minutes": round(total, 2),
            "lpt_makespan_min": round(max(loads), 2),
            "modn_makespan_min": round(max(mloads), 2)}
     with open(a.out, "w") as f:
         f.write(json.dumps(hdr) + "\n")
-        for w in range(a.workers):
-            for i in buckets[w]:
-                r = runs[i]
-                f.write(json.dumps({"idx": i, "worker": w, "tag": r["tag"],
-                                    "cmd": r["cmd"],
-                                    "est_minutes": float(r["est_minutes"]),
-                                    "vram_mb": int(r["vram_mb"]),
-                                    "lane": r["lane"]}) + "\n")
-    print(f"wrote {a.out}: {len(runs)} runs / {a.workers} workers, "
+        f.writelines(rows_out)
+    os.chmod(a.out, 0o444)
+    print(f"wrote {a.out} (mode 0444): {len(runs)} runs / {a.workers} workers, "
           f"LPT makespan {max(loads):.1f} min (idx%N would be {max(mloads):.1f})")
 
 

@@ -2,14 +2,14 @@
  "runs": [
   {
    "tag": "8zp_bdh_s0",
-   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --nh 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed 0 --outdir results/p8 --tag 8zp_bdh_s0 > results/p8/8zp_bdh_s0.log 2>&1",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --nh 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed 0 --outdir results/p8 --tag 8zp_bdh_s0 >> results/p8/8zp_bdh_s0.log 2>&1",
    "est_minutes": 130,
    "vram_mb": 18000,
    "lane": "sm_89"
   },
   {
    "tag": "8zp_gpt_s0",
-   "cmd": "python p7/train.py --model gptrope --n-layer-gpt 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed 0 --outdir results/p8 --tag 8zp_gpt_s0 > results/p8/8zp_gpt_s0.log 2>&1",
+   "cmd": "python p7/train.py --model gptrope --n-layer-gpt 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed 0 --outdir results/p8 --tag 8zp_gpt_s0 >> results/p8/8zp_gpt_s0.log 2>&1",
    "est_minutes": 30,
    "vram_mb": 3000,
    "lane": "sm_89"

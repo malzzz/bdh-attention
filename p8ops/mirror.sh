@@ -7,6 +7,11 @@
 #   lacie : /mnt/lacie NFS automount, nightly or on demand. Mount failure is
 #           WARN + retry-later exit 0 — never fatal, never blocks a queue.
 # No --delete: a local deletion must never propagate to the backup.
+# Overwrite protection: files rsync would overwrite are preserved under
+# DEST/.overwritten/<UTC stamp>/ (--backup --backup-dir) — a tag reused
+# across waves can no longer destroy the only backup of the earlier wave's
+# checkpoint. Interrupted transfers stage in .rsync-partial (--partial-dir),
+# never occupying a final filename with truncated bytes.
 set -u
 main() {
   local mode="${1:?usage: mirror.sh local|lacie|all [opts]}"
@@ -14,7 +19,8 @@ main() {
   local src=/data/repos/bdh-attention/results
   local ldest=/home/mallory/bdh-mirror
   local ndest=/mnt/lacie/bdh-mirror
-  local rflags=(-a --partial)
+  local stamp; stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  local rflags=(-a --partial-dir=.rsync-partial --backup)
   while [ $# -gt 0 ]; do
     case "$1" in
       --src) src="$2"; shift ;;
@@ -29,7 +35,8 @@ main() {
 
   do_local() {
     mkdir -p "$ldest" || return 1
-    rsync "${rflags[@]}" "$src/" "$ldest/" || {
+    rsync "${rflags[@]}" --backup-dir="$ldest/.overwritten/$stamp" \
+      "$src/" "$ldest/" || {
       echo "mirror: LOCAL FAILED ($src -> $ldest)" >&2; return 1; }
     echo "mirror: local OK -> $ldest"
   }
@@ -51,7 +58,8 @@ main() {
     esac
     mkdir -p "$ndest" 2>/dev/null || {
       echo "mirror: WARN cannot mkdir $ndest; retry later" >&2; return 0; }
-    if rsync "${rflags[@]}" "$src/" "$ndest/"; then
+    if rsync "${rflags[@]}" --backup-dir="$ndest/.overwritten/$stamp" \
+        "$src/" "$ndest/"; then
       echo "mirror: lacie OK -> $ndest"
     else
       echo "mirror: WARN lacie rsync failed; retry later" >&2

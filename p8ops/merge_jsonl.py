@@ -2,13 +2,19 @@
 (P8_DESIGN SS2.7: per-instance naming + committed dedup/merge utility; the
 motivating defect is a P7 file with 51 rows / 49 unique its).
 
-Dedup key: (tag, instance, it), instance = "{host}.{uuid}" from the filename.
-Last-writer rule (pre-registered in results/p8/prereg/fleet_ops.md): input
-files in lexicographic filename order, lines in file order; the LAST
-occurrence of a key wins. Rows lacking an "it" field are per-instance headers
-(env stamps), preserved verbatim with "instance" stamped, ahead of the data.
-Data rows are stamped with "instance" and sorted by (it, instance). Rows from
-DIFFERENT instances are never merged with each other — they are distinct runs.
+Dedup key: (tag, instance, it), instance = "{host}.{uuid}" from the filename;
+host is parsed greedily from the right (uuid = last dot-free component), so a
+legacy dotted-FQDN host still merges (the trainer now writes dot-free hosts).
+Any {tag}.*.jsonl file matching neither form is WARN-listed on stderr, never
+silently dropped. Last-writer rule (pre-registered in
+results/p8/prereg/fleet_ops.md): input files in lexicographic filename order,
+lines in file order; the LAST occurrence of a key wins. Rows lacking an "it"
+field are per-instance headers (env stamps, resume-provenance, final_val),
+preserved verbatim with "instance" stamped, ahead of the data. Data rows are
+stamped with "instance" and sorted by (it, instance). Rows from DIFFERENT
+instances are never merged with each other — they are distinct runs (note: a
+--resume-full recovery legitimately yields two instances with overlapping it
+rows; analysis selects the terminal instance per tag, see fleet_ops.md §4).
 Refuses to touch results/p7/ (frozen).
 """
 import argparse, json, os, re, sys
@@ -22,8 +28,16 @@ def _in_p7(path):
 def merge(dirpath, tag, out=None):
     if _in_p7(dirpath):
         raise SystemExit("refusing: results/p7 is frozen")
-    pat = re.compile(re.escape(tag) + r"\.(?P<host>[^.]+)\.(?P<uuid>[^.]+)\.jsonl$")
-    files = sorted(f for f in os.listdir(dirpath) if pat.fullmatch(f))
+    pat = re.compile(re.escape(tag) + r"\.(?P<host>.+)\.(?P<uuid>[^.]+)\.jsonl$")
+    names = sorted(os.listdir(dirpath))
+    files = [f for f in names if pat.fullmatch(f)]
+    near = [f for f in names
+            if f.startswith(tag + ".") and f.endswith(".jsonl")
+            and not pat.fullmatch(f) and not f.endswith(".merged.jsonl")]
+    if near:
+        print(f"WARNING: {len(near)} file(s) match {tag}.*.jsonl but not "
+              f"{{tag}}.{{host}}.{{uuid}}.jsonl and are EXCLUDED: {near}",
+              file=sys.stderr)
     if not files:
         raise SystemExit(f"no {tag}.{{host}}.{{uuid}}.jsonl files in {dirpath}")
     headers, data, dupes = [], {}, 0
