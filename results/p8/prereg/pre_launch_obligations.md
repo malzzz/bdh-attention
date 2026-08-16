@@ -127,3 +127,43 @@ constructed anti-write (positive control) before its trained-checkpoint
 verdicts are interpreted, and that the production delta kernel (rows 1–2,
 still open) must be equivalence-tested against
 `p7/certs/mirror_ext.MirrorBDH._delta_read` (the fp64 reference form).
+
+---
+**2026-08-16 (K-fix pass — referee findings F4/F5 + rows 1–2 closure).**
+Rows 1–2 (the original table rows, restated as rows 1–2 in the T3
+amendment) are **discharged**, hash-pinned per the ledger's own closure
+precedent (T1 `28b9af0`, T2 `6ffb98f`):
+
+- **Row 1 — delta/gated production kernels: DISCHARGED.** B1 landed at
+  `92cdf16` (kernel_b1.md + `kernel_b1_bench.txt`: T20 reassociation +
+  per-level `--erase-ckpt` in the production level; fp64 trained-key
+  gate ≤1.14e-6). B3 landed at `12a629c` + `ea85921` (kernel_b3.md +
+  `kernel_b3_bench.txt`: the bench_gla.py-form fold — the §A1 "only
+  admissible production form" clause has its landed owner; O10
+  acceptance 6.4e-6/8.7e-6). The K1-referee BLOCKER on the launch path
+  (xcheck_b1_report.md finding 1: the benign-saturation device-side
+  assert, "fix before any B1 arm launches") is **fixed at `1478640`** —
+  host-side realized-max mechanism on both kernels, contract test
+  `p7/test_erase_invariant.py` tracked and 5/5 on CUDA, kernel_b1.md /
+  kernel_b3.md Amendment 1 — so the row's launch condition is met as
+  amended, not merely as landed.
+- **Row 2 — `--require-compile` fatal on delta/gated arms: DISCHARGED**
+  at `92cdf16` (erase) + `ea85921` (gated): forced on, fullgraph, no
+  eager path (`p7/train.py` guard block), now pinned by BOTH
+  `test_gated_flags` and (new at `1478640`, finding F7)
+  `test_erase_flags`; parse-only contract re-verified live this pass
+  (`"require_compile": 1` + the forced-on NOTE for both arms).
+- The certificates.md rider on rows 1–2 (production kernel vs
+  `MirrorBDH._delta_read`, finding F3) is discharged at `1478640`
+  (`test_production_vs_mirror_delta`, worst rel 3.4e-07 ≤ 1e-4;
+  certificates.md amendment of this date).
+
+*Hash addendum (finding F5)*: the package-K3 row-3 closure paragraph
+above cites its result files but no commits; it is hereby pinned:
+mirror equivalence gate `b64cf2a`, B0 anti-write + B1a flip-flop
+certificates `4e0e55f`, binding certificates.md + ledger row `5a7ae15`.
+
+*Ledger note*: no open rows remain from the original three-row table.
+Still-open rows from later amendments (trainer micro-package touchpoints
+(3)+(4), capacity curve, provisional-bar calibrations, eval/battery
+package, mult-128 U capacity-control arm) are unchanged by this pass.

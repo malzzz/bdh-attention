@@ -175,3 +175,46 @@ old-mass bound.
 Amendments (append-only) below this line.
 
 ---
+
+**Amendment 1 (2026-08-16, kernel referee fix pass — F3 discharge;
+commit `1478640`).** The §1 scope clause's binding obligation — the
+production chunked kernel "MUST be equivalence-tested against
+`MirrorBDH._delta_read` when it lands" (restated in
+pre_launch_obligations and K3's open issues) — is **DISCHARGED**:
+`p7/certs/test_certs.py::test_production_vs_mirror_delta` drives the
+production `erase_scan` (chunked WY fast path, multi-chunk T=96/C=32 —
+cross-chunk kS exercised) AND `_attend_erase` (token-sequential dual,
+with the O7 erase-mass probe) against `MirrorBDH._delta_read` (fp64)
+on the same keys. Keys run at **trained-key scale** (‖k‖ ~ 25–35, the
+rev_ops O1 regime) per the K1-referee finding 6: the kernel's
+`k/(‖k‖+1e-6)` convention is a 3.4e-8 rescale there but ~1e-6 at
+random-init scale, where a spec-text mirror shows a spurious marginal
+failure. Both modes, raw norm (the §2 phase default). Measured (CPU,
+fp32 production vs fp64 mirror, gate ≤1e-4): b1a fast o/S
+2.53e-07/2.05e-07, sequential o/S 2.13e-07/1.93e-07, erase-mass
+3.09e-07; b1b 3.40e-07/2.33e-07, 2.71e-07/2.90e-07, 2.11e-07 — worst
+**3.4e-07**, three orders inside the gate. ALL CERT TESTS PASS at
+`1478640`. Scope: the denom post-division read is not mirror-compared
+(it is the shared `out/(den+eps)` instrument amplifier per the
+K1-referee finding 4); the kernel's denom-lane numerics are covered
+pre-division by `test_erase_fp64_reference` at the same commit
+(den/z 1.54e-07 — kernel_b1.md Amendment 1).
+**Amendment (2026-08-16, K-fix pass; commit `1478640`).** The §1 scope
+clause's binding obligation — *"the production chunked kernel … MUST be
+equivalence-tested against `MirrorBDH._delta_read` when it lands"*
+(restated in pre_launch_obligations rows 1–2 and K3's open issues;
+referee finding F3) — is **DISCHARGED**:
+`p7/certs/test_certs.py::test_production_vs_mirror_delta` drives the
+production `erase_scan` (chunked WY fast path, fp32, multi-chunk T=96
+C=32) **and** `_attend_erase` (token-sequential dual, + the O7
+erase-mass probe) against `MirrorBDH._delta_read` (fp64) on the same
+keys at trained-key scale (‖k‖ ~ 25–35 — the xcheck finding-6
+protection against the `k/(‖k‖+1e-6)` convention term masquerading as a
+marginal failure at random-init scale), both modes, raw norm (the §2
+phase default). Measured worst rel (gate ≤ 1e-4): b1a fast o/S
+2.53e-07 / 2.05e-07, sequential 2.13e-07 / 1.93e-07, erase-mass
+3.09e-07; b1b 3.40e-07 / 2.33e-07, 2.71e-07 / 2.90e-07, 2.11e-07 —
+three orders inside the bar. ALL CERT TESTS PASS at `1478640`. Note:
+the kernel under test at `1478640` carries the F1 fix (host-side
+realized-max observable, kernel_b1.md Amendment 1); the delta algebra
+is unchanged from `92cdf16`.

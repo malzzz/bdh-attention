@@ -150,3 +150,173 @@ along k̂ (e.g. t=0).
 
 ---
 Amendments (append-only) below this line.
+
+**Amendment 1 (2026-08-16, kernel referee fix pass — commit `1478640`;
+adopts `results/p8/bench/xcheck_b1_report.md` findings 1/4/5/6).**
+
+1. **§1 runtime invariant superseded (finding 1, MAJOR-OPEN — the
+   pre-launch blocker).** The §1 clause "a trip means the fp32 gate
+   saturated to within δ of the open bound and is the G2′
+   implementation-divergence early-stop event" is WITHDRAWN: gate
+   saturation is not divergence. Measured (xcheck §D fp64 gauntlet):
+   s = 1.0 is better-conditioned than s = 0.5; s = 2.0 equals s = 2−1e-6
+   to four significant figures; divergence begins strictly above 2 — and
+   on U/FF the optimal erase policy is complete erase, so a saturated
+   gate is a SUCCESSFUL arm. The per-chunk
+   `torch._assert_async(max s < smax − δ)` is removed from both paths
+   (on CUDA it lowered to a device-side assert: context poisoned,
+   message lost). The invariant is now the xcheck recommended fix — on
+   the realized eigenvalue scale, tolerance ABOVE the bound:
+   `max_t s_t ≤ smax + ERASE_TOL` (1e-3), which the sigmoid
+   parameterization cannot violate, so a trip means the implementation
+   broke (mis-scaled β, broken ‖k‖ guard — rev_ops O1's actual target).
+   Mechanism, HOST-SIDE: `erase_scan` returns realized max s_t as a 5th
+   value; both paths fold it into the non-persistent buffer
+   `erase_smax_real`; `train.py` reads it at gate cadence (where it
+   already syncs), logs it first-class (`erase_smax_real` in every gate
+   record) and raises a clean SystemExit on violation AFTER the record
+   is written; the sequential path raises a host-side RuntimeError in
+   place. G2′'s role is unchanged: this remains the ONLY early stop for
+   B1a/B1b — only the trigger is corrected. The executable contract is
+   `p7/test_erase_invariant.py`, now TRACKED: 5/5 PASS on CUDA at
+   `1478640` (closed bound accepted; algebra exact at s = smax — the
+   anti-clamp tripwire; rejection host-observable via the extra return;
+   CUDA context alive after the trip). At 92cdf16 tests 1–3 failed;
+   that failure was the finding. ERASE_DELTA is retained as the
+   historical margin for the contract-test surface only. Pinned note:
+   `results/p8/bench/xcheck_b1_fp64.py` §G's trip lanes are written
+   against the 92cdf16 assert mechanism and 4-value return — re-run that
+   script at 92cdf16, not at HEAD.
+
+2. **§4 fp64 gate row: scope corrected + denom lane covered (finding 4,
+   MAJOR).** The §4 row's "6 levels × both modes" means both MODES
+   (b1a/b1b), not both norms; as committed the test ran `z=None` — the
+   raw lane only. The referee's amendment text is adopted verbatim:
+
+   > The `kernel_b1.md` §4 fp64 token-sequential equivalence gate is
+   > scored on the **raw** norm — the P8_DESIGN §2.2 phase default for
+   > every 8B/8C training arm — at ≤1e-4; measured 2.1e-07…9.1e-07
+   > (read) and 1.7e-07…4.3e-07 (state), three orders inside the bar.
+   > For the **denom** secondary spot-check the gate is scored on the
+   > **pre-division read and the state** (both ≤4.3e-07); the
+   > post-division read is *reported, not gated*, against the **B0
+   > control measured on the same stream (6.5e-05)** as its behavioral
+   > reference. Rationale: `out/(den+eps)` bottoms out at
+   > `min|den+eps| = eps = 1e-3`, a 1000× amplifier the un-mutated
+   > architecture already pays 6.5e-05 for; B1's 2.1e-04 is 3.3× that
+   > shared instrument term and does not vary with `s`.
+
+   Discharge: `test_erase_fp64_reference` now drives `erase_scan` with
+   z and gates `den` and `z_final` pre-division at ≤1e-4 against the
+   fp64 sequential reference (K2's §4 deviation-ii structure). Measured
+   at `1478640`: den/z **1.54e-07** (both modes); o/S unchanged at
+   1.00e-06 / 1.14e-06 (the z0 addition touches none of their ops —
+   raw-lane provenance intact).
+
+3. **WY conditioning at C=128 (finding 5, retired) — the "why C=128 is
+   safe" record.** rev_ops O1's second face (the `(βκ)^C` inverse
+   blow-up in the positive cone) does not materialize at trained keys:
+   strictly-lower Gram cosines mean 0.079 / p99 0.540 / max 0.937
+   (77.5% positive — the cone is real), yet max|(I+A)⁻¹| = 1.000 /
+   1.000 / 1.702 and row-sum norm 4.04 / 6.65 / 19.01 at s = 0.5 / 1.0
+   / 2.0, C=128. Normalizing the erase direction fixed both faces of
+   O1.
+
+4. **Normalization convention stated (finding 6, MINOR).** The kernel
+   computes `k̂ = k/(‖k‖+1e-6)` and writes `‖k‖·k̂` — exactly the
+   literal spec applied to the rescaled key `k′ = k·‖k‖/(‖k‖+1e-6)`:
+   erase direction exact, all terms shrunk by the shared factor
+   `ε/(‖k‖+ε)` ≈ 3.4e-08 at trained scale (‖k‖≈29) but ~1e-6 at
+   random-init scale (‖k‖≈3.5). Both production paths share the
+   convention (it cancels between them); any independent reference must
+   run at trained-key scale or reuse the kernel's kn, else it shows a
+   spurious ~1e-6.
+
+5. **Certificates clause discharged.** The production kernel is now
+   equivalence-tested against the named pre-registered reference
+   `MirrorBDH._delta_read`
+   (`p7/certs/test_certs.py::test_production_vs_mirror_delta`: fast +
+   sequential + O7 erase-mass probe, b1a/b1b, raw norm, trained-key
+   scale, worst rel **3.4e-07** ≤ 1e-4). Cross-reference:
+   certificates.md amendment of this date.
+
+All §4 gates re-run in full at `1478640` under the GPU lock: golden
+bitwise PASS unchanged, every pinned number reproduced, 0 graph breaks
+×4 with the buffer fold, fullgraph step OK (realized max-s 1.5287);
+trainer smoke logs `erase_smax_real` 0.627139 at gate cadence. ALL
+HARNESS TESTS PASS.
+
+**Amendment 1 (2026-08-16, K-fix pass; code commit `1478640`).** Adopts the
+committed referee findings of `results/p8/bench/xcheck_b1_report.md`
+(finding 1 MAJOR/F1-BLOCKER, finding 4 MAJOR, findings 5–6) and referee
+REF-K12-1. Original text above untouched; where this amendment conflicts
+with §1's "Runtime invariant" paragraph or the §4 fp64 row's wording, the
+amendment governs. All fixes landed and re-measured before any B1 arm
+launch (full harness pass at `1478640`).
+
+1. **Saturation is not divergence — the §1 trip semantics are dropped.**
+   Measured (xcheck §D): s = 1.0 is *better*-conditioned than s = 0.5;
+   s = 2.0 equals s = 2−1e-6 to four significant figures; divergence
+   begins strictly above 2. The trip was reachable by a SUCCESSFUL run
+   (complete erase is the U/FF optimum; the fp32 sigmoid saturates at
+   w·x ≳ 16.6), and the b1a bound of 1 was an additional constraint the
+   spec never stated. s ∈ {1, 2} are stable states.
+2. **New invariant + mechanism (the xcheck recommended fix, adopted).**
+   Invariant: realized max s_t ≤ smax + `ERASE_TOL` (1e-3) — under this
+   parameterization s_t IS β_t‖k_t‖², so a violation is unreachable
+   through the sigmoid gate and means the implementation broke
+   (mis-scaled β, broken ‖k‖ guard — the rev_ops O1 case). Mechanism
+   HOST-SIDE, never `torch._assert_async` (device-side assert: poisons
+   the CUDA context, message lost): `erase_scan` returns the realized
+   max as a 5th value; both paths fold it into the non-persistent model
+   buffer `erase_smax_real`; `train.py` reads it at gate cadence, logs
+   it first-class (`erase_smax_real` in every gate record — the
+   quantity a B1 arm wants to know about its gate), and raises a clean
+   SystemExit on violation, written AFTER the gate record so the trip
+   is on the run's own log. Still the ONLY early stop for either arm —
+   G2′ semantics preserved, trigger corrected. The sequential path
+   additionally raises a host RuntimeError in place (eval-only path).
+   `ERASE_DELTA` is retained as the historical margin only. 0 graph
+   breaks ×4 and the fullgraph train step re-verified WITH the buffer
+   fold (realized max-s 1.5287 at the test gate); trainer smoke logs
+   `erase_smax_real` 0.627139 at gate cadence. K2's `GATE_REBASE_MAX`
+   rides the same mechanism (kernel_b3.md Amendment 1).
+3. **Executable contract tracked.** `p7/test_erase_invariant.py` (the
+   referee contract: accept the closed bound, exact algebra at s = smax
+   — the anti-clamp tripwire, host-observable rejection at smax+0.5,
+   CUDA context alive after a trip) is committed at `1478640` and
+   passes 5/5 on CUDA. At `92cdf16` tests 1–3 failed; that failure was
+   finding F1.
+4. **§4 fp64 row scope + denominator lane (xcheck finding 4, adopted as
+   supplied).** The §4 row's "both modes" means both ERASE MODES
+   (b1a/b1b); the gate is scored on the **raw** norm — the P8_DESIGN
+   §2.2 phase default for every 8B/8C training arm — at ≤1e-4; measured
+   2.1e-07…9.1e-07 (read) and 1.7e-07…4.3e-07 (state) by the xcheck,
+   ≤1.14e-6 by the harness. For the **denom** secondary spot-check the
+   gate is scored on the **pre-division read and the state**; the
+   post-division read is *reported, not gated*, against the **B0
+   control measured on the same stream (6.5e-05)** as its behavioral
+   reference. Rationale: `out/(den+eps)` bottoms out at
+   `min|den+eps| = eps = 1e-3`, a 1000× amplifier the un-mutated
+   architecture already pays 6.5e-05 for; B1's 2.1e-04 is 3.3× that
+   shared instrument term and does not vary with `s`.
+   `test_erase_fp64_reference` now exercises the denominator lane
+   pre-division: den and z_final vs the fp64 sequential reference on
+   the same trained-key stream, measured **1.54e-07 both modes**
+   (≤1e-4); the o/S numbers keep their 92cdf16 provenance
+   (1.00e-06/1.14e-06 — the added z₀ touches none of their ops).
+5. **Conditioning record (xcheck finding 5 — why C=128 is safe).** At
+   trained-key geometry (strictly-lower Gram cosines 77.5% positive,
+   max 0.937) the WY inverse is bounded: max-norm ≤ 1.702, row-sum
+   ≤ 19.01 at the worst admissible s = 2, C = 128 — rev_ops O1's
+   conditioning face is closed by measurement, not argument.
+6. **Convention line (xcheck finding 6).** `k̂ = k/(‖k‖+1e-6)` —
+   exactly the literal spec applied to the rescaled key
+   `k' = k·‖k‖/(‖k‖+1e-6)`: erase direction exact, shared shrink
+   3.4e-08 at trained scale but ~1e-6 at random-init scale. fp64
+   references must run at trained-key scale or reuse the kernel's `kn`
+   (as the landed tests and `test_production_vs_mirror_delta` do).
+7. **Pinned-script note.** `results/p8/bench/xcheck_b1_fp64.py`'s §G
+   trip lanes drive the `92cdf16` 4-tuple/`_assert_async` surface; the
+   script remains the measurement record of THAT commit (its header
+   pins the modeling.py sha) — re-run it at `92cdf16`, not at HEAD.

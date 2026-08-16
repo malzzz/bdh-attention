@@ -226,3 +226,99 @@ gate.
 
 ---
 Amendments (append-only) below this line.
+
+**Amendment 1 (2026-08-16, kernel referee fix pass — commit `1478640`).**
+
+1. **Trip mechanism host-side (the K1-referee F1 fix applied to B3, per
+   this package's own open issue).** The §2 per-chunk
+   `torch._assert_async(max(base − c) < GATE_REBASE_MAX)` is removed —
+   on CUDA it lowered to a device-side assert (context poisoned, the
+   §2 remedy message never seen by the operator). Mechanism now:
+   `gla_scan` returns the realized max rebase `max(base − c)` as a 3rd
+   value; `_level_gated` folds it into the non-persistent buffer
+   `gate_rebase_real`; `train.py` reads it at gate cadence, logs it
+   first-class (`gate_rebase_real` in every gate record) and raises a
+   clean SystemExit at ≥ GATE_REBASE_MAX with the halve-`cfg.chunk`
+   remedy in the message, AFTER the record is written. **Semantics
+   unchanged**: beyond the envelope the fold's arithmetic is genuinely
+   invalid (inf) — a trip still invalidates the arm (G2′ early-stop);
+   detection latency is ≤ `--gate-every` steps, and every step since
+   the last clean gate is invalid — the run was dead either way; the
+   host check makes it diagnosable and leaves the context alive.
+   Envelope bound (80), landscape table, C-coupling and remedy are all
+   unchanged. Witness: `test_gated_rebase_observable` (in-envelope
+   regime reports 12.8 < 80; out-of-envelope 102.4 ≥ 80
+   host-observable; CUDA context alive after the trip). The
+   `--gated-ckpt` path folds identically (buffer max is idempotent
+   under checkpoint recompute).
+
+2. **T=512 scope of the O10 acceptance + block guard (referee finding
+   REF-K12-2).** The §4 fp64 trained-key gate and the §2 envelope
+   landscape are **T=512-bound** (the training default and the only
+   measured geometry; `--block` had no upper guard). The fold's fp32
+   global `cumsum` magnitude grows with T·|log γ| and its absolute
+   error grows ~linearly with it, so the rebase-difference weights
+   lose precision with sequence length. Referee measurement
+   (independent fp64 reference, γ~0.7-class, C=64): worst rel 4.10e-6
+   at T=512, 2.35e-5 at T=2048, 3.06e-5 at T=4096 — inside the 1e-4
+   gate at all tested T but ~linear, extrapolating to breach near
+   T~16k in strong decay. Same-day independent spot check (this pass,
+   fp32-vs-fp64 cumsum, log γ ≈ −0.36±0.10 persistent addresses):
+   window-difference weight rel error 1.34e-5 @T=512 → 5.65e-5 @T=2048
+   → 1.19e-4 @T=4096 — the harsher regime crosses 1e-4 by T≈4k.
+   **Guard landed**: `train.py` refuses `--gated` with `--block > 512`
+   until the O10 acceptance is re-run at the larger block (pinned in
+   `test_gated_flags`, now 5 refusals). This is a latent scope limit
+   recorded before any B3 arm launches, not a bug at the launch
+   geometry.
+
+All §4 gates re-run in full at `1478640` under the GPU lock: every
+pinned number reproduced (fp64 6.43e-6 / 8.65e-6; ledger 1.85e-6 /
+1.92e-6; denom-ordering 6.24e-7, teeth 0.019; chunk invariance
+≤1.21e-6), 0 graph breaks ×4 with the buffer fold, fullgraph step OK
+(realized rebase 19.1); trainer smoke logs `gate_rebase_real` 21.67 at
+gate cadence. ALL HARNESS TESTS PASS.
+
+**Amendment 1 (2026-08-16, K-fix pass; code commit `1478640`).** Two
+append-only changes; original text above untouched and governs except
+where amended here.
+
+1. **Trip mechanism host-side** (the kernel_b1.md Amendment 1 mechanism,
+   applied per the F1 finding's rider). `GATE_REBASE_MAX` **semantics
+   are unchanged** — beyond the envelope the fold's arithmetic genuinely
+   overflows and a tripped state is never a correct computation. The
+   MECHANISM changes from the per-chunk `torch._assert_async`
+   (device-side: poisons the CUDA context, message lost) to the
+   host-side observable: `gla_scan` returns realized max(base − c) as a
+   3rd value, `_level_gated` folds it into the non-persistent buffer
+   `gate_rebase_real`, and `train.py` reads/logs it at gate cadence
+   (`gate_rebase_real` in every gate record) and raises SystemExit at
+   ≥ 80 with the §2 halve-`cfg.chunk` remedy, written AFTER the gate
+   record. Detection latency is ≤ `--gate-every` steps and every step
+   since the last clean gate is invalid on a trip — the run was dead
+   either way; the host check makes the death diagnosable and leaves
+   the context alive (the §3 sequential path stays the post-mortem
+   arbiter). Witnesses at `1478640`: `test_gated_rebase_observable`
+   (in-envelope 12.8 < 80 ≤ tripped 102.4; context alive),
+   `test_gated_compile` fullgraph step with the buffer fold (0 breaks
+   ×4; realized rebase 19.1), trainer smoke logging
+   `gate_rebase_real` 21.67 at gate cadence. All §4 measured values
+   reproduced unchanged at `1478640` (fp64 gate 6.43e-6/8.65e-6; fold
+   vs sequential 8.5e-7–1.03e-6; ledger 1.85e-6/1.92e-6).
+2. **T=512 scope of the O10 acceptance (referee REF-K12-2, verified).**
+   The §4 fp64 trained-key gate and the §2 envelope landscape are
+   measured at T=512 — the trainer default and the frozen pilot
+   geometry. The fold's fp32 global `cumsum` (the only global-magnitude
+   quantity; the per-chunk rebase bounds base−c, not |c|) has error
+   growing ~linearly with T·|log γ|: referee measurement (fp64
+   sequential reference, γ~0.7-class, C=64) 4.10e-06 at T=512 →
+   2.35e-05 at T=2048 → 3.06e-05 at T=4096, extrapolating past the
+   1e-4 gate near T~16k under strong decay; independent spot-check
+   (this pass, harsher persistent-decay synthetic |log γ|≈0.36±0.1):
+   rebase-difference weight rel err 1.34e-05 @T=512 → 5.65e-05 @2048 →
+   1.19e-04 @4096 → 2.39e-04 @8192. At T=512 the acceptance is in the
+   declared fp-order class with ≥10× margin — a latent scope limit,
+   not a launch bug. Guard: `train.py` refuses `--gated` with
+   `--block > 512` (pinned in `test_gated_flags`); lifting it requires
+   re-running the O10 acceptance at the larger block, or restructuring
+   the cumsum as per-chunk fp32 segments on an fp64 running base.
