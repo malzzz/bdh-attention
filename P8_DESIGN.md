@@ -700,3 +700,29 @@ with platform stamps, atomic saves, --data bytes, p7/gates.py fast lane.
   official velocity anchors. (Side effect: kernel-mft-dkms removed —
   Mellanox mst/firmware ops need a newer MFT before use; mlx5 data path
   unaffected.)
+
+## §A3 Amendment (2026-08-16): 8D.1 executed — acquisition protocol re-defaulted
+
+Track 8D.1 ran same-day as three fleet waves (54 runs; analyses
+`results/p8/8d1_wave{1,2,3}_analysis.md`). Findings, binding on all
+subsequent tracks:
+
+- **Cold acquisition on the fixed-mask distribution is a waiting-time
+  process at moderate LR.** Protocol rates: 24k fast cosine ≈ 5% (1/19
+  pooled); 48k slow cosine ≈ 43% (6/14 pooled); 24k budget with 48k shape
+  1/10 — budget (time at useful LR), not decay shape, is the lever
+  (A-vs-B Fisher p ≈ 0.043).
+- **Default training protocol for every Phase-8 arm: 48k single cosine.**
+  Capability cells needing an acquired checkpoint: 5 init seeds
+  (P≥1 ≈ 0.92 at measured p̂ ≈ 0.4); rate-comparison cells: 10. Init seeds
+  are the sampling axis. §6d warm extension survives only as capability
+  salvage, never in rate statistics.
+- Wave-1's "init-dominance" and wave-2's cell predictions were refuted in
+  sequence (scorecards in the wave analyses) — per-(init,data) outcomes are
+  protocol-conditional; only protocol-level rates are stable claims. §9
+  budgets re-derive from these rates.
+- **8Z pilot (n=1/arm)**: byte-BDH 0.5705 bpb vs matched gptrope 0.6129 at
+  30.4M params / 393M bytes, BDH ahead at every logged checkpoint; ICL
+  scores equal (−0.094/−0.096). C-i's competitiveness bar is met with
+  margin at pilot scale; wall-clock cost 5.9× the control. Pilot geometry
+  frozen: B=16, T=512. The 8Z fleet (3 seeds/arm) inherits it.
