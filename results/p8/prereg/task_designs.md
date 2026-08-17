@@ -2750,3 +2750,551 @@ behaviour changes at all**: the machinery commit touches only
 FF wave is byte-identical to what Amendment 4's machinery would have
 produced. `p7/test_harness.py` ends "ALL HARNESS TESTS PASS" and
 `p7/test_tasks.py` ends "ALL TASK TESTS PASS" on the machinery commit.
+
+---
+
+## Amendment 5 correction (2026-08-17) — vg3 PAR verifier fix pass
+## (machinery `11a76ca`; every number below re-measured by this filing,
+## `results/p8/bench/par_verifier_fixpass.{py,txt}` plus the two
+## re-run committed benches)
+
+The vg3 PAR adversarial verifier returned **fix_required** with 9
+findings (5 major, 4 minor) against Amendment 5. This filing reproduced
+**all nine** with its own measurements and closes each one here or in the
+machinery commit. One finding's supporting number did not reproduce as
+the verifier stated it; the finding itself survives and is closed, with
+the correction recorded in the open (§A5C.8). Nothing in the wave has
+run; no PAR row has launched.
+
+**Append-only discipline.** Amendment 5's filed text is not edited. Each
+subsection below names the clause it **supersedes**, and the superseding
+text is the one that binds. Where a subsection only ADDS a branch it says
+so, and the filed text stands unchanged beside it.
+
+**Why this is worth a fix pass rather than a launch.** Findings 1 and 5
+are holes in the READING ORDER, and finding 1's hole has a price
+attached: filed R3 routes a HIGH `gate_par_run` straight into an
+eval-pool-CHANGING redesign, and a bounded-window counter — the exact
+failure mode the wave exists to detect — clears the filed HIGH ≥ 0.9 bar
+on the pool while being worth nothing at the criterion (measured:
+**0.9297 on the seed-1177 pool, 0.4883 pair-min at the frozen criterion
+cells**, par_verifier_fixpass.txt PART B). An amendment whose reading
+order can be satisfied by the failure it is testing for is how a future
+session reinterprets a null in its own favour; the $4-scale cost of the
+wave is not the quantity being protected here.
+
+### §A5C.0 The nine findings and where each is closed
+
+| # | severity | finding (verifier's words, compressed) | closed in |
+|---|---|---|---|
+| 1 | major | `gate_par_run` cannot separate "running parity acquired" from the bounded-window basin; a trailing-window counter clears HIGH ≥ 0.9, and R3 routes that confound into a pool-CHANGING redesign | §A5C.1 (instrument + bar restated) and §A5C.3 (R3 rebound, R3b added) |
+| 2 | major | the RP committed audit family is truncated below its own stated cutoff (stops at w=96, jumps to 192), so "FAMILY MAX 0.5282" is not the family's max | §A5C.2 (family carried to w=111; true max and verdict restated) |
+| 3 | major | the gate-cost economics are wrong on their named axis — `_pad_tensors` fixed-pads to PAD_T=512, so the cost is per episode (+25.0%), not the +16.3% content count; §A5.8 superseded a CORRECT panel number with an incorrect one | §A5C.4 |
+| 4 | major | §A5.1's vg1 re-analysis has no committed script, and gpt_s1 has THREE non-zero `gate_par` reads, not "its single non-zero read" | §A5C.5 (script committed; claim corrected; R8 bound to a measured discriminator) |
+| 5 | major | three holes in the reading order: (a) §A5.4's OWN named failure signature has no branch, (b) Arm A has no middle-zone branch, (c) R3 and R5 can both fire and prescribe mutually exclusive levers | §A5C.3 |
+| 6 | minor | `--par-curriculum` × `--par-unary` is accepted silently — the one composition of the three PAR knobs that did not refuse | §A5C.6 (machinery + harness test) |
+| 7 | minor | a criterion stop before `PAR_RAMP_END` has no pre-stated reading | §A5C.7 (new rule R1a) |
+| 8 | minor | the RP mechanism claim was never honestly re-scoped as the critique required (refuge removal + probe geometry, NOT a curriculum substitute on the count axis) | §A5C.8 (re-scoped; the critique's c-marginal numbers corrected) |
+| 9 | minor | the Arm-A bench's PART C prints per-cell EMs at one orientation and the pair-min at the other | §A5C.9 (bench re-run; family max unchanged at 0.5117) |
+
+**Reproduction record** (this filing's own code, not the verifier's).
+The vg1 re-analysis was recomputed from the three committed
+`results/p8/fleet/vg_par_*.jsonl` by a script written for this pass; the
+trailing-window family was re-implemented from the episode dicts and
+scored on the running law (100000 draws, seed 4242), on the exact
+seed-1177 `gate_par_run` pool, on the frozen D9 terminal train law and at
+the four frozen criterion cells; the gate tensors were built through
+`p7/gates.py::_family_tensors` and their shapes printed; the c-marginals
+were computed exactly from `PAR_RUN_C_EVEN`/`PAR_RUN_C_ODD` and checked
+against 20000 draws. Every finding reproduced. The measurements are
+committed as `results/p8/bench/par_verifier_fixpass.{py,txt}` (CPU,
+deterministic, every seed and draw count printed beside its number), plus
+the two committed benches re-run in place:
+`par_rp_shortcuts.{py,txt}` (family extended) and
+`par_curriculum_shortcuts.{py,txt}` (orientation + per-pair ceilings).
+
+### §A5C.1 (finding 1, the instrument) What a HIGH `gate_par_run`
+### certifies — and what no version of that pool can certify
+
+**Supersedes** §A5.2's parenthetical "(seed **1177**, n=256, with
+per-episode (p, c) metadata cached for 4 p-quartile and 3 count-bin
+splits = 8 logged keys)" and the *meaning* attached to HIGH ≥ 0.9
+wherever Amendment 5 states it (§A5.2, §A5.4's last bullet, §A5.6 R3 —
+R3's branch itself is superseded in §A5C.3).
+
+Measured (par_verifier_fixpass.txt PART B; trailing-window-w parity at
+best orientation; LAW = 100000 draws at seed 4242, POOL = the exact
+seed-1177 pool the trainer scores, CRITERION = the same reader's pair-min
+over cells {7,8,15,16}):
+
+| w | P(p ≤ w) | RUN law | **RUN pool** | TERM law | **CRITERION** |
+|---|---|---|---|---|---|
+| 96 | 0.000 | 0.5206 | 0.5117 | 0.5451 | 0.4023 |
+| 111 | 0.000 | 0.5299 | 0.5781 | 0.5490 | 0.4414 |
+| 192 | 0.298 | 0.6925 | 0.6719 | 0.5553 | 0.5000 |
+| 256 | 0.533 | 0.8140 | 0.8398 | 0.5669 | 0.4922 |
+| 288 | 0.651 | 0.8713 | 0.8711 | 0.5802 | 0.5117 |
+| **320** | 0.768 | 0.9268 | **0.9297** | 0.6068 | **0.4883** |
+| 352 | 0.886 | 0.9741 | 0.9688 | 0.6760 | 0.5039 |
+| 383 | 1.000 | 1.0000 | 1.0000 | 0.9784 | 0.9531 |
+
+**BINDING RESTATEMENT.** `gate_par_run` ≥ 0.9 certifies **"the row counts
+markers over a trailing window of roughly ≥ 320 tokens"** and NOTHING
+more. It is **not** evidence that running parity was acquired in the
+sense R3 used, it is **not** evidence of a count-resolution ceiling, and
+it **never** licenses an eval-pool change on its own (§A5C.3). LOW ≤ 0.6
+is unchanged and keeps its meaning: never escaped the constant saddle
+(the pool's own constant floor is 0.5273). Every reported
+`gate_par_run` from here on carries this sentence and the 0.9297 number
+beside the 0.5273 floor.
+
+**The surface cannot be repaired by a better bar or a better split.** In
+the running law p ≤ 383 < 384, so a w = 383 reader covers the whole
+prefix on 100% of the pool and scores 1.0000 there; nothing measurable on
+that pool separates it from a true whole-prefix counter. The distance
+between "383-token window" and "384-token body" is exactly the gap the
+criterion cells measure, which is why §A5C.3 moves the pool-changing
+decision onto the criterion side rather than raising this bar.
+
+**What the instrument gains instead: the SPAN profile** (machinery,
+`p7/gates.py`; `PAR_RUN_SPAN_QS`). `span = p − (first marker position)`
+is the reach a reader must cover to see every marker, and a w-window is
+exact exactly when `w ≥ span`. The pool is now split on its own span
+quartiles as well as its p-quartiles and count bins — **12 logged keys**
+(`gate_par_run`, `_p1..p4`, `_s1..s4`, `_c1_4/_c5_10/_c11_16`), same
+pool, same seed, same episodes, no eval byte moved, no new forward pass.
+Reference profiles on the pool (par_verifier_fixpass.txt PART B; cuts
+s1 ≤ 143, s2 (143,203], s3 (203,278], s4 > 278, n = 66/62/64/64):
+
+| reader | s1 | s2 | s3 | s4 | overall |
+|---|---|---|---|---|---|
+| window-192 | 1.0000 | 0.8710 | 0.6562 | 0.5312 | 0.6719 |
+| window-288 | 1.0000 | 1.0000 | 1.0000 | 0.5156 | 0.8711 |
+| window-320 | 1.0000 | 1.0000 | 1.0000 | 0.7188 | 0.9297 |
+| window-352 | 1.0000 | 1.0000 | 1.0000 | 0.8750 | 0.9688 |
+| whole prefix | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+**Reading rule (binding, logged-only):** a `gate_par_run` ≥ 0.9 whose
+span profile **declines by ≥ 0.10 from s1 to s4** is a trailing-window
+reader and is read as the bounded-window basin (§A5C.3 R3b); a profile
+flat within 0.10 across s1..s4 is consistent with whole-prefix counting
+and is a **necessary, not sufficient**, condition for R3.
+
+### §A5C.2 (finding 2) The RP committed audit family, carried to its own
+### stated cutoff — and the launch verdict re-stated honestly
+
+**Supersedes** the §A5.4 Arm-B sentence "parity(window-16/32/64/96)
+0.5035/0.5039/0.5090/**0.5203**, fitted window-16/32/64/96-count
+0.5013/0.5060/**0.5148**/**0.5282**. **FAMILY MAX 0.5282.**", the
+§A5.8 row "RP audit family … **max 0.5282**", and the standing-rider
+sentence "every reported `gate_par_run` carries its 0.5273 constant floor
+and the 0.5282 family max".
+
+The filed family defined itself as the windows with `w < p_min = 112`
+("the widest window that can never contain the whole prefix") and then
+stopped at w = 96, 15 tokens short, with the entire band 97..191 never
+measured. `par_rp_shortcuts.py` now carries `WIN_BOUNDED = (16, 32, 64,
+96, 104, 111)` with an assert that `max(WIN_BOUNDED) == p_min − 1`, and
+prints the skipped band with its prefix coverage. Re-measured (fit
+100000 / test 100000, seed 4242 — the filed protocol, unchanged):
+
+| member | filed | **re-measured** |
+|---|---|---|
+| parity(window-96) | 0.5203 | 0.5203 |
+| parity(window-104) | — (never measured) | **0.5267** |
+| parity(window-111) | — (never measured) | **0.5315** |
+| fit:window-96-count | 0.5282 | 0.5282 |
+| fit:window-104-count | — (never measured) | **0.5326** |
+| fit:window-111-count | — (never measured) | **0.5354** |
+
+**TRUE FAMILY MAX 0.5354** (`fit:window-111-count`). **VERDICT against
+the pre-registered launch block (> 0.55 blocks): NOT BLOCKED — 0.5354 ≤
+0.55, margin +0.0146** (the filed margin was +0.0218; it is 33% smaller
+than filed, and it is the number that binds). **Seven** committed members
+now exceed the critique's "≤ 0.510", not three. The verifier's own
+measurement of the same two members (parity 0.5314 / 0.5334 and fitted
+0.5387 / 0.5412 on two independent seed bases) is on the record beside
+mine (0.5315 / 0.5354): the two disagree by ≤ 0.006, both are above the
+filed 0.5282, and **both are below 0.55, so the verdict is the same on
+either measurement.** Had the true max crossed 0.55 the RP arm would be
+launch-BLOCKED and this subsection would say so; the threshold is not
+adjusted in either direction.
+
+**The band the family excludes, and why — stated so the cutoff is a
+decision and not an omission** (par_rp_shortcuts.txt PART B):
+
+| w | coverage P(p ≤ w) | parity | fitted | class |
+|---|---|---|---|---|
+| 111 | 0.0000 | 0.5315 | 0.5354 | bounded, blocking |
+| 112 | 0.0037 | 0.5341 | 0.5355 | partly the task |
+| 120 | 0.0331 | 0.5505 | 0.5505 | partly the task — **crosses 0.55** |
+| 128 | 0.0625 | 0.5658 | 0.5658 | partly the task |
+| 191 | 0.2941 | 0.6920 | 0.6920 | partly the task |
+
+From w = 120 upward the readings cross 0.55. Those members are excluded
+from the blocking family because a window of w ≥ p_min contains the WHOLE
+prefix on a stated fraction of draws — its count then IS the answer, not
+a positional trick — and that cutoff is why p_min was raised from 32 to
+112 in the first place, **before any of this was measured**. The
+exclusion is therefore not a reaction to the numbers; the numbers are
+published next to it so a reader can disagree with the cutoff on the
+record.
+
+**New standing rider (supersedes §A5.4's last sentence).** Every reported
+`gate_par_run` carries three numbers, not two: the pool's constant floor
+**0.5273**, the bounded-family max **0.5354**, and the window confound
+**0.9297** (w = 320 on this pool, §A5C.1). Every reported `gate_par`
+continues to carry the criterion-side family max **0.5117**
+(par_curriculum_shortcuts.txt PART C, unchanged by this pass).
+
+**On the two arms using different family definitions** (verifier's
+closing remark on finding 2): they now each run to their own surface's
+bound and say which it is. Arm A's body is fixed at 384, so its family
+runs to w = 288 with w = 384 printed as the task at 1.0000; Arm B's
+prefix is variable with p ≥ 112, so its bounded family stops at
+w = p_min − 1 = 111 and everything above is printed with its coverage.
+
+### §A5C.3 (findings 1 and 5) The PRE-STATED READING ORDER, corrected:
+### R3 rebound to the criterion side, R3b / R4(iii) / R4(iv) added, and
+### the precedence rule stated
+
+**Supersedes** §A5.6 **R3** and **R4b** in full, and **replaces** §A5.6
+R4's Arm-A branch list with the exhaustive partition below. R1, R2, R5,
+R6, R7 stand as filed except where §A5C.7 (R1a) and §A5C.5 (R8) add to
+them.
+
+**Instrument definitions used below** (all already logged; none is a
+criterion term):
+`m34 = min(gate_par_k3, gate_par_k4)` (Arm A only),
+`m78 = min(gate_par_k7, gate_par_k8)`,
+`m1516 = min(gate_par_k15, gate_par_k16)`, and
+`gate_par = min(m78, m1516)` unchanged. Audited shortcut ceilings for
+these pair-mins, measured on the frozen pools
+(par_curriculum_shortcuts.txt PART C, per-pair table): **{3,4} 0.5000**,
+**{7,8} 0.5117**, **{15,16} 0.5117**. "Left the floor" means **≥ 0.60**
+— the {3,4} ceiling plus the §A3C.2 margin of 0.10 — and "passing" means
+**≥ 0.9**, the criterion bar, at two consecutive gates.
+
+**R3 (RESTATED) — the count-resolution ceiling, and the only branch that
+may change an eval pool.** Both arms 0/2 **and** `gate_par_run` HIGH
+(≥ 0.9) **and** the criterion-side condition: on some row of the wave,
+**`m78` ≥ 0.9 at two consecutive gates while `m1516` ≤ 0.6**. Only then
+is the failure a count-resolution ceiling, and only then is the next
+branch **task scale — shrink k_hi 16 → 8 with cells {3,4,7,8}** (an
+eval-pool-changing redesign: pool and golden retirement stated up front,
+fresh SH audit on the new cells, its own amendment, and the row tag whose
+`m78` triggered it named in that amendment).
+*Why the condition sits on the criterion side:* the {7,8} pair is exactly
+the pair that BECOMES the top load at k_hi = 8, its audited shortcut
+ceiling is 0.5117 against the 0.9 bar, and a redesign whose new top cells
+the model already fails buys nothing. The running pool cannot supply this
+evidence at any bar (§A5C.1).
+
+**R3b (NEW) — the bounded-window basin.** Both arms 0/2, `gate_par_run`
+HIGH, and the R3 criterion-side condition **NOT** met. Reading: a
+trailing-window/limited-span counter, **not** a count-resolution ceiling
+— the failure mode this wave exists to detect, appearing at its
+strongest. Supporting evidence, recorded but not required: a span profile
+declining ≥ 0.10 from s1 to s4 (§A5C.1). **No eval-pool change is
+licensed on this branch, at all** — in particular the k_hi 16 → 8 shrink
+is NOT available here, and a later session may not reach it by
+re-describing this outcome as R3. The next lever is on the span axis
+inside the existing pools, one per iteration: Arm B raises `running_frac`
+to 0.75 (with §A5.3's terminal-exposure cost restated at the decision),
+or the family is handed to Arm A with this result as its prior.
+
+**R4 (Arm-A branch list, RESTATED as an exhaustive partition on the
+`m34` trajectory).** Every Arm-A 0/2 falls in exactly one case:
+- **(i) never left the floor** — `m34` < 0.60 at every gate with
+  `it ≤ PAR_WARM_END`. ⇒ warm too short (R5 governs) ⇒ **double the warm**
+  (0–12000, ramp 12000–24000). Unchanged from filed R4(i), now with a
+  number for "floor".
+- **(ii) acquired then decaying** — `m34` ≥ 0.9 at some gate AND the
+  median of the row's **final four gate reads** (at the §A5.5 protocol:
+  it = 46500, 47000, 47500 and the last read) is < 0.8.
+  ⇒ **slow the ramp** (`PAR_RAMP_END` 30000). Unchanged from filed
+  R4(ii), now with a decision rule.
+- **(iii) PERSISTENT PLATEAU (NEW — §A5.4's own named failure
+  signature)** — `m34` ≥ 0.9 at some gate AND the median of the same
+  final four gate reads is ≥ 0.8 AND `m1516` ≤ 0.75 at **every** gate with
+  `it ≥ PAR_RAMP_END`. This is "{3,4} passing while {15,16} sticks near
+  0.6" — §A5.4's bounded-window basin, and the vg1 BDH pilot's shape one
+  k-decade lower (§A5.1 fact 2 / §A5C.5). It covers both the "near 0.6"
+  plateau and the pinned-constant case (`m1516` = 0.000 with the high
+  pair at the constant readout), because both are the same reader.
+  **Levers that add small-k exposure are excluded here by
+  pre-registration: NOT (i)'s warm doubling and NOT (ii)'s ramp
+  slowing** — they feed the basin. Pre-registered next branch:
+  **hand the family to Arm B** (running parity), whose measured mechanism
+  is refuge removal + probe-geometry variety (§A5C.8), with this result
+  as its prior; the k_hi 16 → 8 shrink is available **only** under R3's
+  criterion-side condition (`m78` ≥ 0.9 twice) and carries R3's full
+  pool-change cost. This branch closes the "more warm / slower ramp"
+  family of levers and **is not** a closure of the curriculum lever as
+  such.
+- **(iv) PARTIAL, unresolved (NEW)** — `m34` ≥ 0.60 at some gate but
+  never ≥ 0.9. The evidence is ambiguous between "warm too short" and
+  "the curriculum works but slowly", and R6 forbids buying steps.
+  Pre-registered lever: **slow the ramp** (`PAR_RAMP_END` 30000), which
+  lengthens in-window exposure at a fixed cap; the row is re-read at the
+  same bars. Not a closure.
+
+**R4b (RESTATED) — the middle zone, and Arm A's independence from it.**
+`gate_par_run` in (0.6, 0.9) is an **Arm-B-only** reading and takes Arm
+B's raise-`running_frac` branch, not a closure — unchanged. **Arm A rows
+have no `gate_par_run` at all** (`running_frac = 0` builds no pool), so
+Arm A's branch in the middle zone — and under R3, R3b and R4 alike — is
+selected **solely** by the (i)–(iv) partition above on its own keys. The
+middle zone changes nothing for Arm A. This closes the hole where R4b
+routed only one arm.
+
+**Precedence (NEW — closes the R3/R5 collision).** The arms are separate
+rows with separate levers, and a wave outcome assigns **at most one next
+lever per arm**:
+1. **Arm A's** branch comes from the (i)–(iv) partition, read on Arm-A
+   rows. R5's pre-classification governs case (i) and is **not**
+   overridden by anything measured on Arm B's rows.
+2. **Arm B's** branch comes from `gate_par_run`: HIGH → R3 or R3b; middle
+   → raise `running_frac`; LOW → R4's Arm-B lever.
+3. **The eval-pool change is a wave-level decision and is taken LAST.**
+   It is licensed only by R3's criterion-side condition, and it is **not
+   taken in the same iteration** in which either arm still has an
+   unexhausted pre-registered within-mechanism lever from (1)/(2); in
+   that case it is recorded as *licensed and deferred* and the cheaper
+   lever is read first.
+So the case the verifier named — both 0/2, `gate_par_run` HIGH, Arm-A
+{3,4} floored — resolves without ambiguity: **Arm A doubles the warm**
+(R5 → R4(i)); **Arm B reads R3 vs R3b** on the criterion-side condition;
+and because Arm A has an unexhausted lever, **no pool change is taken
+this iteration** even if R3's condition holds.
+
+### §A5C.4 (finding 3) The gate cost, on the axis Amendment 5 named
+
+**Supersedes** §A5.2's "Gate-cost delta, counted: **+64,871 tokens =
++16.3%** (its rows end at the probe — mean 253 tokens vs 388)", the
+§A5.6 R2 clause "costs +16.3% of PAR-gate forward tokens", and the §A5.8
+row "`gate_par_run` gate cost | "~1/4 of the PAR gate" | **+16.3%**
+counted exactly".
+
+`p7/gates.py::_pad_tensors` builds `x = torch.zeros((len(seqs), PAD_T))`
+with `PAD_T = 512`: every gate episode is **fixed-padded**, so a forward
+costs the same whatever the episode's true length. Printed tensors
+(par_verifier_fixpass.txt PART C): criterion cells `(256, 512)` each with
+true lengths 388; the `gate_par_run` pool `(256, 512)` with true lengths
+118 / 253.4 / 387.
+
+| axis | criterion gate | + `gate_par_run` | + {3,4} diagnostics |
+|---|---|---|---|
+| **FORWARD tokens (rows × PAD_T)** | 524,288 | 131,072 = **+25.0%** | 262,144 = **+50.0%** |
+| content tokens (episode text) | 397,312 | 64,871 = +16.3% | +50.0% |
+
+The +16.3% reproduces exactly as a **content-token** count and is not
+what the gate costs. **§A5.8 therefore superseded a CORRECT panel figure
+("~1/4 of the PAR gate") with an INCORRECT one**, which is recorded here
+as the panel-vs-measurement ledger's one inversion in this wave. R2's
+ordering is unaffected on either axis: **Arm B +25.0% < Arm A +50.0%**,
+and R2's cheapness comparison now states the forward number.
+
+### §A5C.5 (finding 4) The vg1 re-analysis: a committed script, the
+### "single non-zero read" corrected, and R8 bound to a measurement
+
+**Supersedes** §A5.1 fact 1's clause "gpt_s1's **single** non-zero
+`gate_par` (0.4258 at it=22500, all four cells in 0.426–0.621) is the
+**crossing transient of a sign flip** … not a counting event", the §A5.8
+row "vg1 gpt_s1 'best pair-min{7,8} 0.426' | … | **the flip transient**",
+and §A5.6 R8's unnumbered clause "any nonzero `gate_par` is checked
+against the sign-flip transient signature of §A5.1 before it is called
+counting".
+
+The re-analysis now has a committed script,
+`results/p8/bench/par_verifier_fixpass.{py,txt}` PART A (the RP
+critique's repair (e): commit the counting script with the number).
+Recomputed from the three committed jsonls, 97 gate reads each:
+
+- **`vg_par_gpt_s1` has THREE non-zero `gate_par` reads, not one**:
+  **0.1055 at it=500**, **0.1953 at it=11500**, 0.4258 at it=22500. The
+  filed sentence is false as written and does not bind.
+- **`vg_par_bdh_pilot` has FIVE** (0.2461 / 0.0156 / 0.2656 / 0.0039 /
+  0.1758 at it = 21500 / 29500 / 33500 / 36500 / 44000) — never stated at
+  all — and **40 resolved sign flips** (41 counting the all-zero it=0
+  read), also never stated.
+- `vg_par_gpt_s0`: 0 non-zero reads and 32 flips (33); `vg_par_gpt_s1`:
+  24 flips (25). Both reproduce exactly as filed.
+- Row walls reproduce as filed (**14.9 / 9.2 / 39.6 min**) from the
+  **final** `dt` field, which is cumulative elapsed seconds. A script that
+  SUMS `dt` gets 722 / 447 / 1951 min; this filing made that error on its
+  first pass and records it so the next reader does not repeat it.
+
+**The conclusion survives, and now on a measurement.** A constant readout
+scores EM x on one cell of an adjacent-parity pair and exactly 1 − x on
+the other, so its **PAIR SUM** is pinned at 1.000 however the crossing
+wobbles; counting drives both cells up toward 2.000. Measured pair sums:
+
+| row / read | k7+k8 | k15+k16 | reading |
+|---|---|---|---|
+| gpt_s1 it=500 (0.1055) | 0.988 | 0.977 | constant, mid-settle |
+| gpt_s1 it=11500 (0.1953) | 1.074 | 1.027 | constant, mid-crossing |
+| gpt_s1 it=22500 (0.4258) | 1.047 | 1.020 | constant, mid-crossing |
+| pilot, 5 non-zero reads | 0.949–1.094 | 1.004–1.160 | constant, mid-crossing |
+| pilot it=45000–47500 | **1.949–1.973** | 1.000 | genuine {7,8} counting |
+| pilot it=47999 (recapture) | 1.566 | 1.000 | decaying out of it |
+
+**R8′ (binding, replaces R8's unnumbered clause).** Any non-zero
+`gate_par` read is classified by the pair sums **before** it is called
+counting: **≤ 1.20 on both pairs ⇒ constant readout mid-crossing**,
+reported as a transient; **≥ 1.50 on either pair ⇒ genuine partial
+counting on that pair**, reported as such and checked against that pair's
+audited family max (0.5117 for {7,8} and {15,16}, 0.5000 for {3,4});
+**1.20–1.50 ⇒ unresolved**, reported as unresolved and NOT called
+counting. The bands are calibrated on the measurements above: all eight
+non-zero reads across the two gptrope rows and the pilot's five sit at
+≤ 1.16, the pilot's genuine six-gate acquisition sits at 1.95–1.97, and
+its rise (it=44500, 1.398) and its recapture (it=47999, 1.566) fall where
+they should. §A5.1's two facts and the rest of §A5.8's vg1 rows are
+otherwise unchanged: they reproduce exactly.
+
+### §A5C.6 (finding 6) `--par-curriculum` × `--par-unary` now refuses
+
+**Extends** §A5.2's "**Guards** (one lever per row)" list; nothing filed
+is contradicted. The three filed guards refuse as filed (verified by
+hand and in the harness); the fourth composition — the k-curriculum on
+the T22 unary-reference stream — was accepted silently, which is the same
+defect the vg3 U verifier's finding 7 named for the U knobs. It now
+refuses in argparse: the unary stream is T22's own distribution and the
+curriculum's stage laws are audited on the plain PAR law only (§A5.4 /
+par_curriculum_shortcuts.txt PART B), so the composition is
+un-pre-registered exactly like the other three. Proven in
+`p7/test_harness.py::test_par_arm_flags` ("5 composition guards").
+
+### §A5C.7 (finding 7) R1a — an Arm-A criterion stop before the frozen
+### phase does not certify a recipe
+
+**ADDS** to §A5.6 R1; R1's text stands.
+
+The criterion fires on `gate_par` ≥ 0.9 twice consecutively with
+`stop_at = it + 2000` (p7/gates.py `Criterion.update`), so an Arm-A run
+can stop before `PAR_RAMP_END` = 18000 and never train the frozen D9 law
+at all — while `par_stage_v1`'s docstring claims "the run ENDS trained on
+the pre-registered distribution" and R1 would certify "that arm's
+recipe". The eval cells are frozen and do not move with the curriculum,
+so such a pass is a real capability read; but it is a read at cells
+{15,16} that lie **outside the realized training window** at that step,
+i.e. an extrapolation pass, on a row that never trained the distribution
+the recipe is defined by.
+
+**R1a (binding).** An Arm-A row whose **final gate read is at
+`it < PAR_RAMP_END + 2000`** is reported as an **extrapolation pass**,
+with its `stop_at` and its realized k-window at stop, and it **does not
+certify under R1/R2 and does not count toward a 0/2**. The pre-registered
+resolution is a confirmatory re-run of that row with
+**`--crit-arm-it 18000`** (the flag shipped at `b404a4c`; it disarms the
+stopping rule below that step and logs `crit_armed`/`crit_pass`
+throughout), same seeds, same everything else, ≈15 min at the measured
+gptrope wall — and R1/R2/R7 read the re-run's frozen-phase `gate_par`.
+Reason it is not read as-is: the vg1 BDH pilot lost pair-min{7,8}
+0.973 → 0.590 in a single gate under a stationary law (§A5.1 fact 2), so
+a pass that has never seen the frozen phase is exactly the pass most
+likely to be recaptured by it. The coordinator may instead arm every
+Arm-A row at 18000 before launch; that is its own append-only note, and
+it must state that the two arms then carry different stopping windows.
+
+### §A5C.8 (finding 8) The RP mechanism claim, re-scoped — and the
+### critique's own c-marginal corrected
+
+**ADDS** the re-scoping the RP critique required to §A5.1/§A5.2; it
+contradicts nothing filed (the amendment never asserted the
+curriculum-equivalence framing — the letter of the repair was satisfied —
+but it never stated the correction either, and R4's "hand the family to
+Arm A with this result as its prior" is exactly where the distinction is
+used).
+
+**Binding statement.** PAR-RP delivers **refuge removal** (the constant
+readout is 0.500 by construction, marker-presence is dead at c ≥ 1) plus
+**probe-geometry variety** (the probe moves over p ~ U{112..383} instead
+of sitting at 384). It is **NOT** a curriculum substitute on the **count**
+axis, and its own draw law says so: measured exactly from
+`PAR_RUN_C_EVEN`/`PAR_RUN_C_ODD` and checked against 20000 draws
+(par_verifier_fixpass.txt PART D), **P(c ≤ 4) = 0.2500 on the running law
+against P(k ≤ 4) = 0.2941 on the frozen D9 terminal law the controls
+already train**, with **E[c] = 8.50 vs E[k] = 8.00**. The running law
+gives *less* small-count exposure than the law it partly replaces, not
+more. Any future claim that Arm B substitutes for Arm A's warm stage is
+therefore unsupported, and R4's hand-off clause is a hand-off of the
+FAMILY, never of the mechanism.
+
+**Correction to the finding's supporting number, in the open.** The
+verifier quoted this comparison as "0.292 vs 0.294". 0.292 is the
+c-marginal of the DESIGNER'S ORIGINAL support (c|even ~ U{0,2..16}),
+which is not what shipped; the shipped repaired law gives 0.2500. The
+finding **stands and is strengthened** — the shipped law is further from
+the terminal marginal than the verifier's number suggested, in the
+direction that makes the re-scoping more necessary, not less.
+
+### §A5C.9 (finding 9) The Arm-A bench prints one orientation per row
+
+**Affects no filed number.** `par_curriculum_shortcuts.py` PART C printed
+`parity(window-288)` as k7 0.4883 / k8 0.4688 / k15 0.4609 / k16 0.4883
+beside a pair-min of 0.5117 — the cells at one orientation, the pair-min
+at the other, so the reported family max could not be derived from the
+row a reader sees. The bench now prints every deterministic row **at the
+orientation its pair-min is taken at**, with an `orient` column
+(`as-is` / `flipped` / `fit`); the same row now reads 0.5117 / 0.5312 /
+0.5391 / 0.5117 → 0.5117. **The criterion-side family max is unchanged at
+0.5117** and so is every other number in that table. The re-run added the
+per-pair ceilings §A5C.3 needs ({3,4} 0.5000, {7,8} 0.5117, {15,16}
+0.5117).
+
+### §A5C.10 Where this correction supersedes Amendment 5 (the ledger)
+
+| quantity | Amendment 5 | **binding after this pass** |
+|---|---|---|
+| meaning of `gate_par_run` ≥ 0.9 | "running parity acquired ⇒ count-resolution ceiling" | **"counts over a trailing window of ≳ 320 tokens", nothing more** (pool 0.9297 at w=320 vs criterion 0.4883) |
+| `gate_par_run` logged keys | 8 (overall + 4 p-quartiles + 3 count bins) | **12** (+ 4 span quartiles) |
+| RP committed family max | 0.5282 (`fit:window-96-count`) | **0.5354** (`fit:window-111-count`); NOT BLOCKED, margin +0.0146 |
+| members above the "≤ 0.510" claim | 3 | **7** |
+| `gate_par_run` gate cost | +16.3% (content tokens), superseding the panel's "~1/4" | **+25.0% forward** (PAD_T-padded, per episode); the panel's "~1/4" was right and is restored; +16.3% retained as the content count |
+| vg1 gpt_s1 non-zero `gate_par` reads | "its single non-zero read" | **three** (0.1055 / 0.1953 / 0.4258) |
+| vg1 bdh pilot | recapture stated | + **five** non-zero reads and **40** sign flips, stated |
+| "is it counting?" test | "checked against the sign-flip transient signature" | **R8′ pair-sum bands** ≤1.20 / 1.20–1.50 / ≥1.50 |
+| R3 trigger | `gate_par_run` HIGH alone | **HIGH + `m78` ≥ 0.9 twice while `m1516` ≤ 0.6**; otherwise R3b, and no pool change |
+| Arm-A 0/2 branches | (i) never moved, (ii) acquired-then-decaying | **exhaustive (i)–(iv)**, incl. **(iii) the persistent plateau** and **(iv) partial** |
+| middle zone (0.6, 0.9) | Arm B's lever only | + **Arm A reads its own partition; the zone is Arm-B-only** |
+| R3 vs R5 collision | unstated | **precedence rule: per-arm levers first, pool change last** |
+| Arm-A criterion stop < ramp end | unstated | **R1a: extrapolation pass, re-run with `--crit-arm-it 18000`** |
+| RP mechanism | unstated | **refuge removal + probe geometry, NOT a count-axis curriculum** (P(c≤4) 0.2500 vs 0.2941) |
+| `--par-curriculum` × `--par-unary` | accepted | **refused** |
+
+### §A5C.11 Pre-launch obligations, restated after this pass
+
+1. §A5.9's obligations stand: a **GPU smoke** of both arms (300 steps
+   including one `save_full`) under `.gpu.lock` before manifest, and
+   **checkpoint retention** on every row (R3/R3b/R4 all read the final
+   state).
+2. `p8ops/specs/vg3_par.json` now exists (committed `cda5874`), which
+   discharges §A5.9.1's "no spec exists" — but its five row tags
+   (`par_curr_s0/_s1`, `par_rp_s0/_s1`, `par_curr_bdh_pilot`) are **not**
+   the §A5.5 table's tags (`vg3par_cur_gpt_s0` …). One of the two must be
+   made to match before manifest; this filing does not change another
+   agent's spec, and flags it as a launch obligation.
+3. The smoke must confirm **12** `gate_par_run` keys on a
+   `--par-running-frac` row (the span profile is what R3b reads), and
+   that `gate_par_run` still never appears in `criterion_keys`.
+4. `p7/test_harness.py` ends "ALL HARNESS TESTS PASS",
+   `p7/test_tasks.py` ends "ALL TASK TESTS PASS" and
+   `p7/test_gates.py` ends "ALL GATE TESTS PASS" on the machinery commit
+   (all three re-run by this filing under `.gpu.lock`).
+
+### §A5C.12 What did NOT change
+
+The criterion (`gate_par` = min over cells {7,8,15,16} ≥ 0.9 twice), its
+four cells, its seeds 1084/1085/1092/1093, `criterion_keys('f1','par') =
+('gate_par',)`, all 32 PAR eval pools and their shas, the k-curriculum
+stage table and its constants, the running law and its golden
+(`5fbff9cb…`), the default PAR stream golden (`738413cd…`), D9/D10, the
+economics of §A5.3, the §A5.4 criterion-side family max 0.5117, the
+matched-refuge pair 0.5783 / 0.5761, the §A5.5 row table, R1/R2/R5/R6/R7,
+the §A5.7 open decision on the mean-unmatched c-supports, and the H1 form
+(§A5.10) are untouched. The machinery commit changes **one** thing a run
+record can see: `gate_par_run` now logs four additional split keys on
+rows that already logged it. No eval pool, no train law, no criterion and
+no Arm-A record is altered by it.
