@@ -123,6 +123,28 @@ def get_lr(it: int, steps: int, lr: float) -> float:
     return lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * r)))
 
 
+def off_protocol(args) -> list:
+    """Every knob of §A3C.8's registered table that this invocation
+    moved. R0 is discharged only when this list is EMPTY (and EM >=
+    BAR): searching for a passing configuration converts the gate into
+    the thing it exists to catch. §A3C2.7 added `compile` and `device`
+    — the table registers "bf16 autocast on cuda; eager (no compile)"
+    and the check did not look at either, so a compiled run could
+    print registered:1. `device` is compared on its family so cuda:1
+    still registers (the autocast branch keys off the same prefix)."""
+    return [f"{k}={got!r} (registered {want!r})" for k, got, want in
+            (("n_ep", args.n_ep, N_EP), ("steps", args.steps, STEPS),
+             ("batch", args.batch, BATCH), ("lr", args.lr, LR),
+             ("seed_init", args.seed_init, SEED_INIT),
+             ("seed_data", args.seed_data, SEED_DATA),
+             ("model", args.model, "gptrope"),
+             ("n_layer_gpt", args.n_layer_gpt, 12),
+             ("n_embd", args.n_embd, 256),
+             ("compile", args.compile, False),
+             ("device", args.device.split(":")[0], "cuda"),
+             ) if got != want]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=["gptrope", "bdh"],
@@ -148,14 +170,7 @@ def main():
                     help="directory for the json record")
     args = ap.parse_args()
 
-    off = [f"{k}={got!r} (registered {want!r})" for k, got, want in
-           (("n_ep", args.n_ep, N_EP), ("steps", args.steps, STEPS),
-            ("batch", args.batch, BATCH), ("lr", args.lr, LR),
-            ("seed_init", args.seed_init, SEED_INIT),
-            ("seed_data", args.seed_data, SEED_DATA),
-            ("model", args.model, "gptrope"),
-            ("n_layer_gpt", args.n_layer_gpt, 12),
-            ("n_embd", args.n_embd, 256)) if got != want]
+    off = off_protocol(args)
     registered = not off
 
     torch.manual_seed(args.seed_init)

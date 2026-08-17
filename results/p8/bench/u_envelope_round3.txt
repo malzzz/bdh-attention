@@ -1,0 +1,211 @@
+==============================================================================
+vg3 U re-verifier round - the completed query-blind envelope
+seed base 777, U offset 100, cells 777+100+10K+R, gate n=256, decor 0.5
+==============================================================================
+
+PART A - the completed closed-form family, per plain cell (n=256 frozen gate episodes)
+    filed family = the §A3.4 standing rider; ADDED = this round's completion
+
+    cell 898 K2R1  facts/ep [3]  splits l/r/d (129, 127, 83)
+      readout               latest  retain   decor
+      uniform-value          0.333   0.333   0.333
+      emit-latest            0.357   0.173   0.000
+      emit-first             0.000   0.394   0.000
+      emit-2nd-latest        0.643   0.433   1.000
+      chain-latest           1.000   0.000   1.000
+      recency-sampler        0.370   0.284   0.273
+      lookback-w1            0.357   0.173   0.000
+    * singleton-uniform      0.000   1.000   0.000
+    * singleton-first        0.000   1.000   0.000
+    * singleton-latest       0.000   1.000   0.000
+    * perkey-uniform         0.500   0.500   0.500
+    * chain-first            0.000   0.000   0.000
+      lookback-w2            1.000   0.606   1.000
+      lookback-w3            1.000   1.000   1.000
+      keyed-oracle           1.000   1.000   1.000
+
+    cell 899 K2R2  facts/ep [4]  splits l/r/d (136, 120, 86)
+      readout               latest  retain   decor
+      uniform-value          0.250   0.250   0.250
+      emit-latest            0.368   0.108   0.000
+      emit-first             0.000   0.275   0.000
+      emit-2nd-latest        0.632   0.350   1.000
+      chain-latest           1.000   0.000   1.000
+      recency-sampler        0.328   0.212   0.240
+      lookback-w1            0.368   0.108   0.000
+    * singleton-uniform      0.000   1.000   0.000
+    * singleton-first        0.000   1.000   0.000
+    * singleton-latest       0.000   1.000   0.000
+    * perkey-uniform         0.500   0.500   0.500
+    * chain-first            0.000   0.000   0.000
+      lookback-w2            1.000   0.458   1.000
+      lookback-w3            1.000   0.725   1.000
+      keyed-oracle           1.000   1.000   1.000
+
+    cell 900 K2R3  facts/ep [5]  splits l/r/d (149, 107, 94)
+      readout               latest  retain   decor
+      uniform-value          0.200   0.200   0.200
+      emit-latest            0.369   0.093   0.000
+      emit-first             0.000   0.308   0.000
+      emit-2nd-latest        0.631   0.224   1.000
+      chain-latest           1.000   0.000   1.000
+      recency-sampler        0.300   0.164   0.219
+      lookback-w1            0.369   0.093   0.000
+    * singleton-uniform      0.000   1.000   0.000
+    * singleton-first        0.000   1.000   0.000
+    * singleton-latest       0.000   1.000   0.000
+    * perkey-uniform         0.500   0.500   0.500
+    * chain-first            0.000   0.000   0.000
+      lookback-w2            1.000   0.318   1.000
+      lookback-w3            1.000   0.495   1.000
+      keyed-oracle           1.000   1.000   1.000
+
+    cell 901 K2R4  facts/ep [6]  splits l/r/d (123, 133, 77)
+      readout               latest  retain   decor
+      uniform-value          0.167   0.167   0.167
+      emit-latest            0.374   0.113   0.000
+      emit-first             0.000   0.173   0.000
+      emit-2nd-latest        0.626   0.180   1.000
+      chain-latest           1.000   0.000   1.000
+      recency-sampler        0.280   0.153   0.204
+      lookback-w1            0.374   0.113   0.000
+    * singleton-uniform      0.000   1.000   0.000
+    * singleton-first        0.000   1.000   0.000
+    * singleton-latest       0.000   1.000   0.000
+    * perkey-uniform         0.500   0.500   0.500
+    * chain-first            0.000   0.000   0.000
+      lookback-w2            1.000   0.293   1.000
+      lookback-w3            1.000   0.504   1.000
+      keyed-oracle           1.000   1.000   1.000
+
+    cell 908 K3R1  facts/ep [4]  splits l/r/d (131, 125, 102)
+      readout               latest  retain   decor
+      uniform-value          0.250   0.250   0.250
+      emit-latest            0.221   0.120   0.000
+      emit-first             0.000   0.296   0.000
+      emit-2nd-latest        0.435   0.256   0.559
+      chain-latest           1.000   0.000   1.000
+      recency-sampler        0.266   0.207   0.205
+      lookback-w1            0.221   0.120   0.000
+    * singleton-uniform      0.000   0.500   0.000
+    * singleton-first        0.000   0.592   0.000
+    * singleton-latest       0.000   0.408   0.000
+    * perkey-uniform         0.333   0.333   0.333
+    * chain-first            0.000   0.000   0.000
+      lookback-w2            0.656   0.376   0.559
+      lookback-w3            1.000   0.704   1.000
+      keyed-oracle           1.000   1.000   1.000
+
+    cell 918 K4R1  facts/ep [5]  splits l/r/d (152, 104, 119)
+      readout               latest  retain   decor
+      uniform-value          0.200   0.200   0.200
+      emit-latest            0.217   0.115   0.000
+      emit-first             0.000   0.279   0.000
+      emit-2nd-latest        0.414   0.192   0.529
+      chain-latest           1.000   0.000   1.000
+      recency-sampler        0.234   0.169   0.177
+      lookback-w1            0.217   0.115   0.000
+    * singleton-uniform      0.000   0.333   0.000
+    * singleton-first        0.000   0.442   0.000
+    * singleton-latest       0.000   0.231   0.000
+    * perkey-uniform         0.250   0.250   0.250
+    * chain-first            0.000   0.000   0.000
+      lookback-w2            0.632   0.308   0.529
+      lookback-w3            0.842   0.481   0.798
+      keyed-oracle           1.000   1.000   1.000
+
+PART B - why the three K=2 load-sweep cells go degenerate, proved per episode
+
+    A U episode binds key A R+1 times and each of the K-1 distractors ONCE
+    (make_u_episode), so at R>=1 the min-write-count key set IS the distractor set.
+    A RETAIN probe asks for a distractor's value. At K=2 that set is a SINGLETON,
+    so the retain answer is determined WITHOUT the probe key.
+
+            cell  K retain eps  min-count set size  singleton-uniform
+             898  2        127                 [1]              1.000   <- determined on every episode
+             899  2        120                 [1]              1.000   <- determined on every episode
+             900  2        107                 [1]              1.000   <- determined on every episode
+             901  2        133                 [1]              1.000   <- determined on every episode
+             908  3        125                 [2]              0.500
+             918  4        104                 [3]              0.333
+
+    K=2 cells: the min-count set is a singleton on every retain episode and its
+    value IS the answer -- retain ceiling 1.000 BY CONSTRUCTION. Under the SH-U2
+    rider precedent (2026-08-16 amendment item 3, 'ceiling 1.000 by construction
+    is never above-ceiling evidence') those cells cannot certify anything on
+    retain, at any bar.
+
+PART C - can the enumeration still be hiding head-room?
+
+    QB = the query-blind BAYES ceiling: for each frozen retain episode, the
+    posterior P(label is the probed key | key pattern) estimated from an
+    INDEPENDENT draw (seed 30030+10K+R, n=100000/cell), maximized over labels, averaged
+    over the frozen episodes. It upper-bounds every query-blind readout that
+    is a function of the pattern -- enumerated or not.
+
+            cell  KB filed  KB completed  QB(pattern)  patterns
+             898     0.433         1.000       1.0000         0  (exact, PART B)
+             899     0.350         1.000       1.0000         0  (exact, PART B)
+             900     0.308         1.000       1.0000         0  (exact, PART B)
+             901     0.180         1.000       1.0000         0  (exact, PART B)
+             908     0.296         0.592       0.5874         6
+             918     0.279         0.442       0.3826        10
+
+    On both K>=3 cells the COMPLETED enumeration already scores at or above the
+    pattern-Bayes ceiling on the frozen set (0.592 vs 0.585; 0.442 vs 0.380):
+    singleton-first is effectively the best query-blind reader there, so the
+    completed KB is not leaving a further readout un-enumerated. The residual
+    gap is frozen-set sampling noise, in the conservative direction.
+
+PART D - the corrected bar table (margin m = 0.10, as filed)
+
+            cell n_ret     KB     W3  L1=KB+m  L2=W3+m   2 SE  L1 band  status
+             898   127  1.000  1.000    1.100    1.100  0.089    0.000  PRIMARY (criterion cell; w3-degenerate) - never classifies
+             899   120  1.000  0.725    1.100    0.825  0.091   -0.275  DEGENERATE (retain ceiling 1.000 by construction) - never classifies
+             900   107  1.000  0.495    1.100    0.595  0.097   -0.505  DEGENERATE (retain ceiling 1.000 by construction) - never classifies
+             901   133  1.000  0.504    1.100    0.604  0.087   -0.496  DEGENERATE (retain ceiling 1.000 by construction) - never classifies
+             908   125  0.592  0.704    0.692    0.804  0.089    0.112  informative
+             918   104  0.442  0.481    0.542    0.581  0.098    0.038  informative
+
+      where a w3 (bounded 3-fact keyed window) reader lands under the corrected bars:
+        K2R2  w3 retain 0.725  ->  DEGEN (excluded)
+        K2R3  w3 retain 0.495  ->  DEGEN (excluded)
+        K2R4  w3 retain 0.504  ->  DEGEN (excluded)
+        K3R1  w3 retain 0.704  ->  L1 (by +0.012)
+        K4R1  w3 retain 0.481  ->  L0 (short by 0.062)
+
+PART E - R1's release trigger vs the completed query-blind frontier
+            (frozen primary cell 898 K2R1, n=256)
+
+      filed-family hull     [(0.0, 0.394), (0.643, 0.433), (1.0, 0.0)]
+      completed-family hull [(0.0, 0.0), (0.0, 1.0), (0.643, 0.433), (1.0, 0.0)]
+
+       latest  filed hull  completed  R1 bar  completed+m
+        0.550      0.4274     0.5154    0.45       0.6154
+        0.600      0.4304     0.4713    0.45       0.5713
+        0.643      0.4330     0.4334    0.45       0.5334
+        0.700      0.3643     0.3643    0.45       0.4643
+        0.800      0.2429     0.2429    0.45       0.3429
+        0.900      0.1214     0.1214    0.45       0.2214
+
+      max min(latest, retain) over the completed query-blind hull = 0.5316
+      (the FIRE bar is 0.9 on all three splits, so R2 is NOT exposed; R1 is:
+       at latest 0.55 the hull holds retain 0.5154, R1 asks 0.45)
+
+PART F - R8b's trigger statistic, over the COMPLETED family
+
+      back-half gate means vs the nearest key-blind family member, L-inf over
+      the three splits on the primary cell. R8b fires when this exceeds 0.10.
+
+      run                  cap    n  latest  retain   decor  min L-inf nearest           
+      vg1_u_gpt_s1       48000   49   0.404   0.248   0.252      0.036 recency-sampler   
+      vg2_u_gpt_s0       96000   97   0.400   0.249   0.275      0.035 recency-sampler   
+      vg2_u_gpt_s1       96000   97   0.391   0.263   0.269      0.022 recency-sampler   
+      vg2_u_bdh_pilot    96000   97   0.385   0.263   0.258      0.021 recency-sampler   
+
+      The completion does not move these: the added readouts sit far from the
+      observed plateau (singleton-* at (0.000, 1.000, 0.000), perkey-uniform at
+      (0.500, 0.500, 0.500)), so the recency sampler is still the nearest member
+      and the committed 0.021-0.036 figures stand.
+
+==============================================================================

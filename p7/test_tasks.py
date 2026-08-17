@@ -1348,7 +1348,10 @@ def test_u_loadsweep_bars():
     them against the committed u_plateau_readouts.txt table; this test
     also pins the two structural facts the classification rests on."""
     from p8diag.u_loadsweep import (LOAD_SWEEP, MARGIN, PINNED, PRIMARY,
-                                    cell_envelope, classify)
+                                    cell_envelope, classify, informative,
+                                    readout_scores, row_class)
+    from p7.data_tasks import u_eval_episodes
+    from p7.gates import U_GATE_DECOR, U_SEED_OFF
     for K, R in [PRIMARY] + LOAD_SWEEP:
         counts, env, w3, facts = cell_envelope(K, R)   # asserts vs PINNED
         assert facts == [K + R], \
@@ -1361,17 +1364,68 @@ def test_u_loadsweep_bars():
     assert cell_envelope(*PRIMARY)[2][1] == 1.0, \
         "the primary cell is no longer w3-degenerate — §A3.2 and the " \
         "whole R2 re-score obligation rest on it"
-    # the three-way classification is ordered and the bands do not
-    # overlap on any load-sweep cell
+    # §A3C2.1: at K=2 the RETAIN answer is query-blind-determined — the
+    # chain key is written R+1 >= 2 times and the single distractor
+    # once, so the min-write-count key is unique and its value IS the
+    # answer. Proved per episode, not asserted: this is the fact that
+    # takes cells 898/899/900/901 out of the classification.
+    for K, R in [PRIMARY] + LOAD_SWEEP:
+        if K != 2:
+            continue
+        eps = u_eval_episodes(777 + U_SEED_OFF + 10 * K + R, K, R, 256,
+                              decor_frac=U_GATE_DECOR)
+        n_ret = 0
+        for e in eps:
+            if e["probe_kind"] != "retain":
+                continue
+            n_ret += 1
+            cnt, last = {}, {}
+            for k, v in e["events"]:
+                cnt[k] = cnt.get(k, 0) + 1
+                last[k] = v
+            lo = min(cnt.values())
+            S = [k for k in cnt if cnt[k] == lo]
+            assert len(S) == 1 and last[S[0]] == e["answer"], \
+                (f"cell K{K}R{R}: the K=2 retain degeneracy no longer "
+                 "holds — §A3C2.1's exclusion of the K=2 cells needs "
+                 "re-deriving")
+            assert readout_scores(e)["singleton-uniform"] == 1.0
+        assert n_ret > 0
+    # bars: degenerate cells never classify; informative cells have
+    # reachable, ordered, non-overlapping bands
+    n_inf = 0
     for K, R in LOAD_SWEEP:
-        _, kb, w3 = PINNED[(K, R)][0], PINNED[(K, R)][1], PINNED[(K, R)][2]
-        assert kb + MARGIN < w3 + MARGIN and kb < w3, (K, R, kb, w3)
+        _, kb, w3 = PINNED[(K, R)]
+        if K == 2:
+            assert kb == 1.0 and not informative(kb, w3), (K, R, kb)
+            assert classify(1.0, kb, w3) == "DEGEN"
+            continue
+        n_inf += 1
+        assert informative(kb, w3), (K, R, kb, w3)
+        assert kb + MARGIN <= 1.0 and kb < w3, (K, R, kb, w3)
         assert classify(kb + MARGIN - 1e-9, kb, w3) == "L0"
         assert classify(kb + MARGIN, kb, w3) == "L1"
         assert classify(w3 + MARGIN, kb, w3) == "L2"
+    assert n_inf == 2, n_inf
+    # the row rule runs over the informative cells only, and a sweep
+    # with none does not discharge R2
+    assert row_class(["DEGEN"] * 3 + ["L2", "L2"]) == "L2"
+    assert row_class(["DEGEN"] * 3 + ["L0", "L0"]) == "L0"
+    assert row_class(["DEGEN"] * 3 + ["L1", "L0"]) == "L1"
+    assert row_class(["DEGEN"] * 5) == "UNCLASSIFIABLE"
+    # the blocker itself: the best QUERY-BLIND readout must land L0 on
+    # every informative cell, or the corrected floor is still too low
+    for K, R in LOAD_SWEEP:
+        _, kb, w3 = PINNED[(K, R)]
+        if K == 2:
+            continue
+        assert classify(kb, kb, w3) == "L0", (K, R)
     print("U load-sweep bars OK: facts/ep = K+R on all 6 plain cells, "
           "primary w3-degenerate, latest/decor query-blind-saturated on "
-          f"every cell, L0/L1/L2 bands ordered at margin {MARGIN}")
+          "every cell, K=2 retain query-blind-determined episode-by-"
+          f"episode (cells excluded), {n_inf} informative cells with "
+          f"L0/L1/L2 bands ordered at margin {MARGIN}, query-blind "
+          "envelope classifies L0 on both")
 
 
 if __name__ == "__main__":

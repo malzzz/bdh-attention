@@ -29,9 +29,25 @@ What it does, on ONE retained checkpoint:
 The discriminating split is RETAIN. On every load-sweep cell the
 query-blind chain-latest readout scores 1.000 on `latest` and on
 `decor`, so those two splits cannot separate a keyed circuit from a
-shortcut at load; `retain` can (its key-blind envelope is 0.180-0.350
-and its w3 ceiling 0.481-0.725). Both are printed; only retain is
-classified.
+shortcut at load. Both are printed; only retain is classified.
+
+CORRECTION 2 (task_designs.md §A3C2.1, the re-verifier's blocker): the
+key-blind family this envelope maxes over was INCOMPLETE. It contained
+chain-latest ("the last value of the MOST-written key") but not its
+exact complement, the min-write-count / odd-one-out readout ("the value
+of the LEAST-written key") -- which is query-blind, closed-form, and
+lands exactly on the retain answer, because a U episode binds the chain
+key R+1 times and each distractor ONCE, and RETAIN asks for a
+distractor's value. Consequences, all re-derived below and pinned:
+
+  * at K=2 the min-count set is a SINGLETON, so retain is determined
+    without the probe key: KB = 1.000 by construction on cells 898 /
+    899 / 900 / 901. Those cells are DEGENERATE and never classify
+    (the SH-U2 rider precedent: a split whose readout ceiling is 1.000
+    by construction is never above-ceiling evidence);
+  * the classification runs on the INFORMATIVE cells only -- those with
+    KB < W3, i.e. 908 K3R1 (KB 0.592) and 918 K4R1 (KB 0.442);
+  * a load sweep with no informative cell does NOT discharge R2.
 
 Usage (under the GPU lock, per CLAUDE.md):
   flock -w 7200 .gpu.lock -c 'PYTHONPATH=. python p8diag/u_loadsweep.py \
@@ -62,18 +78,20 @@ SEED_BASE = 777       # p7/gates.py, unchanged
 PRIMARY = (2, 1)
 LOAD_SWEEP = [(2, 2), (2, 3), (2, 4), (3, 1), (4, 1)]
 
-# Pinned from results/p8/bench/u_plateau_readouts.txt PART A (n=256):
+# Pinned from results/p8/bench/u_envelope_round3.txt PART A/D (n=256):
 #   (latest/retain/decor split counts,
-#    key-blind envelope on retain,   = max over the query-blind family
+#    key-blind envelope on retain,   = max over the COMPLETED family
 #    keyed-lookback-w3 on retain)    = the bounded-window ceiling
 # Both bars are RE-DERIVED below and asserted against these values.
+# The KB column SUPERSEDES §A3C.2's table (0.433/0.350/0.308/0.180/
+# 0.296/0.279), which maxed over the incomplete family -- see §A3C2.1.
 PINNED = {
-    (2, 1): ((129, 127, 83), 0.433, 1.000),
-    (2, 2): ((136, 120, 86), 0.350, 0.725),
-    (2, 3): ((149, 107, 94), 0.308, 0.495),
-    (2, 4): ((123, 133, 77), 0.180, 0.504),
-    (3, 1): ((131, 125, 102), 0.296, 0.704),
-    (4, 1): ((152, 104, 119), 0.279, 0.481),
+    (2, 1): ((129, 127, 83), 1.000, 1.000),
+    (2, 2): ((136, 120, 86), 1.000, 0.725),
+    (2, 3): ((149, 107, 94), 1.000, 0.495),
+    (2, 4): ((123, 133, 77), 1.000, 0.504),
+    (3, 1): ((131, 125, 102), 0.592, 0.704),
+    (4, 1): ((152, 104, 119), 0.442, 0.481),
 }
 
 # §A3C.2 margin: 0.10 is >= 2 binomial SE on every load-sweep retain
@@ -114,9 +132,11 @@ def readout_scores(ep) -> dict:
                                   for r, v in enumerate(vals))
            / sum(1.0 / (r + 1) for r in range(len(vals)))}
     last = {}
+    first = {}
     cnt = {}
     for i, (k, v) in enumerate(ev):
         last[k] = (v, i)
+        first.setdefault(k, (v, i))
         cnt[k] = cnt.get(k, 0) + 1
     top = max(cnt, key=lambda k: (cnt[k], last[k][1]))   # ties: recency
     out["chain-latest"] = float(last[top][0] == ans)
@@ -126,14 +146,34 @@ def readout_scores(ep) -> dict:
         pred = hit[-1] if hit else ev[max(0, len(ev) - w)][1]
         out[f"lookback-w{w}"] = float(pred == ans)
     out["keyed-oracle"] = float(last[pk][0] == ans)
+    # ---- §A3C2.1 completion: min-write-count / odd-one-out, the exact
+    # complement of chain-latest. The chain key is written R+1 >= 2
+    # times and every distractor ONCE, so the min-count set IS the
+    # distractor set and RETAIN asks for one of its values -- all
+    # query-blind (the probe key is never read).
+    lo = min(cnt.values())
+    S = [k for k in cnt if cnt[k] == lo]
+    out["singleton-uniform"] = sum(last[k][0] == ans for k in S) / len(S)
+    out["singleton-first"] = float(
+        last[min(S, key=lambda k: first[k][1])][0] == ans)
+    out["singleton-latest"] = float(
+        last[max(S, key=lambda k: last[k][1])][0] == ans)
+    out["perkey-uniform"] = sum(last[k][0] == ans for k in cnt) / len(cnt)
+    out["chain-first"] = float(first[top][0] == ans)
     return out
 
 
 # the query-blind subset: what a reader that never uses the probe key
 # can score. lookback-w1 is emit-latest wearing a key (§A3.2 item 5).
+# The last five are §A3C2.1's completion; on a SINGLE split a mixture's
+# score is a convex combination of its components', so max over this
+# list is also the max over its convex hull -- the retain-only
+# classification below is therefore mixture-closed.
 KEY_BLIND = ("uniform-value", "emit-latest", "emit-first",
              "emit-2nd-latest", "chain-latest", "recency-sampler",
-             "lookback-w1")
+             "lookback-w1",
+             "singleton-uniform", "singleton-first", "singleton-latest",
+             "perkey-uniform", "chain-first")
 
 
 def _splits(items, fn):
@@ -174,14 +214,41 @@ def cell_envelope(K: int, R: int, n: int = GATE_N):
     return counts, env, w3, facts
 
 
+def informative(kb: float, w3: float) -> bool:
+    """§A3C2.1: a cell classifies only if its bars are reachable AND
+    ordered — i.e. the L1 bar is below 1.0 and strictly below the L2
+    bar. At K=2 the retain answer is query-blind-determined (KB =
+    1.000 by construction), so those cells are DEGENERATE and are
+    printed without a verdict, exactly as the SH-U2 straddle rider
+    treats a split whose ceiling is 1.000 by construction."""
+    return kb + MARGIN <= 1.0 and kb < w3
+
+
 def classify(retain: float, kb: float, w3: float) -> str:
-    """§A3C.2, mechanical: L0 floor-flat / L1 window-bounded / L2
-    load-general, on the retain split of ONE cell."""
+    """§A3C.2 as corrected by §A3C2.1, mechanical: L0 floor-flat / L1
+    window-bounded / L2 load-general, on the retain split of ONE
+    INFORMATIVE cell. A degenerate cell returns DEGEN and never enters
+    the row verdict."""
+    if not informative(kb, w3):
+        return "DEGEN"
     if retain >= w3 + MARGIN:
         return "L2"
     if retain >= kb + MARGIN:
         return "L1"
     return "L0"
+
+
+def row_class(verdicts) -> str:
+    """§A3C2.1: the row verdict is taken over the INFORMATIVE cells
+    only. With none, the sweep does not discharge the R2 obligation."""
+    v = [x for x in verdicts if x != "DEGEN"]
+    if not v:
+        return "UNCLASSIFIABLE"
+    if all(x == "L2" for x in v):
+        return "L2"
+    if all(x == "L0" for x in v):
+        return "L0"
+    return "L1"
 
 
 def load_model(path: str, device: str):
@@ -248,12 +315,18 @@ def main():
                      "gate_u_latest": lat, "gate_u_retain": ret,
                      "gate_u_decor": dec, "kb_retain": env[1],
                      "w3_retain": w3[1], "class": v})
-    overall = ("L2" if all(v == "L2" for v in verdicts) else
-               "L0" if all(v == "L0" for v in verdicts) else "L1")
+    overall = row_class(verdicts)
     print()
     print(f"  LOAD-SWEEP CLASS = {overall}   (L0 floor-flat / "
-          "L1 window-bounded / L2 load-general — §A3C.2 binds what each "
-          "licenses; this script does not decide, it classifies)")
+          "L1 window-bounded / L2 load-general — §A3C.2 as corrected by "
+          "§A3C2.1 binds what each licenses; this script does not "
+          "decide, it classifies)")
+    print(f"  informative cells: {sum(1 for v in verdicts if v != 'DEGEN')}"
+          f" of {len(verdicts)}  (K=2 cells are retain-degenerate: their "
+          "query-blind ceiling is 1.000 by construction — §A3C2.1)")
+    if overall == "UNCLASSIFIABLE":
+        print("  WARNING: no informative cell — this read does NOT "
+              "discharge the R2 obligation")
     if args.n != GATE_N:
         print("  WARNING: n != 256, the pinned bars were taken at 256 — "
               "this read does not discharge the R2 obligation")

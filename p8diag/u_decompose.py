@@ -111,7 +111,10 @@ NONCES = frozenset(V31.nonces)
 # PART A). u_loadsweep.KEY_BLIND names the query-blind subset.
 READOUTS = ("uniform-value", "emit-latest", "emit-first",
             "emit-2nd-latest", "chain-latest", "recency-sampler",
-            "lookback-w1", "lookback-w2", "lookback-w3", "keyed-oracle")
+            "lookback-w1", "lookback-w2", "lookback-w3", "keyed-oracle",
+            # §A3C2.1's completion of the query-blind family
+            "singleton-uniform", "singleton-first", "singleton-latest",
+            "perkey-uniform", "chain-first")
 
 SPLITS = ("latest", "retain", "decor")
 # the gold category on each split, by construction of make_u_episode:
@@ -175,9 +178,10 @@ def readout_preds(ep) -> dict:
     z = sum(1.0 / (r + 1) for r in range(len(vals)))
     out["recency-sampler"] = {v: (1.0 / (r + 1)) / z
                               for r, v in enumerate(vals)}
-    last, cnt = {}, {}
+    last, first, cnt = {}, {}, {}
     for i, (k, v) in enumerate(ev):
         last[k] = (v, i)
+        first.setdefault(k, (v, i))
         cnt[k] = cnt.get(k, 0) + 1
     top = max(cnt, key=lambda k: (cnt[k], last[k][1]))   # ties: recency
     out["chain-latest"] = {last[top][0]: 1.0}
@@ -187,6 +191,22 @@ def readout_preds(ep) -> dict:
         pred = hit[-1] if hit else ev[max(0, len(ev) - w)][1]
         out[f"lookback-w{w}"] = {pred: 1.0}
     out["keyed-oracle"] = {last[pk][0]: 1.0}
+    # §A3C2.1: the min-write-count / odd-one-out sub-family — the exact
+    # complement of chain-latest, and the readout the filed envelope
+    # omitted. Query-blind: `pk` is never consulted.
+    lo = min(cnt.values())
+    S = [k for k in cnt if cnt[k] == lo]
+    su: dict = {}
+    for k in S:
+        su[last[k][0]] = su.get(last[k][0], 0.0) + 1.0 / len(S)
+    out["singleton-uniform"] = su
+    out["singleton-first"] = {last[min(S, key=lambda k: first[k][1])][0]: 1.0}
+    out["singleton-latest"] = {last[max(S, key=lambda k: last[k][1])][0]: 1.0}
+    pu: dict = {}
+    for k in cnt:
+        pu[last[k][0]] = pu.get(last[k][0], 0.0) + 1.0 / len(cnt)
+    out["perkey-uniform"] = pu
+    out["chain-first"] = {first[top][0]: 1.0}
     assert set(out) == set(READOUTS), sorted(set(out) ^ set(READOUTS))
     return out
 
