@@ -1,0 +1,8121 @@
+{
+ "arm": "i1",
+ "level": 2,
+ "n_elig": 16958,
+ "U": 32768,
+ "x_density_ctx": 0.12243165075778961,
+ "real": {
+  "pi_all": {
+   "TOKEN": 1.0,
+   "KEY": 1.0,
+   "VAL": 1.0,
+   "ROLE": 1.0,
+   "POSITION": 1.0,
+   "RECENCY": 1.0,
+   "IS_PROBED_FACT": 1.0,
+   "_global": 1.0
+  },
+  "pi_elig": {
+   "TOKEN": 1.0,
+   "KEY": 1.0,
+   "VAL": 1.0,
+   "ROLE": 1.0,
+   "POSITION": 0.9965457916259766,
+   "RECENCY": 0.9962020516395569,
+   "IS_PROBED_FACT": 1.0,
+   "_global": 1.0
+  },
+  "z_all": {
+   "TOKEN": 491.6260681152344,
+   "KEY": 33.905235290527344,
+   "VAL": 44.71001052856445,
+   "ROLE": 413.4316101074219,
+   "POSITION": 82.5586929321289,
+   "RECENCY": 61.309791564941406,
+   "IS_PROBED_FACT": 3.371314287185669,
+   "_global": 491.6260681152344
+  },
+  "z_elig": {
+   "TOKEN": 491.0686340332031,
+   "KEY": 21.750442504882812,
+   "VAL": 44.70977783203125,
+   "ROLE": 413.4316101074219,
+   "POSITION": 82.5586929321289,
+   "RECENCY": 61.309791564941406,
+   "IS_PROBED_FACT": 3.000140428543091,
+   "_global": 491.0686340332031
+  },
+  "pi_raw_all": {
+   "TOKEN": 1.0,
+   "KEY": 1.0,
+   "VAL": 1.0,
+   "ROLE": 1.0,
+   "POSITION": 1.0,
+   "RECENCY": 1.0,
+   "IS_PROBED_FACT": 1.0,
+   "_global": 1.0
+  },
+  "pi_ctx_quantiles_elig": {
+   "KEY": [
+    0.016067108139395714,
+    0.017951354384422302,
+    0.02569788135588169,
+    0.06692545115947723,
+    1.0
+   ],
+   "VAL": [
+    0.0025080032646656036,
+    0.002848197240382433,
+    0.00602567195892334,
+    0.02467406541109085,
+    1.0
+   ],
+   "TOKEN": [
+    0.0,
+    0.0,
+    0.025275379419326782,
+    0.4238181412220001,
+    1.0
+   ],
+   "ROLE": [
+    0.0,
+    0.518253743648529,
+    0.9777224659919739,
+    1.0,
+    1.0
+   ]
+  },
+  "pi_ctx_quantile_levels": [
+   0.5,
+   0.9,
+   0.99,
+   0.999,
+   1.0
+  ],
+  "pi_raw_shuffled_perm0": {
+   "TOKEN": 1.0,
+   "KEY": 1.0,
+   "VAL": 1.0,
+   "ROLE": 1.0,
+   "POSITION": 1.0,
+   "RECENCY": 1.0,
+   "IS_PROBED_FACT": 1.0,
+   "_global": 1.0
+  },
+  "pi_raw_units_ge_0.9": [
+   6828,
+   1672
+  ]
+ },
+ "null": {
+  "pi_all": [
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   },
+   {
+    "TOKEN": 1.0,
+    "KEY": 1.0,
+    "VAL": 1.0,
+    "ROLE": 1.0,
+    "POSITION": 1.0,
+    "RECENCY": 1.0,
+    "IS_PROBED_FACT": 1.0,
+    "_global": 1.0
+   }
+  ],
+  "pi_elig": [
+   {
+    "TOKEN": 0.048921287059783936,
+    "KEY": 0.1262299120426178,
+    "VAL": 0.324947327375412,
+    "ROLE": 0.4641358554363251,
+    "POSITION": 0.30394303798675537,
+    "RECENCY": 0.33986252546310425,
+    "IS_PROBED_FACT": 0.68784099817276,
+    "_global": 0.68784099817276
+   },
+   {
+    "TOKEN": 0.06256227940320969,
+    "KEY": 0.17946992814540863,
+    "VAL": 0.49844422936439514,
+    "ROLE": 0.4790405035018921,
+    "POSITION": 0.32912468910217285,
+    "RECENCY": 0.3701748549938202,
+    "IS_PROBED_FACT": 0.630043625831604,
+    "_global": 0.630043625831604
+   },
+   {
+    "TOKEN": 0.044348493218421936,
+    "KEY": 0.20430205762386322,
+    "VAL": 0.274290531873703,
+    "ROLE": 0.529996395111084,
+    "POSITION": 0.3052319288253784,
+    "RECENCY": 0.3230058550834656,
+    "IS_PROBED_FACT": 0.7512736916542053,
+    "_global": 0.7512736916542053
+   },
+   {
+    "TOKEN": 0.06176936998963356,
+    "KEY": 0.19141480326652527,
+    "VAL": 0.38103166222572327,
+    "ROLE": 0.44283145666122437,
+    "POSITION": 0.30972638726234436,
+    "RECENCY": 0.32756754755973816,
+    "IS_PROBED_FACT": 0.6308878064155579,
+    "_global": 0.6308878064155579
+   },
+   {
+    "TOKEN": 0.05327647551894188,
+    "KEY": 0.12946267426013947,
+    "VAL": 0.5742270946502686,
+    "ROLE": 0.4837740361690521,
+    "POSITION": 0.3137691915035248,
+    "RECENCY": 0.30940860509872437,
+    "IS_PROBED_FACT": 0.6277580857276917,
+    "_global": 0.6277580857276917
+   },
+   {
+    "TOKEN": 0.053269162774086,
+    "KEY": 0.16809234023094177,
+    "VAL": 0.29384616017341614,
+    "ROLE": 0.4791080951690674,
+    "POSITION": 0.3053131699562073,
+    "RECENCY": 0.3031860888004303,
+    "IS_PROBED_FACT": 0.7825764417648315,
+    "_global": 0.7825764417648315
+   },
+   {
+    "TOKEN": 0.06108665466308594,
+    "KEY": 0.25455957651138306,
+    "VAL": 0.17404933273792267,
+    "ROLE": 0.4334274232387543,
+    "POSITION": 0.34916403889656067,
+    "RECENCY": 0.3180927336215973,
+    "IS_PROBED_FACT": 0.6932244300842285,
+    "_global": 0.6932244300842285
+   },
+   {
+    "TOKEN": 0.07310677319765091,
+    "KEY": 0.19524496793746948,
+    "VAL": 0.383726567029953,
+    "ROLE": 0.5092474818229675,
+    "POSITION": 0.2914327383041382,
+    "RECENCY": 0.385312557220459,
+    "IS_PROBED_FACT": 0.6552100777626038,
+    "_global": 0.6552100777626038
+   },
+   {
+    "TOKEN": 0.055159661918878555,
+    "KEY": 0.1638491004705429,
+    "VAL": 0.2886750102043152,
+    "ROLE": 0.5008689761161804,
+    "POSITION": 0.30649515986442566,
+    "RECENCY": 0.3267328441143036,
+    "IS_PROBED_FACT": 0.6832311749458313,
+    "_global": 0.6832311749458313
+   },
+   {
+    "TOKEN": 0.051609691232442856,
+    "KEY": 0.15310801565647125,
+    "VAL": 0.37511417269706726,
+    "ROLE": 0.4743208587169647,
+    "POSITION": 0.3184219002723694,
+    "RECENCY": 0.3012233376502991,
+    "IS_PROBED_FACT": 0.6594102382659912,
+    "_global": 0.6594102382659912
+   },
+   {
+    "TOKEN": 0.05672132596373558,
+    "KEY": 0.11470803618431091,
+    "VAL": 0.41371411085128784,
+    "ROLE": 0.42382556200027466,
+    "POSITION": 0.3075687289237976,
+    "RECENCY": 0.3141929507255554,
+    "IS_PROBED_FACT": 0.6298174858093262,
+    "_global": 0.6298174858093262
+   },
+   {
+    "TOKEN": 0.0574277862906456,
+    "KEY": 0.16349880397319794,
+    "VAL": 0.39076918363571167,
+    "ROLE": 0.44344502687454224,
+    "POSITION": 0.3024889826774597,
+    "RECENCY": 0.3075544536113739,
+    "IS_PROBED_FACT": 0.6515241265296936,
+    "_global": 0.6515241265296936
+   },
+   {
+    "TOKEN": 0.08158909529447556,
+    "KEY": 0.13492396473884583,
+    "VAL": 0.3458835482597351,
+    "ROLE": 0.47003450989723206,
+    "POSITION": 0.29538556933403015,
+    "RECENCY": 0.3093736171722412,
+    "IS_PROBED_FACT": 0.6772468686103821,
+    "_global": 0.6772468686103821
+   },
+   {
+    "TOKEN": 0.07022750377655029,
+    "KEY": 0.1456521451473236,
+    "VAL": 0.26282843947410583,
+    "ROLE": 0.5258787274360657,
+    "POSITION": 0.29901832342147827,
+    "RECENCY": 0.3066018521785736,
+    "IS_PROBED_FACT": 0.7216642498970032,
+    "_global": 0.7216642498970032
+   },
+   {
+    "TOKEN": 0.054761990904808044,
+    "KEY": 0.21534115076065063,
+    "VAL": 0.5507060289382935,
+    "ROLE": 0.45306289196014404,
+    "POSITION": 0.2980411648750305,
+    "RECENCY": 0.2969452738761902,
+    "IS_PROBED_FACT": 0.6387380361557007,
+    "_global": 0.6387380361557007
+   },
+   {
+    "TOKEN": 0.053981006145477295,
+    "KEY": 0.16159646213054657,
+    "VAL": 0.20511983335018158,
+    "ROLE": 0.4787077009677887,
+    "POSITION": 0.3198184669017792,
+    "RECENCY": 0.3131706416606903,
+    "IS_PROBED_FACT": 0.6245063543319702,
+    "_global": 0.6245063543319702
+   },
+   {
+    "TOKEN": 0.05353126302361488,
+    "KEY": 0.15789319574832916,
+    "VAL": 0.29812341928482056,
+    "ROLE": 0.4809322953224182,
+    "POSITION": 0.3147801458835602,
+    "RECENCY": 0.3375934064388275,
+    "IS_PROBED_FACT": 0.6383545398712158,
+    "_global": 0.6383545398712158
+   },
+   {
+    "TOKEN": 0.048146385699510574,
+    "KEY": 0.23120743036270142,
+    "VAL": 0.2279765009880066,
+    "ROLE": 0.4961516857147217,
+    "POSITION": 0.3290817439556122,
+    "RECENCY": 0.33632344007492065,
+    "IS_PROBED_FACT": 0.6387675404548645,
+    "_global": 0.6387675404548645
+   },
+   {
+    "TOKEN": 0.06086938828229904,
+    "KEY": 0.1606631577014923,
+    "VAL": 0.35985103249549866,
+    "ROLE": 0.39536815881729126,
+    "POSITION": 0.3323591351509094,
+    "RECENCY": 0.31147682666778564,
+    "IS_PROBED_FACT": 0.6324229836463928,
+    "_global": 0.6324229836463928
+   },
+   {
+    "TOKEN": 0.10318803787231445,
+    "KEY": 0.13605771958827972,
+    "VAL": 0.1987309455871582,
+    "ROLE": 0.5652151107788086,
+    "POSITION": 0.31052327156066895,
+    "RECENCY": 0.3056620955467224,
+    "IS_PROBED_FACT": 0.6412792801856995,
+    "_global": 0.6412792801856995
+   },
+   {
+    "TOKEN": 0.10150154680013657,
+    "KEY": 0.12300848215818405,
+    "VAL": 0.23580065369606018,
+    "ROLE": 0.6308766007423401,
+    "POSITION": 0.31461483240127563,
+    "RECENCY": 0.3044601082801819,
+    "IS_PROBED_FACT": 0.7064385414123535,
+    "_global": 0.7064385414123535
+   },
+   {
+    "TOKEN": 0.06806717813014984,
+    "KEY": 0.19656382501125336,
+    "VAL": 0.4328312277793884,
+    "ROLE": 0.4640520215034485,
+    "POSITION": 0.3404799997806549,
+    "RECENCY": 0.3125561475753784,
+    "IS_PROBED_FACT": 0.6200001835823059,
+    "_global": 0.6200001835823059
+   },
+   {
+    "TOKEN": 0.056300267577171326,
+    "KEY": 0.16326375305652618,
+    "VAL": 0.3518715798854828,
+    "ROLE": 0.5236572623252869,
+    "POSITION": 0.31661421060562134,
+    "RECENCY": 0.32064738869667053,
+    "IS_PROBED_FACT": 0.6576460003852844,
+    "_global": 0.6576460003852844
+   },
+   {
+    "TOKEN": 0.09266428649425507,
+    "KEY": 0.12072640657424927,
+    "VAL": 0.2630218267440796,
+    "ROLE": 0.5358358025550842,
+    "POSITION": 0.3094179034233093,
+    "RECENCY": 0.3162750005722046,
+    "IS_PROBED_FACT": 0.6627698540687561,
+    "_global": 0.6627698540687561
+   },
+   {
+    "TOKEN": 0.07737322151660919,
+    "KEY": 0.14200137555599213,
+    "VAL": 0.22152213752269745,
+    "ROLE": 0.5889549851417542,
+    "POSITION": 0.29921644926071167,
+    "RECENCY": 0.30070406198501587,
+    "IS_PROBED_FACT": 0.6944584846496582,
+    "_global": 0.6944584846496582
+   },
+   {
+    "TOKEN": 0.05752047523856163,
+    "KEY": 0.23203518986701965,
+    "VAL": 0.3396930992603302,
+    "ROLE": 0.5738755464553833,
+    "POSITION": 0.30544090270996094,
+    "RECENCY": 0.2907494306564331,
+    "IS_PROBED_FACT": 0.6579442620277405,
+    "_global": 0.6579442620277405
+   },
+   {
+    "TOKEN": 0.056887444108724594,
+    "KEY": 0.15873336791992188,
+    "VAL": 0.26737624406814575,
+    "ROLE": 0.6787609457969666,
+    "POSITION": 0.3011455833911896,
+    "RECENCY": 0.3077184855937958,
+    "IS_PROBED_FACT": 0.7123540639877319,
+    "_global": 0.7123540639877319
+   },
+   {
+    "TOKEN": 0.08586650341749191,
+    "KEY": 0.20061393082141876,
+    "VAL": 0.22877736389636993,
+    "ROLE": 0.44779887795448303,
+    "POSITION": 0.31309249997138977,
+    "RECENCY": 0.2973858416080475,
+    "IS_PROBED_FACT": 0.6628720760345459,
+    "_global": 0.6628720760345459
+   },
+   {
+    "TOKEN": 0.06692944467067719,
+    "KEY": 0.25496581196784973,
+    "VAL": 0.41646838188171387,
+    "ROLE": 0.48345816135406494,
+    "POSITION": 0.2980594336986542,
+    "RECENCY": 0.3257395029067993,
+    "IS_PROBED_FACT": 0.6769557595252991,
+    "_global": 0.6769557595252991
+   },
+   {
+    "TOKEN": 0.07402988523244858,
+    "KEY": 0.13997530937194824,
+    "VAL": 0.3630428910255432,
+    "ROLE": 0.46362927556037903,
+    "POSITION": 0.33915629982948303,
+    "RECENCY": 0.3149254024028778,
+    "IS_PROBED_FACT": 0.6404983401298523,
+    "_global": 0.6404983401298523
+   },
+   {
+    "TOKEN": 0.053918637335300446,
+    "KEY": 0.18254539370536804,
+    "VAL": 0.31559792160987854,
+    "ROLE": 0.4529658854007721,
+    "POSITION": 0.3030191659927368,
+    "RECENCY": 0.3419230878353119,
+    "IS_PROBED_FACT": 0.7410079836845398,
+    "_global": 0.7410079836845398
+   },
+   {
+    "TOKEN": 0.14558790624141693,
+    "KEY": 0.17289359867572784,
+    "VAL": 0.28065866231918335,
+    "ROLE": 0.5245928168296814,
+    "POSITION": 0.2932870388031006,
+    "RECENCY": 0.314708948135376,
+    "IS_PROBED_FACT": 0.6591972708702087,
+    "_global": 0.6591972708702087
+   },
+   {
+    "TOKEN": 0.06649647653102875,
+    "KEY": 0.13614006340503693,
+    "VAL": 0.3215511739253998,
+    "ROLE": 0.5716654062271118,
+    "POSITION": 0.2892599105834961,
+    "RECENCY": 0.36836543679237366,
+    "IS_PROBED_FACT": 0.7070531249046326,
+    "_global": 0.7070531249046326
+   },
+   {
+    "TOKEN": 0.08238671720027924,
+    "KEY": 0.1420120894908905,
+    "VAL": 0.44376423954963684,
+    "ROLE": 0.4563932716846466,
+    "POSITION": 0.3074113428592682,
+    "RECENCY": 0.30654168128967285,
+    "IS_PROBED_FACT": 0.6695631742477417,
+    "_global": 0.6695631742477417
+   },
+   {
+    "TOKEN": 0.05146769806742668,
+    "KEY": 0.14755471050739288,
+    "VAL": 0.3875090479850769,
+    "ROLE": 0.4314057230949402,
+    "POSITION": 0.31433817744255066,
+    "RECENCY": 0.33964475989341736,
+    "IS_PROBED_FACT": 0.6588600277900696,
+    "_global": 0.6588600277900696
+   },
+   {
+    "TOKEN": 0.046239934861660004,
+    "KEY": 0.15900462865829468,
+    "VAL": 0.2884542942047119,
+    "ROLE": 0.5418574810028076,
+    "POSITION": 0.3336750566959381,
+    "RECENCY": 0.3530038893222809,
+    "IS_PROBED_FACT": 0.8064699769020081,
+    "_global": 0.8064699769020081
+   },
+   {
+    "TOKEN": 0.05337236449122429,
+    "KEY": 0.15500612556934357,
+    "VAL": 0.3610112965106964,
+    "ROLE": 0.5847975015640259,
+    "POSITION": 0.3047248125076294,
+    "RECENCY": 0.3217659890651703,
+    "IS_PROBED_FACT": 0.6787659525871277,
+    "_global": 0.6787659525871277
+   },
+   {
+    "TOKEN": 0.07176908850669861,
+    "KEY": 0.14747054874897003,
+    "VAL": 0.2739844024181366,
+    "ROLE": 0.4680630564689636,
+    "POSITION": 0.37082478404045105,
+    "RECENCY": 0.31262651085853577,
+    "IS_PROBED_FACT": 0.6220225691795349,
+    "_global": 0.6220225691795349
+   },
+   {
+    "TOKEN": 0.057067688554525375,
+    "KEY": 0.19571739435195923,
+    "VAL": 0.20394600927829742,
+    "ROLE": 0.5423403382301331,
+    "POSITION": 0.29829102754592896,
+    "RECENCY": 0.3289734721183777,
+    "IS_PROBED_FACT": 0.6161811947822571,
+    "_global": 0.6161811947822571
+   },
+   {
+    "TOKEN": 0.05395210161805153,
+    "KEY": 0.2032521367073059,
+    "VAL": 0.25184375047683716,
+    "ROLE": 0.4808168411254883,
+    "POSITION": 0.31679055094718933,
+    "RECENCY": 0.3306844234466553,
+    "IS_PROBED_FACT": 0.6054016947746277,
+    "_global": 0.6054016947746277
+   },
+   {
+    "TOKEN": 0.04975421726703644,
+    "KEY": 0.23539486527442932,
+    "VAL": 0.2645590901374817,
+    "ROLE": 0.5840814113616943,
+    "POSITION": 0.3012305200099945,
+    "RECENCY": 0.3103259205818176,
+    "IS_PROBED_FACT": 0.6759728789329529,
+    "_global": 0.6759728789329529
+   },
+   {
+    "TOKEN": 0.045882146805524826,
+    "KEY": 0.1542501598596573,
+    "VAL": 0.23273970186710358,
+    "ROLE": 0.5184926390647888,
+    "POSITION": 0.3123246729373932,
+    "RECENCY": 0.3536466658115387,
+    "IS_PROBED_FACT": 0.6775768399238586,
+    "_global": 0.6775768399238586
+   },
+   {
+    "TOKEN": 0.058678947389125824,
+    "KEY": 0.27496302127838135,
+    "VAL": 0.2641807198524475,
+    "ROLE": 0.47019094228744507,
+    "POSITION": 0.31156232953071594,
+    "RECENCY": 0.3079502284526825,
+    "IS_PROBED_FACT": 0.6347488760948181,
+    "_global": 0.6347488760948181
+   },
+   {
+    "TOKEN": 0.053132567554712296,
+    "KEY": 0.23339153826236725,
+    "VAL": 0.30184826254844666,
+    "ROLE": 0.5426342487335205,
+    "POSITION": 0.3211197853088379,
+    "RECENCY": 0.32215267419815063,
+    "IS_PROBED_FACT": 0.6405943632125854,
+    "_global": 0.6405943632125854
+   },
+   {
+    "TOKEN": 0.07839880883693695,
+    "KEY": 0.15544767677783966,
+    "VAL": 0.25503095984458923,
+    "ROLE": 0.4793018400669098,
+    "POSITION": 0.31971967220306396,
+    "RECENCY": 0.31387439370155334,
+    "IS_PROBED_FACT": 0.6613208055496216,
+    "_global": 0.6613208055496216
+   },
+   {
+    "TOKEN": 0.05166786164045334,
+    "KEY": 0.13947051763534546,
+    "VAL": 0.24569961428642273,
+    "ROLE": 0.4494532644748688,
+    "POSITION": 0.3211234509944916,
+    "RECENCY": 0.35919180512428284,
+    "IS_PROBED_FACT": 0.6493970155715942,
+    "_global": 0.6493970155715942
+   },
+   {
+    "TOKEN": 0.05080527067184448,
+    "KEY": 0.1839667558670044,
+    "VAL": 0.3014015853404999,
+    "ROLE": 0.4279637038707733,
+    "POSITION": 0.31715884804725647,
+    "RECENCY": 0.31637948751449585,
+    "IS_PROBED_FACT": 0.6272903680801392,
+    "_global": 0.6272903680801392
+   },
+   {
+    "TOKEN": 0.060645200312137604,
+    "KEY": 0.21885886788368225,
+    "VAL": 0.22306621074676514,
+    "ROLE": 0.539406418800354,
+    "POSITION": 0.3104477524757385,
+    "RECENCY": 0.3161309063434601,
+    "IS_PROBED_FACT": 0.6681301593780518,
+    "_global": 0.6681301593780518
+   },
+   {
+    "TOKEN": 0.0709010437130928,
+    "KEY": 0.11173108965158463,
+    "VAL": 0.2213030904531479,
+    "ROLE": 0.5287292003631592,
+    "POSITION": 0.29953718185424805,
+    "RECENCY": 0.29970303177833557,
+    "IS_PROBED_FACT": 0.7098909616470337,
+    "_global": 0.7098909616470337
+   },
+   {
+    "TOKEN": 0.06039363518357277,
+    "KEY": 0.16276998817920685,
+    "VAL": 0.3172565698623657,
+    "ROLE": 0.5373435020446777,
+    "POSITION": 0.30627408623695374,
+    "RECENCY": 0.29619041085243225,
+    "IS_PROBED_FACT": 0.739628255367279,
+    "_global": 0.739628255367279
+   },
+   {
+    "TOKEN": 0.06082044914364815,
+    "KEY": 0.164627343416214,
+    "VAL": 0.2339230477809906,
+    "ROLE": 0.42162349820137024,
+    "POSITION": 0.3034842014312744,
+    "RECENCY": 0.3288518786430359,
+    "IS_PROBED_FACT": 0.7409868836402893,
+    "_global": 0.7409868836402893
+   },
+   {
+    "TOKEN": 0.06766822189092636,
+    "KEY": 0.21959100663661957,
+    "VAL": 0.31150299310684204,
+    "ROLE": 0.41238465905189514,
+    "POSITION": 0.3208982050418854,
+    "RECENCY": 0.3167697787284851,
+    "IS_PROBED_FACT": 0.6731025576591492,
+    "_global": 0.6731025576591492
+   },
+   {
+    "TOKEN": 0.06080872192978859,
+    "KEY": 0.1974189430475235,
+    "VAL": 0.20935587584972382,
+    "ROLE": 0.4517116844654083,
+    "POSITION": 0.28797146677970886,
+    "RECENCY": 0.3000670373439789,
+    "IS_PROBED_FACT": 0.6504285335540771,
+    "_global": 0.6504285335540771
+   },
+   {
+    "TOKEN": 0.05805797874927521,
+    "KEY": 0.17624756693840027,
+    "VAL": 0.243228018283844,
+    "ROLE": 0.5351980328559875,
+    "POSITION": 0.3181174695491791,
+    "RECENCY": 0.3500107228755951,
+    "IS_PROBED_FACT": 0.645499050617218,
+    "_global": 0.645499050617218
+   },
+   {
+    "TOKEN": 0.09514179080724716,
+    "KEY": 0.15258510410785675,
+    "VAL": 0.32054993510246277,
+    "ROLE": 0.6140232682228088,
+    "POSITION": 0.32412242889404297,
+    "RECENCY": 0.33264532685279846,
+    "IS_PROBED_FACT": 0.6421048045158386,
+    "_global": 0.6421048045158386
+   },
+   {
+    "TOKEN": 0.05472303181886673,
+    "KEY": 0.2058691680431366,
+    "VAL": 0.31937506794929504,
+    "ROLE": 0.5231694579124451,
+    "POSITION": 0.3040066063404083,
+    "RECENCY": 0.3203345835208893,
+    "IS_PROBED_FACT": 0.6821905374526978,
+    "_global": 0.6821905374526978
+   },
+   {
+    "TOKEN": 0.0540325827896595,
+    "KEY": 0.18121707439422607,
+    "VAL": 0.2942051887512207,
+    "ROLE": 0.5394333004951477,
+    "POSITION": 0.3335839509963989,
+    "RECENCY": 0.37066492438316345,
+    "IS_PROBED_FACT": 0.6374814510345459,
+    "_global": 0.6374814510345459
+   },
+   {
+    "TOKEN": 0.05239449441432953,
+    "KEY": 0.3094314932823181,
+    "VAL": 0.24239400029182434,
+    "ROLE": 0.7275065183639526,
+    "POSITION": 0.3340960741043091,
+    "RECENCY": 0.37002459168434143,
+    "IS_PROBED_FACT": 0.6353228688240051,
+    "_global": 0.7275065183639526
+   },
+   {
+    "TOKEN": 0.07088825106620789,
+    "KEY": 0.18286286294460297,
+    "VAL": 0.3002479672431946,
+    "ROLE": 0.5434011220932007,
+    "POSITION": 0.28868427872657776,
+    "RECENCY": 0.3094538152217865,
+    "IS_PROBED_FACT": 0.6808927655220032,
+    "_global": 0.6808927655220032
+   },
+   {
+    "TOKEN": 0.05583227053284645,
+    "KEY": 0.13880555331707,
+    "VAL": 0.2658819258213043,
+    "ROLE": 0.5392010807991028,
+    "POSITION": 0.3209664821624756,
+    "RECENCY": 0.2988530993461609,
+    "IS_PROBED_FACT": 0.6763113141059875,
+    "_global": 0.6763113141059875
+   },
+   {
+    "TOKEN": 0.05652821063995361,
+    "KEY": 0.18585056066513062,
+    "VAL": 0.23000074923038483,
+    "ROLE": 0.5192746520042419,
+    "POSITION": 0.28420087695121765,
+    "RECENCY": 0.3065589964389801,
+    "IS_PROBED_FACT": 0.7002124190330505,
+    "_global": 0.7002124190330505
+   },
+   {
+    "TOKEN": 0.10094199329614639,
+    "KEY": 0.1570296734571457,
+    "VAL": 0.28374043107032776,
+    "ROLE": 0.44442230463027954,
+    "POSITION": 0.2963670790195465,
+    "RECENCY": 0.31075721979141235,
+    "IS_PROBED_FACT": 0.5955752730369568,
+    "_global": 0.5955752730369568
+   },
+   {
+    "TOKEN": 0.05965886637568474,
+    "KEY": 0.16183185577392578,
+    "VAL": 0.2590008080005646,
+    "ROLE": 0.4388802945613861,
+    "POSITION": 0.314273476600647,
+    "RECENCY": 0.304394006729126,
+    "IS_PROBED_FACT": 0.6798244714736938,
+    "_global": 0.6798244714736938
+   },
+   {
+    "TOKEN": 0.05245793238282204,
+    "KEY": 0.13370534777641296,
+    "VAL": 0.26338842511177063,
+    "ROLE": 0.445528119802475,
+    "POSITION": 0.3106588125228882,
+    "RECENCY": 0.29438427090644836,
+    "IS_PROBED_FACT": 0.7282028794288635,
+    "_global": 0.7282028794288635
+   },
+   {
+    "TOKEN": 0.08615099638700485,
+    "KEY": 0.12858706712722778,
+    "VAL": 0.3007374405860901,
+    "ROLE": 0.6296060085296631,
+    "POSITION": 0.2963623106479645,
+    "RECENCY": 0.3081934452056885,
+    "IS_PROBED_FACT": 0.7272191643714905,
+    "_global": 0.7272191643714905
+   },
+   {
+    "TOKEN": 0.0647926852107048,
+    "KEY": 0.11176738888025284,
+    "VAL": 0.2900068163871765,
+    "ROLE": 0.4940509498119354,
+    "POSITION": 0.32500290870666504,
+    "RECENCY": 0.35772404074668884,
+    "IS_PROBED_FACT": 0.6932812333106995,
+    "_global": 0.6932812333106995
+   },
+   {
+    "TOKEN": 0.05298757553100586,
+    "KEY": 0.17853133380413055,
+    "VAL": 0.4670397639274597,
+    "ROLE": 0.6017283797264099,
+    "POSITION": 0.30815589427948,
+    "RECENCY": 0.3128824234008789,
+    "IS_PROBED_FACT": 0.7667196393013,
+    "_global": 0.7667196393013
+   },
+   {
+    "TOKEN": 0.05295658856630325,
+    "KEY": 0.1911250203847885,
+    "VAL": 0.34963953495025635,
+    "ROLE": 0.582563042640686,
+    "POSITION": 0.30156099796295166,
+    "RECENCY": 0.338727205991745,
+    "IS_PROBED_FACT": 0.6830022931098938,
+    "_global": 0.6830022931098938
+   },
+   {
+    "TOKEN": 0.04862750321626663,
+    "KEY": 0.1822594702243805,
+    "VAL": 0.2931582033634186,
+    "ROLE": 0.5427524447441101,
+    "POSITION": 0.32473790645599365,
+    "RECENCY": 0.32018187642097473,
+    "IS_PROBED_FACT": 0.5867280960083008,
+    "_global": 0.5867280960083008
+   },
+   {
+    "TOKEN": 0.05808036029338837,
+    "KEY": 0.16129450500011444,
+    "VAL": 0.3266771137714386,
+    "ROLE": 0.4875994026660919,
+    "POSITION": 0.3141188323497772,
+    "RECENCY": 0.3498607277870178,
+    "IS_PROBED_FACT": 0.7326993942260742,
+    "_global": 0.7326993942260742
+   },
+   {
+    "TOKEN": 0.07479338347911835,
+    "KEY": 0.18541781604290009,
+    "VAL": 0.3368012011051178,
+    "ROLE": 0.47201481461524963,
+    "POSITION": 0.3036760091781616,
+    "RECENCY": 0.32254093885421753,
+    "IS_PROBED_FACT": 0.6695075035095215,
+    "_global": 0.6695075035095215
+   },
+   {
+    "TOKEN": 0.05515683442354202,
+    "KEY": 0.15202583372592926,
+    "VAL": 0.30860501527786255,
+    "ROLE": 0.5387165546417236,
+    "POSITION": 0.32899603247642517,
+    "RECENCY": 0.318587988615036,
+    "IS_PROBED_FACT": 0.6693097949028015,
+    "_global": 0.6693097949028015
+   },
+   {
+    "TOKEN": 0.054231926798820496,
+    "KEY": 0.18509146571159363,
+    "VAL": 0.33565953373908997,
+    "ROLE": 0.47967728972435,
+    "POSITION": 0.2967469096183777,
+    "RECENCY": 0.2972370386123657,
+    "IS_PROBED_FACT": 0.6506864428520203,
+    "_global": 0.6506864428520203
+   },
+   {
+    "TOKEN": 0.07499594986438751,
+    "KEY": 0.16839858889579773,
+    "VAL": 0.23489411175251007,
+    "ROLE": 0.41058364510536194,
+    "POSITION": 0.30119481682777405,
+    "RECENCY": 0.2991909682750702,
+    "IS_PROBED_FACT": 0.61395663022995,
+    "_global": 0.61395663022995
+   },
+   {
+    "TOKEN": 0.05693813040852547,
+    "KEY": 0.22212180495262146,
+    "VAL": 0.24179919064044952,
+    "ROLE": 0.49452677369117737,
+    "POSITION": 0.32532793283462524,
+    "RECENCY": 0.32327479124069214,
+    "IS_PROBED_FACT": 0.600463330745697,
+    "_global": 0.600463330745697
+   },
+   {
+    "TOKEN": 0.05427726358175278,
+    "KEY": 0.1451927274465561,
+    "VAL": 0.28198879957199097,
+    "ROLE": 0.5825545787811279,
+    "POSITION": 0.33577561378479004,
+    "RECENCY": 0.37263035774230957,
+    "IS_PROBED_FACT": 0.6780697107315063,
+    "_global": 0.6780697107315063
+   },
+   {
+    "TOKEN": 0.05839230865240097,
+    "KEY": 0.1691448837518692,
+    "VAL": 0.42859166860580444,
+    "ROLE": 0.45249831676483154,
+    "POSITION": 0.2919023931026459,
+    "RECENCY": 0.31883499026298523,
+    "IS_PROBED_FACT": 0.597490668296814,
+    "_global": 0.597490668296814
+   },
+   {
+    "TOKEN": 0.052491556853055954,
+    "KEY": 0.20649278163909912,
+    "VAL": 0.2808634638786316,
+    "ROLE": 0.44526177644729614,
+    "POSITION": 0.3384321630001068,
+    "RECENCY": 0.3165941834449768,
+    "IS_PROBED_FACT": 0.6896956562995911,
+    "_global": 0.6896956562995911
+   },
+   {
+    "TOKEN": 0.049777060747146606,
+    "KEY": 0.18826550245285034,
+    "VAL": 0.2774907350540161,
+    "ROLE": 0.5295558571815491,
+    "POSITION": 0.2944883406162262,
+    "RECENCY": 0.30808591842651367,
+    "IS_PROBED_FACT": 0.6860306859016418,
+    "_global": 0.6860306859016418
+   },
+   {
+    "TOKEN": 0.06428873538970947,
+    "KEY": 0.1512705385684967,
+    "VAL": 0.3652110993862152,
+    "ROLE": 0.426533579826355,
+    "POSITION": 0.3077824115753174,
+    "RECENCY": 0.3179447054862976,
+    "IS_PROBED_FACT": 0.5937498807907104,
+    "_global": 0.5937498807907104
+   },
+   {
+    "TOKEN": 0.05467357486486435,
+    "KEY": 0.14551818370819092,
+    "VAL": 0.41287025809288025,
+    "ROLE": 0.45006975531578064,
+    "POSITION": 0.2903619110584259,
+    "RECENCY": 0.31045928597450256,
+    "IS_PROBED_FACT": 0.6399756669998169,
+    "_global": 0.6399756669998169
+   },
+   {
+    "TOKEN": 0.05342959612607956,
+    "KEY": 0.18391233682632446,
+    "VAL": 0.41172292828559875,
+    "ROLE": 0.545985996723175,
+    "POSITION": 0.2956622838973999,
+    "RECENCY": 0.36229169368743896,
+    "IS_PROBED_FACT": 0.6075742840766907,
+    "_global": 0.6075742840766907
+   },
+   {
+    "TOKEN": 0.05095585435628891,
+    "KEY": 0.1717478334903717,
+    "VAL": 0.44305044412612915,
+    "ROLE": 0.4898432493209839,
+    "POSITION": 0.31354406476020813,
+    "RECENCY": 0.3147065341472626,
+    "IS_PROBED_FACT": 0.6133423447608948,
+    "_global": 0.6133423447608948
+   },
+   {
+    "TOKEN": 0.054071638733148575,
+    "KEY": 0.16229213774204254,
+    "VAL": 0.23980402946472168,
+    "ROLE": 0.4500110149383545,
+    "POSITION": 0.2943211495876312,
+    "RECENCY": 0.3413882553577423,
+    "IS_PROBED_FACT": 0.846119225025177,
+    "_global": 0.846119225025177
+   },
+   {
+    "TOKEN": 0.054563093930482864,
+    "KEY": 0.1559281051158905,
+    "VAL": 0.2366337925195694,
+    "ROLE": 0.5037561058998108,
+    "POSITION": 0.29482072591781616,
+    "RECENCY": 0.3150123357772827,
+    "IS_PROBED_FACT": 0.6683980822563171,
+    "_global": 0.6683980822563171
+   },
+   {
+    "TOKEN": 0.05720028653740883,
+    "KEY": 0.1877865493297577,
+    "VAL": 0.4088123142719269,
+    "ROLE": 0.5153544545173645,
+    "POSITION": 0.31530123949050903,
+    "RECENCY": 0.3266836702823639,
+    "IS_PROBED_FACT": 0.6897411942481995,
+    "_global": 0.6897411942481995
+   },
+   {
+    "TOKEN": 0.05082393437623978,
+    "KEY": 0.11376931518316269,
+    "VAL": 0.3175905644893646,
+    "ROLE": 0.46844419836997986,
+    "POSITION": 0.31812286376953125,
+    "RECENCY": 0.33187341690063477,
+    "IS_PROBED_FACT": 0.6708325743675232,
+    "_global": 0.6708325743675232
+   },
+   {
+    "TOKEN": 0.0553615503013134,
+    "KEY": 0.21269460022449493,
+    "VAL": 0.2758997976779938,
+    "ROLE": 0.610867440700531,
+    "POSITION": 0.39073115587234497,
+    "RECENCY": 0.3103310763835907,
+    "IS_PROBED_FACT": 0.7905848622322083,
+    "_global": 0.7905848622322083
+   },
+   {
+    "TOKEN": 0.05400771647691727,
+    "KEY": 0.1547982096672058,
+    "VAL": 0.3432808220386505,
+    "ROLE": 0.5165789723396301,
+    "POSITION": 0.3474912643432617,
+    "RECENCY": 0.2972971498966217,
+    "IS_PROBED_FACT": 0.6574926376342773,
+    "_global": 0.6574926376342773
+   },
+   {
+    "TOKEN": 0.05884591117501259,
+    "KEY": 0.1570676863193512,
+    "VAL": 0.24756066501140594,
+    "ROLE": 0.5266373157501221,
+    "POSITION": 0.31166213750839233,
+    "RECENCY": 0.3324878215789795,
+    "IS_PROBED_FACT": 0.6194940805435181,
+    "_global": 0.6194940805435181
+   },
+   {
+    "TOKEN": 0.10282681882381439,
+    "KEY": 0.1764277070760727,
+    "VAL": 0.5389088988304138,
+    "ROLE": 0.5134052634239197,
+    "POSITION": 0.3163394629955292,
+    "RECENCY": 0.34806695580482483,
+    "IS_PROBED_FACT": 0.6123036742210388,
+    "_global": 0.6123036742210388
+   },
+   {
+    "TOKEN": 0.05830635875463486,
+    "KEY": 0.1433642953634262,
+    "VAL": 0.29255273938179016,
+    "ROLE": 0.42970699071884155,
+    "POSITION": 0.3078857958316803,
+    "RECENCY": 0.30990493297576904,
+    "IS_PROBED_FACT": 0.7043878436088562,
+    "_global": 0.7043878436088562
+   },
+   {
+    "TOKEN": 0.10159723460674286,
+    "KEY": 0.19029554724693298,
+    "VAL": 0.31061914563179016,
+    "ROLE": 0.5270853042602539,
+    "POSITION": 0.33348414301872253,
+    "RECENCY": 0.3149145841598511,
+    "IS_PROBED_FACT": 0.6129317879676819,
+    "_global": 0.6129317879676819
+   },
+   {
+    "TOKEN": 0.06119546666741371,
+    "KEY": 0.1296863555908203,
+    "VAL": 0.31333544850349426,
+    "ROLE": 0.45898744463920593,
+    "POSITION": 0.3212633728981018,
+    "RECENCY": 0.3091433346271515,
+    "IS_PROBED_FACT": 0.627411425113678,
+    "_global": 0.627411425113678
+   },
+   {
+    "TOKEN": 0.052747588604688644,
+    "KEY": 0.18899595737457275,
+    "VAL": 0.276068776845932,
+    "ROLE": 0.4900193512439728,
+    "POSITION": 0.29202786087989807,
+    "RECENCY": 0.29543405771255493,
+    "IS_PROBED_FACT": 0.6193850636482239,
+    "_global": 0.6193850636482239
+   },
+   {
+    "TOKEN": 0.051767025142908096,
+    "KEY": 0.23678290843963623,
+    "VAL": 0.3143119215965271,
+    "ROLE": 0.4661962389945984,
+    "POSITION": 0.30949974060058594,
+    "RECENCY": 0.3401077091693878,
+    "IS_PROBED_FACT": 0.6074924468994141,
+    "_global": 0.6074924468994141
+   },
+   {
+    "TOKEN": 0.04866015538573265,
+    "KEY": 0.17426301538944244,
+    "VAL": 0.33644476532936096,
+    "ROLE": 0.4724026918411255,
+    "POSITION": 0.32328560948371887,
+    "RECENCY": 0.35077470541000366,
+    "IS_PROBED_FACT": 0.7846357226371765,
+    "_global": 0.7846357226371765
+   },
+   {
+    "TOKEN": 0.05829746648669243,
+    "KEY": 0.2635270953178406,
+    "VAL": 0.5318408012390137,
+    "ROLE": 0.4747139811515808,
+    "POSITION": 0.3059554994106293,
+    "RECENCY": 0.32967349886894226,
+    "IS_PROBED_FACT": 0.6135850548744202,
+    "_global": 0.6135850548744202
+   },
+   {
+    "TOKEN": 0.05473564937710762,
+    "KEY": 0.19844366610050201,
+    "VAL": 0.27700716257095337,
+    "ROLE": 0.5230734348297119,
+    "POSITION": 0.30932489037513733,
+    "RECENCY": 0.30418428778648376,
+    "IS_PROBED_FACT": 0.6592443585395813,
+    "_global": 0.6592443585395813
+   },
+   {
+    "TOKEN": 0.055292073637247086,
+    "KEY": 0.15806114673614502,
+    "VAL": 0.3670792877674103,
+    "ROLE": 0.4743991792201996,
+    "POSITION": 0.307894229888916,
+    "RECENCY": 0.32774195075035095,
+    "IS_PROBED_FACT": 0.6284079551696777,
+    "_global": 0.6284079551696777
+   },
+   {
+    "TOKEN": 0.108995221555233,
+    "KEY": 0.1463610827922821,
+    "VAL": 0.4809916317462921,
+    "ROLE": 0.507911741733551,
+    "POSITION": 0.3012222945690155,
+    "RECENCY": 0.3151518404483795,
+    "IS_PROBED_FACT": 0.6838495135307312,
+    "_global": 0.6838495135307312
+   },
+   {
+    "TOKEN": 0.06043403595685959,
+    "KEY": 0.17226099967956543,
+    "VAL": 0.42991504073143005,
+    "ROLE": 0.5885590314865112,
+    "POSITION": 0.3848518133163452,
+    "RECENCY": 0.3009079098701477,
+    "IS_PROBED_FACT": 0.6821216940879822,
+    "_global": 0.6821216940879822
+   },
+   {
+    "TOKEN": 0.05228394269943237,
+    "KEY": 0.16303932666778564,
+    "VAL": 0.24035587906837463,
+    "ROLE": 0.4912550151348114,
+    "POSITION": 0.3074885904788971,
+    "RECENCY": 0.3281152844429016,
+    "IS_PROBED_FACT": 0.763836145401001,
+    "_global": 0.763836145401001
+   },
+   {
+    "TOKEN": 0.05457891523838043,
+    "KEY": 0.14336055517196655,
+    "VAL": 0.3063746690750122,
+    "ROLE": 0.513033926486969,
+    "POSITION": 0.3228541612625122,
+    "RECENCY": 0.31169697642326355,
+    "IS_PROBED_FACT": 0.6437157988548279,
+    "_global": 0.6437157988548279
+   },
+   {
+    "TOKEN": 0.06978356093168259,
+    "KEY": 0.16041456162929535,
+    "VAL": 0.4398026168346405,
+    "ROLE": 0.5920186638832092,
+    "POSITION": 0.3070509135723114,
+    "RECENCY": 0.3105863928794861,
+    "IS_PROBED_FACT": 0.616288423538208,
+    "_global": 0.616288423538208
+   },
+   {
+    "TOKEN": 0.05792798474431038,
+    "KEY": 0.15090540051460266,
+    "VAL": 0.3389089107513428,
+    "ROLE": 0.4585708677768707,
+    "POSITION": 0.30821359157562256,
+    "RECENCY": 0.31986960768699646,
+    "IS_PROBED_FACT": 0.7059366106987,
+    "_global": 0.7059366106987
+   },
+   {
+    "TOKEN": 0.054177094250917435,
+    "KEY": 0.15458379685878754,
+    "VAL": 0.22692075371742249,
+    "ROLE": 0.660902738571167,
+    "POSITION": 0.30827420949935913,
+    "RECENCY": 0.32936832308769226,
+    "IS_PROBED_FACT": 0.6596018075942993,
+    "_global": 0.660902738571167
+   },
+   {
+    "TOKEN": 0.054939012974500656,
+    "KEY": 0.20693814754486084,
+    "VAL": 0.220387265086174,
+    "ROLE": 0.5976122617721558,
+    "POSITION": 0.29446080327033997,
+    "RECENCY": 0.297737717628479,
+    "IS_PROBED_FACT": 0.6486045718193054,
+    "_global": 0.6486045718193054
+   },
+   {
+    "TOKEN": 0.05139487609267235,
+    "KEY": 0.15026600658893585,
+    "VAL": 0.26806169748306274,
+    "ROLE": 0.5901939868927002,
+    "POSITION": 0.28647908568382263,
+    "RECENCY": 0.3075384795665741,
+    "IS_PROBED_FACT": 0.614201545715332,
+    "_global": 0.614201545715332
+   },
+   {
+    "TOKEN": 0.05682845041155815,
+    "KEY": 0.2099967896938324,
+    "VAL": 0.22420614957809448,
+    "ROLE": 0.44227707386016846,
+    "POSITION": 0.3209036588668823,
+    "RECENCY": 0.35025638341903687,
+    "IS_PROBED_FACT": 0.6016060709953308,
+    "_global": 0.6016060709953308
+   },
+   {
+    "TOKEN": 0.0513259693980217,
+    "KEY": 0.11660727113485336,
+    "VAL": 0.40291839838027954,
+    "ROLE": 0.664814293384552,
+    "POSITION": 0.3021877706050873,
+    "RECENCY": 0.3545830249786377,
+    "IS_PROBED_FACT": 0.7157054543495178,
+    "_global": 0.7157054543495178
+   },
+   {
+    "TOKEN": 0.106843002140522,
+    "KEY": 0.2291867434978485,
+    "VAL": 0.4488491415977478,
+    "ROLE": 0.458984911441803,
+    "POSITION": 0.33041051030158997,
+    "RECENCY": 0.32207775115966797,
+    "IS_PROBED_FACT": 0.8418248891830444,
+    "_global": 0.8418248891830444
+   },
+   {
+    "TOKEN": 0.054514072835445404,
+    "KEY": 0.15854902565479279,
+    "VAL": 0.17091818153858185,
+    "ROLE": 0.4816337823867798,
+    "POSITION": 0.29799968004226685,
+    "RECENCY": 0.3027561604976654,
+    "IS_PROBED_FACT": 0.6273989677429199,
+    "_global": 0.6273989677429199
+   },
+   {
+    "TOKEN": 0.08441455662250519,
+    "KEY": 0.14557121694087982,
+    "VAL": 0.3356233835220337,
+    "ROLE": 0.5525283813476562,
+    "POSITION": 0.3153373599052429,
+    "RECENCY": 0.2902448773384094,
+    "IS_PROBED_FACT": 0.7635539770126343,
+    "_global": 0.7635539770126343
+   },
+   {
+    "TOKEN": 0.06943975389003754,
+    "KEY": 0.22094933688640594,
+    "VAL": 0.23480604588985443,
+    "ROLE": 0.5032042860984802,
+    "POSITION": 0.3160851299762726,
+    "RECENCY": 0.3150814175605774,
+    "IS_PROBED_FACT": 0.6974940299987793,
+    "_global": 0.6974940299987793
+   },
+   {
+    "TOKEN": 0.05774099379777908,
+    "KEY": 0.17850174009799957,
+    "VAL": 0.2464827448129654,
+    "ROLE": 0.5101333260536194,
+    "POSITION": 0.3445366621017456,
+    "RECENCY": 0.32312923669815063,
+    "IS_PROBED_FACT": 0.7174310684204102,
+    "_global": 0.7174310684204102
+   },
+   {
+    "TOKEN": 0.051344145089387894,
+    "KEY": 0.16684506833553314,
+    "VAL": 0.32513439655303955,
+    "ROLE": 0.5371906757354736,
+    "POSITION": 0.3476935029029846,
+    "RECENCY": 0.3444238007068634,
+    "IS_PROBED_FACT": 0.7374202609062195,
+    "_global": 0.7374202609062195
+   },
+   {
+    "TOKEN": 0.06884469836950302,
+    "KEY": 0.21747910976409912,
+    "VAL": 0.3264031410217285,
+    "ROLE": 0.49960047006607056,
+    "POSITION": 0.3169398605823517,
+    "RECENCY": 0.31543129682540894,
+    "IS_PROBED_FACT": 0.6171494722366333,
+    "_global": 0.6171494722366333
+   },
+   {
+    "TOKEN": 0.05619916692376137,
+    "KEY": 0.18335619568824768,
+    "VAL": 0.34080803394317627,
+    "ROLE": 0.4156303405761719,
+    "POSITION": 0.3156498968601227,
+    "RECENCY": 0.3075452148914337,
+    "IS_PROBED_FACT": 0.6652768850326538,
+    "_global": 0.6652768850326538
+   },
+   {
+    "TOKEN": 0.07639879733324051,
+    "KEY": 0.1760069727897644,
+    "VAL": 0.4032726585865021,
+    "ROLE": 0.5476017594337463,
+    "POSITION": 0.3393562138080597,
+    "RECENCY": 0.3399239480495453,
+    "IS_PROBED_FACT": 0.619295597076416,
+    "_global": 0.619295597076416
+   },
+   {
+    "TOKEN": 0.05416398122906685,
+    "KEY": 0.18250672519207,
+    "VAL": 0.20941083133220673,
+    "ROLE": 0.4035903215408325,
+    "POSITION": 0.3314439356327057,
+    "RECENCY": 0.30659541487693787,
+    "IS_PROBED_FACT": 0.6593451499938965,
+    "_global": 0.6593451499938965
+   },
+   {
+    "TOKEN": 0.055080994963645935,
+    "KEY": 0.13788537681102753,
+    "VAL": 0.285034716129303,
+    "ROLE": 0.4035458266735077,
+    "POSITION": 0.3149402439594269,
+    "RECENCY": 0.31794115900993347,
+    "IS_PROBED_FACT": 0.6008853912353516,
+    "_global": 0.6008853912353516
+   },
+   {
+    "TOKEN": 0.051306840032339096,
+    "KEY": 0.16575287282466888,
+    "VAL": 0.24807466566562653,
+    "ROLE": 0.4509137272834778,
+    "POSITION": 0.29548802971839905,
+    "RECENCY": 0.3087177872657776,
+    "IS_PROBED_FACT": 0.6751754879951477,
+    "_global": 0.6751754879951477
+   },
+   {
+    "TOKEN": 0.05326380580663681,
+    "KEY": 0.17434382438659668,
+    "VAL": 0.3355977535247803,
+    "ROLE": 0.5495849847793579,
+    "POSITION": 0.28503966331481934,
+    "RECENCY": 0.3234596252441406,
+    "IS_PROBED_FACT": 0.6611274480819702,
+    "_global": 0.6611274480819702
+   },
+   {
+    "TOKEN": 0.0529300794005394,
+    "KEY": 0.20569707453250885,
+    "VAL": 0.22596067190170288,
+    "ROLE": 0.49707940220832825,
+    "POSITION": 0.28397300839424133,
+    "RECENCY": 0.305417001247406,
+    "IS_PROBED_FACT": 0.6001473069190979,
+    "_global": 0.6001473069190979
+   },
+   {
+    "TOKEN": 0.05917036160826683,
+    "KEY": 0.1948017179965973,
+    "VAL": 0.21088257431983948,
+    "ROLE": 0.5894755125045776,
+    "POSITION": 0.2937697768211365,
+    "RECENCY": 0.3196748197078705,
+    "IS_PROBED_FACT": 0.673671305179596,
+    "_global": 0.673671305179596
+   },
+   {
+    "TOKEN": 0.050871435552835464,
+    "KEY": 0.12085001170635223,
+    "VAL": 0.33070895075798035,
+    "ROLE": 0.5479986071586609,
+    "POSITION": 0.2981889247894287,
+    "RECENCY": 0.30700790882110596,
+    "IS_PROBED_FACT": 0.6860951781272888,
+    "_global": 0.6860951781272888
+   },
+   {
+    "TOKEN": 0.08230084925889969,
+    "KEY": 0.11652504652738571,
+    "VAL": 0.18586726486682892,
+    "ROLE": 0.5271093249320984,
+    "POSITION": 0.32329821586608887,
+    "RECENCY": 0.35528433322906494,
+    "IS_PROBED_FACT": 0.603293776512146,
+    "_global": 0.603293776512146
+   },
+   {
+    "TOKEN": 0.05259859561920166,
+    "KEY": 0.15551245212554932,
+    "VAL": 0.27175384759902954,
+    "ROLE": 0.43628591299057007,
+    "POSITION": 0.31847578287124634,
+    "RECENCY": 0.3040870726108551,
+    "IS_PROBED_FACT": 0.597442090511322,
+    "_global": 0.597442090511322
+   },
+   {
+    "TOKEN": 0.056002069264650345,
+    "KEY": 0.1448793113231659,
+    "VAL": 0.38115811347961426,
+    "ROLE": 0.5237236618995667,
+    "POSITION": 0.306337833404541,
+    "RECENCY": 0.339572936296463,
+    "IS_PROBED_FACT": 0.6274884343147278,
+    "_global": 0.6274884343147278
+   },
+   {
+    "TOKEN": 0.045745592564344406,
+    "KEY": 0.17666301131248474,
+    "VAL": 0.3503267467021942,
+    "ROLE": 0.5709431767463684,
+    "POSITION": 0.29904186725616455,
+    "RECENCY": 0.29682543873786926,
+    "IS_PROBED_FACT": 0.6637555360794067,
+    "_global": 0.6637555360794067
+   },
+   {
+    "TOKEN": 0.04858182743191719,
+    "KEY": 0.15408958494663239,
+    "VAL": 0.2669307291507721,
+    "ROLE": 0.46375933289527893,
+    "POSITION": 0.29202836751937866,
+    "RECENCY": 0.3476577699184418,
+    "IS_PROBED_FACT": 0.6663961410522461,
+    "_global": 0.6663961410522461
+   },
+   {
+    "TOKEN": 0.0655532106757164,
+    "KEY": 0.23282325267791748,
+    "VAL": 0.1960066258907318,
+    "ROLE": 0.49503788352012634,
+    "POSITION": 0.3029823303222656,
+    "RECENCY": 0.3146515190601349,
+    "IS_PROBED_FACT": 0.6525982022285461,
+    "_global": 0.6525982022285461
+   },
+   {
+    "TOKEN": 0.10923650860786438,
+    "KEY": 0.1591275930404663,
+    "VAL": 0.45335653424263,
+    "ROLE": 0.5072647333145142,
+    "POSITION": 0.3061272203922272,
+    "RECENCY": 0.3066404163837433,
+    "IS_PROBED_FACT": 0.6073355078697205,
+    "_global": 0.6073355078697205
+   },
+   {
+    "TOKEN": 0.06072046980261803,
+    "KEY": 0.26668521761894226,
+    "VAL": 0.2625960409641266,
+    "ROLE": 0.5412803888320923,
+    "POSITION": 0.3339223861694336,
+    "RECENCY": 0.3163872957229614,
+    "IS_PROBED_FACT": 0.6607680916786194,
+    "_global": 0.6607680916786194
+   },
+   {
+    "TOKEN": 0.057732485234737396,
+    "KEY": 0.13522355258464813,
+    "VAL": 0.18793180584907532,
+    "ROLE": 0.5821347832679749,
+    "POSITION": 0.3007970154285431,
+    "RECENCY": 0.3218981623649597,
+    "IS_PROBED_FACT": 0.7218637466430664,
+    "_global": 0.7218637466430664
+   },
+   {
+    "TOKEN": 0.0920426994562149,
+    "KEY": 0.16121526062488556,
+    "VAL": 0.64389967918396,
+    "ROLE": 0.5537408590316772,
+    "POSITION": 0.31344953179359436,
+    "RECENCY": 0.33917418122291565,
+    "IS_PROBED_FACT": 0.6001088619232178,
+    "_global": 0.64389967918396
+   },
+   {
+    "TOKEN": 0.049045663326978683,
+    "KEY": 0.27874892950057983,
+    "VAL": 0.2974848449230194,
+    "ROLE": 0.5921973586082458,
+    "POSITION": 0.31667327880859375,
+    "RECENCY": 0.3062188923358917,
+    "IS_PROBED_FACT": 0.6389359831809998,
+    "_global": 0.6389359831809998
+   },
+   {
+    "TOKEN": 0.061414990574121475,
+    "KEY": 0.13677631318569183,
+    "VAL": 0.21322602033615112,
+    "ROLE": 0.4471248686313629,
+    "POSITION": 0.31204545497894287,
+    "RECENCY": 0.3520643711090088,
+    "IS_PROBED_FACT": 0.6143826842308044,
+    "_global": 0.6143826842308044
+   },
+   {
+    "TOKEN": 0.049677807837724686,
+    "KEY": 0.19852031767368317,
+    "VAL": 0.24457551538944244,
+    "ROLE": 0.46804705262184143,
+    "POSITION": 0.2950651943683624,
+    "RECENCY": 0.3310956656932831,
+    "IS_PROBED_FACT": 0.6907008290290833,
+    "_global": 0.6907008290290833
+   },
+   {
+    "TOKEN": 0.09077105671167374,
+    "KEY": 0.11276783049106598,
+    "VAL": 0.4600476622581482,
+    "ROLE": 0.5594027042388916,
+    "POSITION": 0.34353014826774597,
+    "RECENCY": 0.3093298673629761,
+    "IS_PROBED_FACT": 0.650282084941864,
+    "_global": 0.650282084941864
+   },
+   {
+    "TOKEN": 0.049817848950624466,
+    "KEY": 0.126905620098114,
+    "VAL": 0.2896599769592285,
+    "ROLE": 0.5585503578186035,
+    "POSITION": 0.29371657967567444,
+    "RECENCY": 0.3175716996192932,
+    "IS_PROBED_FACT": 0.6765755414962769,
+    "_global": 0.6765755414962769
+   },
+   {
+    "TOKEN": 0.05538177117705345,
+    "KEY": 0.185394287109375,
+    "VAL": 0.24438321590423584,
+    "ROLE": 0.45605385303497314,
+    "POSITION": 0.36299362778663635,
+    "RECENCY": 0.31246164441108704,
+    "IS_PROBED_FACT": 0.6600533127784729,
+    "_global": 0.6600533127784729
+   },
+   {
+    "TOKEN": 0.0885983258485794,
+    "KEY": 0.1530299186706543,
+    "VAL": 0.24802888929843903,
+    "ROLE": 0.5183520317077637,
+    "POSITION": 0.28842586278915405,
+    "RECENCY": 0.31305792927742004,
+    "IS_PROBED_FACT": 0.7130782604217529,
+    "_global": 0.7130782604217529
+   },
+   {
+    "TOKEN": 0.057462263852357864,
+    "KEY": 0.216247096657753,
+    "VAL": 0.4013570249080658,
+    "ROLE": 0.5778807401657104,
+    "POSITION": 0.3105830252170563,
+    "RECENCY": 0.30305051803588867,
+    "IS_PROBED_FACT": 0.6723843812942505,
+    "_global": 0.6723843812942505
+   },
+   {
+    "TOKEN": 0.050254251807928085,
+    "KEY": 0.13172712922096252,
+    "VAL": 0.3752690553665161,
+    "ROLE": 0.4671071171760559,
+    "POSITION": 0.32949116826057434,
+    "RECENCY": 0.30206626653671265,
+    "IS_PROBED_FACT": 0.6725431680679321,
+    "_global": 0.6725431680679321
+   },
+   {
+    "TOKEN": 0.057184722274541855,
+    "KEY": 0.14568835496902466,
+    "VAL": 0.2776636481285095,
+    "ROLE": 0.6905249953269958,
+    "POSITION": 0.3073897957801819,
+    "RECENCY": 0.3204401135444641,
+    "IS_PROBED_FACT": 0.6208227276802063,
+    "_global": 0.6905249953269958
+   },
+   {
+    "TOKEN": 0.06003532558679581,
+    "KEY": 0.1769755482673645,
+    "VAL": 0.29326730966567993,
+    "ROLE": 0.5081207752227783,
+    "POSITION": 0.3000086545944214,
+    "RECENCY": 0.3150006830692291,
+    "IS_PROBED_FACT": 0.6362940669059753,
+    "_global": 0.6362940669059753
+   },
+   {
+    "TOKEN": 0.053839195519685745,
+    "KEY": 0.12594133615493774,
+    "VAL": 0.2786770761013031,
+    "ROLE": 0.4522339403629303,
+    "POSITION": 0.3334941267967224,
+    "RECENCY": 0.33165356516838074,
+    "IS_PROBED_FACT": 0.6535570621490479,
+    "_global": 0.6535570621490479
+   },
+   {
+    "TOKEN": 0.0511288121342659,
+    "KEY": 0.19799216091632843,
+    "VAL": 0.46669861674308777,
+    "ROLE": 0.43665480613708496,
+    "POSITION": 0.35788777470588684,
+    "RECENCY": 0.3312087059020996,
+    "IS_PROBED_FACT": 0.6846557259559631,
+    "_global": 0.6846557259559631
+   },
+   {
+    "TOKEN": 0.06670528650283813,
+    "KEY": 0.18415747582912445,
+    "VAL": 0.3876219093799591,
+    "ROLE": 0.49117711186408997,
+    "POSITION": 0.3041486144065857,
+    "RECENCY": 0.322111040353775,
+    "IS_PROBED_FACT": 0.6707062125205994,
+    "_global": 0.6707062125205994
+   },
+   {
+    "TOKEN": 0.06850268691778183,
+    "KEY": 0.13315212726593018,
+    "VAL": 0.17249780893325806,
+    "ROLE": 0.5447932481765747,
+    "POSITION": 0.3147038221359253,
+    "RECENCY": 0.31748223304748535,
+    "IS_PROBED_FACT": 0.682481586933136,
+    "_global": 0.682481586933136
+   },
+   {
+    "TOKEN": 0.05665355920791626,
+    "KEY": 0.22208791971206665,
+    "VAL": 0.33253687620162964,
+    "ROLE": 0.553764283657074,
+    "POSITION": 0.33448347449302673,
+    "RECENCY": 0.3051151931285858,
+    "IS_PROBED_FACT": 0.6868137717247009,
+    "_global": 0.6868137717247009
+   },
+   {
+    "TOKEN": 0.05173884332180023,
+    "KEY": 0.2080845683813095,
+    "VAL": 0.35262802243232727,
+    "ROLE": 0.449699342250824,
+    "POSITION": 0.2941746413707733,
+    "RECENCY": 0.2963613271713257,
+    "IS_PROBED_FACT": 0.8046485185623169,
+    "_global": 0.8046485185623169
+   },
+   {
+    "TOKEN": 0.05175277590751648,
+    "KEY": 0.14211592078208923,
+    "VAL": 0.5387104749679565,
+    "ROLE": 0.6207559108734131,
+    "POSITION": 0.3382219672203064,
+    "RECENCY": 0.3356098532676697,
+    "IS_PROBED_FACT": 0.6326799392700195,
+    "_global": 0.6326799392700195
+   },
+   {
+    "TOKEN": 0.05380861461162567,
+    "KEY": 0.15029923617839813,
+    "VAL": 0.35993698239326477,
+    "ROLE": 0.46751129627227783,
+    "POSITION": 0.32513177394866943,
+    "RECENCY": 0.3030962646007538,
+    "IS_PROBED_FACT": 0.669109582901001,
+    "_global": 0.669109582901001
+   },
+   {
+    "TOKEN": 0.06118374690413475,
+    "KEY": 0.2565774917602539,
+    "VAL": 0.18534421920776367,
+    "ROLE": 0.5147383213043213,
+    "POSITION": 0.33564242720603943,
+    "RECENCY": 0.33320221304893494,
+    "IS_PROBED_FACT": 0.645664632320404,
+    "_global": 0.645664632320404
+   },
+   {
+    "TOKEN": 0.0519384890794754,
+    "KEY": 0.1814429759979248,
+    "VAL": 0.23291777074337006,
+    "ROLE": 0.48271477222442627,
+    "POSITION": 0.30751699209213257,
+    "RECENCY": 0.2953868508338928,
+    "IS_PROBED_FACT": 0.6051856279373169,
+    "_global": 0.6051856279373169
+   },
+   {
+    "TOKEN": 0.07159370183944702,
+    "KEY": 0.16225706040859222,
+    "VAL": 0.24546575546264648,
+    "ROLE": 0.5167255401611328,
+    "POSITION": 0.300824910402298,
+    "RECENCY": 0.31454572081565857,
+    "IS_PROBED_FACT": 0.610805869102478,
+    "_global": 0.610805869102478
+   },
+   {
+    "TOKEN": 0.05896987393498421,
+    "KEY": 0.214041605591774,
+    "VAL": 0.2940724790096283,
+    "ROLE": 0.445881724357605,
+    "POSITION": 0.31817004084587097,
+    "RECENCY": 0.3185557425022125,
+    "IS_PROBED_FACT": 0.6910799741744995,
+    "_global": 0.6910799741744995
+   },
+   {
+    "TOKEN": 0.055740680545568466,
+    "KEY": 0.14179299771785736,
+    "VAL": 0.3378058969974518,
+    "ROLE": 0.5670466423034668,
+    "POSITION": 0.31102678179740906,
+    "RECENCY": 0.3205198049545288,
+    "IS_PROBED_FACT": 0.697477400302887,
+    "_global": 0.697477400302887
+   },
+   {
+    "TOKEN": 0.05577973648905754,
+    "KEY": 0.16114899516105652,
+    "VAL": 0.21274782717227936,
+    "ROLE": 0.4395006000995636,
+    "POSITION": 0.3356960117816925,
+    "RECENCY": 0.2957337200641632,
+    "IS_PROBED_FACT": 0.7085661292076111,
+    "_global": 0.7085661292076111
+   },
+   {
+    "TOKEN": 0.05873963236808777,
+    "KEY": 0.18732035160064697,
+    "VAL": 0.20598240196704865,
+    "ROLE": 0.45988595485687256,
+    "POSITION": 0.3534928858280182,
+    "RECENCY": 0.31066668033599854,
+    "IS_PROBED_FACT": 0.5939492583274841,
+    "_global": 0.5939492583274841
+   },
+   {
+    "TOKEN": 0.058952782303094864,
+    "KEY": 0.1555660218000412,
+    "VAL": 0.30424559116363525,
+    "ROLE": 0.5345433354377747,
+    "POSITION": 0.3770221471786499,
+    "RECENCY": 0.3262377977371216,
+    "IS_PROBED_FACT": 0.6642199158668518,
+    "_global": 0.6642199158668518
+   },
+   {
+    "TOKEN": 0.05133388563990593,
+    "KEY": 0.15694361925125122,
+    "VAL": 0.33630046248435974,
+    "ROLE": 0.4665854275226593,
+    "POSITION": 0.3137376010417938,
+    "RECENCY": 0.29875797033309937,
+    "IS_PROBED_FACT": 0.6269125938415527,
+    "_global": 0.6269125938415527
+   },
+   {
+    "TOKEN": 0.08386441320180893,
+    "KEY": 0.13759514689445496,
+    "VAL": 0.36220136284828186,
+    "ROLE": 0.5975106954574585,
+    "POSITION": 0.32313284277915955,
+    "RECENCY": 0.28722676634788513,
+    "IS_PROBED_FACT": 0.6412040591239929,
+    "_global": 0.6412040591239929
+   },
+   {
+    "TOKEN": 0.049232326447963715,
+    "KEY": 0.12802354991436005,
+    "VAL": 0.45984140038490295,
+    "ROLE": 0.5143467783927917,
+    "POSITION": 0.3218361437320709,
+    "RECENCY": 0.37678828835487366,
+    "IS_PROBED_FACT": 0.7118642926216125,
+    "_global": 0.7118642926216125
+   },
+   {
+    "TOKEN": 0.04278339073061943,
+    "KEY": 0.17488546669483185,
+    "VAL": 0.28459876775741577,
+    "ROLE": 0.49528366327285767,
+    "POSITION": 0.3336339592933655,
+    "RECENCY": 0.35840243101119995,
+    "IS_PROBED_FACT": 0.6115846037864685,
+    "_global": 0.6115846037864685
+   },
+   {
+    "TOKEN": 0.04977232217788696,
+    "KEY": 0.18539881706237793,
+    "VAL": 0.30254754424095154,
+    "ROLE": 0.5409544110298157,
+    "POSITION": 0.3548980951309204,
+    "RECENCY": 0.3583903908729553,
+    "IS_PROBED_FACT": 0.6819906830787659,
+    "_global": 0.6819906830787659
+   },
+   {
+    "TOKEN": 0.052382566034793854,
+    "KEY": 0.12857063114643097,
+    "VAL": 0.2650302052497864,
+    "ROLE": 0.5045785903930664,
+    "POSITION": 0.2989068031311035,
+    "RECENCY": 0.30138424038887024,
+    "IS_PROBED_FACT": 0.6231864094734192,
+    "_global": 0.6231864094734192
+   },
+   {
+    "TOKEN": 0.06901585310697556,
+    "KEY": 0.15919119119644165,
+    "VAL": 0.2049940526485443,
+    "ROLE": 0.47661134600639343,
+    "POSITION": 0.34031856060028076,
+    "RECENCY": 0.311048686504364,
+    "IS_PROBED_FACT": 0.628820538520813,
+    "_global": 0.628820538520813
+   },
+   {
+    "TOKEN": 0.055225081741809845,
+    "KEY": 0.11978071182966232,
+    "VAL": 0.40476447343826294,
+    "ROLE": 0.5396671891212463,
+    "POSITION": 0.29489800333976746,
+    "RECENCY": 0.3113238513469696,
+    "IS_PROBED_FACT": 0.6417341232299805,
+    "_global": 0.6417341232299805
+   },
+   {
+    "TOKEN": 0.10631239414215088,
+    "KEY": 0.22842705249786377,
+    "VAL": 0.2764497399330139,
+    "ROLE": 0.5595954656600952,
+    "POSITION": 0.3058953583240509,
+    "RECENCY": 0.30280035734176636,
+    "IS_PROBED_FACT": 0.5969230532646179,
+    "_global": 0.5969230532646179
+   },
+   {
+    "TOKEN": 0.0823633074760437,
+    "KEY": 0.18674243986606598,
+    "VAL": 0.35394132137298584,
+    "ROLE": 0.5819727182388306,
+    "POSITION": 0.3389239013195038,
+    "RECENCY": 0.3058657944202423,
+    "IS_PROBED_FACT": 0.737057089805603,
+    "_global": 0.737057089805603
+   },
+   {
+    "TOKEN": 0.054765619337558746,
+    "KEY": 0.13746662437915802,
+    "VAL": 0.2112259864807129,
+    "ROLE": 0.5062217116355896,
+    "POSITION": 0.30970996618270874,
+    "RECENCY": 0.3508247137069702,
+    "IS_PROBED_FACT": 0.7825178503990173,
+    "_global": 0.7825178503990173
+   },
+   {
+    "TOKEN": 0.05589926615357399,
+    "KEY": 0.21203745901584625,
+    "VAL": 0.22700832784175873,
+    "ROLE": 0.5165368318557739,
+    "POSITION": 0.32366853952407837,
+    "RECENCY": 0.3173971176147461,
+    "IS_PROBED_FACT": 0.7047169208526611,
+    "_global": 0.7047169208526611
+   },
+   {
+    "TOKEN": 0.11220298707485199,
+    "KEY": 0.14100897312164307,
+    "VAL": 0.3458501100540161,
+    "ROLE": 0.7147325873374939,
+    "POSITION": 0.29304248094558716,
+    "RECENCY": 0.3130129277706146,
+    "IS_PROBED_FACT": 0.7682696580886841,
+    "_global": 0.7682696580886841
+   },
+   {
+    "TOKEN": 0.04241190850734711,
+    "KEY": 0.15135960280895233,
+    "VAL": 0.3048495948314667,
+    "ROLE": 0.5625322461128235,
+    "POSITION": 0.2959141731262207,
+    "RECENCY": 0.32352960109710693,
+    "IS_PROBED_FACT": 0.6215410232543945,
+    "_global": 0.6215410232543945
+   },
+   {
+    "TOKEN": 0.062295638024806976,
+    "KEY": 0.13753075897693634,
+    "VAL": 0.33795586228370667,
+    "ROLE": 0.4694511890411377,
+    "POSITION": 0.3337625563144684,
+    "RECENCY": 0.3412255346775055,
+    "IS_PROBED_FACT": 0.7681026458740234,
+    "_global": 0.7681026458740234
+   },
+   {
+    "TOKEN": 0.05132675915956497,
+    "KEY": 0.15377695858478546,
+    "VAL": 0.3200140595436096,
+    "ROLE": 0.5987627506256104,
+    "POSITION": 0.2985909879207611,
+    "RECENCY": 0.29804202914237976,
+    "IS_PROBED_FACT": 0.6265069842338562,
+    "_global": 0.6265069842338562
+   },
+   {
+    "TOKEN": 0.05233147740364075,
+    "KEY": 0.13884440064430237,
+    "VAL": 0.32260724902153015,
+    "ROLE": 0.5823575854301453,
+    "POSITION": 0.3015277087688446,
+    "RECENCY": 0.2874847948551178,
+    "IS_PROBED_FACT": 0.6230746507644653,
+    "_global": 0.6230746507644653
+   },
+   {
+    "TOKEN": 0.04574810341000557,
+    "KEY": 0.2727982699871063,
+    "VAL": 0.2195570021867752,
+    "ROLE": 0.5785170197486877,
+    "POSITION": 0.2988092303276062,
+    "RECENCY": 0.31155458092689514,
+    "IS_PROBED_FACT": 0.630486249923706,
+    "_global": 0.630486249923706
+   },
+   {
+    "TOKEN": 0.05165347084403038,
+    "KEY": 0.1382688730955124,
+    "VAL": 0.3351147770881653,
+    "ROLE": 0.45329606533050537,
+    "POSITION": 0.32037419080734253,
+    "RECENCY": 0.3069244921207428,
+    "IS_PROBED_FACT": 0.6418144106864929,
+    "_global": 0.6418144106864929
+   },
+   {
+    "TOKEN": 0.08851923048496246,
+    "KEY": 0.15049594640731812,
+    "VAL": 0.21103963255882263,
+    "ROLE": 0.580736517906189,
+    "POSITION": 0.3120289444923401,
+    "RECENCY": 0.32396212220191956,
+    "IS_PROBED_FACT": 0.6726750135421753,
+    "_global": 0.6726750135421753
+   },
+   {
+    "TOKEN": 0.08254668861627579,
+    "KEY": 0.1473439335823059,
+    "VAL": 0.3489955961704254,
+    "ROLE": 0.5779635310173035,
+    "POSITION": 0.3043321967124939,
+    "RECENCY": 0.3061612546443939,
+    "IS_PROBED_FACT": 0.6417499780654907,
+    "_global": 0.6417499780654907
+   },
+   {
+    "TOKEN": 0.10422015190124512,
+    "KEY": 0.11736175417900085,
+    "VAL": 0.22501857578754425,
+    "ROLE": 0.4784896671772003,
+    "POSITION": 0.3102242648601532,
+    "RECENCY": 0.3196910619735718,
+    "IS_PROBED_FACT": 0.5860756635665894,
+    "_global": 0.5860756635665894
+   },
+   {
+    "TOKEN": 0.07836313545703888,
+    "KEY": 0.21763989329338074,
+    "VAL": 0.26856762170791626,
+    "ROLE": 0.4776390492916107,
+    "POSITION": 0.3157346844673157,
+    "RECENCY": 0.30629962682724,
+    "IS_PROBED_FACT": 0.6555789709091187,
+    "_global": 0.6555789709091187
+   },
+   {
+    "TOKEN": 0.06457388401031494,
+    "KEY": 0.19975733757019043,
+    "VAL": 0.44427716732025146,
+    "ROLE": 0.608733594417572,
+    "POSITION": 0.29554012417793274,
+    "RECENCY": 0.3091849088668823,
+    "IS_PROBED_FACT": 0.6764121651649475,
+    "_global": 0.6764121651649475
+   },
+   {
+    "TOKEN": 0.09881044179201126,
+    "KEY": 0.12644992768764496,
+    "VAL": 0.31072014570236206,
+    "ROLE": 0.4971470236778259,
+    "POSITION": 0.3092266619205475,
+    "RECENCY": 0.3056369125843048,
+    "IS_PROBED_FACT": 0.6715911030769348,
+    "_global": 0.6715911030769348
+   },
+   {
+    "TOKEN": 0.06864023953676224,
+    "KEY": 0.2684895396232605,
+    "VAL": 0.32507380843162537,
+    "ROLE": 0.47542357444763184,
+    "POSITION": 0.3230932950973511,
+    "RECENCY": 0.3737417161464691,
+    "IS_PROBED_FACT": 0.6316288113594055,
+    "_global": 0.6316288113594055
+   },
+   {
+    "TOKEN": 0.05673278123140335,
+    "KEY": 0.1648920327425003,
+    "VAL": 0.27857309579849243,
+    "ROLE": 0.4812585115432739,
+    "POSITION": 0.2917778193950653,
+    "RECENCY": 0.3375271260738373,
+    "IS_PROBED_FACT": 0.6342560648918152,
+    "_global": 0.6342560648918152
+   },
+   {
+    "TOKEN": 0.06139799579977989,
+    "KEY": 0.12868694961071014,
+    "VAL": 0.22585947811603546,
+    "ROLE": 0.4601758122444153,
+    "POSITION": 0.30731019377708435,
+    "RECENCY": 0.2986912429332733,
+    "IS_PROBED_FACT": 0.6340695023536682,
+    "_global": 0.6340695023536682
+   },
+   {
+    "TOKEN": 0.051577623933553696,
+    "KEY": 0.20630906522274017,
+    "VAL": 0.5050694942474365,
+    "ROLE": 0.5453057885169983,
+    "POSITION": 0.29194384813308716,
+    "RECENCY": 0.3516550362110138,
+    "IS_PROBED_FACT": 0.6501392126083374,
+    "_global": 0.6501392126083374
+   },
+   {
+    "TOKEN": 0.0576774887740612,
+    "KEY": 0.1354583352804184,
+    "VAL": 0.2290525585412979,
+    "ROLE": 0.4516157805919647,
+    "POSITION": 0.2999858260154724,
+    "RECENCY": 0.29982423782348633,
+    "IS_PROBED_FACT": 0.7195954322814941,
+    "_global": 0.7195954322814941
+   },
+   {
+    "TOKEN": 0.050516750663518906,
+    "KEY": 0.2521023750305176,
+    "VAL": 0.3356821835041046,
+    "ROLE": 0.44768473505973816,
+    "POSITION": 0.3306383788585663,
+    "RECENCY": 0.3245900571346283,
+    "IS_PROBED_FACT": 0.8466660380363464,
+    "_global": 0.8466660380363464
+   },
+   {
+    "TOKEN": 0.06751353293657303,
+    "KEY": 0.13313943147659302,
+    "VAL": 0.18344148993492126,
+    "ROLE": 0.4786412715911865,
+    "POSITION": 0.32010120153427124,
+    "RECENCY": 0.3251032531261444,
+    "IS_PROBED_FACT": 0.6676586270332336,
+    "_global": 0.6676586270332336
+   },
+   {
+    "TOKEN": 0.05002196133136749,
+    "KEY": 0.17732234299182892,
+    "VAL": 0.2924458980560303,
+    "ROLE": 0.4478911757469177,
+    "POSITION": 0.3022867441177368,
+    "RECENCY": 0.3474128246307373,
+    "IS_PROBED_FACT": 0.5813329219818115,
+    "_global": 0.5813329219818115
+   },
+   {
+    "TOKEN": 0.05496036261320114,
+    "KEY": 0.16706126928329468,
+    "VAL": 0.23459209501743317,
+    "ROLE": 0.5289766788482666,
+    "POSITION": 0.2930513918399811,
+    "RECENCY": 0.396343857049942,
+    "IS_PROBED_FACT": 0.7359565496444702,
+    "_global": 0.7359565496444702
+   },
+   {
+    "TOKEN": 0.057132821530103683,
+    "KEY": 0.19261164963245392,
+    "VAL": 0.47954684495925903,
+    "ROLE": 0.4675728976726532,
+    "POSITION": 0.2955947816371918,
+    "RECENCY": 0.30554187297821045,
+    "IS_PROBED_FACT": 0.6585958003997803,
+    "_global": 0.6585958003997803
+   },
+   {
+    "TOKEN": 0.05655007064342499,
+    "KEY": 0.14557263255119324,
+    "VAL": 0.40521153807640076,
+    "ROLE": 0.606732189655304,
+    "POSITION": 0.3135162889957428,
+    "RECENCY": 0.3641435503959656,
+    "IS_PROBED_FACT": 0.8145801424980164,
+    "_global": 0.8145801424980164
+   }
+  ],
+  "z_all": [
+   {
+    "TOKEN": 11.87132740020752,
+    "KEY": 904333.5625,
+    "VAL": 1601048.25,
+    "ROLE": 8.254321098327637,
+    "POSITION": 3.893979549407959,
+    "RECENCY": 1652799.25,
+    "IS_PROBED_FACT": 3628476.5,
+    "_global": 3628476.5
+   },
+   {
+    "TOKEN": 13.877873420715332,
+    "KEY": 1032566.3125,
+    "VAL": 1960630.375,
+    "ROLE": 9.109582901000977,
+    "POSITION": 4.248505592346191,
+    "RECENCY": 1490412.375,
+    "IS_PROBED_FACT": 3790790.0,
+    "_global": 3790790.0
+   },
+   {
+    "TOKEN": 20.204017639160156,
+    "KEY": 829965.5625,
+    "VAL": 1240477.125,
+    "ROLE": 9.258084297180176,
+    "POSITION": 4.312725067138672,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3864920.5,
+    "_global": 3864920.5
+   },
+   {
+    "TOKEN": 12.947598457336426,
+    "KEY": 913595.8125,
+    "VAL": 1342671.0,
+    "ROLE": 8.359853744506836,
+    "POSITION": 4.348510265350342,
+    "RECENCY": 1322239.375,
+    "IS_PROBED_FACT": 3729649.5,
+    "_global": 3729649.5
+   },
+   {
+    "TOKEN": 11.871065139770508,
+    "KEY": 1056967.0,
+    "VAL": 2772403.5,
+    "ROLE": 15.5146484375,
+    "POSITION": 3.615135669708252,
+    "RECENCY": 1509106.5,
+    "IS_PROBED_FACT": 3413680.25,
+    "_global": 3413680.25
+   },
+   {
+    "TOKEN": 11.860640525817871,
+    "KEY": 765247.875,
+    "VAL": 1181264.75,
+    "ROLE": 4.672542095184326,
+    "POSITION": 4.320811748504639,
+    "RECENCY": 1440510.75,
+    "IS_PROBED_FACT": 3584324.25,
+    "_global": 3584324.25
+   },
+   {
+    "TOKEN": 12.651934623718262,
+    "KEY": 1345563.625,
+    "VAL": 1335780.125,
+    "ROLE": 6.974829196929932,
+    "POSITION": 4.379744529724121,
+    "RECENCY": 1783487.375,
+    "IS_PROBED_FACT": 3767706.0,
+    "_global": 3767706.0
+   },
+   {
+    "TOKEN": 21.433456420898438,
+    "KEY": 1192792.875,
+    "VAL": 1960630.375,
+    "ROLE": 6.811270236968994,
+    "POSITION": 3.322864532470703,
+    "RECENCY": 1322239.375,
+    "IS_PROBED_FACT": 3695430.0,
+    "_global": 3695430.0
+   },
+   {
+    "TOKEN": 21.433040618896484,
+    "KEY": 921828.375,
+    "VAL": 1414412.375,
+    "ROLE": 6.811139106750488,
+    "POSITION": 3.5364809036254883,
+    "RECENCY": 1471885.5,
+    "IS_PROBED_FACT": 3909269.25,
+    "_global": 3909269.25
+   },
+   {
+    "TOKEN": 21.4329833984375,
+    "KEY": 1357827.125,
+    "VAL": 1522618.625,
+    "ROLE": 15.514639854431152,
+    "POSITION": 4.495434761047363,
+    "RECENCY": 1234723.75,
+    "IS_PROBED_FACT": 3654762.75,
+    "_global": 3654762.75
+   },
+   {
+    "TOKEN": 16.455955505371094,
+    "KEY": 1225573.125,
+    "VAL": 2441549.0,
+    "ROLE": 6.810088157653809,
+    "POSITION": 4.104763031005859,
+    "RECENCY": 1308340.5,
+    "IS_PROBED_FACT": 3597329.5,
+    "_global": 3597329.5
+   },
+   {
+    "TOKEN": 14.598563194274902,
+    "KEY": 1119041.25,
+    "VAL": 1601048.25,
+    "ROLE": 4.772600173950195,
+    "POSITION": 3.855893611907959,
+    "RECENCY": 1852083.0,
+    "IS_PROBED_FACT": 3679748.75,
+    "_global": 3679748.75
+   },
+   {
+    "TOKEN": 21.433300018310547,
+    "KEY": 1087127.875,
+    "VAL": 1240477.125,
+    "ROLE": 8.313081741333008,
+    "POSITION": 4.473977088928223,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3681857.25,
+    "_global": 3681857.25
+   },
+   {
+    "TOKEN": 12.844635963439941,
+    "KEY": 1022770.8125,
+    "VAL": 1601048.25,
+    "ROLE": 6.811270236968994,
+    "POSITION": 4.063936710357666,
+    "RECENCY": 1783489.25,
+    "IS_PROBED_FACT": 3621200.25,
+    "_global": 3621200.25
+   },
+   {
+    "TOKEN": 21.432762145996094,
+    "KEY": 962205.8125,
+    "VAL": 1433300.0,
+    "ROLE": 15.509955406188965,
+    "POSITION": 4.190982818603516,
+    "RECENCY": 2057870.125,
+    "IS_PROBED_FACT": 3662278.5,
+    "_global": 3662278.5
+   },
+   {
+    "TOKEN": 17.34848403930664,
+    "KEY": 1151222.5,
+    "VAL": 1550189.0,
+    "ROLE": 12.52589225769043,
+    "POSITION": 4.419999122619629,
+    "RECENCY": 1553654.25,
+    "IS_PROBED_FACT": 3542316.5,
+    "_global": 3542316.5
+   },
+   {
+    "TOKEN": 14.938714027404785,
+    "KEY": 808399.75,
+    "VAL": 1240477.125,
+    "ROLE": 6.811122894287109,
+    "POSITION": 4.02651309967041,
+    "RECENCY": 1322239.375,
+    "IS_PROBED_FACT": 3648469.75,
+    "_global": 3648469.75
+   },
+   {
+    "TOKEN": 20.895051956176758,
+    "KEY": 1345824.75,
+    "VAL": 1596818.875,
+    "ROLE": 11.446951866149902,
+    "POSITION": 3.5789475440979004,
+    "RECENCY": 1239599.25,
+    "IS_PROBED_FACT": 3445641.0,
+    "_global": 3445641.0
+   },
+   {
+    "TOKEN": 21.43337631225586,
+    "KEY": 956729.875,
+    "VAL": 1240477.125,
+    "ROLE": 15.514510154724121,
+    "POSITION": 3.7628026008605957,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3633926.75,
+    "_global": 3633926.75
+   },
+   {
+    "TOKEN": 11.871023178100586,
+    "KEY": 1036184.125,
+    "VAL": 1179019.25,
+    "ROLE": 6.811043739318848,
+    "POSITION": 4.159725666046143,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3672682.75,
+    "_global": 3672682.75
+   },
+   {
+    "TOKEN": 13.589801788330078,
+    "KEY": 902083.0625,
+    "VAL": 1601048.25,
+    "ROLE": 6.871952056884766,
+    "POSITION": 4.271510601043701,
+    "RECENCY": 1324811.0,
+    "IS_PROBED_FACT": 3937144.5,
+    "_global": 3937144.5
+   },
+   {
+    "TOKEN": 13.478204727172852,
+    "KEY": 895124.875,
+    "VAL": 1729658.125,
+    "ROLE": 6.811220645904541,
+    "POSITION": 3.827958583831787,
+    "RECENCY": 1714891.75,
+    "IS_PROBED_FACT": 3414474.75,
+    "_global": 3414474.75
+   },
+   {
+    "TOKEN": 20.612194061279297,
+    "KEY": 957298.4375,
+    "VAL": 1601048.25,
+    "ROLE": 15.51273250579834,
+    "POSITION": 3.738600730895996,
+    "RECENCY": 2400850.5,
+    "IS_PROBED_FACT": 3386439.75,
+    "_global": 3386439.75
+   },
+   {
+    "TOKEN": 12.6471529006958,
+    "KEY": 947809.0625,
+    "VAL": 1342671.0,
+    "ROLE": 5.337056636810303,
+    "POSITION": 4.250426769256592,
+    "RECENCY": 1714893.625,
+    "IS_PROBED_FACT": 3772724.75,
+    "_global": 3772724.75
+   },
+   {
+    "TOKEN": 21.070039749145508,
+    "KEY": 1049959.375,
+    "VAL": 1132537.25,
+    "ROLE": 6.809182643890381,
+    "POSITION": 3.7444205284118652,
+    "RECENCY": 2195061.5,
+    "IS_PROBED_FACT": 3615404.75,
+    "_global": 3615404.75
+   },
+   {
+    "TOKEN": 14.745156288146973,
+    "KEY": 942448.0,
+    "VAL": 1063346.25,
+    "ROLE": 11.117365837097168,
+    "POSITION": 3.7967309951782227,
+    "RECENCY": 1783489.25,
+    "IS_PROBED_FACT": 3641340.75,
+    "_global": 3641340.75
+   },
+   {
+    "TOKEN": 21.4333553314209,
+    "KEY": 873519.5625,
+    "VAL": 1342671.0,
+    "ROLE": 15.514082908630371,
+    "POSITION": 4.476902008056641,
+    "RECENCY": 1714893.625,
+    "IS_PROBED_FACT": 3463525.5,
+    "_global": 3463525.5
+   },
+   {
+    "TOKEN": 21.426883697509766,
+    "KEY": 1108915.5,
+    "VAL": 1741305.25,
+    "ROLE": 7.8595380783081055,
+    "POSITION": 3.722169876098633,
+    "RECENCY": 1509106.5,
+    "IS_PROBED_FACT": 3644530.0,
+    "_global": 3644530.0
+   },
+   {
+    "TOKEN": 15.115729331970215,
+    "KEY": 1350198.875,
+    "VAL": 1217160.625,
+    "ROLE": 6.811241626739502,
+    "POSITION": 3.880295515060425,
+    "RECENCY": 1798968.25,
+    "IS_PROBED_FACT": 3613149.25,
+    "_global": 3613149.25
+   },
+   {
+    "TOKEN": 15.081523895263672,
+    "KEY": 1021834.4375,
+    "VAL": 1477057.375,
+    "ROLE": 7.950796604156494,
+    "POSITION": 4.265421390533447,
+    "RECENCY": 1920680.625,
+    "IS_PROBED_FACT": 3597547.25,
+    "_global": 3597547.25
+   },
+   {
+    "TOKEN": 14.531827926635742,
+    "KEY": 897525.875,
+    "VAL": 1015345.1875,
+    "ROLE": 6.811064720153809,
+    "POSITION": 4.040008068084717,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3761865.25,
+    "_global": 3761865.25
+   },
+   {
+    "TOKEN": 21.432880401611328,
+    "KEY": 829797.6875,
+    "VAL": 1066447.75,
+    "ROLE": 6.811120510101318,
+    "POSITION": 4.148883819580078,
+    "RECENCY": 1852083.0,
+    "IS_PROBED_FACT": 3718756.75,
+    "_global": 3718756.75
+   },
+   {
+    "TOKEN": 21.43332290649414,
+    "KEY": 1127783.625,
+    "VAL": 1240477.125,
+    "ROLE": 15.514618873596191,
+    "POSITION": 3.6531784534454346,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3543266.5,
+    "_global": 3543266.5
+   },
+   {
+    "TOKEN": 16.039167404174805,
+    "KEY": 1445515.5,
+    "VAL": 1960630.375,
+    "ROLE": 11.536264419555664,
+    "POSITION": 4.598974227905273,
+    "RECENCY": 1714893.625,
+    "IS_PROBED_FACT": 3433637.75,
+    "_global": 3433637.75
+   },
+   {
+    "TOKEN": 15.733760833740234,
+    "KEY": 891406.3125,
+    "VAL": 1601048.25,
+    "ROLE": 6.811049461364746,
+    "POSITION": 3.832791805267334,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3589581.0,
+    "_global": 3589581.0
+   },
+   {
+    "TOKEN": 21.433149337768555,
+    "KEY": 1157497.25,
+    "VAL": 1550189.0,
+    "ROLE": 15.513239860534668,
+    "POSITION": 3.9396626949310303,
+    "RECENCY": 1440510.75,
+    "IS_PROBED_FACT": 3770845.0,
+    "_global": 3770845.0
+   },
+   {
+    "TOKEN": 21.433124542236328,
+    "KEY": 1054453.125,
+    "VAL": 1132537.25,
+    "ROLE": 15.514474868774414,
+    "POSITION": 4.107400894165039,
+    "RECENCY": 1573213.25,
+    "IS_PROBED_FACT": 3731258.25,
+    "_global": 3731258.25
+   },
+   {
+    "TOKEN": 21.4324893951416,
+    "KEY": 1112970.75,
+    "VAL": 1201071.875,
+    "ROLE": 8.125965118408203,
+    "POSITION": 4.48109769821167,
+    "RECENCY": 1371915.125,
+    "IS_PROBED_FACT": 3712494.75,
+    "_global": 3712494.75
+   },
+   {
+    "TOKEN": 14.546215057373047,
+    "KEY": 1001309.8125,
+    "VAL": 1725253.0,
+    "ROLE": 11.446951866149902,
+    "POSITION": 4.047669410705566,
+    "RECENCY": 1440510.75,
+    "IS_PROBED_FACT": 3742123.25,
+    "_global": 3742123.25
+   },
+   {
+    "TOKEN": 21.432762145996094,
+    "KEY": 1520069.75,
+    "VAL": 1132537.25,
+    "ROLE": 6.811049461364746,
+    "POSITION": 4.23102331161499,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3537196.0,
+    "_global": 3537196.0
+   },
+   {
+    "TOKEN": 21.433086395263672,
+    "KEY": 891193.5,
+    "VAL": 1550189.0,
+    "ROLE": 11.1616849899292,
+    "POSITION": 4.331824779510498,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3778248.5,
+    "_global": 3778248.5
+   },
+   {
+    "TOKEN": 21.414060592651367,
+    "KEY": 1320273.25,
+    "VAL": 1342671.0,
+    "ROLE": 10.559557914733887,
+    "POSITION": 4.308549404144287,
+    "RECENCY": 1407611.75,
+    "IS_PROBED_FACT": 3544863.5,
+    "_global": 3544863.5
+   },
+   {
+    "TOKEN": 11.871397018432617,
+    "KEY": 761736.1875,
+    "VAL": 1262950.625,
+    "ROLE": 5.045018196105957,
+    "POSITION": 4.088598728179932,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3596792.75,
+    "_global": 3596792.75
+   },
+   {
+    "TOKEN": 15.800430297851562,
+    "KEY": 1276155.875,
+    "VAL": 1240477.125,
+    "ROLE": 4.850289821624756,
+    "POSITION": 4.050660610198975,
+    "RECENCY": 1783487.375,
+    "IS_PROBED_FACT": 3764928.75,
+    "_global": 3764928.75
+   },
+   {
+    "TOKEN": 21.432907104492188,
+    "KEY": 766362.6875,
+    "VAL": 1201071.875,
+    "ROLE": 15.514315605163574,
+    "POSITION": 4.468703269958496,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3968970.5,
+    "_global": 3968970.5
+   },
+   {
+    "TOKEN": 11.871125221252441,
+    "KEY": 1046571.1875,
+    "VAL": 1240505.375,
+    "ROLE": 10.918448448181152,
+    "POSITION": 3.8366730213165283,
+    "RECENCY": 1487519.375,
+    "IS_PROBED_FACT": 3888412.0,
+    "_global": 3888412.0
+   },
+   {
+    "TOKEN": 12.32828426361084,
+    "KEY": 1222250.125,
+    "VAL": 1634408.0,
+    "ROLE": 8.86899185180664,
+    "POSITION": 4.27347469329834,
+    "RECENCY": 1324811.0,
+    "IS_PROBED_FACT": 3478702.5,
+    "_global": 3478702.5
+   },
+   {
+    "TOKEN": 15.081523895263672,
+    "KEY": 924754.9375,
+    "VAL": 1386721.875,
+    "ROLE": 5.747752666473389,
+    "POSITION": 3.781494379043579,
+    "RECENCY": 1509106.5,
+    "IS_PROBED_FACT": 3593967.25,
+    "_global": 3593967.25
+   },
+   {
+    "TOKEN": 21.432907104492188,
+    "KEY": 859397.875,
+    "VAL": 1049961.25,
+    "ROLE": 7.094278812408447,
+    "POSITION": 3.870252847671509,
+    "RECENCY": 1989276.25,
+    "IS_PROBED_FACT": 3820340.0,
+    "_global": 3820340.0
+   },
+   {
+    "TOKEN": 16.015398025512695,
+    "KEY": 924995.8125,
+    "VAL": 1456507.125,
+    "ROLE": 11.564379692077637,
+    "POSITION": 4.2656121253967285,
+    "RECENCY": 1509106.5,
+    "IS_PROBED_FACT": 3469571.0,
+    "_global": 3469571.0
+   },
+   {
+    "TOKEN": 16.57318878173828,
+    "KEY": 1107797.5,
+    "VAL": 1550189.0,
+    "ROLE": 6.810624122619629,
+    "POSITION": 3.593585252761841,
+    "RECENCY": 1577702.125,
+    "IS_PROBED_FACT": 3597300.75,
+    "_global": 3597300.75
+   },
+   {
+    "TOKEN": 15.800675392150879,
+    "KEY": 1123270.625,
+    "VAL": 2193335.5,
+    "ROLE": 10.918448448181152,
+    "POSITION": 3.825801372528076,
+    "RECENCY": 1577702.125,
+    "IS_PROBED_FACT": 3700900.5,
+    "_global": 3700900.5
+   },
+   {
+    "TOKEN": 11.871333122253418,
+    "KEY": 1134410.5,
+    "VAL": 1399482.25,
+    "ROLE": 6.608094215393066,
+    "POSITION": 4.761943817138672,
+    "RECENCY": 1390114.125,
+    "IS_PROBED_FACT": 3584223.0,
+    "_global": 3584223.0
+   },
+   {
+    "TOKEN": 21.431167602539062,
+    "KEY": 867760.125,
+    "VAL": 1240477.125,
+    "ROLE": 6.8112287521362305,
+    "POSITION": 4.356952667236328,
+    "RECENCY": 1920680.625,
+    "IS_PROBED_FACT": 3492464.75,
+    "_global": 3492464.75
+   },
+   {
+    "TOKEN": 11.871397018432617,
+    "KEY": 995854.8125,
+    "VAL": 1309710.375,
+    "ROLE": 9.109582901000977,
+    "POSITION": 4.160404205322266,
+    "RECENCY": 1783487.375,
+    "IS_PROBED_FACT": 3524441.5,
+    "_global": 3524441.5
+   },
+   {
+    "TOKEN": 21.233013153076172,
+    "KEY": 965566.0,
+    "VAL": 1673916.25,
+    "ROLE": 15.36426067352295,
+    "POSITION": 4.277965545654297,
+    "RECENCY": 2057872.0,
+    "IS_PROBED_FACT": 3533258.5,
+    "_global": 3533258.5
+   },
+   {
+    "TOKEN": 13.097887992858887,
+    "KEY": 1063803.0,
+    "VAL": 1601048.25,
+    "ROLE": 11.212152481079102,
+    "POSITION": 4.908847808837891,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3667475.0,
+    "_global": 3667475.0
+   },
+   {
+    "TOKEN": 21.433040618896484,
+    "KEY": 956684.125,
+    "VAL": 1356777.625,
+    "ROLE": 15.514413833618164,
+    "POSITION": 4.044549942016602,
+    "RECENCY": 1577702.125,
+    "IS_PROBED_FACT": 3561098.5,
+    "_global": 3561098.5
+   },
+   {
+    "TOKEN": 11.840439796447754,
+    "KEY": 931913.3125,
+    "VAL": 1055390.25,
+    "ROLE": 6.806763172149658,
+    "POSITION": 3.9356529712677,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3921864.0,
+    "_global": 3921864.0
+   },
+   {
+    "TOKEN": 11.871338844299316,
+    "KEY": 1112633.625,
+    "VAL": 1403439.625,
+    "ROLE": 6.810665130615234,
+    "POSITION": 4.770969867706299,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3532674.75,
+    "_global": 3532674.75
+   },
+   {
+    "TOKEN": 15.357625961303711,
+    "KEY": 1223559.625,
+    "VAL": 1261841.75,
+    "ROLE": 10.710007667541504,
+    "POSITION": 3.7372536659240723,
+    "RECENCY": 1509106.5,
+    "IS_PROBED_FACT": 3671251.25,
+    "_global": 3671251.25
+   },
+   {
+    "TOKEN": 15.854073524475098,
+    "KEY": 1058748.125,
+    "VAL": 2064002.25,
+    "ROLE": 6.815154552459717,
+    "POSITION": 4.2630696296691895,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3682336.0,
+    "_global": 3682336.0
+   },
+   {
+    "TOKEN": 12.248503684997559,
+    "KEY": 984813.8125,
+    "VAL": 1210109.0,
+    "ROLE": 15.51273250579834,
+    "POSITION": 3.7528529167175293,
+    "RECENCY": 1920680.625,
+    "IS_PROBED_FACT": 3818206.25,
+    "_global": 3818206.25
+   },
+   {
+    "TOKEN": 21.433164596557617,
+    "KEY": 958599.125,
+    "VAL": 1048657.0,
+    "ROLE": 14.833870887756348,
+    "POSITION": 4.144224166870117,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3589581.0,
+    "_global": 3589581.0
+   },
+   {
+    "TOKEN": 13.964727401733398,
+    "KEY": 820446.1875,
+    "VAL": 1358290.75,
+    "ROLE": 6.811064720153809,
+    "POSITION": 3.6820430755615234,
+    "RECENCY": 1577702.125,
+    "IS_PROBED_FACT": 3589587.5,
+    "_global": 3589587.5
+   },
+   {
+    "TOKEN": 20.612194061279297,
+    "KEY": 943812.5,
+    "VAL": 1601048.25,
+    "ROLE": 6.941418647766113,
+    "POSITION": 3.77058744430542,
+    "RECENCY": 2057870.125,
+    "IS_PROBED_FACT": 3714164.0,
+    "_global": 3714164.0
+   },
+   {
+    "TOKEN": 14.618874549865723,
+    "KEY": 992262.6875,
+    "VAL": 2684334.75,
+    "ROLE": 8.22319507598877,
+    "POSITION": 3.9138009548187256,
+    "RECENCY": 2126465.75,
+    "IS_PROBED_FACT": 3603296.5,
+    "_global": 3603296.5
+   },
+   {
+    "TOKEN": 21.427684783935547,
+    "KEY": 1305952.5,
+    "VAL": 1240477.125,
+    "ROLE": 8.522978782653809,
+    "POSITION": 3.4800727367401123,
+    "RECENCY": 1371913.125,
+    "IS_PROBED_FACT": 3604853.25,
+    "_global": 3604853.25
+   },
+   {
+    "TOKEN": 21.433372497558594,
+    "KEY": 1016347.9375,
+    "VAL": 1201071.875,
+    "ROLE": 15.513056755065918,
+    "POSITION": 3.797600269317627,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3862005.75,
+    "_global": 3862005.75
+   },
+   {
+    "TOKEN": 13.982958793640137,
+    "KEY": 1294183.125,
+    "VAL": 1515702.5,
+    "ROLE": 7.670561790466309,
+    "POSITION": 4.248773574829102,
+    "RECENCY": 1818079.375,
+    "IS_PROBED_FACT": 3723252.75,
+    "_global": 3723252.75
+   },
+   {
+    "TOKEN": 16.515636444091797,
+    "KEY": 1049401.625,
+    "VAL": 2393177.5,
+    "ROLE": 15.514315605163574,
+    "POSITION": 4.122259140014648,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3645412.0,
+    "_global": 3645412.0
+   },
+   {
+    "TOKEN": 11.871326446533203,
+    "KEY": 927271.875,
+    "VAL": 1542518.375,
+    "ROLE": 6.811120986938477,
+    "POSITION": 3.901456594467163,
+    "RECENCY": 1487519.375,
+    "IS_PROBED_FACT": 3729832.0,
+    "_global": 3729832.0
+   },
+   {
+    "TOKEN": 15.481053352355957,
+    "KEY": 1228550.625,
+    "VAL": 1601048.25,
+    "ROLE": 13.702310562133789,
+    "POSITION": 3.4763011932373047,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3643486.75,
+    "_global": 3643486.75
+   },
+   {
+    "TOKEN": 21.43332290649414,
+    "KEY": 1353721.0,
+    "VAL": 1264351.375,
+    "ROLE": 7.343356132507324,
+    "POSITION": 3.936863660812378,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3670248.75,
+    "_global": 3670248.75
+   },
+   {
+    "TOKEN": 16.085241317749023,
+    "KEY": 1853978.5,
+    "VAL": 1240477.125,
+    "ROLE": 4.975235462188721,
+    "POSITION": 3.9999160766601562,
+    "RECENCY": 2195061.5,
+    "IS_PROBED_FACT": 3792098.75,
+    "_global": 3792098.75
+   },
+   {
+    "TOKEN": 16.706186294555664,
+    "KEY": 1328294.875,
+    "VAL": 1240477.125,
+    "ROLE": 4.7797064781188965,
+    "POSITION": 4.034233570098877,
+    "RECENCY": 1553654.25,
+    "IS_PROBED_FACT": 3458659.0,
+    "_global": 3458659.0
+   },
+   {
+    "TOKEN": 21.433338165283203,
+    "KEY": 1008871.6875,
+    "VAL": 1196414.125,
+    "ROLE": 6.811270236968994,
+    "POSITION": 4.104122638702393,
+    "RECENCY": 1303317.375,
+    "IS_PROBED_FACT": 3627354.5,
+    "_global": 3627354.5
+   },
+   {
+    "TOKEN": 21.432880401611328,
+    "KEY": 1010951.6875,
+    "VAL": 1989555.375,
+    "ROLE": 6.811087608337402,
+    "POSITION": 4.0859694480896,
+    "RECENCY": 1656013.75,
+    "IS_PROBED_FACT": 3422208.75,
+    "_global": 3422208.75
+   },
+   {
+    "TOKEN": 14.577938079833984,
+    "KEY": 1156580.25,
+    "VAL": 1473291.5,
+    "ROLE": 3.858914613723755,
+    "POSITION": 3.6667778491973877,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3742310.75,
+    "_global": 3742310.75
+   },
+   {
+    "TOKEN": 12.716696739196777,
+    "KEY": 981540.625,
+    "VAL": 1342671.0,
+    "ROLE": 6.8112382888793945,
+    "POSITION": 4.225845813751221,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3564574.5,
+    "_global": 3564574.5
+   },
+   {
+    "TOKEN": 11.87132740020752,
+    "KEY": 1004686.1875,
+    "VAL": 1791348.875,
+    "ROLE": 5.682358264923096,
+    "POSITION": 4.000557899475098,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3786343.25,
+    "_global": 3786343.25
+   },
+   {
+    "TOKEN": 12.487736701965332,
+    "KEY": 1031794.8125,
+    "VAL": 1140743.875,
+    "ROLE": 7.999046325683594,
+    "POSITION": 3.6174545288085938,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3540161.5,
+    "_global": 3540161.5
+   },
+   {
+    "TOKEN": 21.233013153076172,
+    "KEY": 954933.0625,
+    "VAL": 1601048.25,
+    "ROLE": 9.393397331237793,
+    "POSITION": 3.963606119155884,
+    "RECENCY": 1308340.5,
+    "IS_PROBED_FACT": 3893072.5,
+    "_global": 3893072.5
+   },
+   {
+    "TOKEN": 11.871275901794434,
+    "KEY": 955283.125,
+    "VAL": 1011900.375,
+    "ROLE": 15.514315605163574,
+    "POSITION": 4.331312656402588,
+    "RECENCY": 1652799.25,
+    "IS_PROBED_FACT": 3499612.25,
+    "_global": 3499612.25
+   },
+   {
+    "TOKEN": 12.446849822998047,
+    "KEY": 853644.0625,
+    "VAL": 1074819.0,
+    "ROLE": 4.237298965454102,
+    "POSITION": 3.50056529045105,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3702941.25,
+    "_global": 3702941.25
+   },
+   {
+    "TOKEN": 16.041772842407227,
+    "KEY": 1274788.125,
+    "VAL": 1960630.375,
+    "ROLE": 8.22319507598877,
+    "POSITION": 4.5077714920043945,
+    "RECENCY": 1714893.625,
+    "IS_PROBED_FACT": 3845676.5,
+    "_global": 3845676.5
+   },
+   {
+    "TOKEN": 21.43332290649414,
+    "KEY": 913581.6875,
+    "VAL": 1519072.125,
+    "ROLE": 7.646606922149658,
+    "POSITION": 3.8534927368164062,
+    "RECENCY": 1783487.375,
+    "IS_PROBED_FACT": 3458069.5,
+    "_global": 3458069.5
+   },
+   {
+    "TOKEN": 11.871333122253418,
+    "KEY": 1294320.0,
+    "VAL": 1183947.75,
+    "ROLE": 6.892189025878906,
+    "POSITION": 3.9154582023620605,
+    "RECENCY": 1852083.0,
+    "IS_PROBED_FACT": 3600598.0,
+    "_global": 3600598.0
+   },
+   {
+    "TOKEN": 13.807225227355957,
+    "KEY": 1232846.25,
+    "VAL": 1757630.375,
+    "ROLE": 6.811120510101318,
+    "POSITION": 3.675468683242798,
+    "RECENCY": 1303319.375,
+    "IS_PROBED_FACT": 3557896.5,
+    "_global": 3557896.5
+   },
+   {
+    "TOKEN": 13.519859313964844,
+    "KEY": 1063399.25,
+    "VAL": 1550189.0,
+    "ROLE": 10.870811462402344,
+    "POSITION": 4.112649917602539,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3741628.5,
+    "_global": 3741628.5
+   },
+   {
+    "TOKEN": 14.846797943115234,
+    "KEY": 1087799.0,
+    "VAL": 1601048.25,
+    "ROLE": 7.462653636932373,
+    "POSITION": 3.7431588172912598,
+    "RECENCY": 1303319.375,
+    "IS_PROBED_FACT": 3501149.5,
+    "_global": 3501149.5
+   },
+   {
+    "TOKEN": 21.4324893951416,
+    "KEY": 937154.0,
+    "VAL": 1933413.25,
+    "ROLE": 9.911832809448242,
+    "POSITION": 4.332497596740723,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3649855.0,
+    "_global": 3649855.0
+   },
+   {
+    "TOKEN": 21.432880401611328,
+    "KEY": 1140670.25,
+    "VAL": 1763577.375,
+    "ROLE": 6.811087608337402,
+    "POSITION": 4.166330337524414,
+    "RECENCY": 1783489.25,
+    "IS_PROBED_FACT": 3605785.5,
+    "_global": 3605785.5
+   },
+   {
+    "TOKEN": 13.166057586669922,
+    "KEY": 861489.5,
+    "VAL": 1324978.875,
+    "ROLE": 4.8653483390808105,
+    "POSITION": 3.5640335083007812,
+    "RECENCY": 1714893.625,
+    "IS_PROBED_FACT": 3535500.75,
+    "_global": 3535500.75
+   },
+   {
+    "TOKEN": 15.481053352355957,
+    "KEY": 892445.9375,
+    "VAL": 1550189.0,
+    "ROLE": 8.964173316955566,
+    "POSITION": 4.264121055603027,
+    "RECENCY": 1322239.375,
+    "IS_PROBED_FACT": 3538285.25,
+    "_global": 3538285.25
+   },
+   {
+    "TOKEN": 21.43324089050293,
+    "KEY": 936716.3125,
+    "VAL": 2368887.5,
+    "ROLE": 15.514558792114258,
+    "POSITION": 4.393080711364746,
+    "RECENCY": 1404879.5,
+    "IS_PROBED_FACT": 3473331.0,
+    "_global": 3473331.0
+   },
+   {
+    "TOKEN": 12.83220386505127,
+    "KEY": 1173092.25,
+    "VAL": 1386721.875,
+    "ROLE": 9.2323637008667,
+    "POSITION": 4.1137213706970215,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3845179.75,
+    "_global": 3845179.75
+   },
+   {
+    "TOKEN": 16.331443786621094,
+    "KEY": 1260000.25,
+    "VAL": 1960630.375,
+    "ROLE": 7.765290260314941,
+    "POSITION": 3.665881395339966,
+    "RECENCY": 1717199.25,
+    "IS_PROBED_FACT": 3612393.75,
+    "_global": 3612393.75
+   },
+   {
+    "TOKEN": 21.4324893951416,
+    "KEY": 963765.3125,
+    "VAL": 1632609.125,
+    "ROLE": 7.210300445556641,
+    "POSITION": 4.044576644897461,
+    "RECENCY": 1783487.375,
+    "IS_PROBED_FACT": 3689587.5,
+    "_global": 3689587.5
+   },
+   {
+    "TOKEN": 21.070039749145508,
+    "KEY": 913195.625,
+    "VAL": 1520648.375,
+    "ROLE": 6.811220645904541,
+    "POSITION": 3.7154831886291504,
+    "RECENCY": 1989274.25,
+    "IS_PROBED_FACT": 3923658.0,
+    "_global": 3923658.0
+   },
+   {
+    "TOKEN": 16.05170440673828,
+    "KEY": 1461781.625,
+    "VAL": 1960630.375,
+    "ROLE": 7.122840881347656,
+    "POSITION": 4.4259490966796875,
+    "RECENCY": 1783489.25,
+    "IS_PROBED_FACT": 3538358.5,
+    "_global": 3538358.5
+   },
+   {
+    "TOKEN": 13.533859252929688,
+    "KEY": 1267090.625,
+    "VAL": 2684334.75,
+    "ROLE": 6.811171531677246,
+    "POSITION": 4.484152793884277,
+    "RECENCY": 1239599.25,
+    "IS_PROBED_FACT": 3554605.0,
+    "_global": 3554605.0
+   },
+   {
+    "TOKEN": 15.125029563903809,
+    "KEY": 907641.6875,
+    "VAL": 1096560.75,
+    "ROLE": 15.514490127563477,
+    "POSITION": 4.145212173461914,
+    "RECENCY": 1471883.0,
+    "IS_PROBED_FACT": 3746614.75,
+    "_global": 3746614.75
+   },
+   {
+    "TOKEN": 21.43332290649414,
+    "KEY": 1591705.875,
+    "VAL": 1960630.375,
+    "ROLE": 9.393397331237793,
+    "POSITION": 3.5279273986816406,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3479136.75,
+    "_global": 3479136.75
+   },
+   {
+    "TOKEN": 13.733152389526367,
+    "KEY": 832798.75,
+    "VAL": 1126939.625,
+    "ROLE": 9.894322395324707,
+    "POSITION": 3.7982916831970215,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3625519.25,
+    "_global": 3625519.25
+   },
+   {
+    "TOKEN": 14.419170379638672,
+    "KEY": 832015.3125,
+    "VAL": 1201071.875,
+    "ROLE": 15.512020111083984,
+    "POSITION": 4.157015800476074,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3820051.75,
+    "_global": 3820051.75
+   },
+   {
+    "TOKEN": 15.937141418457031,
+    "KEY": 720837.375,
+    "VAL": 1067532.5,
+    "ROLE": 6.811139106750488,
+    "POSITION": 4.000280380249023,
+    "RECENCY": 1490414.875,
+    "IS_PROBED_FACT": 3570643.75,
+    "_global": 3570643.75
+   },
+   {
+    "TOKEN": 14.960199356079102,
+    "KEY": 1030907.1875,
+    "VAL": 1601048.25,
+    "ROLE": 9.12694263458252,
+    "POSITION": 3.848593235015869,
+    "RECENCY": 1989274.25,
+    "IS_PROBED_FACT": 3835909.5,
+    "_global": 3835909.5
+   },
+   {
+    "TOKEN": 17.18208122253418,
+    "KEY": 939487.4375,
+    "VAL": 1377694.875,
+    "ROLE": 12.419046401977539,
+    "POSITION": 3.9728333950042725,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3434877.25,
+    "_global": 3434877.25
+   },
+   {
+    "TOKEN": 12.809800148010254,
+    "KEY": 1301580.0,
+    "VAL": 1644936.375,
+    "ROLE": 10.258273124694824,
+    "POSITION": 4.193614482879639,
+    "RECENCY": 1652799.25,
+    "IS_PROBED_FACT": 3745420.0,
+    "_global": 3745420.0
+   },
+   {
+    "TOKEN": 18.17389488220215,
+    "KEY": 947444.0625,
+    "VAL": 1342671.0,
+    "ROLE": 10.559557914733887,
+    "POSITION": 3.458101749420166,
+    "RECENCY": 2126465.75,
+    "IS_PROBED_FACT": 3706912.0,
+    "_global": 3706912.0
+   },
+   {
+    "TOKEN": 21.4324893951416,
+    "KEY": 1019895.0,
+    "VAL": 1126351.875,
+    "ROLE": 7.596059799194336,
+    "POSITION": 3.3520233631134033,
+    "RECENCY": 1390111.75,
+    "IS_PROBED_FACT": 3719238.5,
+    "_global": 3719238.5
+   },
+   {
+    "TOKEN": 20.297006607055664,
+    "KEY": 900506.5625,
+    "VAL": 1471075.25,
+    "ROLE": 14.67954158782959,
+    "POSITION": 4.1892781257629395,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3559948.0,
+    "_global": 3559948.0
+   },
+   {
+    "TOKEN": 21.43326187133789,
+    "KEY": 1173992.75,
+    "VAL": 1960630.375,
+    "ROLE": 15.514575004577637,
+    "POSITION": 3.820819139480591,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3703634.0,
+    "_global": 3703634.0
+   },
+   {
+    "TOKEN": 21.43337631225586,
+    "KEY": 950536.0625,
+    "VAL": 1170358.875,
+    "ROLE": 15.514504432678223,
+    "POSITION": 3.8777852058410645,
+    "RECENCY": 1471883.0,
+    "IS_PROBED_FACT": 3648326.25,
+    "_global": 3648326.25
+   },
+   {
+    "TOKEN": 14.161916732788086,
+    "KEY": 1449514.375,
+    "VAL": 1416873.75,
+    "ROLE": 15.514662742614746,
+    "POSITION": 3.6192610263824463,
+    "RECENCY": 1714891.75,
+    "IS_PROBED_FACT": 3490614.5,
+    "_global": 3490614.5
+   },
+   {
+    "TOKEN": 20.505126953125,
+    "KEY": 1163647.375,
+    "VAL": 1240477.125,
+    "ROLE": 8.540414810180664,
+    "POSITION": 4.2794084548950195,
+    "RECENCY": 1852083.0,
+    "IS_PROBED_FACT": 3583077.25,
+    "_global": 3583077.25
+   },
+   {
+    "TOKEN": 18.473800659179688,
+    "KEY": 885175.6875,
+    "VAL": 1343815.25,
+    "ROLE": 6.810974597930908,
+    "POSITION": 4.234556674957275,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3545094.75,
+    "_global": 3545094.75
+   },
+   {
+    "TOKEN": 21.43324089050293,
+    "KEY": 1099055.875,
+    "VAL": 1664242.5,
+    "ROLE": 7.463878154754639,
+    "POSITION": 3.536879777908325,
+    "RECENCY": 1371913.125,
+    "IS_PROBED_FACT": 3590998.0,
+    "_global": 3590998.0
+   },
+   {
+    "TOKEN": 21.419275283813477,
+    "KEY": 1095895.25,
+    "VAL": 2780570.0,
+    "ROLE": 6.806763172149658,
+    "POSITION": 4.128678798675537,
+    "RECENCY": 1371913.125,
+    "IS_PROBED_FACT": 3687980.25,
+    "_global": 3687980.25
+   },
+   {
+    "TOKEN": 21.41864776611328,
+    "KEY": 1174386.5,
+    "VAL": 1326109.0,
+    "ROLE": 6.810543060302734,
+    "POSITION": 4.217328071594238,
+    "RECENCY": 2195061.5,
+    "IS_PROBED_FACT": 3760588.0,
+    "_global": 3760588.0
+   },
+   {
+    "TOKEN": 19.215587615966797,
+    "KEY": 1129295.875,
+    "VAL": 1630543.625,
+    "ROLE": 13.887972831726074,
+    "POSITION": 3.944830894470215,
+    "RECENCY": 1656013.75,
+    "IS_PROBED_FACT": 3644084.75,
+    "_global": 3644084.75
+   },
+   {
+    "TOKEN": 21.43324089050293,
+    "KEY": 832182.875,
+    "VAL": 1048657.0,
+    "ROLE": 11.446951866149902,
+    "POSITION": 3.8155088424682617,
+    "RECENCY": 1440510.75,
+    "IS_PROBED_FACT": 3713014.25,
+    "_global": 3713014.25
+   },
+   {
+    "TOKEN": 21.43299102783203,
+    "KEY": 1062269.375,
+    "VAL": 1601048.25,
+    "ROLE": 15.51437759399414,
+    "POSITION": 4.127747535705566,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3811790.5,
+    "_global": 3811790.5
+   },
+   {
+    "TOKEN": 21.433040618896484,
+    "KEY": 1014496.9375,
+    "VAL": 1526682.125,
+    "ROLE": 6.811139106750488,
+    "POSITION": 4.306463241577148,
+    "RECENCY": 1371913.125,
+    "IS_PROBED_FACT": 3656260.75,
+    "_global": 3656260.75
+   },
+   {
+    "TOKEN": 21.433483123779297,
+    "KEY": 777518.3125,
+    "VAL": 1480258.125,
+    "ROLE": 8.86899185180664,
+    "POSITION": 3.8472506999969482,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3690472.25,
+    "_global": 3690472.25
+   },
+   {
+    "TOKEN": 11.87121295928955,
+    "KEY": 1150704.75,
+    "VAL": 1386721.875,
+    "ROLE": 7.0593156814575195,
+    "POSITION": 4.220591068267822,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3723220.25,
+    "_global": 3723220.25
+   },
+   {
+    "TOKEN": 11.871079444885254,
+    "KEY": 1031059.0625,
+    "VAL": 1240477.125,
+    "ROLE": 4.3773674964904785,
+    "POSITION": 4.167657375335693,
+    "RECENCY": 1783489.25,
+    "IS_PROBED_FACT": 3696734.0,
+    "_global": 3696734.0
+   },
+   {
+    "TOKEN": 16.618257522583008,
+    "KEY": 1065723.875,
+    "VAL": 1132537.25,
+    "ROLE": 5.598670959472656,
+    "POSITION": 4.011847972869873,
+    "RECENCY": 1920680.625,
+    "IS_PROBED_FACT": 3960281.75,
+    "_global": 3960281.75
+   },
+   {
+    "TOKEN": 21.432758331298828,
+    "KEY": 913843.875,
+    "VAL": 1286004.0,
+    "ROLE": 6.811048984527588,
+    "POSITION": 3.6307690143585205,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3635957.75,
+    "_global": 3635957.75
+   },
+   {
+    "TOKEN": 15.161250114440918,
+    "KEY": 1111593.75,
+    "VAL": 1386721.875,
+    "ROLE": 6.809172630310059,
+    "POSITION": 4.093914985656738,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3758537.75,
+    "_global": 3758537.75
+   },
+   {
+    "TOKEN": 21.432758331298828,
+    "KEY": 909696.125,
+    "VAL": 987366.1875,
+    "ROLE": 15.51420783996582,
+    "POSITION": 4.035614013671875,
+    "RECENCY": 1487519.375,
+    "IS_PROBED_FACT": 3635891.0,
+    "_global": 3635891.0
+   },
+   {
+    "TOKEN": 21.4329833984375,
+    "KEY": 1313304.25,
+    "VAL": 1143248.625,
+    "ROLE": 15.51437759399414,
+    "POSITION": 3.3322131633758545,
+    "RECENCY": 1303317.375,
+    "IS_PROBED_FACT": 3377531.5,
+    "_global": 3377531.5
+   },
+   {
+    "TOKEN": 11.867743492126465,
+    "KEY": 899281.125,
+    "VAL": 1420168.5,
+    "ROLE": 15.514371871948242,
+    "POSITION": 3.9084625244140625,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3759812.75,
+    "_global": 3759812.75
+   },
+   {
+    "TOKEN": 12.714188575744629,
+    "KEY": 1244136.375,
+    "VAL": 1927564.5,
+    "ROLE": 7.432106018066406,
+    "POSITION": 4.520468711853027,
+    "RECENCY": 1371915.125,
+    "IS_PROBED_FACT": 3587437.0,
+    "_global": 3587437.0
+   },
+   {
+    "TOKEN": 21.432743072509766,
+    "KEY": 1357788.75,
+    "VAL": 1561992.875,
+    "ROLE": 12.419046401977539,
+    "POSITION": 3.8822689056396484,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3822768.25,
+    "_global": 3822768.25
+   },
+   {
+    "TOKEN": 12.458993911743164,
+    "KEY": 847518.0,
+    "VAL": 1132537.25,
+    "ROLE": 14.92024040222168,
+    "POSITION": 3.933542490005493,
+    "RECENCY": 1577702.125,
+    "IS_PROBED_FACT": 3620788.5,
+    "_global": 3620788.5
+   },
+   {
+    "TOKEN": 21.431419372558594,
+    "KEY": 1075769.75,
+    "VAL": 1592014.625,
+    "ROLE": 15.513239860534668,
+    "POSITION": 3.676323413848877,
+    "RECENCY": 1322239.375,
+    "IS_PROBED_FACT": 3598041.25,
+    "_global": 3598041.25
+   },
+   {
+    "TOKEN": 13.357589721679688,
+    "KEY": 1107206.125,
+    "VAL": 1048767.0,
+    "ROLE": 13.087310791015625,
+    "POSITION": 4.21602725982666,
+    "RECENCY": 1635427.875,
+    "IS_PROBED_FACT": 3401825.25,
+    "_global": 3401825.25
+   },
+   {
+    "TOKEN": 12.81840705871582,
+    "KEY": 1187763.375,
+    "VAL": 1240477.125,
+    "ROLE": 6.811120986938477,
+    "POSITION": 3.5994718074798584,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3585509.25,
+    "_global": 3585509.25
+   },
+   {
+    "TOKEN": 21.431781768798828,
+    "KEY": 1088890.875,
+    "VAL": 1601048.25,
+    "ROLE": 6.8112287521362305,
+    "POSITION": 4.166547775268555,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3695250.0,
+    "_global": 3695250.0
+   },
+   {
+    "TOKEN": 21.433456420898438,
+    "KEY": 887003.9375,
+    "VAL": 1601048.25,
+    "ROLE": 15.514713287353516,
+    "POSITION": 3.825981855392456,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3637902.25,
+    "_global": 3637902.25
+   },
+   {
+    "TOKEN": 21.4324893951416,
+    "KEY": 1087313.625,
+    "VAL": 1237282.75,
+    "ROLE": 15.51401424407959,
+    "POSITION": 4.472574710845947,
+    "RECENCY": 2332254.75,
+    "IS_PROBED_FACT": 3763105.0,
+    "_global": 3763105.0
+   },
+   {
+    "TOKEN": 21.425317764282227,
+    "KEY": 1095344.75,
+    "VAL": 1708414.375,
+    "ROLE": 9.894322395324707,
+    "POSITION": 3.325666904449463,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3446968.75,
+    "_global": 3446968.75
+   },
+   {
+    "TOKEN": 11.871222496032715,
+    "KEY": 1314473.75,
+    "VAL": 2504180.75,
+    "ROLE": 5.895247459411621,
+    "POSITION": 3.444826364517212,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3556963.0,
+    "_global": 3556963.0
+   },
+   {
+    "TOKEN": 21.430503845214844,
+    "KEY": 963571.9375,
+    "VAL": 1110062.125,
+    "ROLE": 6.811178684234619,
+    "POSITION": 3.803903341293335,
+    "RECENCY": 1156959.375,
+    "IS_PROBED_FACT": 3589759.5,
+    "_global": 3589759.5
+   },
+   {
+    "TOKEN": 12.097247123718262,
+    "KEY": 1298348.125,
+    "VAL": 1370801.625,
+    "ROLE": 9.26285171508789,
+    "POSITION": 3.513517141342163,
+    "RECENCY": 1783487.375,
+    "IS_PROBED_FACT": 3591426.0,
+    "_global": 3591426.0
+   },
+   {
+    "TOKEN": 16.272470474243164,
+    "KEY": 1083160.875,
+    "VAL": 1229876.75,
+    "ROLE": 13.003360748291016,
+    "POSITION": 4.754269123077393,
+    "RECENCY": 1920680.625,
+    "IS_PROBED_FACT": 3624025.75,
+    "_global": 3624025.75
+   },
+   {
+    "TOKEN": 21.43098258972168,
+    "KEY": 1035793.5625,
+    "VAL": 1971303.375,
+    "ROLE": 15.512923240661621,
+    "POSITION": 3.914290428161621,
+    "RECENCY": 1371913.125,
+    "IS_PROBED_FACT": 3733313.25,
+    "_global": 3733313.25
+   },
+   {
+    "TOKEN": 18.463590621948242,
+    "KEY": 941926.9375,
+    "VAL": 1386721.875,
+    "ROLE": 6.811241626739502,
+    "POSITION": 4.297999858856201,
+    "RECENCY": 1404879.5,
+    "IS_PROBED_FACT": 3582755.25,
+    "_global": 3582755.25
+   },
+   {
+    "TOKEN": 13.327366828918457,
+    "KEY": 1089452.5,
+    "VAL": 1240477.125,
+    "ROLE": 7.285086631774902,
+    "POSITION": 4.416876792907715,
+    "RECENCY": 1920680.625,
+    "IS_PROBED_FACT": 3638611.5,
+    "_global": 3638611.5
+   },
+   {
+    "TOKEN": 12.610255241394043,
+    "KEY": 1053122.125,
+    "VAL": 1408275.5,
+    "ROLE": 6.811227321624756,
+    "POSITION": 3.59963059425354,
+    "RECENCY": 1471883.0,
+    "IS_PROBED_FACT": 3726742.75,
+    "_global": 3726742.75
+   },
+   {
+    "TOKEN": 13.927533149719238,
+    "KEY": 1124419.5,
+    "VAL": 1180191.5,
+    "ROLE": 6.810088157653809,
+    "POSITION": 4.872385501861572,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3803171.25,
+    "_global": 3803171.25
+   },
+   {
+    "TOKEN": 14.876450538635254,
+    "KEY": 1283009.5,
+    "VAL": 1898348.5,
+    "ROLE": 15.514687538146973,
+    "POSITION": 3.456778049468994,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3689823.0,
+    "_global": 3689823.0
+   },
+   {
+    "TOKEN": 21.433124542236328,
+    "KEY": 957287.4375,
+    "VAL": 1386721.875,
+    "ROLE": 15.118195533752441,
+    "POSITION": 3.644347667694092,
+    "RECENCY": 1920680.625,
+    "IS_PROBED_FACT": 3644922.0,
+    "_global": 3644922.0
+   },
+   {
+    "TOKEN": 16.015398025512695,
+    "KEY": 1102934.75,
+    "VAL": 1588622.5,
+    "ROLE": 14.92024040222168,
+    "POSITION": 3.7106399536132812,
+    "RECENCY": 1783487.375,
+    "IS_PROBED_FACT": 3527696.5,
+    "_global": 3527696.5
+   },
+   {
+    "TOKEN": 11.87011432647705,
+    "KEY": 1260626.75,
+    "VAL": 1326109.0,
+    "ROLE": 6.268875598907471,
+    "POSITION": 4.128141403198242,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3936886.5,
+    "_global": 3936886.5
+   },
+   {
+    "TOKEN": 21.432762145996094,
+    "KEY": 1075571.5,
+    "VAL": 1662665.875,
+    "ROLE": 10.559557914733887,
+    "POSITION": 4.179647922515869,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3603476.5,
+    "_global": 3603476.5
+   },
+   {
+    "TOKEN": 15.115729331970215,
+    "KEY": 1280497.0,
+    "VAL": 1342671.0,
+    "ROLE": 10.918448448181152,
+    "POSITION": 4.240424156188965,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3487121.5,
+    "_global": 3487121.5
+   },
+   {
+    "TOKEN": 16.455955505371094,
+    "KEY": 1101480.0,
+    "VAL": 1914198.375,
+    "ROLE": 6.811237335205078,
+    "POSITION": 3.6488969326019287,
+    "RECENCY": 1487521.75,
+    "IS_PROBED_FACT": 3497600.75,
+    "_global": 3497600.75
+   },
+   {
+    "TOKEN": 13.403167724609375,
+    "KEY": 1081682.375,
+    "VAL": 1601048.25,
+    "ROLE": 9.668438911437988,
+    "POSITION": 3.9256842136383057,
+    "RECENCY": 1570161.75,
+    "IS_PROBED_FACT": 3632962.75,
+    "_global": 3632962.75
+   },
+   {
+    "TOKEN": 21.432758331298828,
+    "KEY": 1042120.5,
+    "VAL": 1240477.125,
+    "ROLE": 7.7132415771484375,
+    "POSITION": 3.842562675476074,
+    "RECENCY": 1989276.25,
+    "IS_PROBED_FACT": 3655154.75,
+    "_global": 3655154.75
+   },
+   {
+    "TOKEN": 21.43332290649414,
+    "KEY": 1054722.5,
+    "VAL": 1199594.625,
+    "ROLE": 8.257034301757812,
+    "POSITION": 4.673295974731445,
+    "RECENCY": 1303317.375,
+    "IS_PROBED_FACT": 3732539.5,
+    "_global": 3732539.5
+   },
+   {
+    "TOKEN": 21.431781768798828,
+    "KEY": 1052866.5,
+    "VAL": 1960630.375,
+    "ROLE": 6.811043739318848,
+    "POSITION": 3.929401397705078,
+    "RECENCY": 2400850.5,
+    "IS_PROBED_FACT": 3919112.5,
+    "_global": 3919112.5
+   },
+   {
+    "TOKEN": 14.843807220458984,
+    "KEY": 1192266.625,
+    "VAL": 1960630.375,
+    "ROLE": 7.596059799194336,
+    "POSITION": 4.038512229919434,
+    "RECENCY": 1371915.125,
+    "IS_PROBED_FACT": 3604662.75,
+    "_global": 3604662.75
+   },
+   {
+    "TOKEN": 21.43071937561035,
+    "KEY": 945464.375,
+    "VAL": 1601048.25,
+    "ROLE": 14.2481689453125,
+    "POSITION": 3.5259087085723877,
+    "RECENCY": 1852083.0,
+    "IS_PROBED_FACT": 3672628.25,
+    "_global": 3672628.25
+   },
+   {
+    "TOKEN": 21.433300018310547,
+    "KEY": 1020141.5,
+    "VAL": 1960630.375,
+    "ROLE": 15.51460075378418,
+    "POSITION": 4.275944709777832,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3536365.25,
+    "_global": 3536365.25
+   },
+   {
+    "TOKEN": 13.556272506713867,
+    "KEY": 993364.4375,
+    "VAL": 1294998.125,
+    "ROLE": 8.547752380371094,
+    "POSITION": 4.455349922180176,
+    "RECENCY": 1490414.875,
+    "IS_PROBED_FACT": 3592780.75,
+    "_global": 3592780.75
+   },
+   {
+    "TOKEN": 13.9683837890625,
+    "KEY": 1239948.0,
+    "VAL": 1222889.0,
+    "ROLE": 7.287002086639404,
+    "POSITION": 3.9946372509002686,
+    "RECENCY": 1509106.5,
+    "IS_PROBED_FACT": 3561049.75,
+    "_global": 3561049.75
+   },
+   {
+    "TOKEN": 21.427684783935547,
+    "KEY": 1168301.625,
+    "VAL": 1581332.5,
+    "ROLE": 6.809436798095703,
+    "POSITION": 3.866262197494507,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3668151.5,
+    "_global": 3668151.5
+   },
+   {
+    "TOKEN": 21.433338165283203,
+    "KEY": 918254.375,
+    "VAL": 1268105.625,
+    "ROLE": 15.514628410339355,
+    "POSITION": 4.524768829345703,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3655681.25,
+    "_global": 3655681.25
+   },
+   {
+    "TOKEN": 21.43326187133789,
+    "KEY": 946922.0625,
+    "VAL": 2684334.75,
+    "ROLE": 15.508822441101074,
+    "POSITION": 3.790642738342285,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3536125.0,
+    "_global": 3536125.0
+   },
+   {
+    "TOKEN": 21.43314552307129,
+    "KEY": 1048499.25,
+    "VAL": 1577395.75,
+    "ROLE": 6.8112287521362305,
+    "POSITION": 4.388406753540039,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3731318.0,
+    "_global": 3731318.0
+   },
+   {
+    "TOKEN": 21.43071937561035,
+    "KEY": 903112.1875,
+    "VAL": 1898348.5,
+    "ROLE": 6.811237812042236,
+    "POSITION": 4.754419326782227,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3916452.25,
+    "_global": 3916452.25
+   },
+   {
+    "TOKEN": 21.42896842956543,
+    "KEY": 1135809.0,
+    "VAL": 1488533.25,
+    "ROLE": 6.811258792877197,
+    "POSITION": 3.942291021347046,
+    "RECENCY": 1577702.125,
+    "IS_PROBED_FACT": 3598828.0,
+    "_global": 3598828.0
+   },
+   {
+    "TOKEN": 14.352721214294434,
+    "KEY": 1501339.125,
+    "VAL": 1302463.0,
+    "ROLE": 4.912036418914795,
+    "POSITION": 4.740551471710205,
+    "RECENCY": 1471883.0,
+    "IS_PROBED_FACT": 3650740.0,
+    "_global": 3650740.0
+   },
+   {
+    "TOKEN": 21.414060592651367,
+    "KEY": 1069580.625,
+    "VAL": 1055902.0,
+    "ROLE": 7.416090965270996,
+    "POSITION": 3.3726818561553955,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3892118.25,
+    "_global": 3892118.25
+   },
+   {
+    "TOKEN": 17.18208122253418,
+    "KEY": 1064627.125,
+    "VAL": 1437797.0,
+    "ROLE": 15.514732360839844,
+    "POSITION": 4.415963172912598,
+    "RECENCY": 1407611.75,
+    "IS_PROBED_FACT": 3453327.25,
+    "_global": 3453327.25
+   },
+   {
+    "TOKEN": 15.905471801757812,
+    "KEY": 972191.5,
+    "VAL": 1737345.25,
+    "ROLE": 8.625618934631348,
+    "POSITION": 4.461158275604248,
+    "RECENCY": 1852083.0,
+    "IS_PROBED_FACT": 3536398.25,
+    "_global": 3536398.25
+   },
+   {
+    "TOKEN": 13.44234561920166,
+    "KEY": 1148187.375,
+    "VAL": 1386721.875,
+    "ROLE": 6.683490753173828,
+    "POSITION": 4.64039421081543,
+    "RECENCY": 1440510.75,
+    "IS_PROBED_FACT": 3564415.0,
+    "_global": 3564415.0
+   },
+   {
+    "TOKEN": 21.433040618896484,
+    "KEY": 1150983.75,
+    "VAL": 1342671.0,
+    "ROLE": 15.514732360839844,
+    "POSITION": 3.9413774013519287,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3689153.25,
+    "_global": 3689153.25
+   },
+   {
+    "TOKEN": 21.4329833984375,
+    "KEY": 1171435.75,
+    "VAL": 1132537.25,
+    "ROLE": 15.514371871948242,
+    "POSITION": 4.147874355316162,
+    "RECENCY": 1714893.625,
+    "IS_PROBED_FACT": 3918242.5,
+    "_global": 3918242.5
+   },
+   {
+    "TOKEN": 14.240579605102539,
+    "KEY": 1132994.125,
+    "VAL": 1601048.25,
+    "ROLE": 4.862033367156982,
+    "POSITION": 3.8885257244110107,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3849255.25,
+    "_global": 3849255.25
+   },
+   {
+    "TOKEN": 21.43314552307129,
+    "KEY": 964511.9375,
+    "VAL": 1201071.875,
+    "ROLE": 15.504447937011719,
+    "POSITION": 4.198167324066162,
+    "RECENCY": 1303317.375,
+    "IS_PROBED_FACT": 3749654.25,
+    "_global": 3749654.25
+   },
+   {
+    "TOKEN": 12.678434371948242,
+    "KEY": 807446.8125,
+    "VAL": 1601048.25,
+    "ROLE": 5.895648956298828,
+    "POSITION": 4.189444541931152,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3712435.0,
+    "_global": 3712435.0
+   },
+   {
+    "TOKEN": 21.431781768798828,
+    "KEY": 1218773.5,
+    "VAL": 1386721.875,
+    "ROLE": 6.8107380867004395,
+    "POSITION": 3.772901773452759,
+    "RECENCY": 1553654.25,
+    "IS_PROBED_FACT": 4003643.75,
+    "_global": 4003643.75
+   },
+   {
+    "TOKEN": 16.784048080444336,
+    "KEY": 1132540.625,
+    "VAL": 1240477.125,
+    "ROLE": 15.511467933654785,
+    "POSITION": 4.397391319274902,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3533551.25,
+    "_global": 3533551.25
+   },
+   {
+    "TOKEN": 21.433456420898438,
+    "KEY": 912935.5625,
+    "VAL": 1012681.5,
+    "ROLE": 6.811270236968994,
+    "POSITION": 4.193212985992432,
+    "RECENCY": 1920678.625,
+    "IS_PROBED_FACT": 3743609.75,
+    "_global": 3743609.75
+   },
+   {
+    "TOKEN": 14.740972518920898,
+    "KEY": 1017252.375,
+    "VAL": 2017330.875,
+    "ROLE": 6.806763172149658,
+    "POSITION": 3.732238531112671,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3803319.25,
+    "_global": 3803319.25
+   },
+   {
+    "TOKEN": 12.140061378479004,
+    "KEY": 1343326.625,
+    "VAL": 1898348.5,
+    "ROLE": 7.999046325683594,
+    "POSITION": 4.550313472747803,
+    "RECENCY": 1577700.25,
+    "IS_PROBED_FACT": 3777715.5,
+    "_global": 3777715.5
+   },
+   {
+    "TOKEN": 21.433385848999023,
+    "KEY": 916798.9375,
+    "VAL": 1960630.375,
+    "ROLE": 12.52589225769043,
+    "POSITION": 4.462973594665527,
+    "RECENCY": 1717196.875,
+    "IS_PROBED_FACT": 3666078.0,
+    "_global": 3666078.0
+   },
+   {
+    "TOKEN": 21.43299102783203,
+    "KEY": 821010.1875,
+    "VAL": 1393006.375,
+    "ROLE": 10.661852836608887,
+    "POSITION": 3.8161001205444336,
+    "RECENCY": 1646297.75,
+    "IS_PROBED_FACT": 3598134.0,
+    "_global": 3598134.0
+   },
+   {
+    "TOKEN": 21.43341827392578,
+    "KEY": 1168745.625,
+    "VAL": 1743534.125,
+    "ROLE": 6.811258792877197,
+    "POSITION": 3.7755022048950195,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3487515.5,
+    "_global": 3487515.5
+   },
+   {
+    "TOKEN": 14.142410278320312,
+    "KEY": 921993.25,
+    "VAL": 1040348.5,
+    "ROLE": 5.5946478843688965,
+    "POSITION": 3.3230481147766113,
+    "RECENCY": 1239599.25,
+    "IS_PROBED_FACT": 3531700.0,
+    "_global": 3531700.0
+   },
+   {
+    "TOKEN": 12.789326667785645,
+    "KEY": 788050.5,
+    "VAL": 1201071.875,
+    "ROLE": 6.8112382888793945,
+    "POSITION": 4.103586673736572,
+    "RECENCY": 1646295.875,
+    "IS_PROBED_FACT": 3621606.0,
+    "_global": 3621606.0
+   },
+   {
+    "TOKEN": 20.895051956176758,
+    "KEY": 971295.5625,
+    "VAL": 1529317.625,
+    "ROLE": 9.258084297180176,
+    "POSITION": 3.728895664215088,
+    "RECENCY": 1440508.875,
+    "IS_PROBED_FACT": 3425291.0,
+    "_global": 3425291.0
+   },
+   {
+    "TOKEN": 21.43341827392578,
+    "KEY": 901670.5,
+    "VAL": 1027158.25,
+    "ROLE": 15.514687538146973,
+    "POSITION": 4.093778610229492,
+    "RECENCY": 1490412.375,
+    "IS_PROBED_FACT": 3578389.75,
+    "_global": 3578389.75
+   },
+   {
+    "TOKEN": 14.560729026794434,
+    "KEY": 1067932.25,
+    "VAL": 1132537.25,
+    "ROLE": 15.502921104431152,
+    "POSITION": 4.087308883666992,
+    "RECENCY": 1509106.5,
+    "IS_PROBED_FACT": 3724180.5,
+    "_global": 3724180.5
+   },
+   {
+    "TOKEN": 21.43332290649414,
+    "KEY": 1394345.125,
+    "VAL": 2684334.75,
+    "ROLE": 6.811244487762451,
+    "POSITION": 3.9995391368865967,
+    "RECENCY": 1509104.5,
+    "IS_PROBED_FACT": 3859974.25,
+    "_global": 3859974.25
+   },
+   {
+    "TOKEN": 15.55332088470459,
+    "KEY": 826752.5,
+    "VAL": 1747649.875,
+    "ROLE": 8.502817153930664,
+    "POSITION": 3.772974729537964,
+    "RECENCY": 1656013.75,
+    "IS_PROBED_FACT": 3776391.0,
+    "_global": 3776391.0
+   }
+  ],
+  "z_elig": [
+   {
+    "TOKEN": 5.153238296508789,
+    "KEY": 904333.5625,
+    "VAL": 1601048.25,
+    "ROLE": 3.9173452854156494,
+    "POSITION": 3.893979549407959,
+    "RECENCY": 614.1668090820312,
+    "IS_PROBED_FACT": 3628476.5,
+    "_global": 3628476.5
+   },
+   {
+    "TOKEN": 5.170502662658691,
+    "KEY": 1032566.3125,
+    "VAL": 1960630.375,
+    "ROLE": 3.828892469406128,
+    "POSITION": 4.248505592346191,
+    "RECENCY": 586.8847045898438,
+    "IS_PROBED_FACT": 3790790.0,
+    "_global": 3790790.0
+   },
+   {
+    "TOKEN": 5.614795207977295,
+    "KEY": 829965.5625,
+    "VAL": 1240477.125,
+    "ROLE": 4.114436626434326,
+    "POSITION": 4.312725067138672,
+    "RECENCY": 661.4193115234375,
+    "IS_PROBED_FACT": 3864920.5,
+    "_global": 3864920.5
+   },
+   {
+    "TOKEN": 5.19591760635376,
+    "KEY": 913595.8125,
+    "VAL": 1342671.0,
+    "ROLE": 4.840545654296875,
+    "POSITION": 4.348510265350342,
+    "RECENCY": 631.2542114257812,
+    "IS_PROBED_FACT": 3729649.5,
+    "_global": 3729649.5
+   },
+   {
+    "TOKEN": 6.235718250274658,
+    "KEY": 1056967.0,
+    "VAL": 2772403.5,
+    "ROLE": 3.732664108276367,
+    "POSITION": 3.277137279510498,
+    "RECENCY": 607.0205688476562,
+    "IS_PROBED_FACT": 3413680.25,
+    "_global": 3413680.25
+   },
+   {
+    "TOKEN": 5.086319923400879,
+    "KEY": 765247.875,
+    "VAL": 1181264.75,
+    "ROLE": 3.7174439430236816,
+    "POSITION": 3.598698854446411,
+    "RECENCY": 605.8248291015625,
+    "IS_PROBED_FACT": 3584324.25,
+    "_global": 3584324.25
+   },
+   {
+    "TOKEN": 5.3267011642456055,
+    "KEY": 1345563.625,
+    "VAL": 1335780.125,
+    "ROLE": 4.534087657928467,
+    "POSITION": 4.192415237426758,
+    "RECENCY": 686.9210205078125,
+    "IS_PROBED_FACT": 3767706.0,
+    "_global": 3767706.0
+   },
+   {
+    "TOKEN": 5.575232982635498,
+    "KEY": 1192792.875,
+    "VAL": 1960630.375,
+    "ROLE": 4.380313396453857,
+    "POSITION": 3.0800416469573975,
+    "RECENCY": 669.8468627929688,
+    "IS_PROBED_FACT": 3695430.0,
+    "_global": 3695430.0
+   },
+   {
+    "TOKEN": 5.89569616317749,
+    "KEY": 921828.375,
+    "VAL": 1414412.375,
+    "ROLE": 3.536975860595703,
+    "POSITION": 3.5364809036254883,
+    "RECENCY": 636.7141723632812,
+    "IS_PROBED_FACT": 3909269.25,
+    "_global": 3909269.25
+   },
+   {
+    "TOKEN": 5.105044841766357,
+    "KEY": 1357827.125,
+    "VAL": 1522618.625,
+    "ROLE": 3.9227302074432373,
+    "POSITION": 3.6579430103302,
+    "RECENCY": 592.8739013671875,
+    "IS_PROBED_FACT": 3654762.75,
+    "_global": 3654762.75
+   },
+   {
+    "TOKEN": 5.526638984680176,
+    "KEY": 1225573.125,
+    "VAL": 2441549.0,
+    "ROLE": 3.7299299240112305,
+    "POSITION": 4.027997016906738,
+    "RECENCY": 659.4501953125,
+    "IS_PROBED_FACT": 3597329.5,
+    "_global": 3597329.5
+   },
+   {
+    "TOKEN": 6.768097400665283,
+    "KEY": 1119041.25,
+    "VAL": 1601048.25,
+    "ROLE": 3.643372058868408,
+    "POSITION": 3.855893611907959,
+    "RECENCY": 618.7081298828125,
+    "IS_PROBED_FACT": 3679748.75,
+    "_global": 3679748.75
+   },
+   {
+    "TOKEN": 5.429299831390381,
+    "KEY": 1087127.875,
+    "VAL": 1240477.125,
+    "ROLE": 4.445706844329834,
+    "POSITION": 4.025364398956299,
+    "RECENCY": 642.0949096679688,
+    "IS_PROBED_FACT": 3681857.25,
+    "_global": 3681857.25
+   },
+   {
+    "TOKEN": 6.14558744430542,
+    "KEY": 1022770.8125,
+    "VAL": 1601048.25,
+    "ROLE": 4.1438984870910645,
+    "POSITION": 4.063936710357666,
+    "RECENCY": 633.6526489257812,
+    "IS_PROBED_FACT": 3621200.25,
+    "_global": 3621200.25
+   },
+   {
+    "TOKEN": 5.1133294105529785,
+    "KEY": 962205.8125,
+    "VAL": 1433300.0,
+    "ROLE": 3.6485562324523926,
+    "POSITION": 4.190982818603516,
+    "RECENCY": 635.176025390625,
+    "IS_PROBED_FACT": 3662278.5,
+    "_global": 3662278.5
+   },
+   {
+    "TOKEN": 5.7370076179504395,
+    "KEY": 1151222.5,
+    "VAL": 1550189.0,
+    "ROLE": 3.7079498767852783,
+    "POSITION": 3.8917734622955322,
+    "RECENCY": 634.4844360351562,
+    "IS_PROBED_FACT": 3542316.5,
+    "_global": 3542316.5
+   },
+   {
+    "TOKEN": 5.942106246948242,
+    "KEY": 808399.75,
+    "VAL": 1240477.125,
+    "ROLE": 4.228019714355469,
+    "POSITION": 3.891648530960083,
+    "RECENCY": 667.8307495117188,
+    "IS_PROBED_FACT": 3648469.75,
+    "_global": 3648469.75
+   },
+   {
+    "TOKEN": 5.145451545715332,
+    "KEY": 1345824.75,
+    "VAL": 1596818.875,
+    "ROLE": 4.2598557472229,
+    "POSITION": 3.5789475440979004,
+    "RECENCY": 617.6972045898438,
+    "IS_PROBED_FACT": 3445641.0,
+    "_global": 3445641.0
+   },
+   {
+    "TOKEN": 5.231357097625732,
+    "KEY": 956729.875,
+    "VAL": 1240477.125,
+    "ROLE": 4.611219882965088,
+    "POSITION": 3.552187919616699,
+    "RECENCY": 630.184814453125,
+    "IS_PROBED_FACT": 3633926.75,
+    "_global": 3633926.75
+   },
+   {
+    "TOKEN": 5.296962738037109,
+    "KEY": 1036184.125,
+    "VAL": 1179019.25,
+    "ROLE": 4.07069206237793,
+    "POSITION": 4.159725666046143,
+    "RECENCY": 600.4376220703125,
+    "IS_PROBED_FACT": 3672682.75,
+    "_global": 3672682.75
+   },
+   {
+    "TOKEN": 5.981902122497559,
+    "KEY": 902083.0625,
+    "VAL": 1601048.25,
+    "ROLE": 4.0008544921875,
+    "POSITION": 4.225706100463867,
+    "RECENCY": 608.593505859375,
+    "IS_PROBED_FACT": 3937144.5,
+    "_global": 3937144.5
+   },
+   {
+    "TOKEN": 5.151942253112793,
+    "KEY": 895124.875,
+    "VAL": 1729658.125,
+    "ROLE": 3.4566800594329834,
+    "POSITION": 3.7652854919433594,
+    "RECENCY": 681.4988403320312,
+    "IS_PROBED_FACT": 3414474.75,
+    "_global": 3414474.75
+   },
+   {
+    "TOKEN": 6.220040321350098,
+    "KEY": 957298.4375,
+    "VAL": 1601048.25,
+    "ROLE": 3.9973740577697754,
+    "POSITION": 3.738600730895996,
+    "RECENCY": 644.5523071289062,
+    "IS_PROBED_FACT": 3386439.75,
+    "_global": 3386439.75
+   },
+   {
+    "TOKEN": 6.510570049285889,
+    "KEY": 947809.0625,
+    "VAL": 1342671.0,
+    "ROLE": 4.077690601348877,
+    "POSITION": 4.250426769256592,
+    "RECENCY": 610.1521606445312,
+    "IS_PROBED_FACT": 3772724.75,
+    "_global": 3772724.75
+   },
+   {
+    "TOKEN": 7.137106895446777,
+    "KEY": 1049959.375,
+    "VAL": 1132537.25,
+    "ROLE": 4.37877893447876,
+    "POSITION": 3.7137343883514404,
+    "RECENCY": 643.4852294921875,
+    "IS_PROBED_FACT": 3615404.75,
+    "_global": 3615404.75
+   },
+   {
+    "TOKEN": 5.60543966293335,
+    "KEY": 942448.0,
+    "VAL": 1063346.25,
+    "ROLE": 4.072471618652344,
+    "POSITION": 3.7967309951782227,
+    "RECENCY": 592.0082397460938,
+    "IS_PROBED_FACT": 3641340.75,
+    "_global": 3641340.75
+   },
+   {
+    "TOKEN": 5.355427265167236,
+    "KEY": 873519.5625,
+    "VAL": 1342671.0,
+    "ROLE": 4.066428184509277,
+    "POSITION": 4.476902008056641,
+    "RECENCY": 626.7705688476562,
+    "IS_PROBED_FACT": 3463525.5,
+    "_global": 3463525.5
+   },
+   {
+    "TOKEN": 6.762813091278076,
+    "KEY": 1108915.5,
+    "VAL": 1741305.25,
+    "ROLE": 3.571643590927124,
+    "POSITION": 3.722169876098633,
+    "RECENCY": 659.43212890625,
+    "IS_PROBED_FACT": 3644530.0,
+    "_global": 3644530.0
+   },
+   {
+    "TOKEN": 5.266139984130859,
+    "KEY": 1350198.875,
+    "VAL": 1217160.625,
+    "ROLE": 4.147862911224365,
+    "POSITION": 3.780005693435669,
+    "RECENCY": 640.1470947265625,
+    "IS_PROBED_FACT": 3613149.25,
+    "_global": 3613149.25
+   },
+   {
+    "TOKEN": 5.451501369476318,
+    "KEY": 1021834.4375,
+    "VAL": 1477057.375,
+    "ROLE": 4.291334629058838,
+    "POSITION": 4.265421390533447,
+    "RECENCY": 666.5455322265625,
+    "IS_PROBED_FACT": 3597547.25,
+    "_global": 3597547.25
+   },
+   {
+    "TOKEN": 5.012065887451172,
+    "KEY": 897525.875,
+    "VAL": 1015345.1875,
+    "ROLE": 4.909571647644043,
+    "POSITION": 3.14837646484375,
+    "RECENCY": 633.8848266601562,
+    "IS_PROBED_FACT": 3761865.25,
+    "_global": 3761865.25
+   },
+   {
+    "TOKEN": 7.090542793273926,
+    "KEY": 829797.6875,
+    "VAL": 1066447.75,
+    "ROLE": 4.140628337860107,
+    "POSITION": 4.148883819580078,
+    "RECENCY": 668.7681884765625,
+    "IS_PROBED_FACT": 3718756.75,
+    "_global": 3718756.75
+   },
+   {
+    "TOKEN": 5.622314929962158,
+    "KEY": 1127783.625,
+    "VAL": 1240477.125,
+    "ROLE": 3.627932548522949,
+    "POSITION": 3.6531784534454346,
+    "RECENCY": 666.4630737304688,
+    "IS_PROBED_FACT": 3543266.5,
+    "_global": 3543266.5
+   },
+   {
+    "TOKEN": 6.970696449279785,
+    "KEY": 1445515.5,
+    "VAL": 1960630.375,
+    "ROLE": 4.88508939743042,
+    "POSITION": 4.598974227905273,
+    "RECENCY": 635.35205078125,
+    "IS_PROBED_FACT": 3433637.75,
+    "_global": 3433637.75
+   },
+   {
+    "TOKEN": 5.417761325836182,
+    "KEY": 891406.3125,
+    "VAL": 1601048.25,
+    "ROLE": 5.17509651184082,
+    "POSITION": 3.832791805267334,
+    "RECENCY": 603.1475830078125,
+    "IS_PROBED_FACT": 3589581.0,
+    "_global": 3589581.0
+   },
+   {
+    "TOKEN": 6.782610893249512,
+    "KEY": 1157497.25,
+    "VAL": 1550189.0,
+    "ROLE": 4.108339786529541,
+    "POSITION": 3.9396626949310303,
+    "RECENCY": 638.8839111328125,
+    "IS_PROBED_FACT": 3770845.0,
+    "_global": 3770845.0
+   },
+   {
+    "TOKEN": 5.429771900177002,
+    "KEY": 1054453.125,
+    "VAL": 1132537.25,
+    "ROLE": 3.622924327850342,
+    "POSITION": 3.6620032787323,
+    "RECENCY": 649.346435546875,
+    "IS_PROBED_FACT": 3731258.25,
+    "_global": 3731258.25
+   },
+   {
+    "TOKEN": 5.753154754638672,
+    "KEY": 1112970.75,
+    "VAL": 1201071.875,
+    "ROLE": 3.8885903358459473,
+    "POSITION": 4.48109769821167,
+    "RECENCY": 623.9877319335938,
+    "IS_PROBED_FACT": 3712494.75,
+    "_global": 3712494.75
+   },
+   {
+    "TOKEN": 5.063403129577637,
+    "KEY": 1001309.8125,
+    "VAL": 1725253.0,
+    "ROLE": 4.403034687042236,
+    "POSITION": 3.7231249809265137,
+    "RECENCY": 663.9581298828125,
+    "IS_PROBED_FACT": 3742123.25,
+    "_global": 3742123.25
+   },
+   {
+    "TOKEN": 5.630055904388428,
+    "KEY": 1520069.75,
+    "VAL": 1132537.25,
+    "ROLE": 3.1591522693634033,
+    "POSITION": 4.23102331161499,
+    "RECENCY": 633.5801391601562,
+    "IS_PROBED_FACT": 3537196.0,
+    "_global": 3537196.0
+   },
+   {
+    "TOKEN": 5.0735182762146,
+    "KEY": 891193.5,
+    "VAL": 1550189.0,
+    "ROLE": 4.025451183319092,
+    "POSITION": 4.331824779510498,
+    "RECENCY": 620.8402099609375,
+    "IS_PROBED_FACT": 3778248.5,
+    "_global": 3778248.5
+   },
+   {
+    "TOKEN": 5.0522379875183105,
+    "KEY": 1320273.25,
+    "VAL": 1342671.0,
+    "ROLE": 3.9600701332092285,
+    "POSITION": 3.2824292182922363,
+    "RECENCY": 589.6744384765625,
+    "IS_PROBED_FACT": 3544863.5,
+    "_global": 3544863.5
+   },
+   {
+    "TOKEN": 4.695146083831787,
+    "KEY": 761736.1875,
+    "VAL": 1262950.625,
+    "ROLE": 4.200338840484619,
+    "POSITION": 3.213155746459961,
+    "RECENCY": 591.1574096679688,
+    "IS_PROBED_FACT": 3596792.75,
+    "_global": 3596792.75
+   },
+   {
+    "TOKEN": 5.01305627822876,
+    "KEY": 1276155.875,
+    "VAL": 1240477.125,
+    "ROLE": 4.224766731262207,
+    "POSITION": 4.050660610198975,
+    "RECENCY": 639.5797729492188,
+    "IS_PROBED_FACT": 3764928.75,
+    "_global": 3764928.75
+   },
+   {
+    "TOKEN": 6.005895614624023,
+    "KEY": 766362.6875,
+    "VAL": 1201071.875,
+    "ROLE": 3.6150360107421875,
+    "POSITION": 4.468703269958496,
+    "RECENCY": 630.11279296875,
+    "IS_PROBED_FACT": 3968970.5,
+    "_global": 3968970.5
+   },
+   {
+    "TOKEN": 5.3983964920043945,
+    "KEY": 1046571.1875,
+    "VAL": 1240505.375,
+    "ROLE": 4.164413928985596,
+    "POSITION": 3.497887134552002,
+    "RECENCY": 628.9724731445312,
+    "IS_PROBED_FACT": 3888412.0,
+    "_global": 3888412.0
+   },
+   {
+    "TOKEN": 5.2232842445373535,
+    "KEY": 1222250.125,
+    "VAL": 1634408.0,
+    "ROLE": 4.106847286224365,
+    "POSITION": 4.27347469329834,
+    "RECENCY": 652.0458374023438,
+    "IS_PROBED_FACT": 3478702.5,
+    "_global": 3478702.5
+   },
+   {
+    "TOKEN": 5.578208923339844,
+    "KEY": 924754.9375,
+    "VAL": 1386721.875,
+    "ROLE": 3.6476364135742188,
+    "POSITION": 3.781494379043579,
+    "RECENCY": 663.2369995117188,
+    "IS_PROBED_FACT": 3593967.25,
+    "_global": 3593967.25
+   },
+   {
+    "TOKEN": 6.294094085693359,
+    "KEY": 859397.875,
+    "VAL": 1049961.25,
+    "ROLE": 4.124212265014648,
+    "POSITION": 3.870252847671509,
+    "RECENCY": 585.7987060546875,
+    "IS_PROBED_FACT": 3820340.0,
+    "_global": 3820340.0
+   },
+   {
+    "TOKEN": 5.3351616859436035,
+    "KEY": 924995.8125,
+    "VAL": 1456507.125,
+    "ROLE": 3.8275058269500732,
+    "POSITION": 4.0784735679626465,
+    "RECENCY": 618.1909790039062,
+    "IS_PROBED_FACT": 3469571.0,
+    "_global": 3469571.0
+   },
+   {
+    "TOKEN": 5.575502395629883,
+    "KEY": 1107797.5,
+    "VAL": 1550189.0,
+    "ROLE": 3.9842958450317383,
+    "POSITION": 3.3287675380706787,
+    "RECENCY": 581.301513671875,
+    "IS_PROBED_FACT": 3597300.75,
+    "_global": 3597300.75
+   },
+   {
+    "TOKEN": 5.192490100860596,
+    "KEY": 1123270.625,
+    "VAL": 2193335.5,
+    "ROLE": 4.20658540725708,
+    "POSITION": 3.297163724899292,
+    "RECENCY": 584.6016235351562,
+    "IS_PROBED_FACT": 3700900.5,
+    "_global": 3700900.5
+   },
+   {
+    "TOKEN": 5.340318202972412,
+    "KEY": 1134410.5,
+    "VAL": 1399482.25,
+    "ROLE": 3.8681435585021973,
+    "POSITION": 4.761943817138672,
+    "RECENCY": 652.9036254882812,
+    "IS_PROBED_FACT": 3584223.0,
+    "_global": 3584223.0
+   },
+   {
+    "TOKEN": 5.9564690589904785,
+    "KEY": 867760.125,
+    "VAL": 1240477.125,
+    "ROLE": 3.8348429203033447,
+    "POSITION": 4.356952667236328,
+    "RECENCY": 664.775146484375,
+    "IS_PROBED_FACT": 3492464.75,
+    "_global": 3492464.75
+   },
+   {
+    "TOKEN": 7.618014812469482,
+    "KEY": 995854.8125,
+    "VAL": 1309710.375,
+    "ROLE": 3.947636604309082,
+    "POSITION": 4.160404205322266,
+    "RECENCY": 589.4785766601562,
+    "IS_PROBED_FACT": 3524441.5,
+    "_global": 3524441.5
+   },
+   {
+    "TOKEN": 5.031070232391357,
+    "KEY": 965566.0,
+    "VAL": 1673916.25,
+    "ROLE": 3.5335240364074707,
+    "POSITION": 3.974058151245117,
+    "RECENCY": 633.0943603515625,
+    "IS_PROBED_FACT": 3533258.5,
+    "_global": 3533258.5
+   },
+   {
+    "TOKEN": 4.7000250816345215,
+    "KEY": 1063803.0,
+    "VAL": 1601048.25,
+    "ROLE": 4.384276390075684,
+    "POSITION": 4.908847808837891,
+    "RECENCY": 651.414306640625,
+    "IS_PROBED_FACT": 3667475.0,
+    "_global": 3667475.0
+   },
+   {
+    "TOKEN": 5.923722267150879,
+    "KEY": 956684.125,
+    "VAL": 1356777.625,
+    "ROLE": 7.261187553405762,
+    "POSITION": 3.9848368167877197,
+    "RECENCY": 577.3795776367188,
+    "IS_PROBED_FACT": 3561098.5,
+    "_global": 3561098.5
+   },
+   {
+    "TOKEN": 6.473078727722168,
+    "KEY": 931913.3125,
+    "VAL": 1055390.25,
+    "ROLE": 4.509799957275391,
+    "POSITION": 3.9356529712677,
+    "RECENCY": 652.6286010742188,
+    "IS_PROBED_FACT": 3921864.0,
+    "_global": 3921864.0
+   },
+   {
+    "TOKEN": 5.577080726623535,
+    "KEY": 1112633.625,
+    "VAL": 1403439.625,
+    "ROLE": 4.21245813369751,
+    "POSITION": 4.770969867706299,
+    "RECENCY": 605.5771484375,
+    "IS_PROBED_FACT": 3532674.75,
+    "_global": 3532674.75
+   },
+   {
+    "TOKEN": 5.475136756896973,
+    "KEY": 1223559.625,
+    "VAL": 1261841.75,
+    "ROLE": 4.068089962005615,
+    "POSITION": 3.7143940925598145,
+    "RECENCY": 585.8269653320312,
+    "IS_PROBED_FACT": 3671251.25,
+    "_global": 3671251.25
+   },
+   {
+    "TOKEN": 5.603176593780518,
+    "KEY": 1058748.125,
+    "VAL": 2064002.25,
+    "ROLE": 3.8465774059295654,
+    "POSITION": 3.810109853744507,
+    "RECENCY": 664.6747436523438,
+    "IS_PROBED_FACT": 3682336.0,
+    "_global": 3682336.0
+   },
+   {
+    "TOKEN": 5.720419406890869,
+    "KEY": 984813.8125,
+    "VAL": 1210109.0,
+    "ROLE": 3.5209784507751465,
+    "POSITION": 3.7528529167175293,
+    "RECENCY": 648.44677734375,
+    "IS_PROBED_FACT": 3818206.25,
+    "_global": 3818206.25
+   },
+   {
+    "TOKEN": 5.708342552185059,
+    "KEY": 958599.125,
+    "VAL": 1048657.0,
+    "ROLE": 3.8404741287231445,
+    "POSITION": 4.144224166870117,
+    "RECENCY": 605.9096069335938,
+    "IS_PROBED_FACT": 3589581.0,
+    "_global": 3589581.0
+   },
+   {
+    "TOKEN": 6.160151958465576,
+    "KEY": 820446.1875,
+    "VAL": 1358290.75,
+    "ROLE": 3.5514607429504395,
+    "POSITION": 3.6820430755615234,
+    "RECENCY": 623.7933959960938,
+    "IS_PROBED_FACT": 3589587.5,
+    "_global": 3589587.5
+   },
+   {
+    "TOKEN": 6.617660999298096,
+    "KEY": 943812.5,
+    "VAL": 1601048.25,
+    "ROLE": 4.863553047180176,
+    "POSITION": 3.77058744430542,
+    "RECENCY": 604.121337890625,
+    "IS_PROBED_FACT": 3714164.0,
+    "_global": 3714164.0
+   },
+   {
+    "TOKEN": 5.168603897094727,
+    "KEY": 992262.6875,
+    "VAL": 2684334.75,
+    "ROLE": 4.269702434539795,
+    "POSITION": 3.9138009548187256,
+    "RECENCY": 642.1770629882812,
+    "IS_PROBED_FACT": 3603296.5,
+    "_global": 3603296.5
+   },
+   {
+    "TOKEN": 5.353641510009766,
+    "KEY": 1305952.5,
+    "VAL": 1240477.125,
+    "ROLE": 4.487234592437744,
+    "POSITION": 3.458510398864746,
+    "RECENCY": 563.1983642578125,
+    "IS_PROBED_FACT": 3604853.25,
+    "_global": 3604853.25
+   },
+   {
+    "TOKEN": 6.264139652252197,
+    "KEY": 1016347.9375,
+    "VAL": 1201071.875,
+    "ROLE": 4.460925102233887,
+    "POSITION": 3.797600269317627,
+    "RECENCY": 637.2332153320312,
+    "IS_PROBED_FACT": 3862005.75,
+    "_global": 3862005.75
+   },
+   {
+    "TOKEN": 5.7406086921691895,
+    "KEY": 1294183.125,
+    "VAL": 1515702.5,
+    "ROLE": 3.968733787536621,
+    "POSITION": 4.248773574829102,
+    "RECENCY": 664.3327026367188,
+    "IS_PROBED_FACT": 3723252.75,
+    "_global": 3723252.75
+   },
+   {
+    "TOKEN": 5.786312580108643,
+    "KEY": 1049401.625,
+    "VAL": 2393177.5,
+    "ROLE": 3.270707607269287,
+    "POSITION": 4.122259140014648,
+    "RECENCY": 634.871826171875,
+    "IS_PROBED_FACT": 3645412.0,
+    "_global": 3645412.0
+   },
+   {
+    "TOKEN": 5.278998851776123,
+    "KEY": 927271.875,
+    "VAL": 1542518.375,
+    "ROLE": 3.7515273094177246,
+    "POSITION": 3.840141534805298,
+    "RECENCY": 649.7794189453125,
+    "IS_PROBED_FACT": 3729832.0,
+    "_global": 3729832.0
+   },
+   {
+    "TOKEN": 5.136815071105957,
+    "KEY": 1228550.625,
+    "VAL": 1601048.25,
+    "ROLE": 3.7988085746765137,
+    "POSITION": 3.4763011932373047,
+    "RECENCY": 603.9427490234375,
+    "IS_PROBED_FACT": 3643486.75,
+    "_global": 3643486.75
+   },
+   {
+    "TOKEN": 5.600059986114502,
+    "KEY": 1353721.0,
+    "VAL": 1264351.375,
+    "ROLE": 4.517650604248047,
+    "POSITION": 3.6139817237854004,
+    "RECENCY": 637.8899536132812,
+    "IS_PROBED_FACT": 3670248.75,
+    "_global": 3670248.75
+   },
+   {
+    "TOKEN": 5.083710193634033,
+    "KEY": 1853978.5,
+    "VAL": 1240477.125,
+    "ROLE": 3.775425434112549,
+    "POSITION": 3.9999160766601562,
+    "RECENCY": 626.5470581054688,
+    "IS_PROBED_FACT": 3792098.75,
+    "_global": 3792098.75
+   },
+   {
+    "TOKEN": 5.272335529327393,
+    "KEY": 1328294.875,
+    "VAL": 1240477.125,
+    "ROLE": 3.4566895961761475,
+    "POSITION": 4.034233570098877,
+    "RECENCY": 645.5278930664062,
+    "IS_PROBED_FACT": 3458659.0,
+    "_global": 3458659.0
+   },
+   {
+    "TOKEN": 4.78627872467041,
+    "KEY": 1008871.6875,
+    "VAL": 1196414.125,
+    "ROLE": 3.5310704708099365,
+    "POSITION": 4.104122638702393,
+    "RECENCY": 653.9766235351562,
+    "IS_PROBED_FACT": 3627354.5,
+    "_global": 3627354.5
+   },
+   {
+    "TOKEN": 6.294851303100586,
+    "KEY": 1010951.6875,
+    "VAL": 1989555.375,
+    "ROLE": 3.7688252925872803,
+    "POSITION": 4.0859694480896,
+    "RECENCY": 615.9268188476562,
+    "IS_PROBED_FACT": 3422208.75,
+    "_global": 3422208.75
+   },
+   {
+    "TOKEN": 5.034549713134766,
+    "KEY": 1156580.25,
+    "VAL": 1473291.5,
+    "ROLE": 3.6155149936676025,
+    "POSITION": 3.6667778491973877,
+    "RECENCY": 636.2783203125,
+    "IS_PROBED_FACT": 3742310.75,
+    "_global": 3742310.75
+   },
+   {
+    "TOKEN": 5.806677341461182,
+    "KEY": 981540.625,
+    "VAL": 1342671.0,
+    "ROLE": 3.2002320289611816,
+    "POSITION": 4.225845813751221,
+    "RECENCY": 592.6884155273438,
+    "IS_PROBED_FACT": 3564574.5,
+    "_global": 3564574.5
+   },
+   {
+    "TOKEN": 5.209219455718994,
+    "KEY": 1004686.1875,
+    "VAL": 1791348.875,
+    "ROLE": 4.404886245727539,
+    "POSITION": 4.000557899475098,
+    "RECENCY": 663.4116821289062,
+    "IS_PROBED_FACT": 3786343.25,
+    "_global": 3786343.25
+   },
+   {
+    "TOKEN": 5.29146146774292,
+    "KEY": 1031794.8125,
+    "VAL": 1140743.875,
+    "ROLE": 4.156397342681885,
+    "POSITION": 3.6174545288085938,
+    "RECENCY": 659.0396728515625,
+    "IS_PROBED_FACT": 3540161.5,
+    "_global": 3540161.5
+   },
+   {
+    "TOKEN": 5.049373626708984,
+    "KEY": 954933.0625,
+    "VAL": 1601048.25,
+    "ROLE": 3.9588067531585693,
+    "POSITION": 3.6712746620178223,
+    "RECENCY": 573.4551391601562,
+    "IS_PROBED_FACT": 3893072.5,
+    "_global": 3893072.5
+   },
+   {
+    "TOKEN": 5.5270795822143555,
+    "KEY": 955283.125,
+    "VAL": 1011900.375,
+    "ROLE": 4.253992557525635,
+    "POSITION": 4.331312656402588,
+    "RECENCY": 659.4074096679688,
+    "IS_PROBED_FACT": 3499612.25,
+    "_global": 3499612.25
+   },
+   {
+    "TOKEN": 5.83449649810791,
+    "KEY": 853644.0625,
+    "VAL": 1074819.0,
+    "ROLE": 3.359196424484253,
+    "POSITION": 3.3862016201019287,
+    "RECENCY": 596.1409301757812,
+    "IS_PROBED_FACT": 3702941.25,
+    "_global": 3702941.25
+   },
+   {
+    "TOKEN": 4.684548854827881,
+    "KEY": 1274788.125,
+    "VAL": 1960630.375,
+    "ROLE": 3.5564804077148438,
+    "POSITION": 3.702587842941284,
+    "RECENCY": 622.7186279296875,
+    "IS_PROBED_FACT": 3845676.5,
+    "_global": 3845676.5
+   },
+   {
+    "TOKEN": 4.902366638183594,
+    "KEY": 913581.6875,
+    "VAL": 1519072.125,
+    "ROLE": 3.7493081092834473,
+    "POSITION": 3.8534927368164062,
+    "RECENCY": 686.2001342773438,
+    "IS_PROBED_FACT": 3458069.5,
+    "_global": 3458069.5
+   },
+   {
+    "TOKEN": 6.707502841949463,
+    "KEY": 1294320.0,
+    "VAL": 1183947.75,
+    "ROLE": 4.976861476898193,
+    "POSITION": 3.773334503173828,
+    "RECENCY": 604.7233276367188,
+    "IS_PROBED_FACT": 3600598.0,
+    "_global": 3600598.0
+   },
+   {
+    "TOKEN": 6.220805644989014,
+    "KEY": 1232846.25,
+    "VAL": 1757630.375,
+    "ROLE": 3.866844415664673,
+    "POSITION": 3.675468683242798,
+    "RECENCY": 620.7151489257812,
+    "IS_PROBED_FACT": 3557896.5,
+    "_global": 3557896.5
+   },
+   {
+    "TOKEN": 6.488900184631348,
+    "KEY": 1063399.25,
+    "VAL": 1550189.0,
+    "ROLE": 3.5042576789855957,
+    "POSITION": 3.7019083499908447,
+    "RECENCY": 595.18701171875,
+    "IS_PROBED_FACT": 3741628.5,
+    "_global": 3741628.5
+   },
+   {
+    "TOKEN": 5.219552040100098,
+    "KEY": 1087799.0,
+    "VAL": 1601048.25,
+    "ROLE": 4.053538799285889,
+    "POSITION": 3.4300649166107178,
+    "RECENCY": 597.89453125,
+    "IS_PROBED_FACT": 3501149.5,
+    "_global": 3501149.5
+   },
+   {
+    "TOKEN": 5.6975603103637695,
+    "KEY": 937154.0,
+    "VAL": 1933413.25,
+    "ROLE": 4.2389421463012695,
+    "POSITION": 4.332497596740723,
+    "RECENCY": 630.2859497070312,
+    "IS_PROBED_FACT": 3649855.0,
+    "_global": 3649855.0
+   },
+   {
+    "TOKEN": 6.622189998626709,
+    "KEY": 1140670.25,
+    "VAL": 1763577.375,
+    "ROLE": 4.6872878074646,
+    "POSITION": 3.615509271621704,
+    "RECENCY": 640.3511962890625,
+    "IS_PROBED_FACT": 3605785.5,
+    "_global": 3605785.5
+   },
+   {
+    "TOKEN": 5.253888130187988,
+    "KEY": 861489.5,
+    "VAL": 1324978.875,
+    "ROLE": 4.8653483390808105,
+    "POSITION": 3.5640335083007812,
+    "RECENCY": 553.9868774414062,
+    "IS_PROBED_FACT": 3535500.75,
+    "_global": 3535500.75
+   },
+   {
+    "TOKEN": 5.349249839782715,
+    "KEY": 892445.9375,
+    "VAL": 1550189.0,
+    "ROLE": 4.177722454071045,
+    "POSITION": 4.069799900054932,
+    "RECENCY": 613.9666748046875,
+    "IS_PROBED_FACT": 3538285.25,
+    "_global": 3538285.25
+   },
+   {
+    "TOKEN": 6.051827907562256,
+    "KEY": 936716.3125,
+    "VAL": 2368887.5,
+    "ROLE": 4.69061279296875,
+    "POSITION": 3.7176787853240967,
+    "RECENCY": 643.51416015625,
+    "IS_PROBED_FACT": 3473331.0,
+    "_global": 3473331.0
+   },
+   {
+    "TOKEN": 5.016085147857666,
+    "KEY": 1173092.25,
+    "VAL": 1386721.875,
+    "ROLE": 3.822878360748291,
+    "POSITION": 4.1137213706970215,
+    "RECENCY": 599.70068359375,
+    "IS_PROBED_FACT": 3845179.75,
+    "_global": 3845179.75
+   },
+   {
+    "TOKEN": 5.252727031707764,
+    "KEY": 1260000.25,
+    "VAL": 1960630.375,
+    "ROLE": 5.307814598083496,
+    "POSITION": 3.240471601486206,
+    "RECENCY": 639.6205444335938,
+    "IS_PROBED_FACT": 3612393.75,
+    "_global": 3612393.75
+   },
+   {
+    "TOKEN": 5.377726078033447,
+    "KEY": 963765.3125,
+    "VAL": 1632609.125,
+    "ROLE": 4.389582633972168,
+    "POSITION": 4.044576644897461,
+    "RECENCY": 659.3255615234375,
+    "IS_PROBED_FACT": 3689587.5,
+    "_global": 3689587.5
+   },
+   {
+    "TOKEN": 5.507480621337891,
+    "KEY": 913195.625,
+    "VAL": 1520648.375,
+    "ROLE": 3.9025495052337646,
+    "POSITION": 3.7154831886291504,
+    "RECENCY": 632.0440063476562,
+    "IS_PROBED_FACT": 3923658.0,
+    "_global": 3923658.0
+   },
+   {
+    "TOKEN": 5.562760829925537,
+    "KEY": 1461781.625,
+    "VAL": 1960630.375,
+    "ROLE": 4.758976459503174,
+    "POSITION": 4.4259490966796875,
+    "RECENCY": 629.9573364257812,
+    "IS_PROBED_FACT": 3538358.5,
+    "_global": 3538358.5
+   },
+   {
+    "TOKEN": 5.671750545501709,
+    "KEY": 1267090.625,
+    "VAL": 2684334.75,
+    "ROLE": 4.404587745666504,
+    "POSITION": 4.484152793884277,
+    "RECENCY": 627.8568115234375,
+    "IS_PROBED_FACT": 3554605.0,
+    "_global": 3554605.0
+   },
+   {
+    "TOKEN": 5.5715651512146,
+    "KEY": 907641.6875,
+    "VAL": 1096560.75,
+    "ROLE": 4.176446914672852,
+    "POSITION": 4.145212173461914,
+    "RECENCY": 653.0791015625,
+    "IS_PROBED_FACT": 3746614.75,
+    "_global": 3746614.75
+   },
+   {
+    "TOKEN": 5.616724014282227,
+    "KEY": 1591705.875,
+    "VAL": 1960630.375,
+    "ROLE": 3.9527060985565186,
+    "POSITION": 3.5279273986816406,
+    "RECENCY": 619.365234375,
+    "IS_PROBED_FACT": 3479136.75,
+    "_global": 3479136.75
+   },
+   {
+    "TOKEN": 5.454580783843994,
+    "KEY": 832798.75,
+    "VAL": 1126939.625,
+    "ROLE": 3.7877891063690186,
+    "POSITION": 3.7982916831970215,
+    "RECENCY": 550.18505859375,
+    "IS_PROBED_FACT": 3625519.25,
+    "_global": 3625519.25
+   },
+   {
+    "TOKEN": 5.820102691650391,
+    "KEY": 832015.3125,
+    "VAL": 1201071.875,
+    "ROLE": 4.451229095458984,
+    "POSITION": 4.157015800476074,
+    "RECENCY": 636.2182006835938,
+    "IS_PROBED_FACT": 3820051.75,
+    "_global": 3820051.75
+   },
+   {
+    "TOKEN": 5.767584800720215,
+    "KEY": 720837.375,
+    "VAL": 1067532.5,
+    "ROLE": 4.461309909820557,
+    "POSITION": 3.5828280448913574,
+    "RECENCY": 588.2117309570312,
+    "IS_PROBED_FACT": 3570643.75,
+    "_global": 3570643.75
+   },
+   {
+    "TOKEN": 5.8869781494140625,
+    "KEY": 1030907.1875,
+    "VAL": 1601048.25,
+    "ROLE": 4.393089771270752,
+    "POSITION": 3.332890033721924,
+    "RECENCY": 625.758544921875,
+    "IS_PROBED_FACT": 3835909.5,
+    "_global": 3835909.5
+   },
+   {
+    "TOKEN": 5.193759918212891,
+    "KEY": 939487.4375,
+    "VAL": 1377694.875,
+    "ROLE": 4.52973747253418,
+    "POSITION": 3.9728333950042725,
+    "RECENCY": 620.0956420898438,
+    "IS_PROBED_FACT": 3434877.25,
+    "_global": 3434877.25
+   },
+   {
+    "TOKEN": 5.560444355010986,
+    "KEY": 1301580.0,
+    "VAL": 1644936.375,
+    "ROLE": 3.839797258377075,
+    "POSITION": 4.193614482879639,
+    "RECENCY": 647.4246215820312,
+    "IS_PROBED_FACT": 3745420.0,
+    "_global": 3745420.0
+   },
+   {
+    "TOKEN": 6.190462112426758,
+    "KEY": 947444.0625,
+    "VAL": 1342671.0,
+    "ROLE": 4.022228717803955,
+    "POSITION": 3.4180071353912354,
+    "RECENCY": 584.571533203125,
+    "IS_PROBED_FACT": 3706912.0,
+    "_global": 3706912.0
+   },
+   {
+    "TOKEN": 5.047670841217041,
+    "KEY": 1019895.0,
+    "VAL": 1126351.875,
+    "ROLE": 4.085778713226318,
+    "POSITION": 3.310983657836914,
+    "RECENCY": 662.9129028320312,
+    "IS_PROBED_FACT": 3719238.5,
+    "_global": 3719238.5
+   },
+   {
+    "TOKEN": 5.666635036468506,
+    "KEY": 900506.5625,
+    "VAL": 1471075.25,
+    "ROLE": 4.226081371307373,
+    "POSITION": 4.1892781257629395,
+    "RECENCY": 604.90478515625,
+    "IS_PROBED_FACT": 3559948.0,
+    "_global": 3559948.0
+   },
+   {
+    "TOKEN": 5.462014675140381,
+    "KEY": 1173992.75,
+    "VAL": 1960630.375,
+    "ROLE": 3.703444719314575,
+    "POSITION": 3.817384958267212,
+    "RECENCY": 624.1097412109375,
+    "IS_PROBED_FACT": 3703634.0,
+    "_global": 3703634.0
+   },
+   {
+    "TOKEN": 5.008650779724121,
+    "KEY": 950536.0625,
+    "VAL": 1170358.875,
+    "ROLE": 4.125683784484863,
+    "POSITION": 3.8777852058410645,
+    "RECENCY": 597.7393188476562,
+    "IS_PROBED_FACT": 3648326.25,
+    "_global": 3648326.25
+   },
+   {
+    "TOKEN": 6.220999240875244,
+    "KEY": 1449514.375,
+    "VAL": 1416873.75,
+    "ROLE": 3.585210084915161,
+    "POSITION": 3.6192610263824463,
+    "RECENCY": 640.43115234375,
+    "IS_PROBED_FACT": 3490614.5,
+    "_global": 3490614.5
+   },
+   {
+    "TOKEN": 5.749698638916016,
+    "KEY": 1163647.375,
+    "VAL": 1240477.125,
+    "ROLE": 3.9373621940612793,
+    "POSITION": 4.2794084548950195,
+    "RECENCY": 635.1398315429688,
+    "IS_PROBED_FACT": 3583077.25,
+    "_global": 3583077.25
+   },
+   {
+    "TOKEN": 5.726444244384766,
+    "KEY": 885175.6875,
+    "VAL": 1343815.25,
+    "ROLE": 4.382427215576172,
+    "POSITION": 4.234556674957275,
+    "RECENCY": 615.5525512695312,
+    "IS_PROBED_FACT": 3545094.75,
+    "_global": 3545094.75
+   },
+   {
+    "TOKEN": 7.536925315856934,
+    "KEY": 1099055.875,
+    "VAL": 1664242.5,
+    "ROLE": 4.333456039428711,
+    "POSITION": 3.536879777908325,
+    "RECENCY": 624.6897583007812,
+    "IS_PROBED_FACT": 3590998.0,
+    "_global": 3590998.0
+   },
+   {
+    "TOKEN": 6.935475826263428,
+    "KEY": 1095895.25,
+    "VAL": 2780570.0,
+    "ROLE": 4.412495136260986,
+    "POSITION": 4.128678798675537,
+    "RECENCY": 616.5654296875,
+    "IS_PROBED_FACT": 3687980.25,
+    "_global": 3687980.25
+   },
+   {
+    "TOKEN": 5.482130527496338,
+    "KEY": 1174386.5,
+    "VAL": 1326109.0,
+    "ROLE": 3.7783210277557373,
+    "POSITION": 4.102079391479492,
+    "RECENCY": 633.1181030273438,
+    "IS_PROBED_FACT": 3760588.0,
+    "_global": 3760588.0
+   },
+   {
+    "TOKEN": 5.883454322814941,
+    "KEY": 1129295.875,
+    "VAL": 1630543.625,
+    "ROLE": 3.9515697956085205,
+    "POSITION": 3.944830894470215,
+    "RECENCY": 605.1834716796875,
+    "IS_PROBED_FACT": 3644084.75,
+    "_global": 3644084.75
+   },
+   {
+    "TOKEN": 5.925205230712891,
+    "KEY": 832182.875,
+    "VAL": 1048657.0,
+    "ROLE": 3.5639336109161377,
+    "POSITION": 3.493588924407959,
+    "RECENCY": 619.2915649414062,
+    "IS_PROBED_FACT": 3713014.25,
+    "_global": 3713014.25
+   },
+   {
+    "TOKEN": 5.705158233642578,
+    "KEY": 1062269.375,
+    "VAL": 1601048.25,
+    "ROLE": 4.756942272186279,
+    "POSITION": 4.127747535705566,
+    "RECENCY": 614.5285034179688,
+    "IS_PROBED_FACT": 3811790.5,
+    "_global": 3811790.5
+   },
+   {
+    "TOKEN": 6.277169704437256,
+    "KEY": 1014496.9375,
+    "VAL": 1526682.125,
+    "ROLE": 3.733566999435425,
+    "POSITION": 3.577477216720581,
+    "RECENCY": 707.2217407226562,
+    "IS_PROBED_FACT": 3656260.75,
+    "_global": 3656260.75
+   },
+   {
+    "TOKEN": 4.845612525939941,
+    "KEY": 777518.3125,
+    "VAL": 1480258.125,
+    "ROLE": 4.040365219116211,
+    "POSITION": 3.663792371749878,
+    "RECENCY": 649.0372314453125,
+    "IS_PROBED_FACT": 3690472.25,
+    "_global": 3690472.25
+   },
+   {
+    "TOKEN": 5.818333148956299,
+    "KEY": 1150704.75,
+    "VAL": 1386721.875,
+    "ROLE": 4.6159892082214355,
+    "POSITION": 4.220591068267822,
+    "RECENCY": 606.3356323242188,
+    "IS_PROBED_FACT": 3723220.25,
+    "_global": 3723220.25
+   },
+   {
+    "TOKEN": 6.727485179901123,
+    "KEY": 1031059.0625,
+    "VAL": 1240477.125,
+    "ROLE": 3.9394803047180176,
+    "POSITION": 3.6644301414489746,
+    "RECENCY": 655.3385620117188,
+    "IS_PROBED_FACT": 3696734.0,
+    "_global": 3696734.0
+   },
+   {
+    "TOKEN": 5.388127326965332,
+    "KEY": 1065723.875,
+    "VAL": 1132537.25,
+    "ROLE": 4.358159065246582,
+    "POSITION": 4.011847972869873,
+    "RECENCY": 673.5958862304688,
+    "IS_PROBED_FACT": 3960281.75,
+    "_global": 3960281.75
+   },
+   {
+    "TOKEN": 4.991240501403809,
+    "KEY": 913843.875,
+    "VAL": 1286004.0,
+    "ROLE": 3.5170271396636963,
+    "POSITION": 3.6307690143585205,
+    "RECENCY": 628.3070068359375,
+    "IS_PROBED_FACT": 3635957.75,
+    "_global": 3635957.75
+   },
+   {
+    "TOKEN": 5.558794021606445,
+    "KEY": 1111593.75,
+    "VAL": 1386721.875,
+    "ROLE": 3.9195520877838135,
+    "POSITION": 4.093914985656738,
+    "RECENCY": 576.8809814453125,
+    "IS_PROBED_FACT": 3758537.75,
+    "_global": 3758537.75
+   },
+   {
+    "TOKEN": 5.801556587219238,
+    "KEY": 909696.125,
+    "VAL": 987366.1875,
+    "ROLE": 4.2558369636535645,
+    "POSITION": 3.4690380096435547,
+    "RECENCY": 661.1748657226562,
+    "IS_PROBED_FACT": 3635891.0,
+    "_global": 3635891.0
+   },
+   {
+    "TOKEN": 5.247035026550293,
+    "KEY": 1313304.25,
+    "VAL": 1143248.625,
+    "ROLE": 3.9235715866088867,
+    "POSITION": 3.3322131633758545,
+    "RECENCY": 621.4713134765625,
+    "IS_PROBED_FACT": 3377531.5,
+    "_global": 3377531.5
+   },
+   {
+    "TOKEN": 4.900450706481934,
+    "KEY": 899281.125,
+    "VAL": 1420168.5,
+    "ROLE": 3.685504913330078,
+    "POSITION": 3.8972249031066895,
+    "RECENCY": 584.968505859375,
+    "IS_PROBED_FACT": 3759812.75,
+    "_global": 3759812.75
+   },
+   {
+    "TOKEN": 5.530889511108398,
+    "KEY": 1244136.375,
+    "VAL": 1927564.5,
+    "ROLE": 3.5934641361236572,
+    "POSITION": 4.520468711853027,
+    "RECENCY": 593.4691772460938,
+    "IS_PROBED_FACT": 3587437.0,
+    "_global": 3587437.0
+   },
+   {
+    "TOKEN": 5.899650573730469,
+    "KEY": 1357788.75,
+    "VAL": 1561992.875,
+    "ROLE": 4.920971393585205,
+    "POSITION": 3.8822689056396484,
+    "RECENCY": 653.4463500976562,
+    "IS_PROBED_FACT": 3822768.25,
+    "_global": 3822768.25
+   },
+   {
+    "TOKEN": 5.485690593719482,
+    "KEY": 847518.0,
+    "VAL": 1132537.25,
+    "ROLE": 4.028960227966309,
+    "POSITION": 3.520509958267212,
+    "RECENCY": 622.969482421875,
+    "IS_PROBED_FACT": 3620788.5,
+    "_global": 3620788.5
+   },
+   {
+    "TOKEN": 5.146389007568359,
+    "KEY": 1075769.75,
+    "VAL": 1592014.625,
+    "ROLE": 4.3405561447143555,
+    "POSITION": 3.430403709411621,
+    "RECENCY": 688.3593139648438,
+    "IS_PROBED_FACT": 3598041.25,
+    "_global": 3598041.25
+   },
+   {
+    "TOKEN": 5.128439903259277,
+    "KEY": 1107206.125,
+    "VAL": 1048767.0,
+    "ROLE": 3.907162666320801,
+    "POSITION": 4.21602725982666,
+    "RECENCY": 635.489501953125,
+    "IS_PROBED_FACT": 3401825.25,
+    "_global": 3401825.25
+   },
+   {
+    "TOKEN": 5.831217288970947,
+    "KEY": 1187763.375,
+    "VAL": 1240477.125,
+    "ROLE": 3.926328182220459,
+    "POSITION": 3.576291799545288,
+    "RECENCY": 671.2738037109375,
+    "IS_PROBED_FACT": 3585509.25,
+    "_global": 3585509.25
+   },
+   {
+    "TOKEN": 5.767794609069824,
+    "KEY": 1088890.875,
+    "VAL": 1601048.25,
+    "ROLE": 5.525540351867676,
+    "POSITION": 4.166547775268555,
+    "RECENCY": 549.309326171875,
+    "IS_PROBED_FACT": 3695250.0,
+    "_global": 3695250.0
+   },
+   {
+    "TOKEN": 5.990742206573486,
+    "KEY": 887003.9375,
+    "VAL": 1601048.25,
+    "ROLE": 3.4725584983825684,
+    "POSITION": 3.825981855392456,
+    "RECENCY": 634.2249755859375,
+    "IS_PROBED_FACT": 3637902.25,
+    "_global": 3637902.25
+   },
+   {
+    "TOKEN": 5.063969135284424,
+    "KEY": 1087313.625,
+    "VAL": 1237282.75,
+    "ROLE": 4.970443248748779,
+    "POSITION": 4.472574710845947,
+    "RECENCY": 660.7813110351562,
+    "IS_PROBED_FACT": 3763105.0,
+    "_global": 3763105.0
+   },
+   {
+    "TOKEN": 5.590897083282471,
+    "KEY": 1095344.75,
+    "VAL": 1708414.375,
+    "ROLE": 4.115173816680908,
+    "POSITION": 3.160362720489502,
+    "RECENCY": 639.158203125,
+    "IS_PROBED_FACT": 3446968.75,
+    "_global": 3446968.75
+   },
+   {
+    "TOKEN": 5.114800453186035,
+    "KEY": 1314473.75,
+    "VAL": 2504180.75,
+    "ROLE": 3.7702765464782715,
+    "POSITION": 3.444826364517212,
+    "RECENCY": 656.0108032226562,
+    "IS_PROBED_FACT": 3556963.0,
+    "_global": 3556963.0
+   },
+   {
+    "TOKEN": 5.610355377197266,
+    "KEY": 963571.9375,
+    "VAL": 1110062.125,
+    "ROLE": 3.742501974105835,
+    "POSITION": 3.577709197998047,
+    "RECENCY": 615.6466674804688,
+    "IS_PROBED_FACT": 3589759.5,
+    "_global": 3589759.5
+   },
+   {
+    "TOKEN": 5.555289268493652,
+    "KEY": 1298348.125,
+    "VAL": 1370801.625,
+    "ROLE": 5.093578815460205,
+    "POSITION": 3.513517141342163,
+    "RECENCY": 665.1433715820312,
+    "IS_PROBED_FACT": 3591426.0,
+    "_global": 3591426.0
+   },
+   {
+    "TOKEN": 5.401149749755859,
+    "KEY": 1083160.875,
+    "VAL": 1229876.75,
+    "ROLE": 4.289841175079346,
+    "POSITION": 4.754269123077393,
+    "RECENCY": 675.1260375976562,
+    "IS_PROBED_FACT": 3624025.75,
+    "_global": 3624025.75
+   },
+   {
+    "TOKEN": 4.983031272888184,
+    "KEY": 1035793.5625,
+    "VAL": 1971303.375,
+    "ROLE": 3.539555788040161,
+    "POSITION": 3.914290428161621,
+    "RECENCY": 675.3004760742188,
+    "IS_PROBED_FACT": 3733313.25,
+    "_global": 3733313.25
+   },
+   {
+    "TOKEN": 4.892767906188965,
+    "KEY": 941926.9375,
+    "VAL": 1386721.875,
+    "ROLE": 3.974167823791504,
+    "POSITION": 4.297999858856201,
+    "RECENCY": 615.42333984375,
+    "IS_PROBED_FACT": 3582755.25,
+    "_global": 3582755.25
+   },
+   {
+    "TOKEN": 5.577669143676758,
+    "KEY": 1089452.5,
+    "VAL": 1240477.125,
+    "ROLE": 4.525720119476318,
+    "POSITION": 3.932861328125,
+    "RECENCY": 615.8292236328125,
+    "IS_PROBED_FACT": 3638611.5,
+    "_global": 3638611.5
+   },
+   {
+    "TOKEN": 4.794275760650635,
+    "KEY": 1053122.125,
+    "VAL": 1408275.5,
+    "ROLE": 4.013994216918945,
+    "POSITION": 3.4759273529052734,
+    "RECENCY": 637.7388916015625,
+    "IS_PROBED_FACT": 3726742.75,
+    "_global": 3726742.75
+   },
+   {
+    "TOKEN": 5.382767200469971,
+    "KEY": 1124419.5,
+    "VAL": 1180191.5,
+    "ROLE": 4.673593044281006,
+    "POSITION": 4.872385501861572,
+    "RECENCY": 714.2633666992188,
+    "IS_PROBED_FACT": 3803171.25,
+    "_global": 3803171.25
+   },
+   {
+    "TOKEN": 4.889992713928223,
+    "KEY": 1283009.5,
+    "VAL": 1898348.5,
+    "ROLE": 3.838810443878174,
+    "POSITION": 3.4250307083129883,
+    "RECENCY": 613.5906372070312,
+    "IS_PROBED_FACT": 3689823.0,
+    "_global": 3689823.0
+   },
+   {
+    "TOKEN": 5.053448677062988,
+    "KEY": 957287.4375,
+    "VAL": 1386721.875,
+    "ROLE": 3.469550132751465,
+    "POSITION": 3.644347667694092,
+    "RECENCY": 616.6261596679688,
+    "IS_PROBED_FACT": 3644922.0,
+    "_global": 3644922.0
+   },
+   {
+    "TOKEN": 5.183514595031738,
+    "KEY": 1102934.75,
+    "VAL": 1588622.5,
+    "ROLE": 3.997487783432007,
+    "POSITION": 3.7106399536132812,
+    "RECENCY": 600.6473388671875,
+    "IS_PROBED_FACT": 3527696.5,
+    "_global": 3527696.5
+   },
+   {
+    "TOKEN": 6.442285060882568,
+    "KEY": 1260626.75,
+    "VAL": 1326109.0,
+    "ROLE": 5.066689968109131,
+    "POSITION": 4.128141403198242,
+    "RECENCY": 603.0923461914062,
+    "IS_PROBED_FACT": 3936886.5,
+    "_global": 3936886.5
+   },
+   {
+    "TOKEN": 6.010125160217285,
+    "KEY": 1075571.5,
+    "VAL": 1662665.875,
+    "ROLE": 3.8013346195220947,
+    "POSITION": 4.179647922515869,
+    "RECENCY": 678.98828125,
+    "IS_PROBED_FACT": 3603476.5,
+    "_global": 3603476.5
+   },
+   {
+    "TOKEN": 5.944828510284424,
+    "KEY": 1280497.0,
+    "VAL": 1342671.0,
+    "ROLE": 4.1305694580078125,
+    "POSITION": 3.7391536235809326,
+    "RECENCY": 663.0634765625,
+    "IS_PROBED_FACT": 3487121.5,
+    "_global": 3487121.5
+   },
+   {
+    "TOKEN": 5.656930923461914,
+    "KEY": 1101480.0,
+    "VAL": 1914198.375,
+    "ROLE": 3.7793080806732178,
+    "POSITION": 3.6488969326019287,
+    "RECENCY": 627.1656494140625,
+    "IS_PROBED_FACT": 3497600.75,
+    "_global": 3497600.75
+   },
+   {
+    "TOKEN": 5.4270501136779785,
+    "KEY": 1081682.375,
+    "VAL": 1601048.25,
+    "ROLE": 5.81924295425415,
+    "POSITION": 3.9256842136383057,
+    "RECENCY": 617.5578002929688,
+    "IS_PROBED_FACT": 3632962.75,
+    "_global": 3632962.75
+   },
+   {
+    "TOKEN": 5.655369281768799,
+    "KEY": 1042120.5,
+    "VAL": 1240477.125,
+    "ROLE": 3.3748230934143066,
+    "POSITION": 3.842562675476074,
+    "RECENCY": 617.6444091796875,
+    "IS_PROBED_FACT": 3655154.75,
+    "_global": 3655154.75
+   },
+   {
+    "TOKEN": 6.454439640045166,
+    "KEY": 1054722.5,
+    "VAL": 1199594.625,
+    "ROLE": 4.115818500518799,
+    "POSITION": 4.673295974731445,
+    "RECENCY": 609.8383178710938,
+    "IS_PROBED_FACT": 3732539.5,
+    "_global": 3732539.5
+   },
+   {
+    "TOKEN": 6.114173412322998,
+    "KEY": 1052866.5,
+    "VAL": 1960630.375,
+    "ROLE": 4.0737528800964355,
+    "POSITION": 3.5746352672576904,
+    "RECENCY": 553.306640625,
+    "IS_PROBED_FACT": 3919112.5,
+    "_global": 3919112.5
+   },
+   {
+    "TOKEN": 5.643239974975586,
+    "KEY": 1192266.625,
+    "VAL": 1960630.375,
+    "ROLE": 4.137575626373291,
+    "POSITION": 4.038512229919434,
+    "RECENCY": 638.1473388671875,
+    "IS_PROBED_FACT": 3604662.75,
+    "_global": 3604662.75
+   },
+   {
+    "TOKEN": 5.886731147766113,
+    "KEY": 945464.375,
+    "VAL": 1601048.25,
+    "ROLE": 5.607900619506836,
+    "POSITION": 3.479328155517578,
+    "RECENCY": 630.978759765625,
+    "IS_PROBED_FACT": 3672628.25,
+    "_global": 3672628.25
+   },
+   {
+    "TOKEN": 5.281264781951904,
+    "KEY": 1020141.5,
+    "VAL": 1960630.375,
+    "ROLE": 3.8289904594421387,
+    "POSITION": 4.275944709777832,
+    "RECENCY": 634.879638671875,
+    "IS_PROBED_FACT": 3536365.25,
+    "_global": 3536365.25
+   },
+   {
+    "TOKEN": 5.898583889007568,
+    "KEY": 993364.4375,
+    "VAL": 1294998.125,
+    "ROLE": 3.932535171508789,
+    "POSITION": 4.455349922180176,
+    "RECENCY": 609.3610229492188,
+    "IS_PROBED_FACT": 3592780.75,
+    "_global": 3592780.75
+   },
+   {
+    "TOKEN": 5.481771945953369,
+    "KEY": 1239948.0,
+    "VAL": 1222889.0,
+    "ROLE": 4.86736536026001,
+    "POSITION": 3.8268074989318848,
+    "RECENCY": 591.9755249023438,
+    "IS_PROBED_FACT": 3561049.75,
+    "_global": 3561049.75
+   },
+   {
+    "TOKEN": 6.7488884925842285,
+    "KEY": 1168301.625,
+    "VAL": 1581332.5,
+    "ROLE": 3.9429304599761963,
+    "POSITION": 3.72119402885437,
+    "RECENCY": 677.4179077148438,
+    "IS_PROBED_FACT": 3668151.5,
+    "_global": 3668151.5
+   },
+   {
+    "TOKEN": 6.165788650512695,
+    "KEY": 918254.375,
+    "VAL": 1268105.625,
+    "ROLE": 4.083054065704346,
+    "POSITION": 3.8122663497924805,
+    "RECENCY": 621.9935913085938,
+    "IS_PROBED_FACT": 3655681.25,
+    "_global": 3655681.25
+   },
+   {
+    "TOKEN": 5.930041790008545,
+    "KEY": 946922.0625,
+    "VAL": 2684334.75,
+    "ROLE": 4.496766090393066,
+    "POSITION": 3.790642738342285,
+    "RECENCY": 605.0834350585938,
+    "IS_PROBED_FACT": 3536125.0,
+    "_global": 3536125.0
+   },
+   {
+    "TOKEN": 6.5370612144470215,
+    "KEY": 1048499.25,
+    "VAL": 1577395.75,
+    "ROLE": 4.480753421783447,
+    "POSITION": 3.7898895740509033,
+    "RECENCY": 631.6103515625,
+    "IS_PROBED_FACT": 3731318.0,
+    "_global": 3731318.0
+   },
+   {
+    "TOKEN": 5.647712707519531,
+    "KEY": 903112.1875,
+    "VAL": 1898348.5,
+    "ROLE": 4.221778869628906,
+    "POSITION": 3.8065285682678223,
+    "RECENCY": 620.9415893554688,
+    "IS_PROBED_FACT": 3916452.25,
+    "_global": 3916452.25
+   },
+   {
+    "TOKEN": 7.8942084312438965,
+    "KEY": 1135809.0,
+    "VAL": 1488533.25,
+    "ROLE": 4.100197792053223,
+    "POSITION": 3.942291021347046,
+    "RECENCY": 647.0934448242188,
+    "IS_PROBED_FACT": 3598828.0,
+    "_global": 3598828.0
+   },
+   {
+    "TOKEN": 5.273690700531006,
+    "KEY": 1501339.125,
+    "VAL": 1302463.0,
+    "ROLE": 4.230686664581299,
+    "POSITION": 4.740551471710205,
+    "RECENCY": 625.3049926757812,
+    "IS_PROBED_FACT": 3650740.0,
+    "_global": 3650740.0
+   },
+   {
+    "TOKEN": 6.645050525665283,
+    "KEY": 1069580.625,
+    "VAL": 1055902.0,
+    "ROLE": 3.7628438472747803,
+    "POSITION": 3.2977144718170166,
+    "RECENCY": 586.2144775390625,
+    "IS_PROBED_FACT": 3892118.25,
+    "_global": 3892118.25
+   },
+   {
+    "TOKEN": 4.9738874435424805,
+    "KEY": 1064627.125,
+    "VAL": 1437797.0,
+    "ROLE": 3.9722647666931152,
+    "POSITION": 3.8081743717193604,
+    "RECENCY": 636.7096557617188,
+    "IS_PROBED_FACT": 3453327.25,
+    "_global": 3453327.25
+   },
+   {
+    "TOKEN": 5.875173568725586,
+    "KEY": 972191.5,
+    "VAL": 1737345.25,
+    "ROLE": 4.644025802612305,
+    "POSITION": 4.461158275604248,
+    "RECENCY": 637.78271484375,
+    "IS_PROBED_FACT": 3536398.25,
+    "_global": 3536398.25
+   },
+   {
+    "TOKEN": 5.520445346832275,
+    "KEY": 1148187.375,
+    "VAL": 1386721.875,
+    "ROLE": 4.03243350982666,
+    "POSITION": 4.64039421081543,
+    "RECENCY": 625.4561767578125,
+    "IS_PROBED_FACT": 3564415.0,
+    "_global": 3564415.0
+   },
+   {
+    "TOKEN": 5.7819061279296875,
+    "KEY": 1150983.75,
+    "VAL": 1342671.0,
+    "ROLE": 4.116520881652832,
+    "POSITION": 3.9413774013519287,
+    "RECENCY": 628.36865234375,
+    "IS_PROBED_FACT": 3689153.25,
+    "_global": 3689153.25
+   },
+   {
+    "TOKEN": 5.1933112144470215,
+    "KEY": 1171435.75,
+    "VAL": 1132537.25,
+    "ROLE": 3.998556613922119,
+    "POSITION": 4.147874355316162,
+    "RECENCY": 587.4768676757812,
+    "IS_PROBED_FACT": 3918242.5,
+    "_global": 3918242.5
+   },
+   {
+    "TOKEN": 5.0261359214782715,
+    "KEY": 1132994.125,
+    "VAL": 1601048.25,
+    "ROLE": 4.862033367156982,
+    "POSITION": 3.7177207469940186,
+    "RECENCY": 641.0074462890625,
+    "IS_PROBED_FACT": 3849255.25,
+    "_global": 3849255.25
+   },
+   {
+    "TOKEN": 5.380220413208008,
+    "KEY": 964511.9375,
+    "VAL": 1201071.875,
+    "ROLE": 4.311656951904297,
+    "POSITION": 3.913147211074829,
+    "RECENCY": 572.422607421875,
+    "IS_PROBED_FACT": 3749654.25,
+    "_global": 3749654.25
+   },
+   {
+    "TOKEN": 6.576356887817383,
+    "KEY": 807446.8125,
+    "VAL": 1601048.25,
+    "ROLE": 5.191933631896973,
+    "POSITION": 3.8176980018615723,
+    "RECENCY": 674.8007202148438,
+    "IS_PROBED_FACT": 3712435.0,
+    "_global": 3712435.0
+   },
+   {
+    "TOKEN": 5.274781703948975,
+    "KEY": 1218773.5,
+    "VAL": 1386721.875,
+    "ROLE": 3.8872222900390625,
+    "POSITION": 3.772901773452759,
+    "RECENCY": 610.4306030273438,
+    "IS_PROBED_FACT": 4003643.75,
+    "_global": 4003643.75
+   },
+   {
+    "TOKEN": 5.039306640625,
+    "KEY": 1132540.625,
+    "VAL": 1240477.125,
+    "ROLE": 3.9749698638916016,
+    "POSITION": 3.6039793491363525,
+    "RECENCY": 616.4465942382812,
+    "IS_PROBED_FACT": 3533551.25,
+    "_global": 3533551.25
+   },
+   {
+    "TOKEN": 5.510237693786621,
+    "KEY": 912935.5625,
+    "VAL": 1012681.5,
+    "ROLE": 4.347523212432861,
+    "POSITION": 4.193212985992432,
+    "RECENCY": 672.8397827148438,
+    "IS_PROBED_FACT": 3743609.75,
+    "_global": 3743609.75
+   },
+   {
+    "TOKEN": 6.469131946563721,
+    "KEY": 1017252.375,
+    "VAL": 2017330.875,
+    "ROLE": 4.323444366455078,
+    "POSITION": 3.732238531112671,
+    "RECENCY": 654.181396484375,
+    "IS_PROBED_FACT": 3803319.25,
+    "_global": 3803319.25
+   },
+   {
+    "TOKEN": 5.539738178253174,
+    "KEY": 1343326.625,
+    "VAL": 1898348.5,
+    "ROLE": 3.398782968521118,
+    "POSITION": 4.431630611419678,
+    "RECENCY": 613.6359252929688,
+    "IS_PROBED_FACT": 3777715.5,
+    "_global": 3777715.5
+   },
+   {
+    "TOKEN": 5.075061798095703,
+    "KEY": 916798.9375,
+    "VAL": 1960630.375,
+    "ROLE": 3.9702162742614746,
+    "POSITION": 4.462973594665527,
+    "RECENCY": 602.8570556640625,
+    "IS_PROBED_FACT": 3666078.0,
+    "_global": 3666078.0
+   },
+   {
+    "TOKEN": 6.086745262145996,
+    "KEY": 821010.1875,
+    "VAL": 1393006.375,
+    "ROLE": 4.785278797149658,
+    "POSITION": 3.721619129180908,
+    "RECENCY": 643.477294921875,
+    "IS_PROBED_FACT": 3598134.0,
+    "_global": 3598134.0
+   },
+   {
+    "TOKEN": 5.255675792694092,
+    "KEY": 1168745.625,
+    "VAL": 1743534.125,
+    "ROLE": 4.1625237464904785,
+    "POSITION": 3.7755022048950195,
+    "RECENCY": 639.3427734375,
+    "IS_PROBED_FACT": 3487515.5,
+    "_global": 3487515.5
+   },
+   {
+    "TOKEN": 5.623428821563721,
+    "KEY": 921993.25,
+    "VAL": 1040348.5,
+    "ROLE": 3.584773063659668,
+    "POSITION": 3.3230481147766113,
+    "RECENCY": 624.1549682617188,
+    "IS_PROBED_FACT": 3531700.0,
+    "_global": 3531700.0
+   },
+   {
+    "TOKEN": 5.512577533721924,
+    "KEY": 788050.5,
+    "VAL": 1201071.875,
+    "ROLE": 3.8298254013061523,
+    "POSITION": 4.103586673736572,
+    "RECENCY": 660.32177734375,
+    "IS_PROBED_FACT": 3621606.0,
+    "_global": 3621606.0
+   },
+   {
+    "TOKEN": 5.143685817718506,
+    "KEY": 971295.5625,
+    "VAL": 1529317.625,
+    "ROLE": 4.543652057647705,
+    "POSITION": 3.728895664215088,
+    "RECENCY": 607.7034912109375,
+    "IS_PROBED_FACT": 3425291.0,
+    "_global": 3425291.0
+   },
+   {
+    "TOKEN": 5.178776264190674,
+    "KEY": 901670.5,
+    "VAL": 1027158.25,
+    "ROLE": 3.9413251876831055,
+    "POSITION": 3.9896416664123535,
+    "RECENCY": 619.5484008789062,
+    "IS_PROBED_FACT": 3578389.75,
+    "_global": 3578389.75
+   },
+   {
+    "TOKEN": 5.259626388549805,
+    "KEY": 1067932.25,
+    "VAL": 1132537.25,
+    "ROLE": 3.9137840270996094,
+    "POSITION": 4.087308883666992,
+    "RECENCY": 645.8062133789062,
+    "IS_PROBED_FACT": 3724180.5,
+    "_global": 3724180.5
+   },
+   {
+    "TOKEN": 5.286924839019775,
+    "KEY": 1394345.125,
+    "VAL": 2684334.75,
+    "ROLE": 4.8327250480651855,
+    "POSITION": 3.9121294021606445,
+    "RECENCY": 635.5742797851562,
+    "IS_PROBED_FACT": 3859974.25,
+    "_global": 3859974.25
+   },
+   {
+    "TOKEN": 6.15452241897583,
+    "KEY": 826752.5,
+    "VAL": 1747649.875,
+    "ROLE": 4.584643363952637,
+    "POSITION": 3.7193427085876465,
+    "RECENCY": 634.9922485351562,
+    "IS_PROBED_FACT": 3776391.0,
+    "_global": 3776391.0
+   }
+  ]
+ },
+ "secs": 64.86328148841858
+}

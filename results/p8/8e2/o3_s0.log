@@ -1,0 +1,23 @@
+{
+ "arm": "s0",
+ "ckpt": "results/p7/ckpt_bdh128d_f3_s0.pt",
+ "n": 25,
+ "max_rel_err": 4.260905370756518e-06,
+ "mean_rel_err": 1.761168116445333e-06,
+ "gate": 0.001,
+ "pass": true,
+ "norm": "denom",
+ "cfg": {
+  "n_layer": 6,
+  "n_embd": 256,
+  "n_head": 8,
+  "mlp_internal_dim_multiplier": 128,
+  "vocab_size": 573,
+  "dropout": 0.0,
+  "norm": "denom",
+  "rope": true,
+  "chunk": 128,
+  "eps": 0.001,
+  "grad_ckpt": false
+ }
+}

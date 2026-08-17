@@ -1,0 +1,29 @@
+  SAE head 0: fvu 0.0138
+  SAE head 1: fvu 0.0098
+  SAE head 2: fvu 0.0221
+  SAE head 3: fvu 0.0128
+  SAE head 4: fvu 0.0239
+  SAE head 5: fvu 0.0181
+  SAE head 6: fvu 0.0286
+  SAE head 7: fvu 0.0246
+[SAE i1] elig 725/65536 475s
+  [SAE causal grass] {'sae_abl': 0.9, 'sae_rand': 0.9, 'sae_noop': 0.9}
+  [SAE causal bread] {'sae_abl': 0.9333333333333333, 'sae_rand': 0.9333333333333333, 'sae_noop': 0.9333333333333333}
+  [SAE causal crown] {'sae_abl': 0.9, 'sae_rand': 0.9, 'sae_noop': 0.9}
+  [SAE causal market] {'sae_abl': 0.9333333333333333, 'sae_rand': 0.9333333333333333, 'sae_noop': 0.9333333333333333}
+  [SAE causal moon] {'sae_abl': 0.9, 'sae_rand': 0.9, 'sae_noop': 0.9}
+  [SAE causal wheel] {'sae_abl': 0.9666666666666667, 'sae_rand': 0.9666666666666667, 'sae_noop': 0.9666666666666667}
+  [SAE causal cat] {'sae_abl': 0.9333333333333333, 'sae_rand': 0.9333333333333333, 'sae_noop': 0.9333333333333333}
+  [SAE causal gate] {'sae_abl': 0.9666666666666667, 'sae_rand': 0.9666666666666667, 'sae_noop': 0.9666666666666667}
+  [SAE causal river] {'sae_abl': 0.9666666666666667, 'sae_rand': 0.9666666666666667, 'sae_noop': 0.9666666666666667}
+  [SAE causal shield] {'sae_abl': 0.9666666666666667, 'sae_rand': 0.9666666666666667, 'sae_noop': 0.9666666666666667}
+  [SAE causal apple] {'sae_abl': 0.9, 'sae_rand': 0.9, 'sae_noop': 0.9}
+  [SAE causal glass] {'sae_abl': 0.8666666666666667, 'sae_rand': 0.8666666666666667, 'sae_noop': 0.8666666666666667}
+  [SAE causal eagle] {'sae_abl': 1.0, 'sae_rand': 1.0, 'sae_noop': 1.0}
+  [SAE causal gold] {'sae_abl': 0.9333333333333333, 'sae_rand': 0.9333333333333333, 'sae_noop': 0.9333333333333333}
+  [SAE causal mountain] {'sae_abl': 0.9666666666666667, 'sae_rand': 0.9666666666666667, 'sae_noop': 0.9666666666666667}
+  [SAE causal rope] {'sae_abl': 0.9, 'sae_rand': 0.9, 'sae_noop': 0.9}
+  [SAE causal bird] {'sae_abl': 0.9333333333333333, 'sae_rand': 0.9333333333333333, 'sae_noop': 0.9333333333333333}
+  [SAE causal dog] {'sae_abl': 1.0, 'sae_rand': 1.0, 'sae_noop': 1.0}
+  [SAE causal iron] {'sae_abl': 0.9333333333333333, 'sae_rand': 0.9333333333333333, 'sae_noop': 0.9333333333333333}
+  [SAE causal onion] {'sae_abl': 0.9666666666666667, 'sae_rand': 0.9666666666666667, 'sae_noop': 0.9666666666666667}

@@ -1,0 +1,23 @@
+{
+ "arm": "i1",
+ "ckpt": "results/p8/fleet/ckpt_m128_i1.pt",
+ "n": 25,
+ "max_rel_err": 4.507680841925321e-06,
+ "mean_rel_err": 1.918409529935161e-06,
+ "gate": 0.001,
+ "pass": true,
+ "norm": "raw",
+ "cfg": {
+  "n_layer": 6,
+  "n_embd": 256,
+  "n_head": 8,
+  "mlp_internal_dim_multiplier": 128,
+  "vocab_size": 573,
+  "dropout": 0.0,
+  "norm": "raw",
+  "rope": true,
+  "chunk": 128,
+  "eps": 0.001,
+  "grad_ckpt": true
+ }
+}

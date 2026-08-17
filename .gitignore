@@ -10,3 +10,5 @@ __pycache__/
 .git.lock
 results/p8/fleet/*.pt*
 results/p8/*.pt*
+results/p8/8e2/*.npz
+results/p8/8e2/*.ptw

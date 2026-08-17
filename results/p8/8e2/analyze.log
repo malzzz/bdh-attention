@@ -1,0 +1,101 @@
+/data/repos/bdh-attention/p8e2/analyze.py:342: RuntimeWarning: All-NaN slice encountered
+  m2ok = bool(np.nanmedian([v["m2_pi_ctx_ge_half_pi_raw"]
+{
+ "prereg": "results/p8/prereg/battery_8e2.md",
+ "note": "co-residency: an unrelated repo's process shared this GPU; no timing/throughput/cost claim is made or possible",
+ "o4_level.json": {
+  "lstar": 5,
+  "ceiling_pooled": {
+   "0": 0.05499999999999994,
+   "1": 0.285,
+   "2": 0.35,
+   "3": 0.245,
+   "4": 0.44499999999999995,
+   "5": 0.49
+  },
+  "ceiling_per_arm": {
+   "i1": {
+    "0": 0.05999999999999994,
+    "1": 0.31999999999999995,
+    "2": 0.35,
+    "3": 0.22999999999999998,
+    "4": 0.47,
+    "5": 0.48
+   },
+   "i2": {
+    "0": 0.04999999999999993,
+    "1": 0.25,
+    "2": 0.35,
+    "3": 0.26,
+    "4": 0.41999999999999993,
+    "5": 0.5
+   }
+  },
+  "noop_em": {
+   "i1": 0.98,
+   "i2": 0.97
+  },
+  "eligible_le_0.10": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "rule": "argmax_{l>=1} Ceiling_l, pooled over the two subjects",
+  "source": "p7/surgery.py --k 4 (unmodified), O2"
+ },
+ "O3": {
+  "i1": {
+   "arm": "i1",
+   "ckpt": "results/p8/fleet/ckpt_m128_i1.pt",
+   "n": 25,
+   "max_rel_err": 4.507680841925321e-06,
+   "mean_rel_err": 1.918409529935161e-06,
+   "gate": 0.001,
+   "pass": true,
+   "norm": "raw",
+   "cfg": {
+    "n_layer": 6,
+    "n_embd": 256,
+    "n_head": 8,
+    "mlp_internal_dim_multiplier": 128,
+    "vocab_size": 573,
+    "dropout": 0.0,
+    "norm": "raw",
+    "rope": true,
+    "chunk": 128,
+    "eps": 0.001,
+    "grad_ckpt": true
+   }
+  },
+  "i2": {
+   "arm": "i2",
+   "ckpt": "results/p8/fleet/ckpt_m128_i2.pt",
+   "n": 25,
+   "max_rel_err": 4.271149919077288e-06,
+   "mean_rel_err": 1.7901304681799956e-06,
+   "gate": 0.001,
+   "pass": true,
+   "norm": "raw",
+   "cfg": {
+    "n_layer": 6,
+    "n_embd": 256,
+    "n_head": 8,
+    "mlp_internal_dim_multiplier": 128,
+    "vocab_size": 573,
+    "dropout": 0.0,
+    "norm": "raw",
+    "rope": true,
+    "chunk": 128,
+    "eps": 0.001,
+    "grad_ckpt": true
+   }
+  },
+  "s0": {
+   "arm": "s0",
+   "ckpt": "results/p7/ckpt_bdh128d_f3_s0.pt",
+   "n": 25,
+   "max_rel_err": 4.260905370756518e-06,
+   "mean_rel_err": 1.761
+saved results/p8/8e2/verdict.json

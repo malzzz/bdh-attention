@@ -1,0 +1,56 @@
+{
+ "ckpt": "results/p8/fleet/ckpt_m128_i1.pt",
+ "tag": "m128_i1",
+ "K": 2,
+ "n_used": 100,
+ "conditions": {
+  "noop": {
+   "em": 1.0,
+   "gold_logit": 16.024514064788818
+  },
+  "del_fact": {
+   "em": 0.0,
+   "gold_logit": -2.937174897491932
+  },
+  "del_filler": {
+   "em": 1.0,
+   "gold_logit": 16.061251192092897
+  },
+  "keep_static_only": {
+   "em": 0.27,
+   "gold_logit": 1.4519768545031548
+  },
+  "keep_rot_only": {
+   "em": 0.99,
+   "gold_logit": 15.359385828971863
+  },
+  "transplant": {
+   "em": 0.96,
+   "gold_logit": 14.369048065543176
+  },
+  "del_fact_L0": {
+   "em": 0.9,
+   "gold_logit": 13.185160120129586
+  },
+  "del_fact_L1": {
+   "em": 0.66,
+   "gold_logit": 8.928080535829068
+  },
+  "del_fact_L2": {
+   "em": 0.79,
+   "gold_logit": 11.974677924662828
+  },
+  "del_fact_L3": {
+   "em": 0.9,
+   "gold_logit": 13.25105202794075
+  },
+  "del_fact_L4": {
+   "em": 0.89,
+   "gold_logit": 7.22932653427124
+  },
+  "del_fact_L5": {
+   "em": 0.83,
+   "gold_logit": 7.489688850045204
+  }
+ }
+}
