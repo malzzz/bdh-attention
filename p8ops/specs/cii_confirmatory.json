@@ -1,0 +1,40 @@
+{
+ "_comment": "C-ii confirmatory 5v5, pre-registered UNCONDITIONAL in results/p8/prereg/cii_probe.md §7.5 ('the confirmatory runs are launched regardless of the n=3v2 direction ... outcome-selected escalation is the M4 error that biased P7's medians'). Pilot read O5 (resolved-but-sub-bar, delta +0.0170 vs bar 0.05), which fires the trigger. Config is 8Z's frozen geometry, matched to the committed 8zf run headers (bdh: mult 32 / norm raw / nh 8 / n_layer_bdh 6 / n_embd 560; gptrope: n_layer_gpt 8 / n_embd 560), byte data, batch 16, block 512, cap 48000, seed_init = seed_data = N. gpt_s2b replaces 8zf_gpt_s2, whose run completed (val_bpb 0.61112) but whose checkpoint was never pulled off its pod before teardown — the mirrors are intact and never held it. OPS: pull ckpt_*.pt from every instance BEFORE destroying it.",
+ "runs": [
+  {
+   "tag": "8zf_bdh_s3",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --nh 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed-init 3 --seed-data 3 --tag 8zf_bdh_s3 --outdir results/p8 >> results/p8/8zf_bdh_s3.log 2>&1",
+   "est_minutes": 130,
+   "vram_mb": 18000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8zf_bdh_s4",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --nh 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed-init 4 --seed-data 4 --tag 8zf_bdh_s4 --outdir results/p8 >> results/p8/8zf_bdh_s4.log 2>&1",
+   "est_minutes": 130,
+   "vram_mb": 18000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8zf_gpt_s2b",
+   "cmd": "python p7/train.py --model gptrope --n-layer-gpt 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed-init 2 --seed-data 2 --tag 8zf_gpt_s2b --outdir results/p8 >> results/p8/8zf_gpt_s2b.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8zf_gpt_s3",
+   "cmd": "python p7/train.py --model gptrope --n-layer-gpt 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed-init 3 --seed-data 3 --tag 8zf_gpt_s3 --outdir results/p8 >> results/p8/8zf_gpt_s3.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "8zf_gpt_s4",
+   "cmd": "python p7/train.py --model gptrope --n-layer-gpt 8 --n-embd 560 --data bytes --batch 16 --block 512 --cap 48000 --seed-init 4 --seed-data 4 --tag 8zf_gpt_s4 --outdir results/p8 >> results/p8/8zf_gpt_s4.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  }
+ ]
+}
