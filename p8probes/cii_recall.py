@@ -71,7 +71,20 @@ SUBJECTS = {
     "gpt_s0": ("gpt", 0, "results/p8/ckpt_8zp_gpt_s0.pt"),
     "gpt_s1": ("gpt", 1, "results/p8/fleet/ckpt_8zf_gpt_s1.pt"),
     # ckpt_8zf_gpt_s2.pt does not exist on disk or in either mirror
-    # (prereg §1, §10.1) -- the control arm is n=2.
+    # (prereg §1, §10.1) -- the control arm WAS n=2 at pilot time.
+    #
+    # --- §7.5 CONFIRMATORY 5v5, added 2026-08-17 -------------------------
+    # The pilot read O5, which fires §7.5's UNCONDITIONAL trigger ("the
+    # confirmatory runs are launched regardless of the n=3v2 direction ...
+    # outcome-selected escalation is the M4 error that biased P7's
+    # medians"). Rows run as p8ops/specs/cii_confirmatory.json at 8Z's
+    # frozen config; gpt_s2b replaces the lost s2. Nothing else in this
+    # file changes: same pools, same sha pins, same metric, same bar.
+    "bdh_s3": ("bdh", 3, "results/p8/ckpt_8zf_bdh_s3.pt"),
+    "bdh_s4": ("bdh", 4, "results/p8/ckpt_8zf_bdh_s4.pt"),
+    "gpt_s2b": ("gpt", 2, "results/p8/ckpt_8zf_gpt_s2b.pt"),
+    "gpt_s3": ("gpt", 3, "results/p8/ckpt_8zf_gpt_s3.pt"),
+    "gpt_s4": ("gpt", 4, "results/p8/ckpt_8zf_gpt_s4.pt"),
 }
 
 FLOOR = 0.5555          # §7.3, = §6.1 max residual trivial readout
