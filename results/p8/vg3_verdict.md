@@ -278,7 +278,16 @@ weakened (`cii_confirmatory.md` corrected accordingly).
   tested. vg3 tested it: `u_diag_curr_s0` IS the staged-geometry lever
   (a train-time episode-length/distance ramp) and it produced no release,
   no fire, and no drift (0.410 / 0.246 / 0.247, L-inf 0.040). Under R8b
-  that is not a closure — but it is certainly not support. FF's episode
+  that is not a closure — but it is certainly not support, and the
+  measurement window makes the null cleaner than the bare numbers
+  suggest: `U_RAMP_END` is 24000 and the back-half window is
+  `it >= cap/2` = **24000 exactly**, so every back-half mean for that row
+  was taken while it trained the same frozen endpoint law
+  `(gap_hi 8, long_tail True, target 300)` as every other row. For the
+  ramp to have helped, its effect would have had to survive as an
+  optimization-path effect into a window where the distributional
+  advantage was already gone. Nothing did — which is also the sharpest
+  available answer to "maybe the ramp just needed longer". FF's episode
   length remains implicated on its own evidence (an 11.8-command mean
   against a bar its bounded family reaches); U's does not, and the two
   should no longer be described as converging.
