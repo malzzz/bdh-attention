@@ -24,7 +24,7 @@
   },
   {
    "tag": "u_diag_curr_s0",
-   "cmd": "python p7/train.py --model gptrope --recipe umix --u-curriculum v1 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag u_diag_curr_s0 --outdir results/p8 >> results/p8/u_diag_curr_s0.log 2>&1",
+   "cmd": "python p7/train.py --model gptrope --recipe umix --u-curriculum v1 --crit-arm-it 24000 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag u_diag_curr_s0 --outdir results/p8 >> results/p8/u_diag_curr_s0.log 2>&1",
    "est_minutes": 50,
    "vram_mb": 3000,
    "lane": "sm_89"

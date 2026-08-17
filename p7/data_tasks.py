@@ -974,8 +974,11 @@ class MixedStreamer(Streamer):
     streamer is byte-identical to the pre-vg3 one. The stage is NOT
     checkpointed: train.py recomputes it from `it` every iteration
     (u_stage_v1), exactly like the F3 REC ramp, so --resume-full is
-    stage-exact for free; u_cell/u_multiprobe are CRITICAL_ARGS and a
-    resume that changes them is refused by check_cfg.
+    stage-exact for free; u_cell/u_multiprobe/u_curriculum are
+    CRITICAL_ARGS *and* POST_HOC_CRITICAL, so a resume that changes them
+    is refused by check_cfg even under --allow-cfg-change, and a
+    pre-vg3 checkpoint (whose saved args have no such key at all) is
+    refused outright while any of them is set.
 
     vg3 FF ladder: the FF train lane carries ff_flips_hi via
     set_ff_stage() (ff_stage_v1). Same mechanism, same guarantees — the

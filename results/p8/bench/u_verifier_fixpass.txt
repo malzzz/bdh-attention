@@ -1,0 +1,49 @@
+# vg3 U verifier fix pass measurements (task_designs.md Amendment 3 correction §A3C)
+# CPU, deterministic; every seed and draw count is printed beside its number.
+
+PART A - supervision WEIGHT, not only count (finding 4)
+
+  MixedStreamer.batch(B=16, T=512), 300 steps, seed 31, recipe umix
+  config       aligned steps  supervised tok / aligned batch  coefficient
+  baseline        281/300                              16.00      1/16.00
+  multiprobe      281/300                              33.55      1/33.55
+
+  loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1) -- the MEAN over supervised tokens
+  eval-matched first-probe slots per aligned batch: 16 in BOTH configs (one per row), so their COUNT is 1.00x
+  ...and their gradient coefficient is 0.477x (16.00 -> 33.55 supervised tokens sharing the mean).
+  Corrected price of the economics rung: total keyed decisions 2.097x (the committed 100k-draw record is 2.09x), eval-matched
+  count 1.00x, eval-matched gradient weight 0.477x per step.
+
+PART B - row-length vs supervised-token inflation (finding 6)
+
+  20000 PAIRED draws of u_train_row (same rng seed per pair, seeds 909000+i), all knobs otherwise default
+  quantity                       baseline  multiprobe     delta
+  mean row length (tokens)          296.9       305.7      3.0%
+  max row length (tokens)             369         381             (derived bound U_ROW_MAX = 480)
+  supervised tokens / row           1.000       2.105    110.5%
+
+  Neither is ~29%. Every aligned row is right-padded to T=512 regardless of length, so the multiprobe row's forward/backward
+  SHAPE is identical to baseline: its VRAM and it/s are unchanged by construction and only the loss mask differs.
+
+PART C - the load-sweep licensing bars (finding 2, §A3C.2)
+
+  Re-derived from the frozen generators at n=256 and asserted against the committed u_plateau_readouts.txt table inside
+  p8diag/u_loadsweep.py::cell_envelope (a generator drift fails loudly rather than re-baselining the licensing step).
+
+        cell facts   n lat/ret/dec KB(ret) w3(ret) |  L1 bar  L2 bar | KB(lat) KB(dec)
+    898 K2R1     3      129/127/83   0.433   1.000 |   0.533   1.100 |   1.000   1.000  (primary: w3-degenerate, never classifies)
+    899 K2R2     4      136/120/86   0.350   0.725 |   0.450   0.825 |   1.000   1.000
+    900 K2R3     5      149/107/94   0.308   0.495 |   0.408   0.595 |   1.000   1.000
+    901 K2R4     6      123/133/77   0.180   0.504 |   0.280   0.604 |   1.000   1.000
+    908 K3R1     4     131/125/102   0.296   0.704 |   0.396   0.804 |   1.000   1.000
+    918 K4R1     5     152/104/119   0.279   0.481 |   0.379   0.581 |   1.000   1.000
+
+  KB = max over the query-blind family (uniform-value, emit-latest, emit-first, emit-2nd-latest, chain-latest, recency-sampler, lookback-w1);
+  w3 = keyed-lookback-w3; margin m = 0.1 (>= 2 binomial SE at every cell's retain n).
+  facts/episode = K + R on every plain cell, so the primary cell's 3 facts make keyed-lookback-w3 its complete Bayes
+  solution (w3 == keyed-oracle == 1.000 on all three splits) -- that is why a primary-cell pass licenses nothing until
+  the load sweep is scored. KB(lat) and KB(dec) are 1.000 on EVERY load-sweep cell (chain-latest), so `retain` is the
+  only split that can discriminate a keyed circuit from a shortcut at load; the other two are reported, never classified.
+
+  L0 / L1 / L2 bands are ordered and disjoint on all 5 load-sweep cells.
+

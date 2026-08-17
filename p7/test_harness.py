@@ -1111,6 +1111,155 @@ def test_par_arm_flags():
           "gate_par_run mandatory + never gating, 4 composition guards")
 
 
+def test_u_ladder_flags():
+    """vg3 U ladder, trainer side (CPU subprocess). Pins the three
+    repairs the U verifier required (task_designs.md Amendment 3
+    correction §A3C.1/§A3C.5/§A3C.7):
+
+    (a) a checkpoint that PREDATES the U flags — none of u_cell /
+        u_multiprobe / u_curriculum / crit_arm_it in its saved args,
+        i.e. EVERY vg1/vg2 U checkpoint — is REFUSED with any of them
+        on and still resumes with them off. check_cfg's `k in pa`
+        comparison is blind to a key the checkpoint never saved, and
+        §A3.3 called that blindness a feature; it is the same hazard
+        the PAR arms closed one commit earlier (test_par_arm_flags).
+    (b) a flipped knob on a post-vg3 checkpoint is refused by the real
+        CRITICAL_ARGS comparison AND is not downgradeable by
+        --allow-cfg-change — the escape hatch §A3.7 R7's 96k
+        continuation needs for cap/lr_horizon must not carry the train
+        law with it.
+    (c) --crit-arm-it disarms the stopping rule below its step: the
+        unchanged conjunction is still evaluated and logged every gate
+        read (crit_pass / crit_armed) but Criterion.update is NOT
+        called, proven by a resumed streak that a failing gate leaves
+        at 1 while disarmed and resets to 0 in the identical run armed.
+        This is what makes §A3.7 R2b executable (the filed remedy —
+        "re-run to cap under the frozen endpoint law" — had no path in
+        the shipped tree: no flag armed the criterion, the loop hard
+        breaks at stop_at, and --resume-full refuses a finished run).
+    (d) one lever per row: EVERY pair of the three knobs refuses (the
+        shipped tree refused only u_cell x u_curriculum), and
+        --crit-arm-it refuses where it would be inert."""
+    import json, subprocess, tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = tempfile.mkdtemp(prefix="p8_u_ladder_")
+    env = dict(os.environ, PYTHONPATH=root, OMP_NUM_THREADS="1",
+               MKL_NUM_THREADS="1")
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--mult", "4", "--nh", "4", "--n-embd", "64",
+            "--n-layer-bdh", "2", "--batch", "2", "--block", "512",
+            "--recipe", "umix", "--device", "cpu", "--no-compile",
+            "--gate-n", "8", "--seed", "5", "--outdir", out]
+    U_KEYS = ("u_cell", "u_multiprobe", "u_curriculum", "crit_arm_it")
+
+    def run(extra, expect=None):
+        r = subprocess.run(base + extra, env=env, capture_output=True,
+                           text=True)
+        txt = r.stdout + r.stderr
+        if expect is None:
+            assert r.returncode == 0, txt
+        else:
+            assert r.returncode != 0 and expect in txt, \
+                f"missing refusal {expect!r}:\n{txt[-800:]}"
+        return txt
+
+    # ---- (a) the pre-vg3 checkpoint (no U keys in its saved args)
+    plain = ["--cap", "10", "--ckpt-every", "5", "--gate-every", "1000"]
+    run(plain + ["--tag", "uA"])
+    full = os.path.join(out, "full_uA.pt")
+    f5 = torch.load(full, map_location="cpu", weights_only=False)
+    assert f5["it"] == 5 and all(k in f5["args"] for k in U_KEYS)
+    old = dict(f5)
+    old["args"] = {k: v for k, v in f5["args"].items() if k not in U_KEYS}
+    pre = os.path.join(out, "full_upre.pt")
+    torch.save(old, pre)
+    for i, knob in enumerate([["--u-cell", "2,1"], ["--u-multiprobe"],
+                              ["--u-curriculum", "v1"],
+                              ["--crit-arm-it", "5"]]):
+        run(plain + knob + ["--tag", f"uP{i}", "--resume-full", pre],
+            expect="PREDATES the flag")
+    run(plain + ["--tag", "uPok", "--resume-full", pre])   # off: fine
+    # ---- (b) flipped knob on a post-vg3 checkpoint: refused, and the
+    #          refusal survives --allow-cfg-change
+    mp = plain + ["--u-multiprobe"]
+    run(mp + ["--tag", "uB"])
+    fullB = os.path.join(out, "full_uB.pt")
+    run(plain + ["--tag", "uB2", "--resume-full", fullB],
+        expect="args.u_multiprobe")
+    run(plain + ["--tag", "uB3", "--resume-full", fullB,
+                 "--allow-cfg-change"], expect="NOT downgradeable")
+    # ...while the hatch still buys a warm extension (cap is not a
+    # train-law key — R7 depends on this staying true)
+    o = run(mp + ["--tag", "uB4", "--resume-full", fullB, "--cap", "12",
+                  "--allow-cfg-change"])
+    assert "WARNING --allow-cfg-change" in o and "args.cap" in o
+    # ---- (c) the criterion is armed only at/after --crit-arm-it.
+    # Both rows are the SAME deterministic run; only the arm point
+    # differs. Gates land at it=8 (cadence) and it=11 (cap-1); the
+    # resume writes its last full checkpoint at it=9, i.e. after the
+    # it=8 gate, so the saved streak reports whether update() ran.
+    seen = {}
+    for arm, want in ((11, 1), (7, 0)):
+        tag = f"uC{arm}"
+        o = run(["--cap", "12", "--ckpt-every", "6", "--gate-every", "4",
+                 "--crit-arm-it", str(arm), "--tag", tag])
+        rows = [json.loads(ln) for ln in o.splitlines()
+                if ln.startswith("{")]
+        assert rows[0]["criterion"]["arm_it"] == arm
+        for g in [r for r in rows if "it" in r]:
+            assert g["crit_armed"] == int(g["it"] >= arm), g
+            assert g["crit_pass"] == int(all(
+                g[k] >= rows[0]["criterion"]["bar"]
+                for k in rows[0]["criterion"]["keys"])), g
+        fc = torch.load(os.path.join(out, f"full_{tag}.pt"),
+                        map_location="cpu", weights_only=False)
+        assert fc["it"] == 6, fc["it"]
+        fc["consec"] = 1                    # one passing gate already in
+        seeded = os.path.join(out, f"full_{tag}_seed.pt")
+        torch.save(fc, seeded)
+        run(["--cap", "12", "--ckpt-every", "3", "--gate-every", "4",
+             "--crit-arm-it", str(arm), "--tag", f"{tag}r",
+             "--resume-full", seeded])
+        rc = torch.load(os.path.join(out, f"full_{tag}r.pt"),
+                        map_location="cpu", weights_only=False)
+        assert rc["it"] == 9, rc["it"]
+        seen[arm] = rc["consec"]
+        assert rc["consec"] == want, \
+            (f"--crit-arm-it {arm}: streak {rc['consec']} after a FAILING "
+             f"gate at it=8, want {want} (disarmed must not call "
+             "Criterion.update; armed must reset)")
+    assert seen[11] != seen[7], "vacuous: arming made no difference"
+    # a changed arm point on resume is a stopping-rule change: refused
+    run(["--cap", "12", "--ckpt-every", "3", "--gate-every", "4",
+         "--crit-arm-it", "9", "--tag", "uCx", "--resume-full",
+         os.path.join(out, "full_uC11_seed.pt")],
+        expect="NOT downgradeable")
+    # ---- (d) composition / scope guards (no silently accepted pair)
+    for a, b, frag in (
+            (["--u-cell", "2,1"], ["--u-curriculum", "v1"], "--u-cell"),
+            (["--u-cell", "2,1"], ["--u-multiprobe"], "--u-cell"),
+            (["--u-curriculum", "v1"], ["--u-multiprobe"],
+             "--u-curriculum")):
+        r = subprocess.run(base + a + b + ["--parse-only", "--tag", "uX"],
+                           env=env, capture_output=True, text=True)
+        assert r.returncode != 0 and "one lever per row" in r.stderr \
+            and frag in r.stderr, r.stderr[-400:]
+    for bad in (["--crit-arm-it", "0"], ["--crit-arm-it", "48000"]):
+        r = subprocess.run(base + bad + ["--parse-only", "--tag", "uX"],
+                           env=env, capture_output=True, text=True)
+        assert r.returncode != 0 and "out of range" in r.stderr
+    r = subprocess.run(
+        [sys.executable, os.path.join(root, "p7", "train.py"), "--model",
+         "bdh", "--data", "bytes", "--crit-arm-it", "10", "--parse-only",
+         "--tag", "uX"], env=env, capture_output=True, text=True)
+    assert r.returncode != 0 and "no criterion" in r.stderr
+    print("U ladder flags OK: pre-vg3 checkpoint refused with each of "
+          "the 4 keys / accepted without, flipped knob not downgradeable "
+          "by --allow-cfg-change (cap still is), --crit-arm-it disarms "
+          f"update (streak {seen[11]} disarmed vs {seen[7]} armed) and "
+          "logs crit_armed/crit_pass, 3 pair guards + 3 scope guards")
+
+
 if __name__ == "__main__":
     test_data()
     test_loss_mask_severing()
@@ -1141,4 +1290,5 @@ if __name__ == "__main__":
     test_gated_flags()
     test_full_resume()
     test_par_arm_flags()
+    test_u_ladder_flags()
     print("ALL HARNESS TESTS PASS")

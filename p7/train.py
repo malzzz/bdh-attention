@@ -25,7 +25,9 @@ P8 additions (P8_DESIGN):
     last-2, on --ckpt-every cadence decoupled from the gate branch
     (O14). Any resume asserts saved cfg == current cfg (full resume
     also schedule-critical args); --allow-cfg-change downgrades the
-    assert to a logged diff. dt logs cumulative elapsed across resumes.
+    assert to a logged diff, EXCEPT for POST_HOC_CRITICAL keys (the
+    train-law and stopping-rule flags), which are refused either way.
+    dt logs cumulative elapsed across resumes.
   - per-instance jsonl (O9): {tag}.{host}.{uuid8}.jsonl, uuid fresh per
     process; header stamps host/wheel/cuda/driver/GPU (two instances can
     never interleave one file; a committed merge utility dedups). Step
@@ -111,12 +113,25 @@ P8 additions (P8_DESIGN):
     cell's own draw law on the train pool), --u-multiprobe (strict-
     subset multiprobe: probe 1 == the D2 probe, K-2 of the other K-1
     keys after it, so the elimination readout is never determined).
-    All three are CRITICAL_ARGS (they change the stream); the `k in pa`
-    guard in check_cfg keeps pre-vg3 full checkpoints resumable. The
-    frozen `mix` recipe refuses all three (propagation is its own
-    amendment: it would retire the mix golden hashes). gates.py,
-    criterion_keys and every eval pool are UNTOUCHED, so gate numbers
-    stay directly comparable to vg1/vg2.
+    All three are CRITICAL_ARGS (they change the stream) AND
+    POST_HOC_CRITICAL: `k in pa` is blind to a key a pre-vg3 checkpoint
+    never saved, so resuming a vg1/vg2 U checkpoint WITH any of the
+    three was accepted and would have continued that tag on a different
+    U train law — it is refused outright now, and a flipped knob is not
+    downgradeable by --allow-cfg-change either (the vg3 U verifier's
+    finding 1; the PAR arms took the same fix one commit earlier). Any
+    PAIR of the three refuses: one lever per row. The frozen `mix`
+    recipe refuses all three (propagation is its own amendment: it
+    would retire the mix golden hashes). gates.py, criterion_keys and
+    every eval pool are UNTOUCHED, so gate numbers stay directly
+    comparable to vg1/vg2. --crit-arm-it N (default off, any family)
+    arms the unchanged stopping conjunction only at/after step N: gates
+    are read on the unchanged cadence and the conjunction is evaluated
+    and logged every read (crit_pass / crit_armed) but cannot stop the
+    run earlier. Its pre-registered use is the U curriculum row, which
+    arms at final-stage entry so an early pass is an observation and
+    the row still reaches cap under the frozen endpoint law
+    (task_designs.md Amendment 3 correction §A3C.5).
   - vg3 FF combined wave (remedy_proposals_draft.md §2; measured
     economics and readout ceilings in results/p8/bench/
     ff_mixture_economics.{py,txt} and ff_task_structure.{py,txt}): two
@@ -275,7 +290,7 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "par_k_hi", "par_unary",
                  "par_curriculum", "par_running_frac",
                  "u_cell", "u_multiprobe", "u_curriculum",
-                 "gate_n", "gate_every", "gate_fp32",
+                 "gate_n", "gate_every", "gate_fp32", "crit_arm_it",
                  "val_windows", "val_batch")
 
 # CRITICAL_ARGS added AFTER checkpoints already existed, with the value
@@ -287,7 +302,25 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
 # catches this; its critic showed the claim is false. This is the fix,
 # on the align_queue refusal precedent: refuse, unconditionally, rather
 # than downgrade to a --allow-cfg-change warning.)
-POST_HOC_CRITICAL = {"par_curriculum": False, "par_running_frac": 0.0}
+#
+# The U ladder's three knobs join it for the same reason and by the same
+# argument (vg3 U verifier finding 1, task_designs.md Amendment 3
+# correction §A3C.1): a vg1/vg2 U checkpoint has none of these keys, so
+# --resume-full with any of them was accepted and would have continued
+# the tag on a different U train law. `crit_arm_it` is here too — it is
+# the STOPPING instrument, not the distribution, but a pre-flag
+# checkpoint resumed with it would silently change the rule the run
+# stops under, which is the same hazard one layer up.
+#
+# Membership carries a SECOND property: a mismatch on any of these keys
+# is refused even when the key IS present and even under
+# --allow-cfg-change (which exists for warm extensions — cap/lr — and
+# never for the law a run trains or stops under). §A3.7 R7's 96k
+# continuation is exactly the operation that needs the escape hatch, so
+# the escape hatch must not carry these keys with it.
+POST_HOC_CRITICAL = {"par_curriculum": False, "par_running_frac": 0.0,
+                     "u_cell": None, "u_multiprobe": False,
+                     "u_curriculum": None, "crit_arm_it": None}
 
 
 # BDHConfig fields added after checkpoints already existed, with the
@@ -304,7 +337,8 @@ def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
     """Assert saved cfg == current cfg on ANY resume (silent mismatched
     loads succeed today — verified live corruption hazard, rev_ops O8).
     Full resume also checks CRITICAL_ARGS. --allow-cfg-change downgrades
-    to a logged diff (warm extensions legitimately change cap/lr)."""
+    to a logged diff (warm extensions legitimately change cap/lr) —
+    except for POST_HOC_CRITICAL keys, which are never downgradeable."""
     pc = prev.get("cfg") or {}
     if pc:
         pc = {**{k: v for k, v in CFG_COMPAT_DEFAULTS.items()
@@ -312,12 +346,15 @@ def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
     diffs = [f"cfg.{k}: saved={pc.get(k)!r} current={cfg_d.get(k)!r}"
              for k in sorted(set(pc) | set(cfg_d))
              if pc.get(k) != cfg_d.get(k)]
+    hard: list[str] = []
     if full:
         pa = prev.get("args") or {}
         diffs += [f"args.{k}: saved={pa.get(k)!r} "
                   f"current={getattr(args, k, None)!r}"
                   for k in CRITICAL_ARGS
                   if k in pa and pa.get(k) != getattr(args, k, None)]
+        hard = [k for k in POST_HOC_CRITICAL
+                if k in pa and pa.get(k) != getattr(args, k, None)]
         # the `k in pa` guard above cannot see a key the checkpoint never
         # saved: a pre-flag checkpoint resumed WITH the flag would change
         # the training distribution silently. Not downgradeable.
@@ -328,13 +365,23 @@ def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
                     f"--resume-full with --{k.replace('_', '-')}="
                     f"{cur!r}: this checkpoint's saved args have no "
                     f"{k!r} key, i.e. it PREDATES the flag and was "
-                    "trained on the frozen PAR law. check_cfg cannot "
+                    "trained on the frozen law (PAR terminal / U "
+                    "endpoint) under the always-armed criterion. "
+                    "check_cfg cannot "
                     "see the difference (it compares saved keys only), "
                     "so continuing would train a different distribution "
                     "under the same tag. Start a fresh run "
                     "(--allow-cfg-change does not cover this).")
     if diffs:
         msg = "resume cfg mismatch:\n  " + "\n  ".join(diffs)
+        if hard:
+            raise SystemExit(
+                msg + f"\n{sorted(hard)} is a TRAIN-LAW / STOPPING-RULE "
+                "flag: flipping it on --resume-full continues the same "
+                "tag under a different distribution or a different "
+                "stopping rule. NOT downgradeable — --allow-cfg-change "
+                "buys warm extensions (cap/lr_horizon), never these. "
+                "Start a fresh run.")
         if not args.allow_cfg_change:
             raise SystemExit(msg + "\n(pass --allow-cfg-change to load "
                              "anyway; the diff will be logged)")
@@ -501,6 +548,20 @@ def main():
     ap.add_argument("--gate-fp32", action="store_true",
                     help="compiled-fp32 gate fallback (default bf16; "
                          "results/p8/prereg/gate_dtype.md)")
+    ap.add_argument("--crit-arm-it", type=int, default=None,
+                    help="ARM the stopping criterion only at/after this "
+                         "iteration: gates are read on the unchanged "
+                         "cadence and the unchanged conjunction is "
+                         "evaluated and logged every read (crit_pass / "
+                         "crit_armed), but it cannot stop the run before "
+                         "this step. Pre-registered use: the vg3 U "
+                         "curriculum row arms at final-stage entry so an "
+                         "early pass is an OBSERVATION and the row still "
+                         "trains to cap under the frozen endpoint law "
+                         "(task_designs.md Amendment 3 correction §A3C.5 "
+                         "— R2b's second clause had no executable path "
+                         "without this flag). CRITICAL_ARGS + "
+                         "POST_HOC_CRITICAL: a resume may not change it.")
     ap.add_argument("--tag", required=True)
     ap.add_argument("--outdir", default="results/p8")
     ap.add_argument("--clobber", action="store_true",
@@ -596,11 +657,18 @@ def main():
                  "propagating a U-lane change into the production "
                  "mixture retires the mix golden hashes and is its own "
                  "task_designs amendment)")
-    if args.u_cell and args.u_curriculum:
-        ap.error("--u-cell with --u-curriculum: the vg3 ladder is one "
-                 "lever per row (u_diag_evaldist and u_diag_curr are "
-                 "separate rows) — the composition is not "
-                 "pre-registered")
+    # one lever per row: NO pair of the three knobs is a registered row
+    # (§A3.6's table has one knob per row and the reading order reads one
+    # lever per row). All three pairs refuse — the vg3 U verifier's
+    # finding 7 was that only the first pair did.
+    for a, b in (("u_cell", "u_curriculum"), ("u_cell", "u_multiprobe"),
+                 ("u_curriculum", "u_multiprobe")):
+        if getattr(args, a) and getattr(args, b):
+            ap.error(f"--{a.replace('_', '-')} with "
+                     f"--{b.replace('_', '-')}: the vg3 ladder is one "
+                     "lever per row (§A3.6's rows carry exactly one "
+                     "knob each, and §A3.7 R3/R4 read one lever per "
+                     "row) — the composition is not pre-registered")
     if args.u_cell:
         try:
             K, R = (int(v) for v in args.u_cell.split(","))
@@ -613,6 +681,21 @@ def main():
             ap.error(f"--u-cell K,R out of the D6 range: 2 <= K <= 4 "
                      f"and 1 <= R <= 4 (got {K},{R})")
         u_cell = (K, R)
+    # criterion arming window (vg3 U R2b). Refused rather than left
+    # silently inert: bytes mode has no criterion at all, and a value
+    # outside (0, cap) either arms immediately (no-op) or never arms
+    # (a run that cannot stop by its own rule, which is not a protocol
+    # anyone pre-registered).
+    if args.crit_arm_it is not None:
+        if bytes_mode:
+            ap.error("--crit-arm-it with --data bytes: bytes runs have no "
+                     "criterion (they train to cap), so the flag would be "
+                     "silently inert")
+        if not 0 < args.crit_arm_it < args.cap:
+            ap.error(f"--crit-arm-it out of range: want 0 < arm < --cap "
+                     f"({args.cap}); got {args.crit_arm_it} "
+                     "(<=0 arms immediately = no-op; >=cap can never arm "
+                     "= a run with no stopping rule)")
     # K1 erase-arm guards (O12): delta arms never run eager — an eager
     # fallback doubles their footprint mid-queue, so compile failure is
     # promoted from a print to a fatal error via --require-compile
@@ -675,6 +758,7 @@ def main():
              "u_cell": list(u_cell) if u_cell else None,
              "u_multiprobe": int(args.u_multiprobe),
              "u_curriculum": args.u_curriculum,
+             "crit_arm_it": args.crit_arm_it,
              "ff_stage_breaks": ([FF_S1_END, FF_S2_END]
                                  if args.recipe == "ffcur" else None),
              "par_curriculum": int(args.par_curriculum),
@@ -760,6 +844,10 @@ def main():
                     "gate_n": args.gate_n, "gate_every": args.gate_every,
                     "gate_dtype": "fp32" if args.gate_fp32 else "bf16",
                     "seed_base": 777, "cells": cells}
+        if args.crit_arm_it is not None:
+            # the stopping rule's arming window is part of the criterion
+            # contract, so it is stamped where the conjunction is
+            crit_cfg["arm_it"] = args.crit_arm_it
     # vg3 U1: the frozen stage table, stamped into the header from the
     # shipped schedule function itself (the run header is written before
     # --resume-full restores `it`, so the header carries the TABLE and
@@ -1121,12 +1209,26 @@ def main():
                             "since the last clean gate are invalid. "
                             "Remedy: halve cfg.chunk (kernel_b3.md "
                             "§2 / Amendment 1; G2' early-stop).")
+            # vg3 U R2b (task_designs.md Amendment 3 correction §A3C.5):
+            # with --crit-arm-it the criterion is DISARMED below that
+            # step. The unchanged conjunction is still evaluated and
+            # logged on every gate read — an early pass is an
+            # observation on the run's own jsonl, never a stop — so the
+            # row trains to cap under the frozen endpoint law without
+            # any post-hoc re-run. Logged only when the flag is set:
+            # every other run's record format is untouched.
+            armed = crit is not None and (args.crit_arm_it is None
+                                          or it >= args.crit_arm_it)
+            if crit is not None and args.crit_arm_it is not None:
+                rec["crit_armed"] = int(armed)
+                rec["crit_pass"] = int(all(rec.get(k, -1.0) >= crit.bar
+                                           for k in crit.keys))
             print(json.dumps(rec), flush=True)
             with open(log_path, "a") as f:
                 f.write(json.dumps(rec) + "\n")
             if trip is not None:
                 raise SystemExit(trip)
-            if stop_at is None and not bytes_mode:
+            if stop_at is None and not bytes_mode and armed:
                 s = crit.update(it, rec)
                 if s is not None:
                     stop_at = s

@@ -1338,6 +1338,42 @@ def test_train_smoke():
           f"a PAR batch through BDH @ vocab {V31.size}")
 
 
+def test_u_loadsweep_bars():
+    """The R2 licensing bars (task_designs.md Amendment 3 correction
+    §A3C.2) are pinned here as well as inside p8diag/u_loadsweep.py: the
+    frozen primary cell is w3-degenerate, so what a U pass licenses is
+    decided on the LOAD SWEEP, and those bars must not drift silently
+    with a generator change. cell_envelope() re-derives the key-blind
+    envelope and the w3 ceiling from the frozen generators and asserts
+    them against the committed u_plateau_readouts.txt table; this test
+    also pins the two structural facts the classification rests on."""
+    from p8diag.u_loadsweep import (LOAD_SWEEP, MARGIN, PINNED, PRIMARY,
+                                    cell_envelope, classify)
+    for K, R in [PRIMARY] + LOAD_SWEEP:
+        counts, env, w3, facts = cell_envelope(K, R)   # asserts vs PINNED
+        assert facts == [K + R], \
+            f"facts/episode on cell K{K}R{R} is {facts}, not K+R"
+        assert env[0] == 1.0 and env[2] == 1.0, \
+            (f"cell K{K}R{R}: a query-blind readout no longer saturates "
+             "latest/decor — those splits would now discriminate and "
+             "§A3C.2's retain-only rule needs re-deriving")
+        assert sum(counts[:2]) == 256, counts
+    assert cell_envelope(*PRIMARY)[2][1] == 1.0, \
+        "the primary cell is no longer w3-degenerate — §A3.2 and the " \
+        "whole R2 re-score obligation rest on it"
+    # the three-way classification is ordered and the bands do not
+    # overlap on any load-sweep cell
+    for K, R in LOAD_SWEEP:
+        _, kb, w3 = PINNED[(K, R)][0], PINNED[(K, R)][1], PINNED[(K, R)][2]
+        assert kb + MARGIN < w3 + MARGIN and kb < w3, (K, R, kb, w3)
+        assert classify(kb + MARGIN - 1e-9, kb, w3) == "L0"
+        assert classify(kb + MARGIN, kb, w3) == "L1"
+        assert classify(w3 + MARGIN, kb, w3) == "L2"
+    print("U load-sweep bars OK: facts/ep = K+R on all 6 plain cells, "
+          "primary w3-degenerate, latest/decor query-blind-saturated on "
+          f"every cell, L0/L1/L2 bands ordered at margin {MARGIN}")
+
+
 if __name__ == "__main__":
     test_vocab_v31()
     test_rec_byte_identity()
@@ -1354,6 +1390,7 @@ if __name__ == "__main__":
     test_u_ladder_rows()
     test_u_curriculum_resume_exact()
     test_u_mix_refuses_ladder()
+    test_u_loadsweep_bars()
     test_ff_eval_pool_bytes()
     test_ff_stage_table()
     test_ff_curriculum_rows()
