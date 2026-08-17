@@ -1,0 +1,39 @@
+{
+ "runs": [
+  {
+   "tag": "par_curr_s0",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag par_curr_s0 --outdir results/p8 >> results/p8/par_curr_s0.log 2>&1",
+   "est_minutes": 20,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_curr_s1",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag par_curr_s1 --outdir results/p8 >> results/p8/par_curr_s1.log 2>&1",
+   "est_minutes": 20,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_rp_s0",
+   "cmd": "python p7/train.py --model gptrope --data par --par-k-hi 16 --par-running-frac 0.5 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag par_rp_s0 --outdir results/p8 >> results/p8/par_rp_s0.log 2>&1",
+   "est_minutes": 20,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_rp_s1",
+   "cmd": "python p7/train.py --model gptrope --data par --par-k-hi 16 --par-running-frac 0.5 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag par_rp_s1 --outdir results/p8 >> results/p8/par_rp_s1.log 2>&1",
+   "est_minutes": 20,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_curr_bdh_pilot",
+   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag par_curr_bdh_pilot --outdir results/p8 >> results/p8/par_curr_bdh_pilot.log 2>&1",
+   "est_minutes": 45,
+   "vram_mb": 7000,
+   "lane": "sm_89"
+  }
+ ]
+}

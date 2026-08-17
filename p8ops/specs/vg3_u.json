@@ -1,0 +1,46 @@
+{
+ "runs": [
+  {
+   "tag": "vg3_anchor_bench",
+   "cmd": "mkdir -p results/p8/bench && python p8ops/anchor_bench.py >> results/p8/bench/vast_anchor_bench.$(hostname).txt 2>&1",
+   "est_minutes": 6,
+   "vram_mb": 12000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "u_diag_base_s2",
+   "cmd": "python p7/train.py --model gptrope --recipe umix --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 2 --seed-data 2 --tag u_diag_base_s2 --outdir results/p8 >> results/p8/u_diag_base_s2.log 2>&1",
+   "est_minutes": 50,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "u_diag_evaldist_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe umix --u-cell 2,1 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag u_diag_evaldist_s0 --outdir results/p8 >> results/p8/u_diag_evaldist_s0.log 2>&1",
+   "est_minutes": 50,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "u_diag_dense_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe umix --u-multiprobe --batch 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag u_diag_dense_s0 --outdir results/p8 >> results/p8/u_diag_dense_s0.log 2>&1",
+   "est_minutes": 50,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "u_diag_curr_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe umix --u-curriculum v1 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag u_diag_curr_s0 --outdir results/p8 >> results/p8/u_diag_curr_s0.log 2>&1",
+   "est_minutes": 50,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "u_diag_mix_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe mix --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag u_diag_mix_s0 --outdir results/p8 >> results/p8/u_diag_mix_s0.log 2>&1",
+   "est_minutes": 60,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  }
+ ]
+}

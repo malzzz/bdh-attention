@@ -88,6 +88,20 @@ spec.json ──manifest_gen.py──▶ manifest.jsonl ──worker.sh (per pod
   `--index-url https://download.pytorch.org/whl/cu126`.
 - First-pod smoke (perf_review §5): reproduce 46.4 / 118.7 ms anchors within
   ~10%, time a save on the network volume, record cold-vs-warm cache dt0.
+  The runnable form is **`p8ops/anchor_bench.py`** (`mkdir -p
+  results/p8/bench && python p8ops/anchor_bench.py >>
+  results/p8/bench/vast_anchor_bench.$(hostname).txt 2>&1`; ~6 min cold,
+  exit 1 if either contract anchor is outside ±10%, which lands the row in
+  worker.sh's FAILED list without stopping the wave). It carries a copy of
+  the committed `results/p8/bench/bench_delta_v2.py` protocol *because the
+  rsync to an instance excludes `results/`* — the committed script is never
+  present on a pod; `test_p8ops.py::test_anchor_bench_copy` asserts the two
+  bodies have not drifted. **Scheduling caveat**: LPT sorts by
+  `-est_minutes`, so an anchor row sitting first in a spec is assigned
+  *last* on the least-loaded worker. To anchor a fresh instance *before* its
+  training rows, manifest the anchor row alone and run it on the smoke
+  instance (Vast lane step 4 below), or add the call to `vast_setup.sh up`
+  ahead of the detached `worker.sh` launch.
 
 ## Vast.ai lane (`vast_setup.sh`) — UNTESTED pending API key
 
@@ -162,6 +176,8 @@ live use follows the checklist below, nothing else.
   manifest, inspect offer + create command; (3) re-run without
   `--dry-run` — ONE instance; confirm the worker log's bootstrap env
   stamp (wheel 2.13.0+cu126, sm_89 pass) and the run completes; (4)
-  anchor bench on the instance (perf_review §5): 46.4 / 118.7 ms within
-  ~10%, time a save, record cold-vs-warm cache dt0; (5) `destroy
+  anchor bench on the instance (perf_review §5): `p8ops/anchor_bench.py`,
+  46.4 / 118.7 ms within ~10%, time a save, record cold-vs-warm cache dt0
+  — the 1-row manifest of step (2) is the natural carrier, since LPT will
+  not schedule an anchor row first inside a wave manifest; (5) `destroy
   p8vsmoke-w0`, commit the smoke numbers, and only then a full wave.

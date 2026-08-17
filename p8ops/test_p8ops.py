@@ -266,6 +266,36 @@ def test_merge():
     shutil.rmtree(tmp)
 
 
+def test_anchor_bench_copy():
+    """p8ops/anchor_bench.py carries a copy of the committed anchor protocol
+    (results/ is rsync-excluded, so the committed file never reaches a pod).
+    A drift in either file breaks the apples-to-apples anchor comparison, so
+    the copied region is checked here — CPU only, no torch import."""
+    root = os.path.dirname(HERE)
+    src_p = os.path.join(root, "results", "p8", "bench", "bench_delta_v2.py")
+    cp_p = os.path.join(HERE, "anchor_bench.py")
+    src, cp = open(src_p).read(), open(cp_p).read()
+    sha = hashlib.sha256(src.encode()).hexdigest()
+    assert sha in cp, (f"anchor_bench.py docstring does not record the "
+                       f"current bench_delta_v2.py sha256 {sha}")
+    beg = "# ---- bench_delta_v2.py body, verbatim from here ----\n"
+    end = "# ---- bench_delta_v2.py body ends here ----\n"
+    body = cp[cp.index(beg) + len(beg):cp.index(end)]
+    orig = src[src.index("torch.manual_seed(0)"):]
+    # the ONE documented edit: `wall` is bound so the verdict block can use it
+    allowed = orig.replace(
+        'print(f"total wall {time.time()-t0:.0f}s", flush=True)',
+        'wall = time.time() - t0\nprint(f"total wall {wall:.0f}s", '
+        'flush=True)')
+    assert body == allowed, (
+        "anchor_bench.py body diverges from bench_delta_v2.py beyond the one "
+        "documented `wall` binding — re-copy or update both")
+    for anchor in ("46.4", "118.7", "92.1"):
+        assert anchor in cp, f"anchor {anchor} missing from anchor_bench.py"
+    print(f"anchor_bench OK: protocol body identical to bench_delta_v2.py "
+          f"(sha {sha[:16]}..) modulo the documented `wall` binding")
+
+
 def test_bootstrap_gpu():
     bs = os.path.join(HERE, "bootstrap.py")
     py = "/data/repos/bdh-poc/.venv/bin/python"
@@ -287,6 +317,7 @@ if __name__ == "__main__":
     test_worker()
     test_mirror()
     test_merge()
+    test_anchor_bench_copy()
     if "gpu" in sys.argv[1:]:
         test_bootstrap_gpu()
     else:
