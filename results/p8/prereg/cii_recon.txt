@@ -1,0 +1,150 @@
+lexicon: 72 names, threshold count>=200 over the first 300000000 bytes of train.bin
+lexicon sha256(json(sorted names)) = f848a07746b790a112336f66a0b800cbeeb529dedfb31813885afbc47cbef083
+lexicon = Amy Andy Ann Anna Bella Ben Benny Bessie Betty Billy Blue Bob Bobby Bobo Buddy Buzz Chirpy Daisy Doggy Dolly Ducky Ella Emily Emma Fin Fluffy Fred Jack Jane Jenny Jerry Joe John Kitty Leo Lily Lisa Lucy Lulu Luna Mark Mary Max Mia Mimi Molly Momo Ollie Pippin Polly Poppy Remy Sally Sam Sammy Sara Sarah Spike Spot Sue Sunny Tim Timmy Tina Tiny Tom Tommy True Tweet Whiskers Will Zip
+val documents: 27631
+documents with >=1 eligible slot: 4300   eligible slots: 22844
+greedy (REC,FRQ) fill: (0, 0):696 (0, 1):695 (0, 2):655 (1, 0):697 (1, 1):697 (1, 2):693
+equal-n trim: 655 per cell -> NAME pool n=3930
+[NAME] n=3930  docs=3930  distinct answers=58
+[NAME] gap_first  med 237 p10 69 p90 400
+[NAME] gap_last   med 84 p10 39 p90 197
+[NAME] prompt bytes (0x00+prefix) med 342 p90 453 max 481
+[NAME] intervening other-name mentions: med 1 frac>=1 0.515
+[NAME] answer byte-length: [(3, 3405), (4, 354), (5, 161), (6, 10)]
+[NAME] readout forced-choice: emit-more-recent-of-pair                    0.5000
+[NAME] readout forced-choice: emit-less-recent-of-pair                    0.5000
+[NAME] readout forced-choice: emit-more-frequent-of-pair (coin on tie)    0.5000
+[NAME] readout forced-choice: frequency-then-recency                      0.5000
+[NAME] readout forced-choice: emit-first-introduced-of-pair               0.5555
+[NAME] readout forced-choice: emit-corpus-prior (globally commoner name)  0.5313
+[NAME] readout generative-EM: copy-nearest-name (any name)                0.4850
+[NAME] readout generative-EM: emit-most-frequent-name-in-episode (any name) 0.5412
+[NAME] readout generative-EM: emit-global-constant 'Tim'                  0.2595
+[NAME] readout forced-choice: local-exclusion at 8 bytes                  0.5000
+[NAME] readout forced-choice: local-exclusion at 16 bytes                 0.5000
+[NAME] readout forced-choice: local-exclusion at 32 bytes                 0.5000
+[NAME] readout forced-choice: local-exclusion at 48 bytes                 0.4872
+[NAME] readout forced-choice: local-exclusion at 64 bytes                 0.5000
+[NAME] readout forced-choice: local-exclusion at 96 bytes                 0.5272
+[NAME] readout forced-choice: local-exclusion at 128 bytes                0.5242
+[NAME] --- same readouts under the 24-cell reweighting (§5.3) ---
+[NAME] rw-readout forced-choice: emit-more-recent-of-pair                 0.5000
+[NAME] rw-readout forced-choice: emit-less-recent-of-pair                 0.5000
+[NAME] rw-readout forced-choice: emit-more-frequent-of-pair (coin on tie) 0.5000
+[NAME] rw-readout forced-choice: frequency-then-recency                   0.5000
+[NAME] rw-readout forced-choice: emit-first-introduced-of-pair            0.5000
+[NAME] rw-readout forced-choice: emit-corpus-prior (globally commoner name) 0.5000
+[NAME] rw-readout generative-EM: copy-nearest-name (any name)             0.4860
+[NAME] rw-readout generative-EM: emit-most-frequent-name-in-episode (any name) 0.4930
+[NAME] rw-readout generative-EM: emit-global-constant 'Tim'               0.2043
+[NAME] rw-readout forced-choice: local-exclusion at 8 bytes               0.5000
+[NAME] rw-readout forced-choice: local-exclusion at 16 bytes              0.5000
+[NAME] rw-readout forced-choice: local-exclusion at 32 bytes              0.5000
+[NAME] rw-readout forced-choice: local-exclusion at 48 bytes              0.4997
+[NAME] rw-readout forced-choice: local-exclusion at 64 bytes              0.5087
+[NAME] rw-readout forced-choice: local-exclusion at 96 bytes              0.5141
+[NAME] rw-readout forced-choice: local-exclusion at 128 bytes             0.5278
+[NAME] 24-cell reweighted estimator: 24 cells, min cell n=2, SE at p=0.5 = 0.0222 (plain mean SE 0.0080)
+[NAME] --- FIRST-adjusted reweighting (12 cells, min cell n=10, SE at p=0.5 = 0.0192) ---
+[NAME] first-adj forced-choice: emit-more-recent-of-pair              0.5000
+[NAME] first-adj forced-choice: emit-less-recent-of-pair              0.5000
+[NAME] first-adj forced-choice: emit-more-frequent-of-pair (coin on tie) 0.5000
+[NAME] first-adj forced-choice: frequency-then-recency                0.5000
+[NAME] first-adj forced-choice: emit-first-introduced-of-pair         0.5000
+[NAME] first-adj forced-choice: emit-corpus-prior (globally commoner name) 0.4997
+[NAME] first-adj forced-choice: local-exclusion at 8 bytes            0.5000
+[NAME] first-adj forced-choice: local-exclusion at 16 bytes           0.5000
+[NAME] first-adj forced-choice: local-exclusion at 32 bytes           0.5000
+[NAME] first-adj forced-choice: local-exclusion at 48 bytes           0.4973
+[NAME] first-adj forced-choice: local-exclusion at 64 bytes           0.5105
+[NAME] first-adj forced-choice: local-exclusion at 96 bytes           0.5226
+[NAME] first-adj forced-choice: local-exclusion at 128 bytes          0.5180
+[NAME] --- PRIOR-adjusted reweighting (12 cells, min cell n=204, SE at p=0.5 = 0.0084) ---
+[NAME] prior-adj forced-choice: emit-more-recent-of-pair              0.5000
+[NAME] prior-adj forced-choice: emit-less-recent-of-pair              0.5000
+[NAME] prior-adj forced-choice: emit-more-frequent-of-pair (coin on tie) 0.5000
+[NAME] prior-adj forced-choice: frequency-then-recency                0.5000
+[NAME] prior-adj forced-choice: emit-first-introduced-of-pair         0.5538
+[NAME] prior-adj forced-choice: emit-corpus-prior (globally commoner name) 0.5000
+[NAME] prior-adj forced-choice: local-exclusion at 8 bytes            0.5000
+[NAME] prior-adj forced-choice: local-exclusion at 16 bytes           0.5000
+[NAME] prior-adj forced-choice: local-exclusion at 32 bytes           0.5000
+[NAME] prior-adj forced-choice: local-exclusion at 48 bytes           0.4884
+[NAME] prior-adj forced-choice: local-exclusion at 64 bytes           0.5022
+[NAME] prior-adj forced-choice: local-exclusion at 96 bytes           0.5294
+[NAME] prior-adj forced-choice: local-exclusion at 128 bytes          0.5269
+[NAME] load-bin x (REC,FRQ) counts (bins ((32, 96), (96, 160), (160, 256), (256, 481))):
+    bin 0 (32, 96): [6, 372, 104, 3, 100, 50]  min 3 tot 635
+    bin 1 (96, 160): [27, 125, 104, 24, 220, 95]  min 24 tot 595
+    bin 2 (160, 256): [114, 106, 171, 148, 204, 203]  min 106 tot 946
+    bin 3 (256, 481): [508, 52, 276, 480, 131, 307]  min 52 tot 1754
+[CAL] n=1024  docs=1024  distinct answers=45
+[CAL] gap_first  med 283 p10 157 p90 405
+[CAL] gap_last   med 28 p10 6 p90 43
+[CAL] prompt bytes (0x00+prefix) med 336 p90 453 max 481
+[CAL] intervening other-name mentions: med 0 frac>=1 0.009
+[CAL] answer byte-length: [(3, 871), (4, 101), (5, 49), (6, 3)]
+[CAL] readout forced-choice: emit-more-recent-of-pair                    1.0000
+[CAL] readout forced-choice: emit-less-recent-of-pair                    0.0000
+[CAL] readout forced-choice: emit-more-frequent-of-pair (coin on tie)    1.0000
+[CAL] readout forced-choice: frequency-then-recency                      1.0000
+[CAL] readout forced-choice: emit-first-introduced-of-pair               0.8525
+[CAL] readout forced-choice: emit-corpus-prior (globally commoner name)  0.6270
+[CAL] readout generative-EM: copy-nearest-name (any name)                0.9912
+[CAL] readout generative-EM: emit-most-frequent-name-in-episode (any name) 0.9893
+[CAL] readout generative-EM: emit-global-constant 'Tim'                  0.3066
+[CAL] readout forced-choice: local-exclusion at 8 bytes                  0.4258
+[CAL] readout forced-choice: local-exclusion at 16 bytes                 0.3784
+[CAL] readout forced-choice: local-exclusion at 32 bytes                 0.2290
+[CAL] readout forced-choice: local-exclusion at 48 bytes                 0.1436
+[CAL] readout forced-choice: local-exclusion at 64 bytes                 0.2607
+[CAL] readout forced-choice: local-exclusion at 96 bytes                 0.3750
+[CAL] readout forced-choice: local-exclusion at 128 bytes                0.4321
+[CAL] --- same readouts under the 24-cell reweighting (§5.3) ---
+[CAL] rw-readout forced-choice: emit-more-recent-of-pair                 1.0000
+[CAL] rw-readout forced-choice: emit-less-recent-of-pair                 0.0000
+[CAL] rw-readout forced-choice: emit-more-frequent-of-pair (coin on tie) 1.0000
+[CAL] rw-readout forced-choice: frequency-then-recency                   1.0000
+[CAL] rw-readout forced-choice: emit-first-introduced-of-pair            0.5000
+[CAL] rw-readout forced-choice: emit-corpus-prior (globally commoner name) 0.5000
+[CAL] rw-readout generative-EM: copy-nearest-name (any name)             0.9939
+[CAL] rw-readout generative-EM: emit-most-frequent-name-in-episode (any name) 0.9837
+[CAL] rw-readout generative-EM: emit-global-constant 'Tim'               0.1681
+[CAL] rw-readout forced-choice: local-exclusion at 8 bytes               0.4239
+[CAL] rw-readout forced-choice: local-exclusion at 16 bytes              0.3878
+[CAL] rw-readout forced-choice: local-exclusion at 32 bytes              0.2259
+[CAL] rw-readout forced-choice: local-exclusion at 48 bytes              0.1191
+[CAL] rw-readout forced-choice: local-exclusion at 64 bytes              0.2194
+[CAL] rw-readout forced-choice: local-exclusion at 96 bytes              0.3428
+[CAL] rw-readout forced-choice: local-exclusion at 128 bytes             0.4018
+[CAL] 24-cell reweighted estimator: 4 cells, min cell n=52, SE at p=0.5 = 0.0232 (plain mean SE 0.0156)
+[CAL] --- FIRST-adjusted reweighting (2 cells, min cell n=151, SE at p=0.5 = 0.0220) ---
+[CAL] first-adj forced-choice: emit-more-recent-of-pair              1.0000
+[CAL] first-adj forced-choice: emit-less-recent-of-pair              0.0000
+[CAL] first-adj forced-choice: emit-more-frequent-of-pair (coin on tie) 1.0000
+[CAL] first-adj forced-choice: frequency-then-recency                1.0000
+[CAL] first-adj forced-choice: emit-first-introduced-of-pair         0.5000
+[CAL] first-adj forced-choice: emit-corpus-prior (globally commoner name) 0.5101
+[CAL] first-adj forced-choice: local-exclusion at 8 bytes            0.4250
+[CAL] first-adj forced-choice: local-exclusion at 16 bytes           0.3876
+[CAL] first-adj forced-choice: local-exclusion at 32 bytes           0.2288
+[CAL] first-adj forced-choice: local-exclusion at 48 bytes           0.1239
+[CAL] first-adj forced-choice: local-exclusion at 64 bytes           0.2241
+[CAL] first-adj forced-choice: local-exclusion at 96 bytes           0.3459
+[CAL] first-adj forced-choice: local-exclusion at 128 bytes          0.4054
+[CAL] --- PRIOR-adjusted reweighting (2 cells, min cell n=382, SE at p=0.5 = 0.0162) ---
+[CAL] prior-adj forced-choice: emit-more-recent-of-pair              1.0000
+[CAL] prior-adj forced-choice: emit-less-recent-of-pair              0.0000
+[CAL] prior-adj forced-choice: emit-more-frequent-of-pair (coin on tie) 1.0000
+[CAL] prior-adj forced-choice: frequency-then-recency                1.0000
+[CAL] prior-adj forced-choice: emit-first-introduced-of-pair         0.8299
+[CAL] prior-adj forced-choice: emit-corpus-prior (globally commoner name) 0.5000
+[CAL] prior-adj forced-choice: local-exclusion at 8 bytes            0.4231
+[CAL] prior-adj forced-choice: local-exclusion at 16 bytes           0.3787
+[CAL] prior-adj forced-choice: local-exclusion at 32 bytes           0.2269
+[CAL] prior-adj forced-choice: local-exclusion at 48 bytes           0.1383
+[CAL] prior-adj forced-choice: local-exclusion at 64 bytes           0.2575
+[CAL] prior-adj forced-choice: local-exclusion at 96 bytes           0.3722
+[CAL] prior-adj forced-choice: local-exclusion at 128 bytes          0.4297
+dumped <dump-dir>/cii_name_pool.jsonl  sha256 fcaf7171905e19571c1142a751e17e39e30d27a15d96ba40be65e96f04bf7ecb
+dumped <dump-dir>/cii_cal_pool.jsonl  sha256 337fbcdd0f4d228d7387d532f42f0c2f3313bfd68601c44e56fb3357ac067ce2
