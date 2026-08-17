@@ -39,23 +39,49 @@ PART B - the COMMITTED audit family on the SHIPPED running law
       parity(window-32)            0.5039   
       parity(window-64)            0.5090   
       parity(window-96)            0.5203   above the <= 0.510 claim
+      parity(window-104)           0.5267   above the <= 0.510 claim
+      parity(window-111)           0.5315   above the <= 0.510 claim
       fit:window-16-count          0.5013   
       fit:window-32-count          0.5060   
       fit:window-64-count          0.5148   above the <= 0.510 claim
       fit:window-96-count          0.5282   above the <= 0.510 claim
+      fit:window-104-count         0.5326   above the <= 0.510 claim
+      fit:window-111-count         0.5354   above the <= 0.510 claim
 
     Where the claim holds and where it does not, exactly:
       design's literal list, PARITY form (w <= 64):   max 0.5090 (parity(window-64))  <= 0.51
       same statistics in FITTED-count form (w <= 64): max 0.5148 (fit:window-64-count)  > 0.51
-      + w = 96 (added here: the widest window still below p_min): max 0.5282  > 0.51
+      + w in {96, 104, 111} (the rest of the 'w < p_min' cutoff this family always claimed): max 0.5354 (fit:window-111-count)  > 0.51
 
-    FAMILY MAX 0.5282 (fit:window-96-count)
-    VERDICT vs the pre-registered launch block (> 0.55 blocks launch): NOT BLOCKED — 0.5282 <= 0.55.
+    FAMILY MAX 0.5354 (fit:window-111-count)
+    VERDICT vs the pre-registered launch block (> 0.55 blocks launch): NOT BLOCKED — 0.5354 <= 0.55 (margin +0.0146).
+
+    THE BAND THE COMMITTED FAMILY USED TO SKIP (w = 97..191), printed so the cutoff is a decision and not an omission.
+    P(the window holds the WHOLE prefix) = P(p <= w) is the coverage column: at coverage 0 the window is a strictly bounded
+    shortcut and BLOCKS; above 0 it is partly the task (its count IS the answer on that fraction of draws), so it is reported,
+    not blocking — the same rule PART C applies to w = 192/288/320/352.
+          w  coverage   parity   fitted  class
+         16    0.0000   0.5035   0.5013  BOUNDED, in the blocking family
+         32    0.0000   0.5039   0.5060  BOUNDED, in the blocking family
+         64    0.0000   0.5090   0.5148  BOUNDED, in the blocking family
+         96    0.0000   0.5203   0.5282  BOUNDED, in the blocking family
+        104    0.0000   0.5267   0.5326  BOUNDED, in the blocking family
+        111    0.0000   0.5315   0.5354  BOUNDED, in the blocking family
+        112    0.0037   0.5341   0.5355  partly the task, reported only
+        120    0.0331   0.5505   0.5505  partly the task, reported only  (would cross the block if counted)
+        128    0.0625   0.5658   0.5658  partly the task, reported only  (would cross the block if counted)
+        144    0.1213   0.5992   0.5992  partly the task, reported only  (would cross the block if counted)
+        160    0.1801   0.6318   0.6318  partly the task, reported only  (would cross the block if counted)
+        176    0.2390   0.6630   0.6630  partly the task, reported only  (would cross the block if counted)
+        191    0.2941   0.6920   0.6920  partly the task, reported only  (would cross the block if counted)
+      STATED PLAINLY: the gap band crosses 0.55 from w = 120 (coverage 0.033) upward. Those members are excluded from the
+      blocking family because they contain the whole prefix on part of the draw, which was the family's cutoff BEFORE any of this
+      was measured (p_min was raised to 112 for exactly that reason) — not because they came out high.
     DISCREPANCY WITH THE PANEL, flagged: the critique states 'every committed audit-family member measures <= 0.51'.
-    My measurement does NOT reproduce that for 3 member(s): parity(window-96) 0.5203, fit:window-64-count 0.5148, fit:window-96-count 0.5282.
+    My measurement does NOT reproduce that for 7 member(s): parity(window-96) 0.5203, parity(window-104) 0.5267, parity(window-111) 0.5315, fit:window-64-count 0.5148, fit:window-96-count 0.5282, fit:window-104-count 0.5326, fit:window-111-count 0.5354.
     Cause (diagnosed, PART C): the repaired c-supports are mean-UNMATCHED — E[c|even] = 9.0 vs E[c|odd] = 8.0 — so any estimator of the
-    count MAGNITUDE carries a sliver of parity. It is a 1-2 point effect at the widest bounded window, far below the
-    launch block and far below the SAME member on the terminal law (PART C), but the '<= 0.51' sentence must not
+    count MAGNITUDE carries a sliver of parity. It is a 4-point effect at the widest bounded window (w = 111), below the
+    launch block and below the SAME member on the terminal law (PART C), but the '<= 0.51' sentence must not
     be carried into the amendment as written.
 
 PART C - out-of-family residues and the MATCHED-REFUGE statement
@@ -71,14 +97,36 @@ PART C - out-of-family residues and the MATCHED-REFUGE statement
       parity(window-32)             0.5039    0.5329  -0.0290
       parity(window-64)             0.5090    0.5362  -0.0272
       parity(window-96)             0.5203    0.5450  -0.0247
+      parity(window-104)            0.5267    0.5462  -0.0195
+      parity(window-111)            0.5315    0.5458  -0.0143
+      parity(window-112)            0.5341    0.5453  -0.0112
+      parity(window-120)            0.5505    0.5478  +0.0028
+      parity(window-128)            0.5658    0.5497  +0.0161
+      parity(window-144)            0.5992    0.5499  +0.0493
+      parity(window-160)            0.6318    0.5499  +0.0819
+      parity(window-176)            0.6630    0.5525  +0.1105
+      parity(window-191)            0.6920    0.5554  +0.1366
       parity(window-192)            0.6939    0.5550  +0.1390
       parity(window-288)            0.8700    0.5787  +0.2912
+      parity(window-320)            0.9256    0.6069  +0.3187
+      parity(window-352)            0.9735    0.6774  +0.2961
       fit:window-16-count           0.5013    0.5292  -0.0279
       fit:window-32-count           0.5060    0.5337  -0.0277
       fit:window-64-count           0.5148    0.5407  -0.0259
       fit:window-96-count           0.5282    0.5534  -0.0253
+      fit:window-104-count          0.5326    0.5553  -0.0227
+      fit:window-111-count          0.5354    0.5567  -0.0213
+      fit:window-112-count          0.5355    0.5567  -0.0212
+      fit:window-120-count          0.5505    0.5577  -0.0071
+      fit:window-128-count          0.5658    0.5586  +0.0072
+      fit:window-144-count          0.5992    0.5607  +0.0385
+      fit:window-160-count          0.6318    0.5619  +0.0699
+      fit:window-176-count          0.6630    0.5647  +0.0983
+      fit:window-191-count          0.6920    0.5661  +0.1259
       fit:window-192-count          0.6939    0.5663  +0.1277
       fit:window-288-count          0.8700    0.5921  +0.2779
+      fit:window-320-count          0.9256    0.6183  +0.3073
+      fit:window-352-count          0.9735    0.6831  +0.2904
       fit:first-pos                 0.5373    0.5791  -0.0419
       fit:last-pos                  0.4994    0.5292  -0.0299
       fit:Bayes(p,d0)               0.4996    0.5296  -0.0300
@@ -96,8 +144,11 @@ PART C - out-of-family residues and the MATCHED-REFUGE statement
 
     WIDE WINDOWS ARE PARTLY THE TASK, not a positional trick — stated rather than hidden: a trailing window of w tokens
     contains the WHOLE prefix whenever p <= w, and then its count IS the answer. Under p ~ U{112..383}: P(p <= 192) = 0.298, P(p <= 288) = 0.651,
-    P(p <= 96) = 0.000 by construction — which is exactly why p_min was raised to 112 and why the committed family stops at w = 96.
-    The terminal law's analogue is w = 384 = the whole body, measured at 1.000 in par_curriculum_shortcuts.txt PART B.
+    P(p <= 111) = 0.000 by construction — which is exactly why p_min was raised to 112 and why the committed family stops at w = 111
+    (= p_min - 1; it used to stop at 96, three members short of its own cutoff — PART B).
+    The terminal law's analogue is w = 384 = the whole body, measured at 1.000 in par_curriculum_shortcuts.txt PART B. NOTE the w = 320 row above:
+    it scores 0.9256 on the running law and 0.6069 on the terminal law — the confound behind the gate_par_run HIGH branch
+    (par_verifier_fixpass.txt PART B).
 
 PART D - MEASURED economics through the real ParStreamer (B=16, T=512, 600 steps, seed 7)
 
@@ -128,8 +179,14 @@ PART E - goldens, the diagnostic pool seed, and what did NOT change
       realized P(odd) 0.4727, p in [114, 383] (quartile cuts [179, 249, 315]), count bins ((1, 4), (5, 10), (11, 16))
       the CONSTANT readout scores 0.5273 on this exact pool (n=256 draw noise around 0.5), so the pre-stated thresholds sit against
       a 0.527 floor: LOW <= 0.6 is ~0.07 above the pool's own constant floor and HIGH >= 0.9 is far above it. Both are logged-only.
-      GATE-COST DELTA, counted not estimated: the criterion gate is 397312 forward tokens (4 cells x n=256 x 388);
-      the running pool adds 64871 (+16.3%) — cheaper than a full cell because its rows end at the probe (mean 253 tokens vs 388).
+      GATE-COST DELTA, counted not estimated, on BOTH axes:
+        FORWARD tokens (what the GPU actually runs): every gate tensor is fixed-padded to PAD_T = 512 (_pad_tensors),
+        so the criterion cell tensor is (256, 512) (true lens 388) and the running pool tensor is (256, 512) (true lens 118/253.4/387).
+        Criterion gate 524288 forward tokens; the running pool adds 131072 = +25.0% — one extra n=256 cell against four,
+        INDEPENDENT of row length. (The {3,4} diagnostics of Arm A add two cells: +50.0%, unchanged on either axis.)
+        CONTENT tokens (episode text, NOT the forward cost): criterion 397312; running pool 64871 (+16.3%),
+        because its rows end at the probe (mean 253 tokens vs 388). This is the number Amendment 5 quoted as the gate cost; it is real,
+        but it is not what the gate costs.
       seed-collision check vs every committed band (REC 778-781, U <= 921, straddle 948-971, FF 980-989, PAR k-cells 1077-1141,
       FF-S1 1683): clear — asserted at import in p7/gates.py.
 

@@ -1079,7 +1079,12 @@ def test_par_arm_flags():
     assert gates, "no gate records"
     for g in gates:
         keys = {k for k in g if k.startswith("gate_par_run")}
-        assert "gate_par_run" in keys and len(keys) == 8, sorted(keys)
+        # 12 keys since §A5C.1: overall + 4 p-quartiles + 4 SPAN
+        # quartiles + 3 count bins (the span profile is what separates a
+        # whole-prefix counter from a wide trailing window)
+        assert "gate_par_run" in keys and len(keys) == 12, sorted(keys)
+        assert {f"gate_par_run_s{i}" for i in (1, 2, 3, 4)} <= keys, \
+            sorted(keys)
         assert "gate_par" in g and "par_stage" not in g
     # the curriculum run stamps the schedule and the realized window
     rows = [json.loads(ln) for ln in
@@ -1098,6 +1103,9 @@ def test_par_arm_flags():
          "--tag", "parX"], expect="HEAD-TO-HEAD")
     run(["--par-unary", "--par-running-frac", "0.5", "--cap", "1",
          "--tag", "parX"], expect="unary-reference stream")
+    # the fourth pair (§A5C.6): it used to be ACCEPTED silently
+    run(["--par-unary", "--par-curriculum", "--cap", "1",
+         "--tag", "parX"], expect="stage laws are audited")
     run(["--par-running-frac", "1.5", "--cap", "1", "--tag", "parX"],
         expect="out of range")
     r = subprocess.run(
@@ -1108,7 +1116,8 @@ def test_par_arm_flags():
     print(f"PAR arm flags OK: curriculum resume exact (diff {dmax:.1e}, "
           f"moved {dmov:.1e}), flipped flag refused by CRITICAL_ARGS, "
           "pre-flag checkpoint refused with the flag / accepted without, "
-          "gate_par_run mandatory + never gating, 4 composition guards")
+          "gate_par_run mandatory (12 keys) + never gating, 5 "
+          "composition guards")
 
 
 def test_u_ladder_flags():

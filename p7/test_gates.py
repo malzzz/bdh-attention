@@ -310,10 +310,13 @@ def test_ff_answer_type_audit():
 def test_par_run_gate():
     """CPU: the vg3 PAR2 running-parity diagnostic (gate_par_run).
     Asserts (a) the pool is the frozen seed-1177 running-law pool and
-    nothing else moved, (b) the p-quartile and effective-count splits
-    are the EMs on the pool's own (p, c) metadata, recomputed here from
-    the episodes, (c) the splits reconstruct the overall EM, and (d) the
-    key set is exactly the eight logged keys the trainer writes."""
+    nothing else moved, (b) the p-quartile, SPAN-quartile and
+    effective-count splits are the EMs on the pool's own (p, c, span)
+    metadata, recomputed here from the episodes, (c) the splits
+    reconstruct the overall EM, and (d) the key set is exactly the twelve
+    logged keys the trainer writes (§A5C.1 added the span profile: the
+    overall EM cannot separate a whole-prefix counter from a >= 320-token
+    trailing window)."""
     torch.manual_seed(7)
     m = BDH(BDHConfig(n_layer=2, n_embd=32, n_head=4,
                       mlp_internal_dim_multiplier=4,
@@ -323,6 +326,7 @@ def test_par_run_gate():
     g = r.gate_par_run(n=n, batch=32)
     assert set(g) == {"gate_par_run"} | {f"gate_par_run_p{i}"
                                          for i in (1, 2, 3, 4)} | \
+        {f"gate_par_run_s{i}" for i in (1, 2, 3, 4)} | \
         {f"gate_par_run_c{lo}_{hi}" for lo, hi in PAR_RUN_C_BINS}, \
         sorted(g)
     pred, gold = (t.tolist() for t in r.preds_par_run(n=n, batch=32))
@@ -330,17 +334,22 @@ def test_par_run_gate():
     assert len(eps) == n and all(e["ep_len"] == 390 for e in eps)
     em = sum(p == q for p, q in zip(pred, gold)) / n
     assert abs(em - g["gate_par_run"]) < 1e-12
-    ps = sorted(e["p"] for e in eps)
-    cuts = [ps[int(q * n) - 1] for q in (0.25, 0.5, 0.75)] + [None]
-    lo = None
-    for i, hi in enumerate(cuts):
-        idx = [j for j, e in enumerate(eps)
-               if (lo is None or e["p"] > lo) and (hi is None
-                                                   or e["p"] <= hi)]
-        want = sum(pred[j] == gold[j] for j in idx) / max(len(idx), 1)
-        assert abs(g[f"gate_par_run_p{i + 1}"] - want) < 1e-9, \
-            f"p-quartile {i + 1} split wrong"
-        lo = hi
+    spans = [e["p"] - e["ctx"].index("<mark>") for e in eps]
+    for tag, vals in (("p", [e["p"] for e in eps]), ("s", spans)):
+        cuts = [sorted(vals)[int(q * n) - 1] for q in (0.25, 0.5, 0.75)]
+        lo = None
+        for i, hi in enumerate(cuts + [None]):
+            idx = [j for j, v in enumerate(vals)
+                   if (lo is None or v > lo) and (hi is None or v <= hi)]
+            want = sum(pred[j] == gold[j] for j in idx) / max(len(idx), 1)
+            assert abs(g[f"gate_par_run_{tag}{i + 1}"] - want) < 1e-9, \
+                f"{tag}-quartile {i + 1} split wrong"
+            lo = hi
+        assert sum(len([j for j, v in enumerate(vals)
+                        if (lo2 is None or v > lo2)
+                        and (hi2 is None or v <= hi2)])
+                   for lo2, hi2 in zip([None] + cuts, cuts + [None])) == n, \
+            f"the {tag}-quartiles do not partition the pool"
     tot = 0
     for clo, chi in PAR_RUN_C_BINS:
         idx = [j for j, e in enumerate(eps) if clo <= e["c"] <= chi]
@@ -359,8 +368,10 @@ def test_par_run_gate():
                                                  k, 8)]
     odd = sum(e["c"] % 2 for e in eps) / n
     print(f"gate_par_run OK: seed {PAR_RUN_SEED} pool, EM {em:.4f}, 4 "
-          f"p-quartile + 3 count-bin splits reconstruct it; pool "
-          f"P(odd) {odd:.3f} (constant floor {max(odd, 1 - odd):.3f})")
+          f"p-quartile + 4 span-quartile + 3 count-bin splits "
+          f"reconstruct it; pool P(odd) {odd:.3f} (constant floor "
+          f"{max(odd, 1 - odd):.3f}, span median "
+          f"{sorted(spans)[n // 2]})")
 
 
 def _tiny(is_bdh):

@@ -1,0 +1,138 @@
+PART A - the vg1 PAR re-analysis, recomputed from the committed jsonls
+
+    A CONSTANT readout scores EM x on one cell of an adjacent-parity pair and EXACTLY 1 - x on the other, so its PAIR SUM
+    (EM_k7 + EM_k8, EM_k15 + EM_k16) is pinned at 1.000 however the crossing wobbles. Counting drives both cells up: pair sum -> 2.
+    That is the discriminator §A5.1 asserted in words and never measured, and it is what §A5C.5 R8 now binds.
+
+    vg_par_gpt_s0  (vg_par_gpt_s0.a977486a480d.68b05e31.jsonl)
+      gate reads 97   resolved-sign reads 96   SIGN FLIPS 32 (counting the all-zero it=0 read as a transition: 33)
+      wall (final cumulative dt) 14.9 min — §A5.5's planning envelope reproduces
+      NON-ZERO gate_par reads: 0 of 97
+      best pair-min{7,8} 0.0234 at it=28000 (k15/k16 there 0.000/0.992)
+
+    vg_par_gpt_s1  (vg_par_gpt_s1.bf809a048918.a13bab54.jsonl)
+      gate reads 97   resolved-sign reads 96   SIGN FLIPS 24 (counting the all-zero it=0 read as a transition: 25)
+      wall (final cumulative dt) 9.2 min — §A5.5's planning envelope reproduces
+      NON-ZERO gate_par reads: 3 of 97
+        it=   500 gate_par 0.1055  k7 0.1445 k8 0.8438 k15 0.1055 k16 0.8711  PAIR SUMS 0.988 / 0.977
+                 neighbourhood 0:-(0.000)  500:E(0.105)  1000:E(0.000)  1500:E(0.000)
+        it= 11500 gate_par 0.1953  k7 0.2852 k8 0.7891 k15 0.1953 k16 0.8320  PAIR SUMS 1.074 / 1.027
+                 neighbourhood 11000:E(0.000)  11500:E(0.195)  12000:E(0.000)  12500:O(0.000)
+        it= 22500 gate_par 0.4258  k7 0.4258 k8 0.6211 k15 0.4375 k16 0.5820  PAIR SUMS 1.047 / 1.020
+                 neighbourhood 22000:E(0.000)  22500:E(0.426)  23000:E(0.000)  23500:O(0.000)
+      best pair-min{7,8} 0.4258 at it=22500 (k15/k16 there 0.438/0.582)
+
+    vg_par_bdh_pilot  (vg_par_bdh_pilot.bf809a048918.a7e70666.jsonl)
+      gate reads 97   resolved-sign reads 96   SIGN FLIPS 40 (counting the all-zero it=0 read as a transition: 41)
+      wall (final cumulative dt) 39.6 min — §A5.5's planning envelope reproduces
+      NON-ZERO gate_par reads: 5 of 97
+        it= 21500 gate_par 0.2461  k7 0.7031 k8 0.2461 k15 0.7344 k16 0.3047  PAIR SUMS 0.949 / 1.039
+                 neighbourhood 21000:E(0.000)  21500:O(0.246)  22000:E(0.000)  22500:O(0.000)
+        it= 29500 gate_par 0.0156  k7 0.0156 k8 0.9805 k15 0.0312 k16 0.9883  PAIR SUMS 0.996 / 1.020
+                 neighbourhood 29000:E(0.000)  29500:E(0.016)  30000:E(0.000)  30500:E(0.000)
+        it= 33500 gate_par 0.2656  k7 0.2656 k8 0.7461 k15 0.3867 k16 0.6523  PAIR SUMS 1.012 / 1.039
+                 neighbourhood 33000:O(0.000)  33500:E(0.266)  34000:E(0.000)  34500:E(0.000)
+        it= 36500 gate_par 0.0039  k7 0.9609 k8 0.0430 k15 0.0039 k16 1.0000  PAIR SUMS 1.004 / 1.004
+                 neighbourhood 36000:E(0.000)  36500:E(0.004)  37000:E(0.000)  37500:E(0.000)
+        it= 44000 gate_par 0.1758  k7 0.1758 k8 0.9180 k15 0.9727 k16 0.1875  PAIR SUMS 1.094 / 1.160
+                 neighbourhood 43500:E(0.000)  44000:O(0.176)  44500:E(0.000)  45000:E(0.000)
+      best pair-min{7,8} 0.9727 at it=45500 (k15/k16 there 0.000/1.000)
+
+    THE BDH PILOT'S ACQUISITION AND RECAPTURE (§A5.1 fact 2), read off the same records:
+          it pair-min{7,8}      k7      k8     k15     k16  sum{7,8}
+       44500        0.4023  0.9961  0.4023  0.0000  1.0000     1.398
+       45000        0.9688  0.9883  0.9688  0.0000  1.0000     1.957
+       45500        0.9727  0.9922  0.9727  0.0000  1.0000     1.965
+       46000        0.9492  1.0000  0.9492  0.0000  1.0000     1.949
+       46500        0.9688  0.9844  0.9688  0.0000  1.0000     1.953
+       47000        0.9727  0.9922  0.9727  0.0000  1.0000     1.965
+       47500        0.9727  1.0000  0.9727  0.0000  1.0000     1.973
+       47999        0.5898  0.9766  0.5898  0.0000  1.0000     1.566
+      the pair sum at {7,8} runs 1.9+ through the window (genuine small-k counting, NOT a constant) while {15,16} stays
+      pinned at the constant-even readout (0.000/1.000, pair sum 1.000) — small-k only, the bounded-window signature.
+
+PART B - what a HIGH gate_par_run certifies, and what it does not
+
+    Trailing-window-w parity, best orientation. LAW columns are 100000 draws at seed 4242; POOL is the exact seed-1177
+    gate_par_run pool (n=256, the one the trainer scores); CRITERION is the same readout's pair-min over cells (7, 8, 15, 16)
+    — i.e. what that same reader would score as `gate_par`.
+
+          w  P(p<=w)  RUN law  RUN pool  TERM law  CRITERION   vs the HIGH bar
+         96    0.000   0.5206    0.5117    0.5451     0.4023
+        111    0.000   0.5299    0.5781    0.5490     0.4414
+        192    0.298   0.6925    0.6719    0.5553     0.5000
+        256    0.533   0.8140    0.8398    0.5669     0.4922
+        288    0.651   0.8713    0.8711    0.5802     0.5117
+        320    0.768   0.9268    0.9297    0.6068     0.4883  CLEARS HIGH on the pool, worth 0.4883 at the criterion
+        352    0.886   0.9741    0.9688    0.6760     0.5039  CLEARS HIGH on the pool, worth 0.5039 at the criterion
+        383    1.000   1.0000    1.0000    0.9784     0.9531  CLEARS HIGH on the pool, worth 0.9531 at the criterion
+      (w = 383 is printed as the calibration row, not as a shortcut: it covers the whole prefix on 100% of the running law
+       and misses only content position 0 of the 384-token criterion body — it IS the task on both surfaces, like w = 384 at 1.0000.)
+
+    THE CONFOUND, stated in one line: a w = 320 trailing window scores 0.9297 on the gate_par_run pool — clearing the pre-stated
+    HIGH >= 0.9 bar — while the SAME reader scores 0.4883 pair-min at the frozen criterion cells, i.e. nothing. gate_par_run >= 0.9
+    therefore certifies 'counts over a trailing window of roughly >= 320 tokens' and NOT 'running parity acquired'.
+    Excess over chance on the two train laws at w=320: running +0.4268 vs terminal +0.1068
+    (4.0x) — the running law rewards bounded-window counting far more than the law the controls already train.
+
+    THE SPAN PROFILE (p7/gates.py `gate_par_run_s1..s4`, added by this fix pass). span = p - (first marker position) is the
+    reach a reader must cover to see every marker; a w-window is exact exactly when w >= span. Quartiles are cut on the POOL's
+    own spans, exactly as the trainer cuts them (PAR_RUN_SPAN_QS = (0.25, 0.5, 0.75)).
+
+      reader                       s1       s2       s3       s4   overall   shape
+      window-96                0.6061   0.5484   0.6094   0.5000    0.5117   declines 0.106 from s1 to s4
+      window-111               0.6364   0.5968   0.5312   0.5469    0.5781   declines 0.089 from s1 to s4
+      window-192               1.0000   0.8710   0.6562   0.5312    0.6719   declines 0.469 from s1 to s4
+      window-256               1.0000   1.0000   0.8125   0.5469    0.8398   declines 0.453 from s1 to s4
+      window-288               1.0000   1.0000   1.0000   0.5156    0.8711   declines 0.484 from s1 to s4
+      window-320               1.0000   1.0000   1.0000   0.7188    0.9297   declines 0.281 from s1 to s4
+      window-352               1.0000   1.0000   1.0000   0.8750    0.9688   declines 0.125 from s1 to s4
+      window-383               1.0000   1.0000   1.0000   1.0000    1.0000   FLAT
+      s1 span in (-inf, 143]: n=66
+      s2 span in (143, 203]: n=62
+      s3 span in (203, 278]: n=64
+      s4 span in (278, inf]: n=64
+
+    A whole-prefix counter is FLAT across s1..s4 at 1.000; every trailing window narrower than the widest span declines. That
+    is the diagnostic §A5C.1 registers beside the overall EM. It does not make the pool able to certify a 384-token counter —
+    NO sub-population can, because p <= 383 < 384 everywhere in the running law — which is exactly why §A5C.3 moves the pool-changing
+    R3 branch onto the CRITERION side ({7,8} pair-min, audited ceiling 0.5117 in par_curriculum_shortcuts.txt PART C).
+
+PART C - the gate cost on the axis Amendment 5 named
+
+    p7/gates.py::_pad_tensors builds x = torch.zeros((len(seqs), PAD_T)) with PAD_T = 512: every gate episode is
+    FIXED-padded, so a forward costs the same whatever the episode's true length.
+      criterion cell tensors  k=7:(256, 512) k=8:(256, 512) k=15:(256, 512) k=16:(256, 512)   (true lens 388)
+      gate_par_run tensor     (256, 512)   (true lens 118/253.4/387)
+
+      quantity                              criterion  +gate_par_run   +{3,4} diag
+      FORWARD tokens (rows x PAD_T)            524288         131072        262144
+        as a fraction of the gate                             25.0%        50.0%
+      CONTENT tokens (episode text)            397312          64871 (same as fwd)
+        as a fraction of the gate                             16.3%        +50.0%
+
+    Amendment 5 §A5.2/§A5.6 R2 carry '+64,871 tokens = +16.3%' as gate_par_run's cost. That number is the CONTENT count and it
+    reproduces exactly (64871 tokens, +16.3%) — but it is not the gate's cost. The forward cost is +25.0%: one extra n=256
+    cell against four, INDEPENDENT of row length. §A5.8 therefore superseded a CORRECT panel figure ('~1/4 of the PAR gate') with an
+    incorrect one. R2's ordering is unaffected: 25.0% (Arm B) < 50.0% (Arm A) on both axes.
+
+PART D - the RP mechanism claim, re-scoped against the c-marginal
+
+    running law c-marginal (exact, from PAR_RUN_C_EVEN / PAR_RUN_C_ODD) vs the frozen D9 terminal law's k ~ U{0..16}:
+      threshold     P(c <= t) running  P(k <= t) terminal  drawn (20000)
+      c <= 2                   0.1250              0.1765         0.1278
+      c <= 4                   0.2500              0.2941         0.2545
+      c <= 6                   0.3750              0.4118         0.3790
+      c <= 8                   0.5000              0.5294         0.5015
+      c <= 10                  0.6250              0.6471         0.6273
+      E[.]                      8.500               8.000          8.467
+
+    RE-SCOPING (the RP critique's mandated repair, adopted verbatim in §A5C.4): PAR-RP delivers REFUGE REMOVAL (the constant
+    readout is 0.500 by construction, presence is dead) plus PROBE-GEOMETRY VARIETY (the probe moves over p ~ U{112..383} instead of
+    sitting at 384). It is NOT a curriculum substitute on the COUNT axis: P(c <= 4) = 0.2500 on the running law against P(k <= 4) =
+    0.2941 on the terminal law the controls already train — the running law gives LESS small-count exposure, not more, and its
+    mean count is HIGHER (8.50 vs 8.00). Any claim that Arm B substitutes for Arm A's warm stage is unsupported by its own draw law.
+    (The verifier reported 0.292 vs 0.294 here; 0.292 is the c-marginal of the DESIGNER'S ORIGINAL support c|even ~ U{0,2..16},
+    which is not what shipped. The shipped repaired law is further from the terminal marginal, not closer — the finding stands, and
+    its numbers are corrected here.)
+

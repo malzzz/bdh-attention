@@ -176,10 +176,14 @@ P8 additions (P8_DESIGN):
     p ~ U{112..383}, parity-fair prefix count, prefix-scaled band — the
     CRITIQUE'S repaired law), which makes the constant refuge 0.500 by
     construction; it MANDATES the gate_par_run diagnostic pool (seed
-    1177, logged with p-quartile and effective-count splits, never
-    gating) and halves terminal-law exposure (12 -> 6 terminal
-    answers/step at B=16, total unchanged) — the intended bet, stated
-    as a known cost. Refused with --par-unary (its own distribution).
+    1177, logged with p-quartile, SPAN-quartile and effective-count
+    splits — 12 keys, never gating) and halves terminal-law exposure
+    (12 -> 6 terminal answers/step at B=16, total unchanged) — the
+    intended bet, stated as a known cost. BOTH flags are refused with
+    --par-unary (its own distribution) and with each other: all four
+    compositions of the three PAR train-lane knobs are un-pre-registered
+    (§A5C.6 closed the curriculum x unary pair, which used to be
+    accepted silently).
     The criterion, the gate cells and every eval pool are UNTOUCHED in
     both arms, so gate_par stays directly comparable to vg1/vg2. Both
     flags are CRITICAL_ARGS, and — because check_cfg's `k in pa` guard
@@ -642,6 +646,17 @@ def main():
                  "PAR wave is a HEAD-TO-HEAD of two arms, one lever per "
                  "row (remedy_proposals_draft.md §3) — the composition "
                  "is not pre-registered")
+    # the fourth pair (§A5C.6): --par-unary is T22's own train law, and
+    # the k-curriculum's warm/ramp windows were audited on the PLAIN
+    # distribution only (par_curriculum_shortcuts.txt PART B). The
+    # composition is un-pre-registered exactly like the other three, and
+    # was the one pair that used to be accepted silently.
+    if args.par_curriculum and args.par_unary:
+        ap.error("--par-curriculum with --par-unary: the unary-reference "
+                 "stream is T22's own distribution and the k-curriculum "
+                 "stage laws are audited on the plain PAR law only "
+                 "(task_designs.md §A5.4) — the composition is not "
+                 "pre-registered")
     # vg3 U-ladder guards (remedy_proposals_draft.md §1). The knobs
     # touch the U TRAIN lane only and are scoped to the family-pure U
     # validity recipe: on `mix` they would change the frozen §4

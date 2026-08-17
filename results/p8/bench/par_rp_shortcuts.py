@@ -18,6 +18,10 @@ mine win and the disagreement is stated.
   PART B  the COMMITTED audit family on the running law, with the
           explicit launch verdict (block above 0.55) and the critique's
           "every member <= 0.510" claim checked member by member.
+          CORRECTED 2026-08-17 (vg3 PAR verifier finding 2): the family
+          now runs to its own stated cutoff (every window w < p_min, i.e.
+          up to 111, not up to 96) and the band 97..191 it used to skip
+          entirely is printed with its prefix coverage.
   PART C  out-of-family residues and the MATCHED-REFUGE statement: the
           strongest 2-gap spacing readout on the running law beside its
           exact analogue on the terminal D9 TRAIN law, plus the windows
@@ -27,10 +31,15 @@ mine win and the disagreement is stated.
           ParStreamer, including the TERMINAL-EXPOSURE HALVING the
           design reported only as a total (12 -> 6 terminal
           answers/step; total unchanged).
-  PART E  goldens, the gate_par_run pool seed, and what did NOT change.
+  PART E  goldens, the gate_par_run pool seed, and what did NOT change,
+          plus the gate-cost delta on BOTH axes — CORRECTED 2026-08-17
+          (verifier finding 3): _pad_tensors fixed-pads every gate
+          episode to PAD_T = 512, so the forward cost is per EPISODE
+          (+25.0%, one cell against four) and the +16.3% this file used
+          to report as "the gate cost" is a content-token count.
 
 Run: PYTHONPATH=. python results/p8/bench/par_rp_shortcuts.py  (CPU,
-~4 min). Every seed and draw count is a module constant, printed with
+~8 min). Every seed and draw count is a module constant, printed with
 its number.
 """
 import os
@@ -62,8 +71,15 @@ GATE_N = 256                  # p7/gates.py --gate-n, phase-wide
 RUN_FRAC = 0.5                # the remedy value
 BLOCK = 0.55                  # the design's launch-blocking threshold
 CLAIM = 0.510                 # the critique's "every member <=" claim
-WIN_BOUNDED = (16, 32, 64, 96)        # w < p_min: genuinely bounded
-WIN_WIDE = (192, 288)                 # w >= p_min: partly the task
+# The trailing-window family, carried to its OWN stated cutoff (the vg3
+# PAR verifier's finding 2: the committed version stopped at w=96 and
+# jumped to 192, so the printed "FAMILY MAX" was not the family's max —
+# the largest strictly-bounded window is p_min - 1 = 111, and the whole
+# band 97..191 was never measured).
+WIN_BOUNDED = (16, 32, 64, 96, 104, 111)   # w < p_min: genuinely bounded
+WIN_GAP = (112, 120, 128, 144, 160, 176, 191)   # the skipped band
+WIN_WIDE = (192, 288, 320, 352)            # w >= p_min: partly the task
+WIN_ALL = WIN_BOUNDED + WIN_GAP + WIN_WIDE
 GAP_BIN = 4                   # spacing-Bayes bin width
 K_HI = 16
 
@@ -108,7 +124,7 @@ def det_readouts(e):
            "parity(p)": p % 2,
            "parity(last-mark-pos)": (pos[-1] % 2) if pos else 0,
            "parity(gap last->probe)": ((p - pos[-1]) % 2) if pos else 0}
-    for w in WIN_BOUNDED + WIN_WIDE:
+    for w in WIN_ALL:
         out[f"parity(window-{w})"] = sum(1 for i in pos
                                          if i >= p - w) % 2
     return out
@@ -133,7 +149,7 @@ def fit_features(e):
            "fit:spacing-Bayes(d0,d1)": (b(d0), b(d1)),
            "fit:spacing-Bayes(d1,d2)": (b(d1), b(d2)),
            "fit:Bayes(p,d0)": (p // 16, b(d0))}
-    for w in WIN_BOUNDED + WIN_WIDE:
+    for w in WIN_ALL:
         out[f"fit:window-{w}-count"] = (sum(1 for i in pos
                                             if i >= p - w),)
     return out
@@ -142,25 +158,37 @@ def fit_features(e):
 DET = ["constant-even", "constant-odd", "parity(ep_len)",
        "marker-presence", "parity(p)", "parity(last-mark-pos)",
        "parity(gap last->probe)"] \
-    + [f"parity(window-{w})" for w in WIN_BOUNDED + WIN_WIDE]
+    + [f"parity(window-{w})" for w in WIN_ALL]
 FIT = ["fit:threshold-p", "fit:first-pos", "fit:last-pos"] \
-    + [f"fit:window-{w}-count" for w in WIN_BOUNDED + WIN_WIDE] \
+    + [f"fit:window-{w}-count" for w in WIN_ALL] \
     + ["fit:spacing-Bayes(d0,d1)", "fit:spacing-Bayes(d1,d2)",
        "fit:Bayes(p,d0)"]
 
 # The COMMITTED audit family: the RP design's own list (constants,
 # presence, parity(p), best threshold-on-p, parity(last-marker position),
 # parity(distance last-marker to probe), trailing-window parity for
-# w in {16,32,64}) plus, from the k-curriculum critic's family, w = 96 —
-# the widest window still strictly below p_min = 112, i.e. the widest
-# window that can never contain the whole prefix. Each trailing-window
-# member is scored in BOTH its parity form and its fitted-count form
-# (the strongest version of the same statistic).
+# w in {16,32,64}) plus, from the k-curriculum critic's family, EVERY
+# window up to p_min - 1 = 111 — the widest window that can never contain
+# the whole prefix, which is the family's own stated cutoff. Each
+# trailing-window member is scored in BOTH its parity form and its
+# fitted-count form (the strongest version of the same statistic).
+#
+# CORRECTED 2026-08-17 (verifier finding 2): this list used to stop at
+# w = 96 while claiming the "w < p_min" cutoff, so its printed FAMILY MAX
+# was not the family's max. w = 104 and w = 111 are strictly bounded by
+# the same definition and score ABOVE the old maximum; the band 112..191
+# (WIN_GAP) was never measured at all and is now printed with its
+# coverage in PART B, out of the blocking family for the stated reason,
+# not by omission.
 COMMITTED = (["constant-even", "constant-odd", "parity(ep_len)",
               "marker-presence", "parity(p)", "fit:threshold-p",
               "parity(last-mark-pos)", "parity(gap last->probe)"]
              + [f"parity(window-{w})" for w in WIN_BOUNDED]
              + [f"fit:window-{w}-count" for w in WIN_BOUNDED])
+assert max(WIN_BOUNDED) == PAR_RUN_P_LO - 1, \
+    "the committed family must reach its own cutoff (w < p_min)"
+assert min(WIN_GAP) == PAR_RUN_P_LO and max(WIN_GAP) < min(WIN_WIDE), \
+    "the gap band must start at p_min and meet WIN_WIDE"
 # OUT of family, reported not blocking: the spacing-Bayes residues (the
 # terminal law carries the same-family refuge — PART C) and the windows
 # wide enough to contain the whole prefix on part of the draw, which are
@@ -284,9 +312,11 @@ def part_b(run):
     arg = max(COMMITTED, key=lambda k: run[k])
     over = [k for k in COMMITTED if run[k] > CLAIM]
     lit = [k for k in COMMITTED if not k.startswith("fit:window")
-           and "96" not in k]
+           and not any(f"-{w})" in k for w in (96, 104, 111))]
     litf = [k for k in COMMITTED if k.startswith("fit:window")
-            and "96" not in k]
+            and not any(f"-{w}-" in k for w in (96, 104, 111))]
+    wide = [k for k in COMMITTED
+            if any(f"-{w}" in k for w in (96, 104, 111))]
     print(f"\n    Where the claim holds and where it does not, exactly:")
     print(f"      design's literal list, PARITY form (w <= 64):   max "
           f"{max(run[k] for k in lit):.4f} "
@@ -296,15 +326,50 @@ def part_b(run):
           f"{max(run[k] for k in litf):.4f} "
           f"({max(litf, key=lambda k: run[k])})"
           f"{'  <= ' + str(CLAIM) if max(run[k] for k in litf) <= CLAIM else '  > ' + str(CLAIM)}")
-    print(f"      + w = 96 (added here: the widest window still below "
-          f"p_min): max "
-          f"{max(run[k] for k in COMMITTED if '96' in k):.4f}"
-          f"  > {CLAIM}")
+    print(f"      + w in {{96, 104, 111}} (the rest of the 'w < p_min' "
+          f"cutoff this family always claimed): max "
+          f"{max(run[k] for k in wide):.4f} "
+          f"({max(wide, key=lambda k: run[k])})  > {CLAIM}")
     print(f"\n    FAMILY MAX {fam:.4f} ({arg})")
     print(f"    VERDICT vs the pre-registered launch block (> {BLOCK} "
           f"blocks launch): "
           f"{'BLOCKED' if fam > BLOCK else 'NOT BLOCKED'} — "
-          f"{fam:.4f} {'>' if fam > BLOCK else '<='} {BLOCK}.")
+          f"{fam:.4f} {'>' if fam > BLOCK else '<='} {BLOCK} "
+          f"(margin {BLOCK - fam:+.4f}).")
+    span = PAR_RUN_P_HI - PAR_RUN_P_LO + 1
+    print(f"\n    THE BAND THE COMMITTED FAMILY USED TO SKIP (w = 97..191), "
+          f"printed so the cutoff is a decision and not an omission.\n"
+          f"    P(the window holds the WHOLE prefix) = P(p <= w) is the "
+          f"coverage column: at coverage 0 the window is a strictly "
+          f"bounded\n    shortcut and BLOCKS; above 0 it is partly the "
+          f"task (its count IS the answer on that fraction of draws), so "
+          f"it is reported,\n    not blocking — the same rule PART C "
+          f"applies to w = 192/288/320/352.")
+    print(f"      {'w':>5s} {'coverage':>9s} {'parity':>8s} "
+          f"{'fitted':>8s}  class")
+    for w in WIN_BOUNDED + WIN_GAP:
+        cov = max(0, min(span, w - PAR_RUN_P_LO + 1)) / span
+        s = max(run[f"parity(window-{w})"], run[f"fit:window-{w}-count"])
+        cls = ("BOUNDED, in the blocking family"
+               if cov == 0 else "partly the task, reported only")
+        flag = "  <-- above the block" if (s > BLOCK and cov == 0) else (
+            "  (would cross the block if counted)"
+            if s > BLOCK else "")
+        print(f"      {w:5d} {cov:9.4f} {run[f'parity(window-{w})']:8.4f} "
+              f"{run[f'fit:window-{w}-count']:8.4f}  {cls}{flag}")
+    cross = [w for w in WIN_GAP
+             if max(run[f"parity(window-{w})"],
+                    run[f"fit:window-{w}-count"]) > BLOCK]
+    if cross:
+        print(f"      STATED PLAINLY: the gap band crosses {BLOCK} from "
+              f"w = {min(cross)} (coverage "
+              f"{max(0, min(span, min(cross) - PAR_RUN_P_LO + 1)) / span:.3f}) "
+              f"upward. Those members are excluded from the\n      "
+              f"blocking family because they contain the whole prefix on "
+              f"part of the draw, which was the family's cutoff BEFORE "
+              f"any of this\n      was measured (p_min was raised to "
+              f"{PAR_RUN_P_LO} for exactly that reason) — not because "
+              f"they came out high.")
     if over:
         print(f"    DISCREPANCY WITH THE PANEL, flagged: the critique "
               f"states 'every committed audit-family member measures "
@@ -318,11 +383,12 @@ def part_b(run):
               f"E[c|odd] = "
               f"{sum(PAR_RUN_C_ODD) / len(PAR_RUN_C_ODD):.1f} — so any "
               f"estimator of the\n    count MAGNITUDE carries a sliver "
-              f"of parity. It is a 1-2 point effect at the widest "
-              f"bounded window, far below the\n    launch block and far "
-              f"below the SAME member on the terminal law (PART C), but "
-              f"the '<= {CLAIM}' sentence must not\n    be carried into "
-              f"the amendment as written.")
+              f"of parity. It is a "
+              f"{100 * (fam - 0.5):.0f}-point effect at the widest "
+              f"bounded window (w = {max(WIN_BOUNDED)}), below the\n    "
+              f"launch block and below the SAME member on the terminal "
+              f"law (PART C), but the '<= {CLAIM}' sentence must not\n"
+              f"    be carried into the amendment as written.")
     else:
         print(f"    The critique's '<= {CLAIM}' claim reproduces on "
               f"every committed member.")
@@ -342,8 +408,8 @@ def part_c(run, term):
           f"{'delta':>8s}")
     rows = (["constant-even", "marker-presence", "parity(p)",
              "parity(last-mark-pos)", "parity(gap last->probe)"]
-            + [f"parity(window-{w})" for w in WIN_BOUNDED + WIN_WIDE]
-            + [f"fit:window-{w}-count" for w in WIN_BOUNDED + WIN_WIDE]
+            + [f"parity(window-{w})" for w in WIN_ALL]
+            + [f"fit:window-{w}-count" for w in WIN_ALL]
             + ["fit:first-pos", "fit:last-pos", "fit:Bayes(p,d0)",
                "fit:spacing-Bayes(d0,d1)", "fit:spacing-Bayes(d1,d2)"])
     for k in rows:
@@ -385,11 +451,17 @@ def part_c(run, term):
           f"{max(0, min(span, 192 - PAR_RUN_P_LO + 1)) / span:.3f}, "
           f"P(p <= 288) = "
           f"{max(0, min(span, 288 - PAR_RUN_P_LO + 1)) / span:.3f},\n    "
-          f"P(p <= 96) = 0.000 by construction — which is exactly why "
-          f"p_min was raised to {PAR_RUN_P_LO} and why the committed "
-          f"family stops at w = 96.\n    The terminal law's analogue is "
+          f"P(p <= {max(WIN_BOUNDED)}) = 0.000 by construction — which "
+          f"is exactly why p_min was raised to {PAR_RUN_P_LO} and why the "
+          f"committed family stops at w = {max(WIN_BOUNDED)}\n    "
+          f"(= p_min - 1; it used to stop at 96, three members short of "
+          f"its own cutoff — PART B).\n    The terminal law's analogue is "
           f"w = 384 = the whole body, measured at 1.000 in "
-          f"par_curriculum_shortcuts.txt PART B.\n")
+          f"par_curriculum_shortcuts.txt PART B. NOTE the w = 320 row "
+          f"above:\n    it scores {run['parity(window-320)']:.4f} on the "
+          f"running law and {term['parity(window-320)']:.4f} on the "
+          f"terminal law — the confound behind the gate_par_run HIGH "
+          f"branch\n    (par_verifier_fixpass.txt PART B).\n")
 
 
 # --------------------------------------------------------------- PART D
@@ -502,16 +574,41 @@ def part_e():
           f"0.6 is ~0.07 above the pool's own constant floor and HIGH "
           f">= 0.9 is far above it. Both are logged-only.")
     from p7.data_tasks import par_eval_episodes
+    from p7.gates import PAD_T, _family_tensors
     run_tok = sum(len(e["ctx"]) + len(e["probe"]) for e in pool)
     base = sum(sum(len(e["ctx"]) + len(e["probe"]) for e in
                    par_eval_episodes(777 + PAR_SEED_OFF + k, k, GATE_N))
                for k in par_gate_ks(K_HI))
-    print(f"      GATE-COST DELTA, counted not estimated: the criterion "
-          f"gate is {base} forward tokens ({len(par_gate_ks(K_HI))} "
-          f"cells x n={GATE_N} x 388);\n      the running pool adds "
-          f"{run_tok} ({run_tok / base:+.1%}) — cheaper than a full "
-          f"cell because its rows end at the probe (mean "
-          f"{run_tok / GATE_N:.0f} tokens vs 388).")
+    # CORRECTED 2026-08-17 (verifier finding 3): the CONTENT-token count
+    # below is not the forward cost. p7/gates.py::_pad_tensors fixed-pads
+    # every gate episode to PAD_T, so the forward is (rows x PAD_T)
+    # regardless of true length and the added cost is per EPISODE, not
+    # per token. Both axes are printed; the FORWARD one is the one R2's
+    # cheapness comparison rides on.
+    xr = _family_tensors(pool, "cpu")[0]
+    xc = _family_tensors(par_eval_episodes(777 + PAR_SEED_OFF + 7, 7,
+                                           GATE_N), "cpu")[0]
+    lens = sorted(len(e["ctx"]) + len(e["probe"]) for e in pool)
+    fwd_base = GATE_N * PAD_T * len(par_gate_ks(K_HI))
+    fwd_run = GATE_N * PAD_T
+    print(f"      GATE-COST DELTA, counted not estimated, on BOTH axes:")
+    print(f"        FORWARD tokens (what the GPU actually runs): every "
+          f"gate tensor is fixed-padded to PAD_T = {PAD_T} "
+          f"(_pad_tensors),\n        so the criterion cell tensor is "
+          f"{tuple(xc.shape)} (true lens 388) and the running pool tensor "
+          f"is {tuple(xr.shape)} (true lens "
+          f"{lens[0]}/{run_tok / GATE_N:.1f}/{lens[-1]}).\n        "
+          f"Criterion gate {fwd_base} forward tokens; the running pool "
+          f"adds {fwd_run} = {fwd_run / fwd_base:+.1%} — one extra "
+          f"n={GATE_N} cell against four,\n        INDEPENDENT of row "
+          f"length. (The {{3,4}} diagnostics of Arm A add two cells: "
+          f"+50.0%, unchanged on either axis.)")
+    print(f"        CONTENT tokens (episode text, NOT the forward cost): "
+          f"criterion {base}; running pool {run_tok} "
+          f"({run_tok / base:+.1%}),\n        because its rows end at "
+          f"the probe (mean {run_tok / GATE_N:.0f} tokens vs 388). This "
+          f"is the number Amendment 5 quoted as the gate cost; it is "
+          f"real,\n        but it is not what the gate costs.")
     print(f"      seed-collision check vs every committed band (REC "
           f"778-781, U <= 921, straddle 948-971, FF 980-989, PAR "
           f"k-cells 1077-1141,\n      FF-S1 1683): clear — asserted at "

@@ -63,7 +63,10 @@ gates.py cell), the earliest curriculum-working signal, readable while
 gate_par_run (below): a NEW pool at seed 1177 on the running train
 surface, MANDATORY whenever running_frac > 0 because the arm's whole
 pre-stated reading order (HIGH >= 0.9 vs LOW <= 0.6) depends on it, and
-never a criterion term.
+never a criterion term. Its HIGH branch is bounded by what the pool can
+actually certify (§A5C.1): 12 logged keys — overall EM, 4 p-quartiles,
+4 SPAN quartiles and 3 count bins — because the overall EM alone cannot
+separate a whole-prefix counter from a >= 320-token trailing window.
 
 Criterion (P8_DESIGN §2.8/O3): the stopping rule is a pre-registered
 CONJUNCTION over the families present in the run's mixture — encoded in
@@ -114,6 +117,16 @@ assert not any(lo <= PAR_RUN_SEED <= hi
 # the running pool's split reporting (RP critic's repair: the failure
 # signatures need (p, c) metadata cached with the pool)
 PAR_RUN_C_BINS = ((1, 4), (5, 10), (11, 16))
+# vg3 PAR verifier fix pass (§A5C.1): the SPAN quartiles. span = p -
+# (first marker position) is the number of tokens a reader must integrate
+# over to see every marker, and it is the axis a trailing-window shortcut
+# is bounded on: a w-token window is exact exactly when w >= span. The
+# running pool's own overall EM cannot separate "counts the whole prefix"
+# from "counts a >= 320-token trailing window" (a w=320 counter scores
+# 0.9297 on the seed-1177 pool — results/p8/bench/par_verifier_fixpass.txt
+# PART B), so the span profile is logged beside it: a window reader
+# declines monotonically across s1..s4, a true running counter is flat.
+PAR_RUN_SPAN_QS = (0.25, 0.5, 0.75)
 # frozen gate cells (gate_families.md)
 U_GATE_K, U_GATE_R, U_GATE_DECOR = 2, 1, 0.5     # R5 primary cell
 FF_GATE_R = 6                                    # hardest trained load (D8)
@@ -439,26 +452,32 @@ class GateRunner:
     def _par_run_cell(self, n: int, seed: int, batch: int):
         """(pred, gold, split_masks, split_counts, labels) for the vg3
         RUNNING-parity diagnostic pool. Splits come from the pool's own
-        cached (p, c) metadata: p-QUARTILES (the probe-position-splitting
-        failure signature) and effective-count BINS (the count-resolution
-        signature). The pool encodes ctx+probe only — under strict
-        causality the marker-free tail after the answer cannot change the
-        logits at the answer position, so this reads exactly the training
-        surface."""
+        cached (p, c, span) metadata: p-QUARTILES (the
+        probe-position-splitting failure signature), SPAN quartiles (the
+        trailing-window signature — span = p - first marker position, the
+        reach a reader must cover to see every marker) and effective-count
+        BINS (the count-resolution signature). The pool encodes ctx+probe
+        only — under strict causality the marker-free tail after the
+        answer cannot change the logits at the answer position, so this
+        reads exactly the training surface."""
         def build():
             eps = par_running_eval_episodes(seed + PAR_SEED_OFF
                                             + PAR_RUN_SEED_OFF, n)
             x, last, gold = _family_tensors(eps, self.device)
-            ps = sorted(e["p"] for e in eps)
-            cuts = [ps[int(q * len(ps)) - 1] for q in (0.25, 0.5, 0.75)]
+            spans = [e["p"] - e["ctx"].index("<mark>") for e in eps]
             rows, labels = [], []
-            lo = None
-            for i, hi in enumerate(cuts + [None]):
-                rows.append(torch.tensor(
-                    [(lo is None or e["p"] > lo)
-                     and (hi is None or e["p"] <= hi) for e in eps]))
-                labels.append(f"p{i + 1}")
-                lo = hi
+            for tag, vals in (("p", [e["p"] for e in eps]),
+                              ("s", spans)):
+                srt = sorted(vals)
+                cuts = [srt[int(q * len(srt)) - 1]
+                        for q in PAR_RUN_SPAN_QS]
+                lo = None
+                for i, hi in enumerate(cuts + [None]):
+                    rows.append(torch.tensor(
+                        [(lo is None or v > lo)
+                         and (hi is None or v <= hi) for v in vals]))
+                    labels.append(f"{tag}{i + 1}")
+                    lo = hi
             for clo, chi in PAR_RUN_C_BINS:
                 rows.append(torch.tensor([clo <= e["c"] <= chi
                                           for e in eps]))
@@ -478,13 +497,21 @@ class GateRunner:
         """LOGGED, NEVER GATING (criterion_keys never returns it, and a
         high gate_par_run with a low gate_par is never partial validity):
         the vg3 PAR2 running-parity surface at its own frozen seed
-        (1177), with the p-quartile and effective-count splits its
-        pre-stated failure signatures need. Thresholds pre-stated in the
-        amendment: HIGH >= 0.9 (running parity acquired -> a 0/2 terminal
-        verdict reads as a count-resolution ceiling, next branch k_hi
-        16 -> 8), LOW <= 0.6 (never escaped the constant saddle -> next
-        branch raises running_frac or hands the family to the
-        k-curriculum), middle zone -> the raise-running_frac branch.
+        (1177), with the p-quartile, SPAN-quartile and effective-count
+        splits its pre-stated failure signatures need.
+
+        What the thresholds mean, restated by the verifier fix pass
+        (§A5C.1; measurements in par_verifier_fixpass.txt PART B):
+        HIGH >= 0.9 certifies counting over a trailing window of ROUGHLY
+        >= 320 tokens and NOTHING MORE — a w=320 window counter scores
+        0.9297 on this exact pool while scoring 0.4883 pair-min at the
+        frozen criterion cells, so HIGH alone is NOT evidence of a
+        count-resolution ceiling and never licenses an eval-pool change
+        (the k_hi 16 -> 8 redesign needs the criterion-side condition in
+        §A5C.3 R3). LOW <= 0.6 = never escaped the constant saddle (the
+        pool's own constant floor is 0.5273). The span profile is what
+        separates the two readings: a trailing-window reader declines
+        monotonically s1 -> s4, a whole-prefix counter is flat.
         Single host sync."""
         pred, gold, masks, counts, labels = self._par_run_cell(
             n, seed, batch)
