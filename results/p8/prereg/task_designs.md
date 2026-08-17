@@ -5211,3 +5211,44 @@ and as **NOT breadth evidence**; the measurement agrees, at L0.
 Per §A3C.2, L0 "does NOT fire, is NOT a null, licenses ONLY an instrument
 amendment — a load-inclusive criterion — never a task change, a mix
 freeze, or a U-column unlock." No U lever fired in vg3.
+
+---
+
+## Amendment 3 result-note correction (2026-08-17) — filed after adversarial audit
+
+The "Amendment 3 result note" appended earlier today contains two defects.
+Append-only discipline: the note's text stands as filed; these clauses
+supersede it.
+
+1. **Mis-citation.** The note says "§A3.2 pre-classified this row's
+   expected mode as L1-or-L0 and as NOT breadth evidence". The clause is
+   **§A3C.2**, not §A3.2. The `vg3_verdict.md` inherited this and is
+   corrected there.
+
+2. **Scope — the load sweep is a DIAGNOSTIC here, not a licensing
+   route.** The note applies §A3C.2's L0 clause to two censored rows.
+   Every L0 clause is written for a row that **fired R2's conjunction**,
+   and in vg3 **zero rows fired** — so the clause's antecedent is vacuous
+   and the sweep on a censored row is licensed by **R8b as a diagnostic**.
+   The classification stands as measured (both rows L0 on both informative
+   cells) and the inversion it establishes stands; what does not follow is
+   any licensing consequence read off the L0 clause.
+
+3. **The governing branch for the vg3 U wave is R8b, and it closes
+   nothing.** `p8diag/u_drift.py` over the five rows: **0 released,
+   2 drifting** (`u_diag_evaldist_s0` L-inf 0.144, `u_diag_mix_s0` 0.111;
+   non-drifting `base_s2` 0.033, `dense` 0.012, `curr` 0.040). Per
+   §A3C.2 R8b, "R8's axis closures do not fire ... A partial move closes
+   no axis and licenses no task change." The note's closing sentence
+   ("No U lever fired in vg3") is true and is retained; any reading of it
+   as an axis closure is **not** licensed. Three R8b obligations are
+   open: repeat seed of BOTH `u_diag_curr` and `u_diag_mix`; a load-sweep
+   re-score of the **drifting** rows (`u_diag_mix_s0` is unswept); and a
+   decomposition of the **drifting** rows (only the non-drifting
+   `base_s2` has been decomposed).
+
+4. **Rider caveat carried forward.** The Amendment 3 rider puts the L-inf
+   noise floor at ~0.025 at n=256; `u_diag_mix_s0`'s 0.111 sits near the
+   0.10 drift bar and should not be treated as securely drifting on one
+   seed. `u_diag_evaldist_s0`'s 0.144 is clear of it. This is a reason the
+   R8b repeat-seed obligation exists, not a reason to discount it.
