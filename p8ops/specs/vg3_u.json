@@ -1,12 +1,6 @@
 {
+ "_comment": "vg3 U ladder. The anchor bench is NOT a row here: manifest_gen assigns by LPT (sorted on -est_minutes), so a 6-minute row placed first in a spec is scheduled LAST on the least-loaded worker (measured: worker 0 ran u_diag_mix_s0's 60 minutes first, and workers 1-2 never ran it at all). A platform anchor that runs after the training rows anchors nothing. It is a pre-worker step instead: `vast_setup.sh up --anchor` (runs p8ops/anchor_bench.py on the fresh instance before the detached worker.sh launch, and gates it) or `vast_setup.sh anchor NAME` on an instance already up; the record lands in results/p8/bench/vast_anchor_bench.<label>.<host>.txt per referee residual F6. See p8ops/README.md.",
  "runs": [
-  {
-   "tag": "vg3_anchor_bench",
-   "cmd": "mkdir -p results/p8/bench && python p8ops/anchor_bench.py >> results/p8/bench/vast_anchor_bench.$(hostname).txt 2>&1",
-   "est_minutes": 6,
-   "vram_mb": 12000,
-   "lane": "sm_89"
-  },
   {
    "tag": "u_diag_base_s2",
    "cmd": "python p7/train.py --model gptrope --recipe umix --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 2 --seed-data 2 --tag u_diag_base_s2 --outdir results/p8 >> results/p8/u_diag_base_s2.log 2>&1",

@@ -296,6 +296,123 @@ def test_anchor_bench_copy():
           f"(sha {sha[:16]}..) modulo the documented `wall` binding")
 
 
+def _stub(path, log):
+    """A CLI stub that records each argument on its own line (so a
+    whitespace-bearing single arg like rsync's -e transport stays one line)."""
+    with open(path, "w") as f:
+        f.write('#!/bin/bash\nfor a in "$@"; do printf "%s\\n" "$a"; done '
+                f'>> {log}\nprintf -- "--END--\\n" >> {log}\nexit 0\n')
+    os.chmod(path, 0o755)
+
+
+def test_destroy_requires_fetch():
+    """`destroy` refuses an instance with no completed fetch receipt, and
+    `fetch` writes that receipt (the 8zf_gpt_s2 loss: results/ is excluded
+    from the push, so an unfetched instance is the only copy of its
+    checkpoints and mirror.sh never held them). No live instance is needed:
+    the vastai CLI and rsync are stubbed through the VAST_BIN / VAST_RSYNC
+    hooks, exactly as the dry-run tests stub the CLI."""
+    tmp = tempfile.mkdtemp(prefix="p8ops_")
+    vs = os.path.join(HERE, "vast_setup.sh")
+    reg = os.path.join(tmp, "registry.txt")
+    with open(reg, "w") as f:                    # created, then launched
+        f.write("p8v-w0|4711|-\np8v-w0|4711|10.0.0.1:2222\n")
+    keyf = os.path.join(tmp, "api_key")
+    open(keyf, "w").write("stub-key\n")
+    vlog, rlog = os.path.join(tmp, "vast.log"), os.path.join(tmp, "rsync.log")
+    vstub, rstub = os.path.join(tmp, "vastai"), os.path.join(tmp, "rsync")
+    _stub(vstub, vlog)
+    _stub(rstub, rlog)
+    env = {**os.environ, "VAST_KEY_FILE": keyf, "VAST_BIN": vstub,
+           "VAST_RSYNC": rstub, "HOME": tmp}
+    receipt = os.path.join(tmp, "fetched", "4711.done")
+    argv = ["bash", vs, "destroy", "p8v-w0", "--registry", reg]
+
+    r = run(argv, env=env)
+    assert r.returncode != 0, "destroy accepted an unfetched instance"
+    assert "REFUSING" in r.stderr and "vast_setup.sh fetch p8v-w0" in r.stderr
+    assert not os.path.exists(vlog), \
+        "destroy reached the API despite refusing (stub was invoked)"
+
+    # --force is the documented override; it must still say what it discards
+    r = run(argv + ["--force"], env=env)
+    assert r.returncode == 0, (r.stdout, r.stderr)
+    assert "NO fetch receipt" in r.stderr
+    assert "destroy\ninstance\n4711\n" in open(vlog).read()
+    os.remove(vlog)
+
+    # the normal path: fetch writes the receipt, then destroy proceeds
+    dest = os.path.join(tmp, "results")
+    r = run(["bash", vs, "fetch", "p8v-w0", "--registry", reg,
+             "--dest", dest], env=env)
+    assert r.returncode == 0, (r.stdout, r.stderr)
+    assert os.path.exists(receipt), "fetch wrote no receipt"
+    rec = json.loads(open(receipt).read())
+    assert rec["instance"] == "4711" and rec["label"] == "p8v-w0"
+    args = open(rlog).read().splitlines()
+    # the artifacts the C-ii loss was about must all be in the filter
+    for pat in ("ckpt_*.pt", "full_*.pt", "*.jsonl", "*.log"):
+        assert f"--include={pat}" in args, f"fetch does not pull {pat}"
+    # frozen tree: results/p7 is unwritable by a fetch, and the rule has to
+    # precede the directory include or it never matches
+    assert "--exclude=p7/" in args and \
+        args.index("--exclude=p7/") < args.index("--include=*/"), \
+        "results/p7 (frozen) is not excluded ahead of the directory include"
+    assert any(a.startswith("root@10.0.0.1:") and a.endswith("results/")
+               for a in args), args
+    # the transport is PLAIN ssh: `ssh -n` closes the stdin rsync speaks over
+    transports = [a for a in args if a.startswith("ssh ")]
+    assert transports, "no -e ssh transport passed to rsync"
+    for t in transports:
+        assert " -n " not in f" {t} " and not t.startswith("ssh -n"), \
+            f"rsync transport uses ssh -n (exec-only flag): {t}"
+        assert "-p 2222" in t, t
+    r = run(argv, env=env)
+    assert r.returncode == 0, (r.stdout, r.stderr)
+    assert "destroy\ninstance\n4711\n" in open(vlog).read()
+
+    # an unknown target is still refused, and a never-launched instance
+    # (registry addr '-') cannot be fetched — that is the --force case
+    r = run(["bash", vs, "destroy", "nosuch", "--registry", reg], env=env)
+    assert r.returncode != 0 and "not in" in r.stderr
+    with open(reg, "a") as f:
+        f.write("p8v-w1|4712|-\n")
+    r = run(["bash", vs, "fetch", "p8v-w1", "--registry", reg], env=env)
+    assert r.returncode != 0 and "never reached launch" in r.stderr
+    assert not os.path.exists(os.path.join(tmp, "fetched", "4712.done")), \
+        "receipt written for a fetch that transferred nothing"
+    print("vast_setup OK: destroy refuses unfetched (--force overrides), "
+          "fetch pulls ckpt_/full_/jsonl/log over a plain-ssh transport "
+          "and receipts the instance")
+    shutil.rmtree(tmp)
+
+
+def test_no_anchor_row_in_specs():
+    """The anchor bench is a pre-worker step, not a manifest row: LPT sorts
+    by -est_minutes, so the shortest row is assigned LAST (measured: with
+    the anchor row present, worker 0 ran u_diag_mix_s0 for 60 min first).
+    A spec row can therefore never anchor an instance before its training
+    rows, which is what perf_review §5 / referee residual F6 require."""
+    specs = os.path.join(HERE, "specs")
+    for name in sorted(os.listdir(specs)):
+        if not name.endswith(".json"):
+            continue
+        spec = json.load(open(os.path.join(specs, name)))
+        runs = spec["runs"] if isinstance(spec, dict) else spec
+        for r in runs:
+            assert "anchor_bench" not in r["cmd"], (
+                f"{name}: row {r['tag']} runs the anchor bench from a "
+                "manifest — LPT schedules it last; use "
+                "`vast_setup.sh up --anchor` or `vast_setup.sh anchor NAME`")
+    # and the pre-worker path exists in the fleet adapter
+    vs = open(os.path.join(HERE, "vast_setup.sh")).read()
+    assert "anchor)" in vs and "do_anchor" in vs
+    assert vs.index("do_anchor \"$name\"") < vs.index("nohup bash p8ops/worker.sh"), \
+        "up --anchor must run the bench BEFORE the detached worker launch"
+    print("specs OK: no anchor row in any spec; vast_setup.sh runs the "
+          "anchor pre-worker")
+
+
 def test_bootstrap_gpu():
     bs = os.path.join(HERE, "bootstrap.py")
     py = "/data/repos/bdh-poc/.venv/bin/python"
@@ -318,6 +435,8 @@ if __name__ == "__main__":
     test_mirror()
     test_merge()
     test_anchor_bench_copy()
+    test_destroy_requires_fetch()
+    test_no_anchor_row_in_specs()
     if "gpu" in sys.argv[1:]:
         test_bootstrap_gpu()
     else:
