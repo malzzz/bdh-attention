@@ -1,0 +1,13 @@
+clean binding EM (answer never in context), n=200 per cell
+
+model                              form    f=0     f=2     f=4     f=8     f=14    f=20    f=30     wrongkey@14
+ckpt_gpt_k1_cont_f12-16_s0         same    0.015   0.015   0.005   0.010   0.010   0.005   0.030    0.015
+ckpt_gpt_k1_cont_f12-16_s0         reform  0.015   0.015   0.015   0.010   0.015   0.010   0.010    0.015
+ckpt_gpt_wide384_f12-16_s0         same    0.025   0.015   0.010   0.010   0.015   0.005   0.030    0.010
+ckpt_gpt_wide384_f12-16_s0         reform  0.025   0.015   0.010   0.010   0.015   0.005   0.030    0.010
+ckpt_bdh_k1_cont_f12-16_s0         same    0.285   0.255   0.220   0.225   1.000   0.870   0.000    1.000
+ckpt_bdh_k1_cont_f12-16_s0         reform  0.360   0.220   0.165   0.175   0.980   0.540   0.005    0.955
+ckpt_bdh_k1_cont_f12-16_s1         same    0.270   0.090   0.020   0.245   1.000   0.890   0.015    1.000
+ckpt_bdh_k1_cont_f12-16_s1         reform  0.130   0.015   0.015   0.080   1.000   0.525   0.020    1.000
+G3_gptrope_final                   same    0.015   0.015   0.025   0.085   1.000   0.255   0.015    1.000
+G3_gptrope_final                   reform  0.015   0.015   0.025   0.145   1.000   0.105   0.015    1.000

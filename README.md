@@ -1,5 +1,38 @@
 # bdh-attention — BDH plasticity vs the KV cache: full experimental genealogy
 
+> **Amendment (2026-08-16, Phase 7).** A third pass (branch
+> `fable-third-pass`, PR #2) ran the experiment this genealogy kept
+> circling: content addressing under a shortcut-proof recipe. Headline,
+> as restated by its own adversarial review (`P7_RESULTS.md` R6): **the
+> Hebbian state is a learnable content-addressable working memory**
+> (K=4 EM 0.90–0.97 held-out, query-blindness 0.00, binding carried
+> entirely by S and surgically portable as a ~7-write set), and the
+> blocker in Phases 1–6 was the **loss landscape, not the
+> architecture** — both BDH and a matched transformer sit in a
+> query-blind basin under every earlier recipe and both escape under a
+> distance curriculum. Acquisition costs BDH ~1.5–4.6× the
+> transformer's steps and is seed-lottery-prone; rotation is a strong
+> acquisition accelerant; the n≫d store's physics scales as the paper
+> predicts while selection acquisition does not automatically follow.
+> Full chain: `P7_RESEARCH.md` → `P7_DESIGN.md` → `P7_RESULTS.md`;
+> the text below is left as originally written.
+
+> **Amendment (2026-08-15, post-review).** An independent adversarial pass
+> re-measured this program from the committed checkpoints and ran the one
+> control it never ran. Headline corrections, in full detail in
+> [`ADVERSARIAL_REVIEW.md`](ADVERSARIAL_REVIEW.md):
+> the D positive **reproduces exactly** but is **not seed-fragile** (both
+> seeds reach 1.000 once two harness defects are fixed — `eval_table.py`
+> restarts RoPE phases for the carried-state query, and seed 1's checkpoint
+> args make it run at twice its trained depth); it is **not an association**
+> (wrong-key probes score 1.000) and **not recency** (the fact at the trained
+> offset wins regardless of order); and a plain transformer with RoPE instead
+> of learned absolute position embeddings reaches **1.000 by step 6000**, and
+> the repository's own absolute-position control reaches **1.000 at 36k steps**
+> with a broader distance profile than BDH — so D compared a converged BDH
+> against an unconverged transformer at a fixed step budget. The text below is
+> left as originally written; corrections live in the review.
+
 **Status (2026-08-15): the claim is falsified in every regime we could
 calibrate, with one narrow, seed-fragile exception.** A BDH-style
 Hebbian memory stores and content-addresses information (median
@@ -57,6 +90,8 @@ replicate on seed1.
 | [`N1_DESIGN.md`](N1_DESIGN.md) / [`N1_RESULTS.md`](N1_RESULTS.md) | Phase 4 native calibration |
 | [`N2_DESIGN.md`](N2_DESIGN.md) / [`N2_RESULTS.md`](N2_RESULTS.md) | Phase 5 cliff decomposition + D |
 | [`ADVERSARIAL3.md`](ADVERSARIAL3.md) | BDH-CQ/gpt-5.6 adjudication + self-critique |
+| [`ADVERSARIAL_REVIEW.md`](ADVERSARIAL_REVIEW.md) | Phase 6 external pass: re-measurement, instrument defects, the RoPE control |
+| `review/` | review scripts + the control trainer (`run_all.sh` reproduces every number) |
 | [`references/prior_art_survey.md`](references/prior_art_survey.md) | KV-cache / memory literature (verified) |
 | [`references/community_bdh_repos.md`](references/community_bdh_repos.md) | five community BDH repos, code-level |
 | `bdh_kv/` | graft implementation (HebbianMemory, NgramDict, MemoryInjector, StreamSession) |

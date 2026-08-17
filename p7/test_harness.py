@@ -1,0 +1,143 @@
+"""P7 instrument validation, run before any training (repo method:
+instrument validation before interpretation)."""
+import os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import torch
+from p7.data import V, make_episode, eval_episodes, held_out, Streamer
+from p7.modeling import BDH, BDHConfig
+
+def test_data():
+    rng = random.Random(0)
+    dists, lens = [], []
+    for _ in range(500):
+        ep = make_episode(rng, rng.randint(1, 4), pool="train")
+        assert not any(held_out(k, v) for k, v in zip(ep["keys"], ep["vals"]))
+        assert ep["answer"] == ep["vals"][ep["probe_i"]]
+        dists.append(ep["dist"]); lens.append(len(ep["ctx"]) + len(ep["probe"]))
+    print(f"train eps: dist min/med/max = {min(dists)}/{sorted(dists)[250]}/{max(dists)}, len max = {max(lens)}")
+    for ep in eval_episodes(1, 4, 50, pool="heldout"):
+        assert all(held_out(k, v) for k, v in zip(ep["keys"], ep["vals"]))
+    s = Streamer(1)
+    x, y, m = s.batch(4, 512, "cpu")
+    assert x.shape == (4, 512) and m.sum() > 0
+    x2, _, _ = s.batch(4, 512, "cpu")
+    assert not torch.equal(x, x2)
+    print(f"streamer OK, mask frac = {m.mean():.4f}; vocab = {V.size}")
+
+def test_identity(norm, rope):
+    """A8 standard: split-state read at true position == single forward."""
+    torch.manual_seed(0)
+    cfg = BDHConfig(n_layer=6, n_embd=256, n_head=8,
+                    mlp_internal_dim_multiplier=32, vocab_size=V.size,
+                    norm=norm, rope=rope)
+    m = BDH(cfg).cuda().eval()
+    ids = torch.randint(2, V.size, (1, 200), device="cuda")
+    with torch.no_grad():
+        full, _ = m(ids)
+        _, st = m(ids[:, :150])
+        part, _ = m(ids[:, 150:], state=st, pos0=150)
+    d = (full[:, 150:] - part).abs().max().item()
+    rel = d / full[:, 150:].abs().max().item()
+    print(f"identity norm={norm} rope={rope}: max|dlogit|={d:.2e} rel={rel:.2e}")
+    assert rel < 1e-3, "split-read identity FAILED"
+    with torch.no_grad():
+        ro, _ = m(ids[:, 150:], state=st, write=False, pos0=150)
+        ro2, _ = m(ids[:, 150:], state=st, write=False, pos0=150)
+    assert torch.equal(ro, ro2), "write=False not idempotent"
+
+def test_depth_override():
+    torch.manual_seed(0)
+    cfg = BDHConfig(n_layer=6, vocab_size=V.size, n_head=8)
+    m = BDH(cfg).cuda().eval()
+    ids = torch.randint(2, V.size, (1, 64), device="cuda")
+    with torch.no_grad():
+        a, _ = m(ids, n_layer_override=3)
+        b, _ = m(ids, n_layer_override=12)
+    assert not torch.allclose(a, b)
+    print("depth override OK")
+
+def test_grad_ckpt():
+    torch.manual_seed(0)
+    cfg = BDHConfig(n_layer=6, vocab_size=V.size, n_head=8, grad_ckpt=True)
+    m = BDH(cfg).cuda()
+    ids = torch.randint(2, V.size, (2, 128), device="cuda")
+    logits, _ = m(ids)
+    logits.sum().backward()
+    g1 = m.encoder.grad.clone(); m.zero_grad()
+    m.config.grad_ckpt = False
+    logits, _ = m(ids)
+    logits.sum().backward()
+    rel = (g1 - m.encoder.grad).abs().max() / m.encoder.grad.abs().max()
+    print(f"grad_ckpt vs plain grad rel diff = {rel:.2e}")
+    assert rel < 1e-2
+
+def test_fast_path_equivalence():
+    """Fast functional path == stateful path (eval, fp32) and batched
+    right-padded gate == sequential reads."""
+    import torch
+    from p7.modeling import BDH, BDHConfig
+    for norm in ("denom", "raw"):
+        torch.manual_seed(0)
+        cfg = BDHConfig(n_layer=6, n_embd=256, n_head=8,
+                        mlp_internal_dim_multiplier=32, vocab_size=V.size,
+                        norm=norm)
+        m = BDH(cfg).cuda().eval()
+        ids = torch.randint(2, V.size, (2, 200), device="cuda")
+        with torch.no_grad():
+            a, _ = m(ids)                          # stateful
+            b, _ = m(ids, need_state=False)        # fast
+        rel = (a - b).abs().max() / a.abs().max()
+        print(f"fast-vs-stateful norm={norm}: rel={rel:.2e}")
+        assert rel < 1e-4
+        # right-padding exactness: pad row 0 by 37 junk tokens
+        padded = torch.cat([ids, torch.zeros(2, 37, dtype=torch.long,
+                                             device="cuda")], dim=1)
+        with torch.no_grad():
+            c, _ = m(padded, need_state=False)
+        rel2 = (c[:, :200] - b).abs().max() / b.abs().max()
+        print(f"right-pad causality norm={norm}: rel={rel2:.2e}")
+        assert rel2 < 1e-4
+
+def test_train_math_parity():
+    """Old (chunked fp32-cast) vs new (fast bf16) training math: loss close,
+    grad direction aligned, on identical weights and batch."""
+    import torch
+    import torch.nn.functional as F
+    from p7.modeling import BDH, BDHConfig
+    from p7.data import Streamer
+    torch.manual_seed(0)
+    cfg = BDHConfig(n_layer=6, n_embd=256, n_head=8,
+                    mlp_internal_dim_multiplier=32, vocab_size=V.size)
+    m = BDH(cfg).cuda()
+    s = Streamer(1, recipe="f3")
+    xb, yb, mb = s.batch(8, 512, "cuda")
+    def loss_of(fast):
+        m.zero_grad()
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+            lg = m(xb, need_state=False)[0] if fast else m(xb)[0]
+            ce = F.cross_entropy(lg.view(-1, lg.size(-1)), yb.view(-1),
+                                 reduction="none")
+            l = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)
+        l.backward()
+        g = m.encoder.grad.detach().clone()
+        return float(l), g
+    l_old, g_old = loss_of(False)
+    l_new, g_new = loss_of(True)
+    cos = float(torch.nn.functional.cosine_similarity(
+        g_old.flatten(), g_new.flatten(), dim=0))
+    print(f"train parity: loss old={l_old:.4f} new={l_new:.4f} "
+          f"grad_cos={cos:.5f}")
+    assert abs(l_old - l_new) / max(abs(l_old), 1e-6) < 0.02
+    assert cos > 0.995
+
+
+if __name__ == "__main__":
+    test_data()
+    test_identity("denom", True)
+    test_identity("raw", True)
+    test_identity("denom", False)
+    test_depth_override()
+    test_grad_ckpt()
+    test_fast_path_equivalence()
+    test_train_math_parity()
+    print("ALL HARNESS TESTS PASS")

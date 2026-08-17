@@ -1,0 +1,23 @@
+--- gate leak: is the answer-in-context exploited? ---
+checkpoint                          gate (leaked)    clean    delta
+GPT 10M (D phase)                           0.015    0.015   +0.000
+BDH seed0                                   0.595    1.000   -0.405
+BDH seed1                                   0.180    1.000   -0.820
+GPT 22M wide                                0.025    0.025   +0.000
+
+--- denom vs raw on the same trained weights ---
+  n=50 episodes, filler=14
+  max |logit difference| : 22.1457
+  EM denom 1.000 | EM raw 0.720
+  -> not a no-op on trained weights (cf. near-identity at random init)
+
+--- what is emitted when the positional read misses? ---
+ before  after  EM(value)  emits a nonce   distance-back of the emitted token
+      0     14      1.000          1.000   139:14 141:14 137:13 142:13
+      0      4      0.227          1.000   -1:116 44:10 45:5 47:5
+      4      0      0.413          1.000   -1:88 7:62
+     14      0      0.613          1.000   7:92 -1:58
+      8      6      0.047          1.000   -1:143 62:2 66:1 64:1
+      0     30      0.000          1.000   -1:150
+     20     14      1.000          1.000   135:17 136:16 139:14 143:12
+  (-1 = the emitted token is nowhere in the context: prior fallback)

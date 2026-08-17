@@ -1,0 +1,56 @@
+{
+ "ckpt": "results/p7/ckpt_bdh32d_f3_s0.pt",
+ "tag": "bdh32d_f3_s0",
+ "K": 2,
+ "n_used": 100,
+ "conditions": {
+  "noop": {
+   "em": 0.95,
+   "gold_logit": 9.84283909022808
+  },
+  "del_fact": {
+   "em": 0.0,
+   "gold_logit": -15.376903738975525
+  },
+  "del_filler": {
+   "em": 0.94,
+   "gold_logit": 9.75764914393425
+  },
+  "keep_static_only": {
+   "em": 0.36,
+   "gold_logit": 5.886058044433594
+  },
+  "keep_rot_only": {
+   "em": 0.06,
+   "gold_logit": -14.592149605751038
+  },
+  "transplant": {
+   "em": 0.98,
+   "gold_logit": 8.807917418479919
+  },
+  "del_fact_L0": {
+   "em": 0.54,
+   "gold_logit": -2.9871773540973665
+  },
+  "del_fact_L1": {
+   "em": 0.84,
+   "gold_logit": 5.206180035322904
+  },
+  "del_fact_L2": {
+   "em": 0.83,
+   "gold_logit": 6.258993158340454
+  },
+  "del_fact_L3": {
+   "em": 0.83,
+   "gold_logit": 5.954483026266098
+  },
+  "del_fact_L4": {
+   "em": 0.62,
+   "gold_logit": 4.852988649606704
+  },
+  "del_fact_L5": {
+   "em": 0.57,
+   "gold_logit": 5.740502067804337
+  }
+ }
+}

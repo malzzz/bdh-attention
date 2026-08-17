@@ -1,0 +1,27 @@
+=== BDH-D-seed1 (bdh, trained filler 12-16, k=1, mode=content, seed=1) ===
+
+[T1] BDH-D-seed1: single fact at varying distance, total filler=14
+   filler AFTER fact      EM   (fact->query token distance)
+                   0   0.010   d≈6
+                   2   0.010   d≈24
+                   4   0.010   d≈45
+                   6   0.010   d≈65
+                   8   0.030   d≈85
+                  10   0.080   d≈101
+                  12   0.200   d≈119
+                  14   1.000   d≈139
+
+[T2] BDH-D-seed1: two facts, 7 filler sentences between them, 7 after the second
+  first(far)     1.000  (200/200)
+  second(near)   0.000  (0/200)
+  other          0.000  (0/200)
+
+[T2] BDH-D-seed1: two facts, 14 filler sentences between them, 0 after the second
+  first(far)     1.000  (200/200)
+  second(near)   0.000  (0/200)
+  other          0.000  (0/200)
+
+[T2] BDH-D-seed1: two facts, 0 filler sentences between them, 14 after the second
+  first(far)     0.585  (117/200)
+  second(near)   0.145  (29/200)
+  other          0.270  (54/200)

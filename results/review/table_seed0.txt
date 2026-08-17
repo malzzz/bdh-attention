@@ -1,0 +1,54 @@
+=== seed0 ===
+  gpt cfg: n_layer=12 n_embd=256 block=512 params=9.96M
+  bdh n_layer(as run)=6 -> used 6
+  bdh params=6.65M norm=denom
+
+A. committed protocol (filler=14, n=24, TRAIN nonce pool)
+  condition                  EM        k/n   95% CI
+  gpt-full                0.042     1/24    [0.007, 0.202]
+  gpt-win                 0.083     2/24    [0.023, 0.258]
+  bdh-full[reset-pos]     0.792    19/24    [0.595, 0.908]
+  bdh-full[true-pos]      1.000    24/24    [0.862, 1.000]
+  bdh-1pass               1.000    24/24    [0.862, 1.000]
+  bdh-reset               0.000     0/24    [0.000, 0.138]
+  bdh-nofact              0.083     2/24    [0.023, 0.258]
+
+B. same, n=200
+  condition                  EM        k/n   95% CI
+  gpt-full                0.010     2/200   [0.003, 0.036]
+  gpt-win                 0.015     3/200   [0.005, 0.043]
+  bdh-full[reset-pos]     0.605   121/200   [0.536, 0.670]
+  bdh-full[true-pos]      1.000   200/200   [0.981, 1.000]
+  bdh-1pass               1.000   200/200   [0.981, 1.000]
+  bdh-reset               0.025     5/200   [0.011, 0.057]
+  bdh-nofact              0.000     0/200   [0.000, 0.019]
+
+E. n=200, HELD-OUT nonce pool
+  condition                  EM        k/n   95% CI
+  gpt-full                0.000     0/200   [0.000, 0.019]
+  gpt-win                 0.000     0/200   [0.000, 0.019]
+  bdh-full[reset-pos]     0.000     0/200   [0.000, 0.019]
+  bdh-full[true-pos]      0.000     0/200   [0.000, 0.019]
+  bdh-1pass               0.000     0/200   [0.000, 0.019]
+  bdh-reset               0.000     0/200   [0.000, 0.019]
+  bdh-nofact              0.000     0/200   [0.000, 0.019]
+
+D. n=200, WRONG-KEY probe (fact bound to another noun)
+  condition                  EM        k/n   95% CI
+  gpt-full                0.025     5/200   [0.011, 0.057]
+  gpt-win                 0.020     4/200   [0.008, 0.050]
+  bdh-full[reset-pos]     0.600   120/200   [0.531, 0.665]
+  bdh-full[true-pos]      1.000   200/200   [0.981, 1.000]
+  bdh-1pass               1.000   200/200   [0.981, 1.000]
+  bdh-reset               0.030     6/200   [0.014, 0.064]
+  bdh-nofact              0.015     3/200   [0.005, 0.043]
+
+F. distance sweep (n=100, train pool)
+   filler              gpt-full               gpt-win   bdh-full[reset-pos]    bdh-full[true-pos]             bdh-1pass            bdh-nofact
+        0                 0.010                 0.010                 0.010                 0.340                 0.340                   nan
+        2                 0.010                 0.010                 0.450                 0.220                 0.220                 0.020
+        4                 0.000                 0.000                 0.520                 0.240                 0.240                 0.030
+        8                 0.020                 0.020                 0.570                 0.180                 0.180                 0.030
+       14                 0.010                 0.020                 0.700                 1.000                 1.000                 0.030
+       20                 0.010                 0.010                 0.460                 0.820                 0.820                 0.010
+       30                 0.010                 0.010                 0.410                 0.000                 0.000                 0.000
