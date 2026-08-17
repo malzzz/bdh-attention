@@ -992,3 +992,20 @@ record's §1.1. The corrected result record is
   universal clause, withdraws A1.2's mechanism clause, corrects A1.3's
   tolerance claim on the s0 arm, and records the size control and the
   measured counter-example. A1's text is left standing above, unedited.
+
+### A2.7 Erratum to A2 itself (same day, before any other reader)
+
+Two numbers in A2.2 and A2.4 above are mis-rounded, and because this
+document is append-only they are corrected here rather than edited there.
+The random-set effect at m = 16 384 on i1 is **+0.0055** of the level
+ceiling, not "+0.006"; the three matched-size sets in A2.4 move
+**+0.7651**, **+0.0055** and **−0.0014**, not "+0.765, +0.006 and
+−0.001". Source: `results/p8/8e2/randbig.json` `arms.i1.by_m."16384"` and
+`arms.i1.bands`. The error is mine, made while writing this amendment: the
+value 0.005494… rounds to 0.005 at three decimals, and the near-zero
+random column is now quoted at four decimals in the result record (§6A.4)
+so the same slip cannot recur. Nothing in A2's argument depends on it —
+the reading is that a random half of the level moves the ratio by under a
+hundredth where the oracle's half moves it by three quarters.
+
+- 2026-08-17 — A2.7 appended (this erratum).

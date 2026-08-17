@@ -204,7 +204,7 @@ clause and is reported second for that reason, not because it is weaker):
 > writes at that level removes. At the bar's registered size m = 32 the
 > oracle reaches **0.048** (i1) and **0.004** (i2) of that ceiling; at
 > m = 512 it reaches **0.148** and **0.056**. A **uniformly random set of
-> the same size** moves the ratio by at most **+0.006** anywhere on that
+> the same size** moves the ratio by at most **+0.0055** anywhere on that
 > range up to m = 16 384 — half the level — so the curve measures *which*
 > addresses are removed, not how many (§6A.4).
 
@@ -728,7 +728,7 @@ matters is the direction the fact's own writes contribute) is a
 **hypothesis this lane does not test**, and §6A.4 shows it does not
 survive as a general rule either: a random half of the level, which
 removes 50.3 % / 50.5 % of the total read *and* 50.4 % / 50.7 % of the
-fact's own contribution, moves the ratio by +0.006 / −0.001.
+fact's own contribution, moves the ratio by +0.0055 / −0.0011.
 
 ### 6A.2.1 The mechanism is NOT established — and correction 1's was wrong
 
@@ -741,9 +741,9 @@ refutes it, four ways:
 |---|---|
 | the fact's share of the level read (5.7 % / 9.8 %) | s0's share is 24.5 % and its curve is *non-monotone*, peaking at 0.910 and falling to 0.082; the share orders the arms but not the curves |
 | how much of the fact's own contribution the set captures | i1 m = 8 192 captures 0.982 → **+0.317**; m = 16 384 captures 1.000 — the extra 8 192 addresses carry **< 2 %** more — → **+0.765**. i2: 0.991 → +0.530 vs 1.000 → +0.680 |
-| the same, at matched capture across set types | a random 16 384-set captures **0.504** of the fact's contribution and moves **+0.006**; the oracle's 512-set captures **0.453** and moves **+0.148** (§6A.4) |
+| the same, at matched capture across set types | a random 16 384-set captures **0.504** of the fact's contribution and moves **+0.0055**; the oracle's 512-set captures **0.453** and moves **+0.1484** (§6A.4) |
 | how much of the level's total read the set removes | the read oracle removes 66.5 % / 74.4 % at m = 512 for ΔEM **0.000**, and 91.8 % / 92.1 % at m = 2 048 for 0.030 / 0.024 |
-| set size | three **equal-size** 16 384-address sets on i1: oracle top half **+0.765**, uniform random half **+0.006**, oracle *bottom* half **−0.001** (§6A.4) |
+| set size | three **equal-size** 16 384-address sets on i1: oracle top half **+0.7651**, uniform random half **+0.0055**, oracle *bottom* half **−0.0014** (§6A.4) |
 
 One positive structural fact does survive, and it is the reason no
 additive summary works: **the endpoint composes superadditively along the
@@ -815,16 +815,21 @@ bootstrap CI, n = 20):
 
 | arm | m | random Δ/C | 95 % CI | random captures | random removes of level read | oracle Δ/C |
 |---|---|---|---|---|---|---|
-| i1 | 512 | **+0.000** | [+0.000, +0.000] | 0.022 | 0.019 | **+0.148** |
-| i1 | 2 048 | +0.006 | [+0.001, +0.011] | 0.070 | 0.067 | +0.181 |
-| i1 | 8 192 | +0.003 | [−0.006, +0.011] | 0.256 | 0.254 | +0.317 |
-| i1 | **16 384** | **+0.006** | [−0.009, +0.019] | **0.504** | **0.503** | **+0.765** |
-| i2 | 512 | −0.001 | [−0.006, +0.003] | 0.025 | 0.023 | +0.056 |
-| i2 | 2 048 | −0.001 | [−0.003, +0.000] | 0.074 | 0.072 | +0.137 |
-| i2 | 8 192 | −0.003 | [−0.010, +0.003] | 0.260 | 0.257 | +0.530 |
-| i2 | **16 384** | **−0.001** | [−0.008, +0.007] | **0.507** | **0.505** | **+0.680** |
-| s0 | 512 | +0.002 | [−0.012, +0.016] | 0.020 | 0.026 | +0.622 |
-| s0 | 16 384 | +0.015 | [−0.023, +0.050] | 0.504 | 0.510 | +0.179 |
+| i1 | 512 | **+0.0000** | [+0.0000, +0.0000] | 0.022 | 0.019 | **+0.1484** |
+| i1 | 2 048 | +0.0055 | [+0.0013, +0.0110] | 0.070 | 0.067 | +0.1813 |
+| i1 | 8 192 | +0.0027 | [−0.0055, +0.0113] | 0.256 | 0.254 | +0.3173 |
+| i1 | **16 384** | **+0.0055** | [−0.0085, +0.0194] | **0.504** | **0.503** | **+0.7651** |
+| i2 | 512 | −0.0011 | [−0.0058, +0.0034] | 0.025 | 0.023 | +0.0565 |
+| i2 | 2 048 | −0.0011 | [−0.0034, +0.0000] | 0.074 | 0.072 | +0.1373 |
+| i2 | 8 192 | −0.0033 | [−0.0095, +0.0034] | 0.260 | 0.257 | +0.5305 |
+| i2 | **16 384** | **−0.0011** | [−0.0078, +0.0066] | **0.507** | **0.505** | **+0.6800** |
+| s0 | 512 | +0.0019 | [−0.0123, +0.0157] | 0.020 | 0.026 | +0.6224 |
+| s0 | 16 384 | +0.0150 | [−0.0225, +0.0502] | 0.504 | 0.510 | +0.1794 |
+
+(Random and oracle are quoted to four decimals here because the random
+column sits within a hundredth of zero and three-decimal rounding of it
+invites exactly the arithmetic slip §0.1 item 5 is about; the oracle
+column reproduces `power_curve.json` to that precision.)
 
 **Oracle rank bands, ablated alone** (same episodes; the band
 [8 192, 16 384) is exactly the set whose *addition* to the top 8 192
@@ -832,31 +837,33 @@ lifts i1 from +0.317 to +0.765):
 
 | arm | band | size | captures | removes of level read | Δ/Ceiling | 95 % CI |
 |---|---|---|---|---|---|---|
-| i1 | ranks [8 192, 16 384) | 8 192 | 0.023 | 0.025 | **−0.001** | [−0.006, +0.003] |
-| i1 | ranks [16 384, 32 768) | 16 384 | 0.000 | 0.005 | −0.001 | [−0.004, +0.000] |
-| i2 | ranks [8 192, 16 384) | 8 192 | 0.018 | 0.040 | −0.001 | [−0.006, +0.003] |
-| i2 | ranks [16 384, 32 768) | 16 384 | 0.000 | 0.010 | +0.000 | [−0.003, +0.003] |
-| s0 | ranks [8 192, 16 384) | 8 192 | 0.000 | 0.001 | +0.000 | [+0.000, +0.000] |
+| i1 | ranks [8 192, 16 384) | 8 192 | 0.023 | 0.025 | **−0.0014** | [−0.0055, +0.0029] |
+| i1 | ranks [16 384, 32 768) | 16 384 | 0.000 | 0.005 | −0.0014 | [−0.0041, +0.0000] |
+| i2 | ranks [8 192, 16 384) | 8 192 | 0.018 | 0.040 | −0.0011 | [−0.0057, +0.0034] |
+| i2 | ranks [16 384, 32 768) | 16 384 | 0.000 | 0.010 | +0.0000 | [−0.0034, +0.0033] |
+| s0 | ranks [8 192, 16 384) | 8 192 | 0.000 | 0.001 | +0.0000 | [+0.0000, +0.0000] |
 
 **What this licenses.** Three sets of **16 384 addresses each** — half the
-level — on i1: the oracle's top half moves **+0.765** of ceiling, a
-uniformly random half **+0.006**, the oracle's *bottom* half **−0.001**.
+level — on i1: the oracle's top half moves **+0.7651** of ceiling, a
+uniformly random half **+0.0055**, the oracle's *bottom* half **−0.0014**.
 The large-m rise is therefore about *which* addresses are removed, at
 matched size; the reachability curve is not a lesion-size curve. It also
 kills the "captured mass" account (§6A.2.1): the random half captures
 0.504 of the fact's own read contribution — more than the oracle's
-m = 512 set, which captures 0.453 and moves 25× as much.
+m = 512 set, which captures 0.453 and moves +0.1484, twenty-seven times
+as much.
 
 **Disagreement with the referee that proposed this control, from my own
 run.** It reported random sets moving EM by *exactly* 0.000 at
 m = 512, 2 048, 8 192 and 16 384 on i1, from two concepts (n = 198). Over
 all 20 frozen concepts (n = 1 972) exactly 0.000 holds only at m = 512;
-at m = 2 048 the random effect is +0.006 of ceiling with a CI excluding
-zero (ΔEM = +0.002, i.e. 4 episodes of 1 972), and +0.003 / +0.006 with
+at m = 2 048 the random effect is +0.0055 of ceiling with a CI excluding
+zero (ΔEM = +0.002, i.e. 4 episodes of 1 972), and +0.0027 / +0.0055 with
 CIs including zero at 8 192 / 16 384. The conclusion is unchanged and the
 correct statement is the bounded one: **a random set moves the ratio by at
-most +0.006 (i1), −0.001 to −0.003 (i2) and +0.015 (s0) anywhere up to
-half the level**, against oracle values up to +0.765.
+most +0.0055 (i1), between −0.0011 and −0.0033 (i2) and at most +0.0150
+(s0) anywhere up to half the level**, against oracle values up to
++0.7651.
 
 ### 6A.5 P4 — the oracle is not a supremum, and here is a set that beats it
 
@@ -877,7 +884,7 @@ question. It was measured, in the same episodes:
 | **s0** | fact-oracle top 8 192 | +0.228 | [+0.123, +0.330] | — |
 | **s0** | **top 2 048 + 6 144 tail** | **+0.910** | [+0.888, +0.932] | **YES, by +0.682** |
 | i1 | fact-oracle top 8 192 | +0.317 | [+0.268, +0.371] | — |
-| i1 | top 2 048 + 6 144 tail | +0.176 | [+0.151, +0.200] | no (−0.142) |
+| i1 | top 2 048 + 6 144 tail | +0.176 | [+0.151, +0.200] | no (−0.141) |
 | i2 | fact-oracle top 8 192 | +0.530 | [+0.486, +0.575] | — |
 | i2 | top 2 048 + 6 144 tail | +0.135 | [+0.109, +0.163] | no (−0.395) |
 
@@ -1184,7 +1191,7 @@ reading order**: the registered claim first, the unregistered lane second.
 > needs m ≈ 8 192–16 384 addresses to remove half of what deleting the
 > whole fact's writes at that level removes, and reaches only
 > 0.048 / 0.004 of that ceiling at m = 32 and 0.148 / 0.056 at m = 512;
-> a uniformly random set of the same size moves it by at most +0.006
+> a uniformly random set of the same size moves it by at most +0.0055
 > anywhere up to half the level. No mechanism is claimed — the licensed
 > object is the curve.**
 >

@@ -459,12 +459,12 @@ summary of the removed set:</p>
   m = 8 192 gives +0.317; 1.000 at m = 16 384, under 2% more, gives
   +0.765.</li>
   <li><em>Captured mass, compared across set types</em> — a random
-  16 384-address set captures <strong>0.504</strong> and moves +0.006; the
-  oracle's 512-address set captures 0.453 and moves +0.148.</li>
+  16 384-address set captures <strong>0.504</strong> and moves +0.0055;
+  the oracle's 512-address set captures 0.453 and moves +0.1484.</li>
   <li><em>Removed share of the level's total read</em> — a read-optimal set
   removes 66.5% / 74.4% of it at m = 512 for ΔEM of exactly 0.000.</li>
   <li><em>Set size</em> — three sets of 16 384 addresses each on i1 move
-  +0.765, +0.006 and −0.001.</li>
+  +0.7651, +0.0055 and −0.0014.</li>
 </ul>
 <p>One structural fact does survive, and it is why no additive summary
 works: the endpoint composes <strong>superadditively</strong> along the
@@ -509,17 +509,17 @@ state — so the pair differs only in <em>which</em> addresses are gone.</p>
     <div class="row">
       <span class="lbl">Oracle's top half — captures 1.000 of the fact</span>
       <div class="track"><div class="bar" style="width:100%"></div></div>
-      <span class="val">+0.765</span>
+      <span class="val">+0.7651</span>
     </div>
     <div class="row">
       <span class="lbl">Uniformly random half — captures 0.504</span>
       <div class="track"><div class="bar nil" style="width:0.8%"></div></div>
-      <span class="val">+0.006</span>
+      <span class="val">+0.0055</span>
     </div>
     <div class="row">
       <span class="lbl">Oracle's bottom half — captures 0.000</span>
       <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
-      <span class="val">−0.001</span>
+      <span class="val">−0.0014</span>
     </div>
   </div>
   <p class="figfoot">randbig.json · Δ ÷ ceiling at ℓ* = 5, n = 1 972
@@ -532,8 +532,9 @@ state — so the pair differs only in <em>which</em> addresses are gone.</p>
 <div class="scroll">
 <table>
   <caption>randbig.json · random vs oracle at matched size, within episode.
-  "Captures" is the set's share of the probed fact's own read contribution;
-  CIs are the pre-registered bootstrap clustered by concept.</caption>
+  "Captures" is the set's share of the probed fact's own read contribution.
+  Four decimals: the random column sits within a hundredth of zero, where
+  three-decimal rounding misleads.</caption>
   <thead><tr><th>m</th>
     <th class="num">i1 · random Δ ÷ ceiling</th><th class="num">i1 · captures</th>
     <th class="num">i1 · oracle Δ ÷ ceiling</th>
@@ -541,17 +542,17 @@ state — so the pair differs only in <em>which</em> addresses are gone.</p>
     <th class="num">i2 · oracle Δ ÷ ceiling</th></tr></thead>
   <tbody>
     <tr><td class="k">512</td>
-        <td class="num zero">+0.000</td><td class="num">0.022</td><td class="num">+0.148</td>
-        <td class="num zero">−0.001</td><td class="num">0.025</td><td class="num">+0.056</td></tr>
+        <td class="num zero">+0.0000</td><td class="num">0.022</td><td class="num">+0.1484</td>
+        <td class="num zero">−0.0011</td><td class="num">0.025</td><td class="num">+0.0565</td></tr>
     <tr><td class="k">2 048</td>
-        <td class="num zero">+0.006</td><td class="num">0.070</td><td class="num">+0.181</td>
-        <td class="num zero">−0.001</td><td class="num">0.074</td><td class="num">+0.137</td></tr>
+        <td class="num zero">+0.0055</td><td class="num">0.070</td><td class="num">+0.1813</td>
+        <td class="num zero">−0.0011</td><td class="num">0.074</td><td class="num">+0.1373</td></tr>
     <tr><td class="k">8 192</td>
-        <td class="num zero">+0.003</td><td class="num">0.256</td><td class="num">+0.317</td>
-        <td class="num zero">−0.003</td><td class="num">0.260</td><td class="num hi">+0.530</td></tr>
+        <td class="num zero">+0.0027</td><td class="num">0.256</td><td class="num">+0.3173</td>
+        <td class="num zero">−0.0033</td><td class="num">0.260</td><td class="num hi">+0.5305</td></tr>
     <tr><td class="k"><strong>16 384</strong> — half the level</td>
-        <td class="num zero">+0.006</td><td class="num">0.504</td><td class="num hi">+0.765</td>
-        <td class="num zero">−0.001</td><td class="num">0.507</td><td class="num hi">+0.680</td></tr>
+        <td class="num zero">+0.0055</td><td class="num">0.504</td><td class="num hi">+0.7651</td>
+        <td class="num zero">−0.0011</td><td class="num">0.507</td><td class="num hi">+0.6800</td></tr>
   </tbody>
 </table>
 </div>
@@ -559,15 +560,15 @@ state — so the pair differs only in <em>which</em> addresses are gone.</p>
 <div class="col">
 <p class="pull">A random half of the level captures more of the probed
 fact's own read contribution than the oracle's 512-address set does — and
-moves accuracy twenty-five times less. The reachability curve is not a
-lesion-size curve.</p>
+moves accuracy by +0.0055 of the ceiling against that set's +0.1484. The
+reachability curve is not a lesion-size curve.</p>
 <p>One disagreement, from my own run. The referee that proposed this
 control reported random sets moving accuracy by <em>exactly</em> 0.000 at
 every m, from two concepts (n = 198). Over all twenty frozen concepts
 (n = 1 972) exactly 0.000 holds only at m = 512; at m = 2 048 the random
-effect is +0.006 of ceiling with a CI excluding zero — four episodes out of
-1 972. The bounded statement is the correct one: a random set moves the
-ratio by at most +0.006 anywhere up to half the level.</p>
+effect is +0.0055 of ceiling with a CI excluding zero — four episodes out
+of 1 972. The bounded statement is the correct one: a random set moves the
+ratio by at most +0.0055 anywhere up to half the level.</p>
 </div>
 
 <h3>The oracle is not a supremum — a same-size set that beats it</h3>
@@ -949,7 +950,7 @@ for bound keys, zero for bound values, zero for the probed fact.</p>
 An oracle handed the probed fact's own writes needs m ≈ 8 192–16 384 to
 remove half of what deleting the whole fact's writes at that level
 removes, and reaches only 0.048 / 0.004 of that ceiling at m = 32; a
-uniformly random set of the same size moves it by at most +0.006 anywhere
+uniformly random set of the same size moves it by at most +0.0055 anywhere
 up to half the level. No mechanism is claimed — the licensed object is the
 curve.</p>
 <p><strong>3 · Subordinate to 2, and scoped by it.</strong> Sets of ≤ 512
