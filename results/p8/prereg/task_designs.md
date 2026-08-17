@@ -2286,3 +2286,467 @@ number, which the script locates BY PATTERN at run time and which
 §A3.8 already records as a non-invariant (`:748` panel, `:840` at
 `d2994a0`, `:1019` at `a77eaad`, `:1107` here). The expression is
 unchanged.
+
+---
+
+## Amendment 4 correction (2026-08-17) — vg3 FF verifier fix pass
+## (machinery `ec82d9e`; every number below re-measured by this
+## filing, `results/p8/bench/ff_verifier_fixpass.{py,txt}`)
+
+The vg3 FF adversarial verifier returned **fix_required** with five
+findings against Amendment 4 — one blocker, two major, two minor. This
+filing reproduced **four of the five exactly**; the fifth (the
+query-blind argmax, §A4C.3) reproduces in substance — the rider it
+attacks is indeed false — but **not at the verifier's number**, and that
+dispute is recorded below with the measurement that settles it and with
+a defect in the verifier's own readout that this filing found. Nothing
+in the wave has run; no FF row has launched.
+
+**Append-only discipline.** Amendment 4's filed text is not edited. Each
+subsection below names the clause it **supersedes** and the superseding
+text is the one that binds. Where a subsection only ADDS a clause, it
+says so and the filed text stands unchanged beside it.
+
+**Why this is worth a fix pass rather than a launch.** The blocker is
+the curriculum arm's PRIMARY decision rule: as filed it named no key, so
+the arm could not be read at all, and every key it could have been
+attached to is measurably defective — which means the key would have
+been chosen after the trajectory was seen. Findings 2 and 3 are the same
+disease in the evidence floor and in the joint reading order. The
+$4-scale cost of the wave is not the quantity being protected here.
+
+**Reproduction record** (this filing's own scripts, not the verifier's):
+the readout family, the positional-window reader and the per-family
+supervision accounting are re-implemented in
+`results/p8/bench/ff_verifier_fixpass.py` rather than imported from the
+two committed FF benches, and its `.txt` is byte-identical across
+re-runs. Two committed artifacts also changed at the machinery commit,
+because a false sentence in a bench is not fixed by a prereg clause:
+`results/p8/bench/ff_task_structure.py` now scores the FULL w grid
+(1–12; the old grid skipped 5, 7, 9, 11), derives the bounded set from
+episode COVERAGE instead of a hand-curated list, and carries the three
+argmax members — its `.txt` is regenerated, and every pre-existing line
+in it is unchanged except the two prose blocks §A4C.1 and §A4C.2
+supersede (`diff` shows five removed lines, all prose). No filed
+crossing moves under the finer grid: R=3 still crosses at w=4, R=4 at
+w=6 (w=5 = 0.8438), R=6 at w=8 (w=7 = 0.8672), R=8/10/12 still never
+within w ≤ 12.
+
+### §A4C.0 The five findings and where each is closed
+
+| # | severity | finding (verifier's words, compressed) | closed in |
+|---|---|---|---|
+| 1 | **blocker** | A4.7 clause 5's primary branch "rising but below 0.45 at S1-end ⇒ RE-CUT" names no key, and every candidate key is defective | §A4C.1 (branch re-bound to `gate_ff_s1` + `p8diag/ff_s1end.py`) |
+| 2 | major | A4.4's evidence floor for the S1-surface cell (0.5312) is understated by ~0.29 and is contradicted by the committed bench's own table | §A4C.2 (true ceiling 0.8203; bench repaired at source) |
+| 3 | major | the joint reading order enumerates 3 of 4 arm-outcome cells; the missing cell is governed by two clauses that pre-state contradictory conclusions | §A4C.4 (clauses 11, 12, 13 added) |
+| 4 | minor | A4.5's "every query-blind readout caps at the 0.309 floor" is false as a universal | §A4C.3 (envelope 0.3438; verifier's 0.3307 disputed) |
+| 5 | minor | the contrasts-only licensing clause quotes a batch-confounded supervision deficit | §A4C.5 (batch-matched; bridge-row batch bound) |
+
+### §A4C.1 (finding 1) The curriculum arm's primary branch is bound to
+### `gate_ff_s1`, with bars derived from the frozen generators
+
+**Supersedes** §A4.7 clauses 5 and 6 in full. The filed pair —
+"**Rising but below 0.45 at S1-end** ⇒ **RE-CUT the schedule**" and
+"**Flat at the floor at S1-end** ⇒ the curriculum lever **closes**" —
+carried a number with no key and two terms ("rising", "flat at the
+floor") with no bars. §A4.7's preamble sentence ("The S1-end read at
+it=20000 is taken on `gate_ff_value`/`gate_ff_unset` and `gate_ff_s1` —
+**never** on the raw gate") stands unchanged and is narrowed here: those
+three keys are all REPORTED at the S1-end read; exactly one of them
+CLASSIFIES.
+
+**Why each candidate key is defective (measured, PART A):**
+
+- **`gate_ff_value`** — a control that generalizes the S1 law as
+  first-SET-of-probed scores **81/177 = 0.45763** on the frozen cell's
+  value split. That is the **ceiling of a fully successful S1**, not a
+  midpoint: the 0.45 cut needs 80/177 = 0.45198, a margin of **1.35
+  episodes = 0.20 binomial sd** at n=177, so **two missed episodes out
+  of 81** put a faithful S1 learner in the RE-CUT branch, which it
+  enters with probability ≈ 0.42 under independent per-episode errors.
+  No threshold on this key separates S1 success from S1 failure.
+- **the raw `gate_ff`** — forbidden by §A4.7's own preamble, and 0.45 is
+  not a meaningful value on it either: on the frozen cell it sits
+  between lookback-w1 (0.4297) and lookback-w2 (0.5273), i.e. inside the
+  bounded-reader family, and +0.1063 above the query-blind envelope
+  0.3438 (§A4C.3).
+- **`gate_ff_s1` at 0.45 or at A4.4's 0.53** — both sit BELOW that
+  cell's evidence floor (§A4C.2: the strictly-bounded ceiling is
+  0.8203), and as filed the band (0.45, 0.8203] fell in neither clause 5
+  nor clause 6.
+
+**The classifying key is `gate_ff_s1`, on cell 1683 (R=6, n=256,
+flips_hi=1), and only it.** It is the only key measured on the S1 LAW,
+its constant readout scores 0.0000 by construction and its task readout
+1.0000, so it reads on a 0-to-1 scale. `gate_ff`, `gate_ff_value` and
+`gate_ff_unset` are reported with every S1-end read and **never
+classify** — for `gate_ff_value` the reason is the arithmetic above, and
+that reason is now part of the pre-registration rather than a
+post-hoc choice.
+
+**Two statistics, both computable from the logged records:**
+
+- **LEVEL** = `gate_ff_s1` at the gate record `it == 20000` (present at
+  the pre-registered cadence 500; if a row's cadence differs, the last
+  record with `it ≤ 20000`).
+- **RISE** = LEVEL − max(`gate_ff_s1`) over every record with
+  `it ≤ 4000` (8 reads at cadence 500). A rise must beat the EARLY
+  MAXIMUM, not the early mean.
+
+**Bars (binding), derived from cell 1683 by
+`ff_verifier_fixpass.py` PART B and re-derived at classification time:**
+
+| quantity | measured | bar | margin in binomial se |
+|---|---|---|---|
+| query-blind envelope QB (max over the admissible query-blind family) | **0.1797** | F0/F1 at **QB + 0.10 = 0.28** | se 0.0240 → m = 4.2 se |
+| strictly-bounded keyed ceiling B (lookback-w5; no wider reader is bounded on a 6.0-command / ~296-token episode) | **0.8203** | F1/F2 at **B + 0.10 = 0.92** | se 0.0240 → m = 4.2 se |
+| RISE | — | **0.10** | se of the difference ≤ 0.0369 → 2.7 se |
+
+Margin **m = 0.10** is §A3C.2's margin, reused, and is ≥ 2 binomial se
+on every boundary. Both envelopes are **re-derived from the frozen
+generators at run time** by `p8diag/ff_s1end.py` and asserted against
+these values, so a generator drift fails loudly instead of silently
+re-baselining the decision.
+
+**Classification (mechanical, produced by the tool):**
+
+- **F0 — flat.** LEVEL ≤ 0.28 **and** RISE < 0.10.
+- **F1 — forming.** Anything else with LEVEL ≤ 0.92 (this includes a row
+  below 0.28 that is rising by ≥ 0.10).
+- **F2 — formed.** LEVEL > 0.92.
+
+The three bands partition LEVEL × RISE with no gap and no overlap, which
+the filed clause 5/6 pair did not. **Per arm**: the classification is
+the **max over the ffcur rows** (F0 < F1 < F2), so clause 6's closure
+requires **every** row to be F0; the per-row classes are reported with
+it.
+
+**Readings (each pre-stated, none conditional on seeing the data):**
+
+**F0 — the curriculum lever CLOSES.** The S1 surface is not read above
+its own query-blind envelope and is not moving: retrieval is not forming
+even where the constant-answer basin does not exist. FF inherits U's
+diagnosis (§A3) rather than an FF-specific result — **but only in the
+cell where the economics arm also censors** (§A4C.4 clause 11 governs
+the other case, which is where the filed clause 6 contradicted clauses
+2/3).
+
+**F1 — RE-CUT the schedule. This is the PRIMARY branch**, and it now
+means something measured: the S1 surface is read above the query-blind
+envelope (a keyed circuit exists) but not above what a strictly bounded
+window reader can deliver, i.e. retrieval is forming and has not
+generalized across the episode. The re-cut is **pre-authorized and
+one-shot**:
+
+1. one re-cut amendment, appended here, stating the new cuts, their
+   measured answer-exposure (answers/step × the new S1 length, from
+   `ff_mixture_economics.txt` PART B) and the fact that S3 still lands
+   on the binding D8 law inside the 48k cap;
+2. it re-runs the **same two gptrope seeds** at the new schedule
+   (2 rows, walled by the committed vg2 range 32.3–48.7 min/row at
+   B=16); no other lever moves in that amendment;
+3. **if the re-cut rows classify F1 again at their new S1-end, the arm
+   closes** — no second re-cut. The record then states that S1 retrieval
+   formed to a bounded window and no further within the budget, which is
+   a bounded-window result and **may not** be written up as keyed
+   retrieval or as the curriculum lever working.
+
+**F2 — S1 mastered; the schedule STANDS.** No re-cut (extending S1 buys
+nothing that is already there). The row is read by clause 7's terminal
+signatures, and an F2 row that nonetheless censors at the S3 law is
+precisely the "retrieval formed, erase rule did not" state — the
+pre-stated indicator for the deferred EE lever (§A4.9), still below bar
+and still not an FF pass.
+
+**Edge cases, pre-stated:**
+
+- **A criterion pass at or before it=20000 supersedes the trajectory
+  branch** — and is simultaneously an **anomaly**: §A4.4 states that a
+  model that perfectly learned the S1 law tops out at the 0.691 copy
+  ceiling on the frozen S3 cell, far below the 0.9 bar, so `gate_ff` ≥
+  0.9 twice during S1 is treated as a suspected instrument fault. The
+  row is re-scored from its checkpoint before **any** reading is taken.
+- **No `gate_ff_s1` record at or before it=20000** (a crashed or
+  short-capped row) is not classifiable: the row is re-run, not
+  interpreted.
+- `vg3ff_cur_bdh_pilot` carries **no bar and no capability read** (§A4.6)
+  and is **excluded from the arm classification** — its `gate_ff_s1`
+  curve is logged and reported as plumbing evidence only.
+
+**Implementation.** `p8diag/ff_s1end.py` (CPU, no checkpoint, no GPU)
+takes the ffcur run jsonls, prints LEVEL / RISE / the companion keys and
+the per-row and arm classification, and asserts the two envelopes before
+it classifies anything.
+
+### §A4C.2 (finding 2) The S1-surface cell's evidence floor is 0.8203,
+### and what that cell can and cannot certify
+
+**Supersedes** §A4.4's sentence "On the S1-surface cell (1683) the
+largest **bounded** readout is window-x192 at 0.5312, so a `gate_ff_s1`
+climb reads as S1 retrieval only **above 0.53**; anything at or below is
+not evidence."
+
+The claim is contradicted by the committed bench's own printed table:
+`ff_task_structure.txt` PART D printed **lookback-w4 0.6758** two lines
+above it and **window-x256 0.7812** six lines above it, both bounded
+under the same definition (w < 6 / X < 320 on a 6.0-command,
+~296-token S1 episode). Root cause, found by this filing: PART D scored
+a **hand-curated** list of "short" readouts that omitted w4 and x256,
+and the module's `LOOKBACK_W` grid skipped w=5 entirely.
+
+**Measured (PART B; membership derived from episode coverage, not by
+hand):** over the readouts that never see a whole episode —
+lookback-w1…w5 and window-x64…x256 — the ceiling is **lookback-w5 =
+0.8203**, which understates by **0.2891** the filed 0.5312. The
+query-blind envelope on the same cell is **0.1797**.
+
+**And the deeper consequence, which the filed sentence obscured:** at
+flips_hi=1 every register carries exactly one command, so a w-command
+reader hits the probed register with probability w/6 and the family
+climbs **continuously** from 0.1797 to 1.0000. There is no gap in which
+a "bounded vs unbounded" bar can sit, and **this cell cannot certify
+unbounded keyed retrieval at any value below 1.0**. What it can do —
+and the only thing it is used for — is separate **keyed** from
+**query-blind** on a 0-to-1 scale. That is exactly the shape §A4C.1's
+bands use: 0.28 is "above query-blind", 0.92 is "above every strictly
+bounded reader", and the band between them is named "keyed but
+window-bounded" rather than being read as partial retrieval.
+
+`results/p8/bench/ff_task_structure.py` is repaired at source (full w
+grid, coverage-derived bounded set) and its `.txt` regenerated, so the
+contradiction does not survive in the committed record.
+
+### §A4C.3 (finding 4) The query-blind ENVELOPE replaces the 0.309 floor
+### as the rider — with a dispute recorded
+
+**Supersedes** §A4.5's sentence "**Every query-blind readout caps at the
+0.309 floor.**"
+
+It is false. The per-episode **argmax over register states** — emit the
+MODAL current register value — is query-blind (the probe is uniform over
+registers, so the mode is the Bayes-optimal context-only guess) and it
+beats the floor. Measured on all six committed §4.2 cells (PART C):
+
+| cell | constant floor | query-blind ENVELOPE | member | excess |
+|---|---|---|---|---|
+| 980 R=3 | 0.4180 | **0.5273** | argmax-state-rec | +0.1094 |
+| 981 R=4 | 0.3672 | **0.4238** | argmax-state-unif | +0.0566 |
+| **983 R=6 (gate cell)** | 0.30859 | **0.3438** | argmax-state-rec | **+0.0352** |
+| 985 R=8 | 0.3320 | **0.3472** | argmax-state-unif | +0.0151 |
+| 987 R=10 | 0.3711 | **0.3750** | argmax-state-pri | +0.0039 |
+| 989 R=12 | 0.3242 | **0.3242** | constant-unset | +0.0000 |
+
+On the gate cell the excess is +0.0352 = **9 episodes = 1.22 binomial
+sd**. Mechanism, measured on that cell: 161/256 episodes hold ≥ 2
+registers at `<unset>` and 0/256 hold a repeated nonce, so the mode is
+`<unset>` on most episodes — the argmax emits the constant readout's
+mass point AND wins the episodes where a nonce is modal.
+
+**The dispute.** The verifier reported "0.3307 on the frozen gate cell"
+and "0.4557 on the R=3 cell". **Neither reproduces here under any tie
+convention**: this filing measures 0.3197 (uniform over the modal set),
+0.3438 (recency tie-break) and 0.2969 (primacy tie-break) on the gate
+cell, and 0.4922 / 0.5273 / 0.4375 on R=3. The finding **stands** — the
+rider is false on the admissible members, and by MORE than the verifier
+claimed on both cells — but its numbers do not, and the binding values
+are the ones in the table above.
+
+**A defect in the verifier's readout, found by this filing.** A fourth
+tie-break — first register in the episode's `keys` list — scores 0.3359
+on the gate cell and is **inadmissible**: `keys` is the `rng.sample`
+order, the command stream is a weighted merge of it, and that order is
+not recoverable from the tokens the model sees. A readout is a shortcut
+ceiling only if a model could implement it from its own input. It is
+computed and printed by the bench, and **excluded from the envelope**.
+The three admissible members (uniform, recency, primacy — all reading
+COMMAND order only) now ship in `ff_task_structure.py`'s committed
+family as `argmax-state`, `argmax-state-rec`, `argmax-state-pri`, so the
+member is in the committed table and not only in this correction.
+
+**Binding consequences.**
+
+1. **§A4.7 clause 7's terminal signature "`gate_ff` pinned at 0.309 =
+   basin held" is read against the ENVELOPE 0.3438, not against
+   0.30859.** Any `gate_ff` at or below 0.3438 is inside the query-blind
+   family and carries no evidence of a keyed circuit. This does not
+   weaken the vg1/vg2 reading — it strengthens it: the maximum over 97×3
+   vg2 gate reads was **0.328**, which is BELOW the envelope, so the
+   largest excursion those rows ever made is still query-blind.
+2. The bridge row's "floors" band is bound to the same envelope
+   (§A4C.4 clause 12).
+3. The §4.2 R-sweep ceiling riders carry the per-cell envelope above
+   alongside the constant floor. Note R=3, where a query-blind reader
+   reaches **0.5273** — a high EM at R=3 is weaker evidence than the
+   same EM at R=6+ for this reason as well as the w-lookback one already
+   filed in §A4.5.
+
+The rest of §A4.5 — the bounded-context table on the frozen cell, the
+w=8 and X=256 crossings, the load-dependent crossings and the streamer
+hang guard — is unchanged and reproduces.
+
+### §A4C.4 (finding 3) The joint reading order: the missing cell and the
+### two further uncovered outcomes
+
+**Adds** clauses 11, 12 and 13 to §A4.7; supersedes nothing except where
+clause 11 explicitly voids a scope in the filed clause 6.
+
+**Clause 11 — economics PASSES and curriculum CENSORS.** The fourth
+arm-outcome cell, which the filed order (clauses 8, 9, 10) never
+enumerated, and which §A4.3's own measurement (the vector moves
+surviving LM gradient mass 2.78×) makes a live possibility rather than a
+corner case. As filed it was governed by two clauses that pre-state
+contradictory conclusions — clause 6 ("FF inherits U's diagnosis rather
+than an FF-specific result") and clauses 2/3 ("FF is calibrated at
+{ffmix90, B=…}") — so it was re-interpretable at will. Binding now:
+
+1. **FF is calibrated at the passing economics recipe** (clauses 2/3 as
+   filed), the contrasts-only licensing engages at that recipe, and the
+   bridge row runs (§A4C.5 for its batch).
+2. **Clause 6's inheritance sentence is VOIDED in this cell.** "FF
+   inherits U's diagnosis" is scoped, from here on, to the case where
+   **no** FF variant passes (clause 10). A wave in which an FF control
+   demonstrably learns the task under some recipe has not shown a shared
+   FF/U cause, and may not be written up as one.
+3. The curriculum arm's result in this cell is a **negative mechanism
+   result with its own reading, taken from the S1 classification**
+   (§A4C.1): an **F0** ffcur arm says the staged command depth did not
+   start a keyed circuit at all, so the constant-answer basin was not
+   the binding obstacle and the credit goes to the economics channel as
+   pre-stated in clause 3 (LM-interference) or clause 2 (volume); an
+   **F1 or F2** ffcur arm says retrieval formed under the curriculum and
+   the S3 law still censored it, which is the erase-rule signature and
+   the EE indicator (§A4.9) — and in that case the re-cut of §A4C.1 is
+   still taken if the class is F1, because the two arms answer different
+   questions and a pass on one does not close the other.
+4. It licenses **nothing** about `ffcur` as a recipe: the certified
+   recipe is the passing economics one, and `ffcur` carries no
+   capability claim from this cell.
+
+**Clause 12 — the bridge row's intermediate band.** The filed clause
+gave readings only for "≥ 0.9" and "floors" (:1262–1265), with nothing
+for an intermediate `gate_ff` — including the 0.6914 stale-blind-copy
+plateau the same amendment names as a live state (:1119). Binding now,
+on the bridge row's own `gate_ff` curve:
+
+- **≥ 0.9 on two consecutive gate records** (the criterion's form) ⇒ as
+  filed: frozen-mix FF economics suffice and the 8B FF columns are fully
+  licensed for absolute reads.
+- **max `gate_ff` over the row ≤ 0.44** (= the query-blind envelope
+  0.3438 + the 0.10 margin, §A4C.3) ⇒ "floors" as filed: frozen-mix FF
+  cells are declared **economically censored** for absolute reads and
+  the remedy goes through the §3 freeze rule.
+- **anything between** ⇒ **PARTIAL MOVE**, the band that was missing.
+  The frozen-mix row left the query-blind envelope and did not reach the
+  bar. It licenses **nothing** — absolute reads from frozen-mix FF cells
+  still require ≥ 0.9 — and it also **does not** establish economic
+  censoring, because the mix FF share is shown insufficient-to-bar
+  rather than insufficient. The row's `gate_ff_value`/`gate_ff_unset`
+  split is reported against §A4.4's state table with the reading:
+  ≈ 0.69 with value-EM ≈ 1.0 and unset-EM ≈ 0.0 is the stale-blind copy
+  circuit (the copy ceiling, not partial binding); ≤ 0.44 with unset-EM
+  ≈ 1.0 is the basin. The named next step is the §3 freeze-rule remedy
+  list of the filed clause, unchanged.
+
+**Clause 13 — third-seed adjudication when more than one pair splits.**
+§A4.6's conditional row is written for "the variant that split 1/2"
+(singular), leaving the both-pairs-split case undefined. Binding now:
+the §8 third adjudicating seed (seed-init 2) runs on **every** variant
+that splits 1/2, independently, before any branch is taken — up to three
+of them (`ffmix90` B=16, `ffmix90` B=64, `ffcur`); `vg3ff_cur_bdh_pilot`
+has no bar and never adjudicates. The wave's row arithmetic, stated so
+no later session has to reconstruct it: **7 filed rows**; pre-authorized
+conditionals **≤ 3 third seeds + 1 bridge = 11**; a §A4C.1 re-cut adds
+**2** more under its own amendment, so the worst case is **13 rows**.
+Walls come from the committed vg2 range (32.3 / 45.8 / 48.7 min at
+B=16); the B=64 wall is unmeasured until the §A4.10 GPU smoke and is not
+estimated here.
+
+### §A4C.5 (finding 5) The contrasts-only licensing clause: the deficit
+### restated at matched batch, and the bridge row's batch bound
+
+**Supersedes** §A4.7's sentence "Measured gap: `mix` delivers **5.25 FF
+answers/step** (u_plateau_readouts.txt PART E) vs 15.65 family-pure at
+B=16 and 62.51 at B=64 — a **≈3.0× / ≈11.9×** supervision deficit".
+
+The 11.9× compares `mix` at B=16 against `ffmix90` at B=64 and is a
+mixture factor multiplied by a batch factor. Measured here by the same
+`MixedStreamer.batch` replay, **split by family** because a `mix` row's
+aligned batches carry U rows and FF rows together (PART D, 2-seed means,
+600 steps at B=16 / 300 at B=64):
+
+| recipe | FF answers/step B=16 | FF answers/step B=64 |
+|---|---|---|
+| `mix` (frozen production mixture) | **5.15** | **20.64** |
+| `ffmix` | 15.03 | 60.16 |
+| `ffmix90` | 15.65 | 62.61 |
+
+- mixture-share deficit at **matched batch**: **3.04×** at B=16 and
+  **3.03×** at B=64 — the honest supervision gap the bridge row exists
+  to test;
+- the batch factor alone is a separate **4.01×**;
+- their product is the filed 11.9× (measured 12.15×), which is not a
+  mixture deficit and is not what a B=16 bridge row can close.
+
+**Binding now.** The bridge row's batch is **bound to the calibrated
+recipe's batch**: if the passing variant is `{ffmix90, B=64}`, the
+bridge row is `--recipe mix --batch 64` (and inherits §A4.10's
+obligation that the B=64 GPU smoke has been taken); if it is
+`{ffmix90, B=16}` or `{ffcur}`, the bridge row is `--batch 16` as filed
+in §A4.6. The comparison the row licenses is always matched-batch, and
+the licensing statement quotes the matched-batch ratio (3.0×) — never
+the cross-batch product.
+
+**The `ffcur`-passes case, pre-stated (the second half of the finding).**
+If the passing variant is `ffcur`, the bridge row on the frozen `mix`
+recipe **cannot test the mechanism that passed**: `mix` carries no FF
+curriculum and `MixedStreamer.set_ff_stage` refuses on it **by design**
+(propagating the curriculum into the production mixture retires the
+`mix` golden hashes and is its own amendment). Therefore:
+
+1. a bridge-row floor in that case is **not** read as "economically
+   censored" — the filed label is scoped to a passing variant whose
+   lever is the mixture vector. It is read as **untested for the passing
+   mechanism**: the row shows frozen-mix economics do not reach the bar
+   without the curriculum, which is not the same claim;
+2. the remedy list gains a third named option beside the two filed ones
+   (amend the mix FF share with a validity re-run; attach family-pure FF
+   add-on cells at the calibrated recipe): **propagate the curriculum
+   into the production mixture** — a NEW recipe name carrying `mix`'s
+   fractions plus the staged `flips_hi` law, with its own byte-identity
+   baseline, its own golden stream hash and its own amendment, because
+   it retires nothing only if it is a new name;
+3. which of the three is taken is decided in the certifying amendment at
+   manifest time on measured cost, exactly as clause 9 already requires
+   for the both-pass tie-break.
+
+### §A4C.6 Pre-launch obligations, restated after this pass
+
+§A4.10's three obligations stand and are all still OPEN (the verifier
+confirmed each independently): the 300-step B=64 gptrope smoke including
+one `save_full` under `.gpu.lock`; `spec_parse_check` dry-running clean
+for all four invocations; and `gate_families.md`'s own append-only
+amendment for `gate_ff_value` / `gate_ff_unset` / `gate_ff_s1`. Two are
+added by this pass:
+
+4. that `gate_families.md` amendment must also record the S1-surface
+   cell's two envelopes (0.1797 query-blind, 0.8203 strictly bounded)
+   and the F0/F1/F2 bars, since they are what the logged key is read
+   against;
+5. `p8diag/ff_s1end.py` runs on the ffcur rows' jsonls before any
+   curriculum-arm branch is taken, and its assertion on the two
+   envelopes must pass — a failed assertion means the decision rule is
+   not readable and the branch is not taken.
+
+### §A4C.7 What did NOT change
+
+The criterion (`gate_ff` ≥ 0.9 twice), its cell, its seeds, the ten FF
+eval pools and their shas, the stage laws and their pinned seed, the
+`ffcur` = `ffmix`-vector-verbatim identity, all five golden stream
+hashes plus the three new ones, the economics table of §A4.3, the
+lr/optimization-scale confound pre-statement, the EE deferral (§A4.9)
+and the H1 form (§A4.11) are untouched by this pass. **No trainer
+behaviour changes at all**: the machinery commit touches only
+`results/p8/bench/` and `p8diag/`, so every run record produced by the
+FF wave is byte-identical to what Amendment 4's machinery would have
+produced. `p7/test_harness.py` ends "ALL HARNESS TESTS PASS" and
+`p7/test_tasks.py` ends "ALL TASK TESTS PASS" on the machinery commit.
