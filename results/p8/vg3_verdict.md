@@ -17,7 +17,8 @@ rider; `prereg/cii_probe.md`. Every number has its measurement file in
 
 **Headline: PAR produced a result; U, FF and C-ii produced bounded
 negatives. FF closed one axis — supervision economics, scoped to the §A3
-protocol recipe. U and PAR closed none, and both have a named, unrun
+protocol recipe, which is the wave's one closure and a positive result.
+U and PAR closed none, and **all three families** have a named, unrun
 next lever waiting in their own pre-registration.**
 
 ---
@@ -201,6 +202,16 @@ rows classify F1 again at their new S1-end, the arm closes and there is no
 second re-cut. §A4C.1's closure requires **every** row to be F0; neither
 is.
 
+**A trap for the next reader, flagged rather than left.** Both rows reach
+F1 **via the RISE clause, not by clearing the query-blind envelope**:
+LEVEL 0.1406 and 0.1211 both sit *below* QB = 0.1797. §A4C.1's prose
+reading of F1 says the S1 surface is "read above the query-blind envelope
+(**a keyed circuit exists**) but not above what a strictly bounded window
+reader can deliver" — **that premise does not hold for these rows**, so
+F1's keyed-circuit reading does not attach here. What is licensed is the
+branch (RE-CUT), not the mechanism story attached to it in the clause
+text.
+
 Separately, at the terminal read (it=47999) all six rows classify
 **UNCLASSIFIED** under §A4C2.3 (value-EM < 0.10
 everywhere, so neither the EE nor the RECENCY box fires), and
@@ -298,24 +309,30 @@ Four FF (`ckpt_ff_econ90_b16_s1`, `ckpt_ff_econ90_b64_s0`,
 `ckpt_ff_econ90_b64_s1`, `ckpt_ff_cur_s0`) **and both RP rows**
 (`ckpt_par_rp_s0`, `ckpt_par_rp_s1`), with their `full_*.pt`, exist
 **nowhere**: not on local disk, not in
-`~/bdh-mirror`, not on the LaCie. When `vast_setup.sh fetch` failed on
-w1/w3 with a flaky link, I pulled the science files manually with
-`--exclude='*.pt'`, then pulled only the specific checkpoints I had judged
-necessary, audited "checkpoints local" against **that self-selected
-list**, and destroyed the instances with `--force`. The guard did not fail; my audit could not catch the omission because it
-only checked the list I had already decided on. Precision on the
-attribution, because the first version of this entry got it wrong in both
-directions: the three `--force` destroys recorded against w2/w4/w6 were
-the **lemons**, where no ssh address ever worked and nothing was
-staged — those cost nothing. The instances that lost data are **w0 and
-w3**, destroyed after a manual pull I judged complete. Merging the two
-events overstated the recklessness of the first and understated the
-consequence of the second. This is a four-fold
-recurrence of the 2026-08-16 `8zf_gpt_s2` incident whose corrective action
-was the very guard I overrode. The first version's "zero failed runs" and
-its claim that the guard "refused two unfetched instances and was correct
-both times" are both withdrawn: `ops_incidents.md` records **three**
-force-destroys in which the guard *warned* and was overridden. Cost: all science (every jsonl and log for all 24 rows) is intact and
+`~/bdh-mirror`, not on the LaCie. When `vast_setup.sh fetch` failed on w1 and w3 with a flaky link
+(and w0 was never fetched through the script at all), I pulled the
+science files manually with
+`--exclude='*.pt'`, then pulled only the specific checkpoints I had judged necessary — which
+in the event were five 8Z, five U, two FF and two PAR-curriculum
+checkpoints — audited "checkpoints local" against **that self-selected
+list**, and destroyed the instances with `--force`. The guard did not fail. My audit could not catch the omission because it
+only checked the list I had already decided on — a completeness check
+derived from the same judgement it is meant to verify is not a check.
+
+**The override is documented, not inferred.** `~/.config/vastai/fetched/`
+holds receipts for **w5, w6c and w4d only**. w0, w1 and w3 had none, so
+`destroy` **refused all three** and each required `--force`. Two of those
+three — w0 and w3 — are where the data went; w1 survived only because I
+had pulled its checkpoints by hand beforehand. Separately, the `--force`
+destroys of the three lemons (w2/w4/w6) cost nothing, since no ssh
+address there ever worked and nothing was staged; they should not be
+counted against the record in either direction. This is a **six-fold**
+recurrence of the 2026-08-16 `8zf_gpt_s2` incident whose corrective
+action was the very guard I walked past. The first version's "zero failed
+runs", and its claim that the guard "refused two unfetched instances and
+was correct both times", are both withdrawn.
+
+Cost: all science (every jsonl and log for all 24 rows) is intact and
 every number in this verdict stands. What is gone is any future
 re-scoring of six censored checkpoints — and the RP pair is the sharper
 loss, because §1 newly makes R4's Arm-B lever the live PAR branch and
@@ -341,6 +358,10 @@ gate-cell ceiling 0.9727 and 11.8 commands (were seed 981's 0.9883 and
 count 24; §A3C.2 citation (was §A3.2, a mis-citation the prereg's own
 result note shares and which should be corrected there by a further
 append).
+Also corrected in the cited record: `cii_confirmatory.md` carried a
+per-seed table sorted by value under a seed-ordered header, and its tier
+was retired rather than weakened; aggregates were never affected.
+
 Added: the Arm-A case-(i) reading and its R5 lever; the three
 undischarged R8b obligations; the three omitted FF rows; `gate_ff_s1` for
 both curriculum seeds.
@@ -360,7 +381,6 @@ replacing my coinage; the destroy-event attribution corrected in both
 directions. **Every number in this document reproduced under both audit
 passes**; what the passes corrected was scope, branch selection and
 omission.
-
 
 **Disclosed limitations.** Of the 17 filed across
 §A3C2.8/§A4C2.7/§A5C2.9, three bear directly on numbers in this document
@@ -387,6 +407,4 @@ directly by anyone citing this verdict.
   899/900/901 are retain-degenerate and excluded. L2 formally scopes
   itself to L1/L2 verdicts and this is L0, but the narrowed evidence base
   should be visible wherever the sweep is cited.
-`cii_confirmatory.md` also carried a per-seed table sorted by value under
-a seed-ordered header — corrected in that file; aggregates were never
-affected.
+

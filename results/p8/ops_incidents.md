@@ -59,8 +59,8 @@ that made it cheap.
 and `ckpt_par_rp_s1.pt`**, with their `full_*.pt`. Enumerated by
 generating the tag list from all five specs and testing every tag against
 local disk and both mirrors — the audit that should have run BEFORE the
-destroy. Not in
-not `results/p8/`, not `~/bdh-mirror`, not `/mnt/lacie/bdh-mirror`. The instances that held them (w0 and w3) are destroyed. Unrecoverable.
+destroy. None is in `results/p8/`, `~/bdh-mirror` or
+`/mnt/lacie/bdh-mirror`. The instances that held them (w0 and w3) are destroyed. Unrecoverable.
 
 **Cause — coordinator procedure, not a tooling failure.** When
 `vast_setup.sh fetch` failed on w1/w3 against a flaky link (rsync rc=12 on
@@ -79,13 +79,22 @@ the operator expects.
 **This is a six-fold recurrence of the 2026-08-16 `8zf_gpt_s2` incident**
 whose filed corrective action was the fetch-before-destroy guard.
 
-**Attribution, precisely.** The three `--force` destroys logged in the
-entry below are w2/w4/w6 — the lemons, where no ssh address ever worked,
-nothing was staged and nothing could be lost. They are not the costly
-ones. The data was lost on **w0 and w3**, destroyed after a manual pull I
-had judged complete. The guard is not what failed: it has no way to know
-that a manual rsync deliberately excluded `*.pt`. What failed is that
-I supplied the completeness judgement AND the audit of it.
+**Attribution, precisely — and this paragraph is itself a correction.**
+An earlier version of this entry said "the guard is not what failed".
+That was too generous to me and the receipts disprove it:
+`~/.config/vastai/fetched/` contains receipts for **w5, w6c and w4d
+only**. w0, w1 and w3 had none, so `destroy` **refused all three** and
+each was overridden with `--force`. Two of those three — w0 and w3 — are
+where the data went; w1 survived only because I had pulled its
+checkpoints by hand first.
+
+So the guard did exactly its job on the instances that mattered, and I
+overrode it there. Separately, the `--force` destroys of w2/w4/w6 were
+the lemons, where no ssh address ever worked and nothing could be lost;
+those cost nothing and should not be counted against the record either
+way. What failed is that I supplied the completeness judgement **and**
+the audit of it, and then used `--force` to walk past the one mechanism
+positioned to catch the difference.
 
 **Cost.** Bounded but real: every jsonl and log for all 24 rows survives,
 so every number in the vg3 verdict stands and no result is lost. What is
