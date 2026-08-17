@@ -73,7 +73,14 @@ SWEEP_R = (3, 4, 6, 8, 10, 12)
 ALL_R = tuple(range(3, 13))       # every constructible cell (sha table)
 N_STAGE = 20000                   # train draws per curriculum stage
 STAGE_SEED = 4242                 # PINNED (the panel's was unstated)
-LOOKBACK_W = (1, 2, 3, 4, 6, 8, 10, 12)
+# EVERY w through 12. The pre-correction grid skipped 5, 7, 9 and 11,
+# which is how PART D's bounded-ceiling sentence came to quote 0.5312
+# while the same table printed 0.6758 two lines above it (the vg3 FF
+# verifier's major finding 2; results/p8/bench/ff_verifier_fixpass.py).
+# No filed crossing moves under the finer grid: R=3 still crosses at
+# w=4, R=4 at w=6 (w=5 = 0.8438), R=6 at w=8 (w=7 = 0.8672), and
+# R=8/10/12 still never cross within w <= 12.
+LOOKBACK_W = tuple(range(1, 13))
 WINDOW_X = (64, 128, 192, 256, 320)
 BAR = 0.9                         # the criterion bar (gate_ff twice)
 
@@ -114,6 +121,24 @@ def readout_scores(ep) -> dict:
       uniform-state      uniform over the R registers' current values
                                                         (query-blind,
                          state-aware — the FF elimination analogue)
+      argmax-state       the MODAL current register value (query-blind:
+                         the probe is uniform over registers, so the
+                         mode is the Bayes-optimal context-only guess).
+                         Ties are a convention, so three members ship —
+                         `argmax-state` (the exact expectation under a
+                         uniform draw among the modal values, this
+                         file's sampler convention), `argmax-state-rec`
+                         (deterministic: the modal register written most
+                         recently) and `argmax-state-pri` (written
+                         first). All three read only COMMAND order, so
+                         all three are implementable from the model's
+                         input; a `keys`-order tie-break is not, and is
+                         excluded. On the frozen gate cell they score
+                         0.3197 / 0.3438 / 0.2969 — the first two ABOVE
+                         the 0.30859 constant floor, which is why
+                         A4.5's "every query-blind readout caps at the
+                         floor" rider is corrected to an ENVELOPE of
+                         0.3438 (§A4C.3; ff_verifier_fixpass.py PART C).
       uniform-value      uniform over distinct written values + `<unset>`
       first-SET-probed   the probed register's FIRST value
                          (KEY-CONDITIONAL: what a model that learned the
@@ -147,6 +172,16 @@ def readout_scores(ep) -> dict:
     sets = [c for c in ev if c[0] == "set"]
     pcs = _probed_cmds(ep)
     p_sets = [c for c in pcs if c[0] == "set"]
+    cnt = Counter(st_all.values())
+    top = max(cnt.values())
+    modes = [v for v in cnt if cnt[v] == top]
+    pri, rec = [], []
+    for c in ev:
+        if c[1] not in pri:
+            pri.append(c[1])
+        if c[1] in rec:
+            rec.remove(c[1])
+        rec.append(c[1])
     out = {
         "constant-unset": float(ans == "<unset>"),
         "last-written-any": float(_cmd_value(ev[-1]) == ans),
@@ -154,6 +189,12 @@ def readout_scores(ep) -> dict:
         "first-SET-any": float(bool(sets) and sets[0][2] == ans),
         "uniform-state": sum(v == ans for v in st_all.values())
         / len(st_all),
+        "argmax-state": float(ans in modes) / len(modes),
+        "argmax-state-rec": float(
+            next(st_all[k] for k in reversed(rec)
+                 if cnt[st_all[k]] == top) == ans),
+        "argmax-state-pri": float(
+            next(st_all[k] for k in pri if cnt[st_all[k]] == top) == ans),
         "uniform-value": float(ans in vals) / len(vals),
         "first-SET-probed": float(bool(p_sets) and p_sets[0][2] == ans),
         "last-SET-probed": float(bool(p_sets) and p_sets[-1][2] == ans),
@@ -187,9 +228,11 @@ def _window_read(toks, X, key):
     return st.get(key, "<unset>")
 
 
-READOUTS = (["constant-unset", "last-written-any", "last-SET-any",
-             "first-SET-any", "uniform-state", "uniform-value",
-             "first-SET-probed", "last-SET-probed"]
+QUERY_BLIND = ["constant-unset", "last-written-any", "last-SET-any",
+               "first-SET-any", "uniform-state", "argmax-state",
+               "argmax-state-rec", "argmax-state-pri", "uniform-value"]
+READOUTS = (QUERY_BLIND
+            + ["first-SET-probed", "last-SET-probed"]
             + [f"lookback-w{w}" for w in LOOKBACK_W]
             + [f"window-x{X}" for X in WINDOW_X]
             + ["keyed-oracle"])
@@ -476,20 +519,43 @@ def part_d():
                                      and r != "keyed-oracle") else ""
         print(f"      {r:<18s} {tab1[r][0]:7.4f}{flag}")
     ncmd1 = sum(len(e["events"]) for e in s1) / len(s1)
-    short = ["constant-unset", "last-written-any", "last-SET-any",
-             "first-SET-any", "uniform-state", "uniform-value",
-             "lookback-w1", "lookback-w2", "lookback-w3",
-             "window-x64", "window-x128", "window-x192"]
-    best = max(short, key=lambda k: tab1[k][0])
+    # CORRECTED (vg3 FF verifier, major finding 2): the pre-correction
+    # version of this block scored a HAND-CURATED "short" list that
+    # omitted lookback-w4 and window-x256 — both printed in the table
+    # above — and the w grid skipped w=5 entirely, so it reported the
+    # bounded ceiling as window-x192 0.5312 when the true one is
+    # lookback-w5 0.8203. Membership is now DERIVED from coverage: a
+    # readout is bounded only if it never sees a whole episode.
+    ncmd_min = min(len(e["events"]) for e in s1)
+    ntok_min = min(len(e["ctx"]) + len(e["probe"]) for e in s1)
+    bounded = ([f"lookback-w{w}" for w in LOOKBACK_W if w < ncmd_min]
+               + [f"window-x{X}" for X in WINDOW_X if X < ntok_min])
+    best = max(bounded, key=lambda k: tab1[k][0])
+    qbest = max(QUERY_BLIND, key=lambda k: tab1[k][0])
     print(f"    Ceilings, stated honestly: at flips_hi=1 the episode is "
           f"only {ncmd1:.1f} commands (one per register), so any "
-          f"lookback with\n    w >= 6 or window X >= 320 covers the "
-          f"WHOLE episode and IS the task; so are first/last-SET-probed "
-          f"(a register has one\n    command). The largest BOUNDED "
-          f"readout is {best} at {tab1[best][0]:.4f}. The cell carries "
-          f"no bar — it is a trajectory\n    key — so this table is "
-          f"interpretive, not licensing: a gate_ff_s1 climb is read as "
-          f"S1 retrieval only above {tab1[best][0]:.2f}.")
+          f"lookback with\n    w >= {ncmd_min} or window X >= "
+          f"{ntok_min} covers the WHOLE episode on some episode and IS "
+          f"the task; so are first/last-SET-probed\n    (a register has "
+          f"one command). Over the readouts that are STRICTLY bounded "
+          f"on every episode ({', '.join(bounded)}),\n    the ceiling "
+          f"is {best} at {tab1[best][0]:.4f}, and the query-blind "
+          f"envelope is {qbest} at {tab1[qbest][0]:.4f}.")
+    print(f"    There is no GAP between them to put a bar in: with one "
+          f"command per register a w-command reader hits the probed\n"
+          f"    register with probability w/{ncmd_min}, so the family "
+          f"climbs continuously from {tab1[qbest][0]:.4f} to 1.0000. "
+          f"This cell therefore separates\n    KEYED from QUERY-BLIND "
+          f"on a 0-to-1 scale; it cannot certify unbounded retrieval "
+          f"below 1.0. The cell carries no bar — it is a\n    "
+          f"trajectory key — and its pre-registered use is the three "
+          f"bands of task_designs.md §A4C.1: F0 <= "
+          f"{tab1[qbest][0] + 0.10:.2f} (query-blind\n    envelope + "
+          f"0.10) and not rising, F1 up to {tab1[best][0] + 0.10:.2f} "
+          f"(bounded ceiling + 0.10), F2 above it. The rule is "
+          f"implemented in\n    p8diag/ff_s1end.py, which re-derives "
+          f"both envelopes from these generators and asserts them "
+          f"before it classifies.")
     print(f"    The constant readout scores {tab1['constant-unset'][0]:.4f} "
           f"here BY CONSTRUCTION (no `<unset>` answer exists at "
           f"flips_hi=1) and the\n    task readout is 1.000, so 'is "
@@ -507,9 +573,15 @@ def part_d():
           f"recency diagnosis rather than\n    an FF-specific result "
           f"(the value component at bar needs the emit-latest skill the "
           f"control has never\n    exceeded ~0.48 on in U). Trajectory "
-          f"branch, pre-stated: rising-but-below-0.45 at S1-end -> "
-          f"RE-CUT the\n    schedule (the primary branch); flat at the "
-          f"floor -> the curriculum lever closes.\n")
+          f"branch: the panel's 'rising-but-below-0.45 at S1-end -> "
+          f"RE-CUT' named NO KEY and\n    is SUPERSEDED by "
+          f"task_designs.md §A4C.1 — no threshold on gate_ff_value can "
+          f"carry it (a perfect S1 learner scores\n    "
+          f"{tab['first-SET-probed'][1]:.5f} = {nv} value episodes' "
+          f"{tab['first-SET-probed'][1] * nv:.0f} hits, 1.35 episodes "
+          f"above the 0.45 cut, so a faithful learner trips the re-cut "
+          f"branch\n    with probability ~0.42), and the branch is now "
+          f"bound to gate_ff_s1's F0/F1/F2 bands above.\n")
 
 
 # --------------------------------------------------------------- PART E

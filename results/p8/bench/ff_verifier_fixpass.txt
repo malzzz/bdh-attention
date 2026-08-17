@@ -1,0 +1,148 @@
+FF verifier fix pass — every number re-derived here (MIX_FRACS rows: ffcur, ffmix, ffmix90, mix, umix)
+
+PART B - the S1-SURFACE cell's TRUE bounded ceiling (seed 1683, R=6, n=256, flips_hi=1)
+
+    cell shape: 6.00 commands/episode (max 6), ep_len mean 295.9 (max 316), `<unset>` answers 0/256
+    A4.4/PART D claim under repair: "the largest BOUNDED readout is window-x192 at 0.5312"
+    bounded = a reader that NEVER sees a whole episode on this cell (coverage 0/256 below).
+
+    readout                   EM  whole-episode coverage
+    lookback-w1           0.1797    0/256  BOUNDED
+    lookback-w2           0.3398    0/256  BOUNDED
+    lookback-w3           0.4609    0/256  BOUNDED
+    lookback-w4           0.6758    0/256  BOUNDED
+    lookback-w5           0.8203    0/256  BOUNDED
+    lookback-w6           1.0000  256/256  unbounded (IS the task)
+    lookback-w7           1.0000  256/256  unbounded (IS the task)
+    lookback-w8           1.0000  256/256  unbounded (IS the task)
+    lookback-w9           1.0000  256/256  unbounded (IS the task)
+    lookback-w10          1.0000  256/256  unbounded (IS the task)
+    lookback-w11          1.0000  256/256  unbounded (IS the task)
+    lookback-w12          1.0000  256/256  unbounded (IS the task)
+    window-x32            0.0469    0/256  BOUNDED
+    window-x64            0.1172    0/256  BOUNDED
+    window-x96            0.2266    0/256  BOUNDED
+    window-x128           0.3086    0/256  BOUNDED
+    window-x160           0.4023    0/256  BOUNDED
+    window-x192           0.5312    0/256  BOUNDED
+    window-x224           0.6406    0/256  BOUNDED
+    window-x256           0.7812    0/256  BOUNDED
+    window-x288           0.9531   11/256  unbounded on some episodes
+    window-x320           1.0000  256/256  unbounded on some episodes
+    window-x352           1.0000  256/256  unbounded on some episodes
+    first-SET-probed      1.0000  256/256  unbounded (IS the task)
+    last-SET-probed       1.0000  256/256  unbounded (IS the task)
+    keyed-oracle          1.0000  256/256  unbounded (IS the task)
+
+    query-blind family on this cell: constant-unset 0.0000, last-written-any 0.1797, last-SET-any 0.1797, first-SET-any 0.1797, uniform-state 0.1667, uniform-value 0.1429, argmax-state-unif 0.1667, argmax-state-rec 0.1797, argmax-state-pri 0.1797
+    QUERY-BLIND ENVELOPE QB(1683) = 0.1797  (last-written-any)
+    TRUE BOUNDED CEILING  B(1683) = 0.8203  (lookback-w5) — the committed claim understates it by 0.2891
+    window-x192 0.5312 is NOT the family max: lookback-w4 0.6758 and window-x256 0.7812 are
+    printed in the committed PART D table itself, and lookback-w5 0.8203 is absent from it because ff_task_structure.py's
+    LOOKBACK_W grid skips w=5.
+
+    WHY THERE IS NO GAP TO PUT A BAR IN: at flips_hi=1 every register carries exactly one command, so a
+    w-command reader hits the probed register with probability w/6 and the family climbs CONTINUOUSLY from 0.1797
+    to 1.0000. The cell therefore cannot certify unbounded retrieval at any value below 1.0; what it CAN do is
+    separate keyed from query-blind on a 0-to-1 scale (constant readout 0.0000 by construction, task 1.0000).
+
+PART C - the QUERY-BLIND ENVELOPE on the frozen cells (A4.5's "every query-blind readout caps at the 0.309 floor")
+
+    cell                        const   lastWrit    lastSET   firstSET  unifState  unifValue   amx-unif    amx-rec    amx-pri
+    980 R=3                    0.4180     0.4844     0.2656     0.0547     0.4375     0.1898     0.4922     0.5273     0.4375
+    981 R=4                    0.3672     0.3672     0.1953     0.0625     0.3496     0.1502     0.4238     0.4062     0.4102
+    983 R=6 GATE               0.3086     0.2969     0.1797     0.0117     0.2480     0.1024     0.3197     0.3438     0.2969
+    985 R=8                    0.3320     0.2305     0.0938     0.0156     0.2241     0.0791     0.3472     0.3398     0.3320
+    987 R=10                   0.3711     0.2227     0.0938     0.0156     0.2105     0.0631     0.3676     0.3672     0.3750
+    989 R=12                   0.3242     0.1953     0.0586     0.0078     0.1826     0.0535     0.3239     0.3242     0.3203
+
+    cell                      floor  QB envelope             member   excess
+    980 R=3                 0.4180       0.5273   argmax-state-rec  +0.1094
+    981 R=4                 0.3672       0.4238  argmax-state-unif  +0.0566
+    983 R=6                 0.3086       0.3438   argmax-state-rec  +0.0352
+    985 R=8                 0.3320       0.3472  argmax-state-unif  +0.0151
+    987 R=10                0.3711       0.3750   argmax-state-pri  +0.0039
+    989 R=12                0.3242       0.3242     constant-unset  +0.0000
+
+    FROZEN GATE CELL: the constant floor is 0.30859 but the query-blind ENVELOPE is 0.3438 (argmax-state-rec),
+    +0.0352 = 9 episodes = 1.22 binomial sd. The rider is FALSE as a universal.
+    Mechanism, measured on this cell: 161/256 episodes hold >=2 registers at `<unset>` and only 0/256 hold a repeated
+    NONCE, so the modal state is `<unset>` on the majority of episodes — the argmax emits the same mass point the constant
+    readout does and additionally wins the episodes where a nonce is modal. Tie convention moves the member across 0.2969-0.3438;
+    the ENVELOPE binding the reading is the MAX over the whole ADMISSIBLE family, 0.3438. The inadmissible `keys`-order tie-break scores 0.3359
+    and is excluded on the ground stated in qb_family's docstring — it reads an order the model's input does not carry.
+
+    CONSEQUENCE for A4.7 clause 7 and the bridge row: "pinned at 0.309" and "floors" must be read against 0.3438,
+    not 0.309. The vg2 maximum over 97x3 gate reads was 0.328 — BELOW the query-blind envelope, so the vg2 rows'
+    largest excursion is still inside the query-blind family (the A4.1 reading is unchanged and, if anything, stronger).
+
+PART A - the S1-END DECISION INSTRUMENT: what the primary branch can and cannot bind to
+
+    CANDIDATE KEY 1 - gate_ff_value (frozen cell 983, value split n=177 of 256).
+      A model that generalizes the S1 law as first-SET-of-probed scores EXACTLY 81/177 = 0.45763 — that is the
+      CEILING of a fully successful S1, not a midpoint. The filed 0.45 cut needs 80/177 = 0.45198.
+      Margin +0.00763 EM = 1.35 episodes = 0.20 binomial sd at n=177; a learner faithful to the rule with independent
+      per-episode errors trips the RE-CUT branch with probability 0.42. 2 missed episodes out of 81 is enough. NOT BINDABLE.
+
+    CANDIDATE KEY 2 - the RAW gate (forbidden by A4.7's own preamble; the panel's original instrument).
+      On the frozen cell 0.45 sits between lookback-w1 (0.4297) and lookback-w2 (0.5273), i.e. inside the
+      bounded-reader family and +0.1063 from the query-blind envelope 0.3438 (PART C). It is a bounded-reader value, not a
+      retrieval-formation value, on this key too.
+
+    CANDIDATE KEY 3 - gate_ff_s1 (the shipped S1-surface cell; the only key measured on the S1 LAW).
+      A4.4 reads it "only above 0.53"; PART B shows the true bounded ceiling is 0.8203, so 0.45 and 0.53 both sit
+      BELOW the evidence floor and the band (0.45, 0.8203] falls in neither clause 5 nor clause 6 as filed.
+
+    THE REPLACEMENT BANDS on gate_ff_s1 (n=256, margin m=0.1 as in §A3C.2):
+      QB(1683) = 0.1797  -> F0/F1 boundary 0.1797 + 0.1 = 0.28   (binomial se 0.0240; m = 4.2 se)
+      B (1683) = 0.8203  -> F1/F2 boundary 0.8203 + 0.1 = 0.92   (binomial se 0.0240; m = 4.2 se)
+      RISE bar 0.1 on (level - max over reads with it<=4000): se of that difference <= 0.0369, so the bar is 2.7 se.
+
+      F0 flat    : level <= 0.28 AND rise < 0.1      -> inside the query-blind envelope, nothing keyed formed
+      F1 forming : otherwise, level <= 0.92              -> keyed but window-bounded (the PRIMARY re-cut band)
+      F2 formed  : level > 0.92                      -> beyond every strictly bounded reader on the cell
+
+    The three bands partition [0,1] x rise with no gap and no overlap, which the filed clause 5/6 pair does not.
+
+PART D - BATCH-MATCHED supervision economics (A4.7's contrasts-only clause compares B=16 against B=64)
+
+    real MixedStreamer.batch, T=512, 600 steps at B=16 / 300 at B=64, seeds 7 and 11
+
+    recipe      B seed FF ans/step U ans/step  FF eps/48k
+    mix        16    7        5.25       5.09       0.25M
+    mix        16   11        5.05       5.16       0.24M
+    mix        64    7       20.86      20.31       1.00M
+    mix        64   11       20.42      20.75       0.98M
+
+    ffmix      16    7       15.01       0.00       0.72M
+    ffmix      16   11       15.04       0.00       0.72M
+    ffmix      64    7       60.16       0.00       2.89M
+    ffmix      64   11       60.16       0.00       2.89M
+
+    ffmix90    16    7       15.63       0.00       0.75M
+    ffmix90    16   11       15.68       0.00       0.75M
+    ffmix90    64    7       62.51       0.00       3.00M
+    ffmix90    64   11       62.72       0.00       3.01M
+
+    comparison                                     ratio  status
+    mix B=16 -> ffmix90 B=16                       3.04x  MATCHED batch: the mixture-share factor
+    mix B=64 -> ffmix90 B=64                       3.03x  MATCHED batch: the mixture-share factor
+    mix B=16 -> ffmix90 B=64                      12.15x  CROSS-batch: mixture x batch, the filed 11.9x
+    mix B=16 -> mix B=64                           4.01x  the batch factor alone
+
+    The filed "~3.0x / ~11.9x supervision deficit" mixes one matched-batch ratio with one cross-batch ratio. At matched
+    batch the mixture-share deficit is 3.04x (B=16) and 3.03x (B=64); the batch factor is a separate 4.01x that the bridge row
+    closes only if it is RUN at the calibrated recipe's batch.
+
+    cross-check against the committed benches: u_plateau_readouts.txt PART E reports mix B=16 ff 5.25 answers/step
+    (seed 7, 600 steps) -> here 5.15 as a 2-seed mean; ff_mixture_economics.txt PART A reports ffmix90 B=16 15.63/15.68 and
+    B=64 62.51/62.72 -> here 15.65 and 62.61 (that table's ff column is the whole aligned lane, which for ffmix/ffmix90
+    is FF only; for `mix` it is not, which is why this part splits by family).
+
+SUMMARY - the numbers the Amendment-4 correction (§A4C) cites
+
+    S1 cell 1683: query-blind envelope 0.1797, TRUE bounded ceiling 0.8203 (lookback-w5) — filed 0.5312 understates by 0.2891
+    clause-5 bands on gate_ff_s1: F0 <= 0.28 & rise < 0.1 | F1 otherwise up to 0.92 | F2 > 0.92
+    frozen gate cell 983: query-blind envelope 0.3438 (NOT the 0.30859 floor); bridge-row "floors" bar 0.44
+    gate_ff_value cannot carry a 0.45 cut: a perfect S1 learner scores 0.45763 (81/177), 1.35 episodes above it
+    batch-matched FF supervision deficit vs frozen `mix`: 3.04x at B=16, 3.03x at B=64 (the filed 11.9x is 3.0x mixture x 4.0x batch)
