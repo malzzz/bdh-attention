@@ -1,0 +1,315 @@
+PART A - provenance and load validity
+
+    checks that must pass before any number below is meaningful (Amendment 6 §A6.5.1 / task item 5):
+      pilot    results/p8/ckpt_par_curr_bdh_pilot.pt
+               step 40500 (step), uuid 27943beb, host 3bce8e177937, git 4f6706d
+               model bdh mult 32 norm raw, params 6,588,928, cfg rebuilt from the checkpoint's own saved cfg/args and asserted field-by-field
+               sha256 272240e8e14b8287951cefa782687fa6...
+               scored on NVIDIA GeForce RTX 4090, torch 2.13.0+cu126, bf16, batch 64 (train.py's own choice), gate_fp32=False
+      dip      results/p8/full_par_curr_bdh_pilot.pt
+               step 40000 (it), uuid 27943beb, host 3bce8e177937, git 4f6706d
+               model bdh mult 32 norm raw, params 6,588,928, cfg rebuilt from the checkpoint's own saved cfg/args and asserted field-by-field
+               sha256 3bd934997f537268099d12ffc7372aa9...
+               scored on NVIDIA GeForce RTX 4090, torch 2.13.0+cu126, bf16, batch 64 (train.py's own choice), gate_fp32=False
+      control  results/p8/ckpt_par_curr_s0.pt
+               step 48000 (step), uuid cc05387e, host d1d62d0a0785, git 4f6706d
+               model gptrope mult 32 norm denom, params 9,762,816, cfg rebuilt from the checkpoint's own saved cfg/args and asserted field-by-field
+               sha256 5899fc5c3dc0f271e8c82ed660459dbd...
+               scored on NVIDIA GeForce RTX 4090, torch 2.13.0+cu126, bf16, batch 64 (train.py's own choice), gate_fp32=False
+
+    frozen PAR eval pools: 16/16 byte-identical to test_tasks.PAR_POOL_SHAS at n=256; 16/16 n-prefix-stable
+    (the first 256 episodes of each n=16384 pool hash to the committed n=256 pool sha, so the re-score EXTENDS the frozen cell
+     rather than resampling it — no new distribution enters, per Amendment 6's 'frozen PAR cells')
+    cells failing any pool check: 0  <- required: 0
+
+PART B - reproduction of the committed gate at its own n=256 (the validity gate for everything else)
+
+    `GateRunner.gate_par(16, n=256, batch=64)`, the exact call train.py makes, on this box vs the run's own logged row.
+      artefact      it  key              logged  re-scored    delta
+      pilot      40500  gate_par_k7      1.0000     1.0000  +0.0000
+      pilot      40500  gate_par_k8      1.0000     1.0000  +0.0000
+      pilot      40500  gate_par_k15     1.0000     1.0000  +0.0000
+      pilot      40500  gate_par_k16     0.9531     0.9531  +0.0000
+      pilot      40500  gate_par_k3      1.0000     1.0000  +0.0000
+      pilot      40500  gate_par_k4      1.0000     1.0000  +0.0000
+      pilot      40500  gate_par         0.9531     0.9531  +0.0000
+      dip        40000  gate_par_k7      1.0000     1.0000  +0.0000
+      dip        40000  gate_par_k8      1.0000     1.0000  +0.0000
+      dip        40000  gate_par_k15     0.4492     0.4492  +0.0000
+      dip        40000  gate_par_k16     1.0000     1.0000  +0.0000
+      dip        40000  gate_par_k3      1.0000     1.0000  +0.0000
+      dip        40000  gate_par_k4      0.9922     0.9922  +0.0000
+      dip        40000  gate_par         0.4492     0.4492  +0.0000
+      control    47999  gate_par_k7      0.0000     0.0000  +0.0000
+      control    47999  gate_par_k8      1.0000     1.0000  +0.0000
+      control    47999  gate_par_k15     0.0000     0.0000  +0.0000
+      control    47999  gate_par_k16     1.0000     1.0000  +0.0000
+      control    47999  gate_par_k3      0.0000     0.0000  +0.0000
+      control    47999  gate_par_k4      1.0000     1.0000  +0.0000
+      control    47999  gate_par         0.0000     0.0000  +0.0000
+
+    NOTE for `control`: the run's last logged gate is it=47999 and the retained ckpt is step 48000 (train.py's post-loop save),
+    so its row is compared one step apart; the pilot and dip artefacts land exactly on their logged gate steps.
+
+PART C - the re-score at n=16384 per cell (64x the gate), full committed k-curve
+
+    pilot (bdh, step 40500, 6,588,928 params)
+        k  seed   hits      n      EM  Wilson 95% CI        in-trained-range
+        0  1077  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        1  1078  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        3  1080  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        4  1081  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        7  1084  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        8  1085  16383  16384  0.9999  [0.9997, 1.0000]      yes
+       15  1092  16383  16384  0.9999  [0.9997, 1.0000]      yes
+       16  1093  15637  16384  0.9544  [0.9511, 0.9575]      yes
+       23  1100      3  16384  0.0002  [0.0001, 0.0005]      no (extrapolation)
+       24  1101  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       31  1108      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       32  1109  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       47  1124      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       48  1125  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       63  1140      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       64  1141  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+
+      gate_par (pair-min over (7, 8, 15, 16)) = 0.9544
+        bootstrap 95% CI  [0.9512, 0.9575] (20000 resamples, seed 20260817; mean 0.9544)
+        Bonferroni-conservative 95% lower bound 0.9506  (per-cell Wilson at 1.25%, min over 4 cells)
+        vs the pre-registered bar 0.9: CLEARS at the bootstrap lower bound; CLEARS at the Bonferroni bound
+        logged at the gate: 0.9531 (n=256)
+
+    dip (bdh, step 40000, 6,588,928 params)
+        k  seed   hits      n      EM  Wilson 95% CI        in-trained-range
+        0  1077  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        1  1078  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        3  1080  16381  16384  0.9998  [0.9995, 0.9999]      yes
+        4  1081  16326  16384  0.9965  [0.9954, 0.9973]      yes
+        7  1084  16382  16384  0.9999  [0.9996, 1.0000]      yes
+        8  1085  16383  16384  0.9999  [0.9997, 1.0000]      yes
+       15  1092   7117  16384  0.4344  [0.4268, 0.4420]      yes
+       16  1093  16384  16384  1.0000  [0.9998, 1.0000]      yes
+       23  1100      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       24  1101  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       31  1108      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       32  1109  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       47  1124      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       48  1125  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       63  1140      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       64  1141  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+
+      gate_par (pair-min over (7, 8, 15, 16)) = 0.4344
+        bootstrap 95% CI  [0.4267, 0.4419] (20000 resamples, seed 20260817; mean 0.4344)
+        Bonferroni-conservative 95% lower bound 0.4257  (per-cell Wilson at 1.25%, min over 4 cells)
+        vs the pre-registered bar 0.9: DOES NOT CLEAR at the bootstrap lower bound; DOES NOT CLEAR at the Bonferroni bound
+        logged at the gate: 0.4492 (n=256)
+
+    control (gptrope, step 48000, 9,762,816 params)
+        k  seed   hits      n      EM  Wilson 95% CI        in-trained-range
+        0  1077  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        1  1078      0  16384  0.0000  [0.0000, 0.0002]      yes
+        3  1080      0  16384  0.0000  [0.0000, 0.0002]      yes
+        4  1081  16384  16384  1.0000  [0.9998, 1.0000]      yes
+        7  1084      0  16384  0.0000  [0.0000, 0.0002]      yes
+        8  1085  16384  16384  1.0000  [0.9998, 1.0000]      yes
+       15  1092      0  16384  0.0000  [0.0000, 0.0002]      yes
+       16  1093  16384  16384  1.0000  [0.9998, 1.0000]      yes
+       23  1100      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       24  1101  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       31  1108      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       32  1109  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       47  1124      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       48  1125  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+       63  1140      0  16384  0.0000  [0.0000, 0.0002]      no (extrapolation)
+       64  1141  16384  16384  1.0000  [0.9998, 1.0000]      no (extrapolation)
+
+      gate_par (pair-min over (7, 8, 15, 16)) = 0.0000
+        bootstrap 95% CI  [0.0000, 0.0000] (20000 resamples, seed 20260817; mean 0.0000)
+        Bonferroni-conservative 95% lower bound 0.0000  (per-cell Wilson at 1.25%, min over 4 cells)
+        vs the pre-registered bar 0.9: DOES NOT CLEAR at the bootstrap lower bound; DOES NOT CLEAR at the Bonferroni bound
+        logged at the gate: 0.0000 (n=256)
+
+
+    PART D validity gate: this file's ceiling path re-run at the committed n=256 reproduces par_curriculum_shortcuts.txt
+    PART C's pair-min column on 15/15 rows  <- required: all
+
+PART D - the COMMITTED closed-form ceiling family on the SAME n=16384 pool
+
+    Family and orientation convention imported verbatim from results/p8/bench/par_curriculum_shortcuts.py (det_readouts,
+    fit_features, ORDER, TASK_READOUTS); fitted rows trained on 20000 final-law draws at the pinned seed 4242
+    and applied to the frozen cells, exactly as its PART C does. Deterministic rows are shown at the orientation that
+    maximises their pair-min. BOUNDARY RULE (committed, kept): w = 384 spans the whole body, so parity(window-384)
+    IS the task, not a shortcut — printed for calibration, excluded from the family max.
+      readout                       k=7      k=8     k=15     k=16  pair-min  orient
+      constant-even              0.0000   1.0000   0.0000   1.0000    0.0000  as-is
+      constant-odd               1.0000   0.0000   1.0000   0.0000    0.0000  as-is
+      parity(ep_len)             0.0000   1.0000   0.0000   1.0000    0.0000  as-is
+      marker-presence            1.0000   0.0000   1.0000   0.0000    0.0000  as-is
+      parity(band-count)         0.6186   0.3875   0.5480   0.4470    0.3875  as-is
+      parity(last-mark-pos)      0.5089   0.4956   0.5035   0.5006    0.4956  flipped
+      parity(window-96)          0.6186   0.3875   0.5480   0.4470    0.3875  as-is
+      parity(window-192)         0.4953   0.4948   0.5080   0.5001    0.4948  as-is
+      parity(window-288)         0.5063   0.5027   0.5005   0.5095    0.5005  as-is
+      parity(window-384)         1.0000   1.0000   1.0000   1.0000    1.0000  as-is   <- IS THE TASK
+      fit:first-pos              0.1215   0.8923   0.0500   0.9584    0.0500  fit
+      fit:last-pos               0.5012   0.4981   0.4962   0.4979    0.4962  fit
+      fit:window-96-count        0.4589   0.5859   0.2271   0.7889    0.2271  fit
+      fit:window-192-count       0.3395   0.7353   0.0256   0.9827    0.0256  fit
+      fit:window-288-count       0.3766   0.7672   0.0010   0.9997    0.0010  fit
+
+    COMMITTED FAMILY MAX at the criterion cells: 0.5005 (parity(window-288)), Wilson 95% CI on its binding cell [0.4929, 0.5082]
+    pilot re-scored pair-min 0.9544 vs family max 0.5005 — gap +0.4539
+
+    per-pair ceilings (same family, pair-min within one adjacent-parity pair; §A5C.3 binds the R3 branch to {7,8}):
+      pair (3, 4)   family max 0.5394  (parity(window-288)) vs the 0.9 bar
+      pair (7, 8)   family max 0.5047  (parity(window-192)) vs the 0.9 bar
+      pair (15, 16) family max 0.5006  (parity(last-mark-pos)) vs the 0.9 bar
+
+    EXTENSION, NOT PART OF THE COMMITTED FAMILY: intermediate suffix windows between the widest committed bounded
+    member (288) and the body (384). The committed family jumps 288 -> 384, so a reader is entitled to ask whether the
+    boundary rule is carrying the verdict. `coverage` = the fraction of criterion-cell episodes whose EVERY marker
+    lies inside the window (the axis the boundary rule is stated on).
+      readout                   coverage      k=7      k=8     k=15     k=16  pair-min  orient
+      parity(window-320)          0.1469   0.5303   0.5118   0.4969   0.5048    0.4969  as-is
+      parity(window-336)          0.2326   0.5703   0.5440   0.5002   0.4963    0.4963  as-is
+      parity(window-352)          0.3702   0.6393   0.6087   0.5208   0.5147    0.5147  as-is
+      parity(window-368)          0.6031   0.7678   0.7424   0.6119   0.6031    0.6031  as-is
+      parity(window-376)          0.7749   0.8677   0.8558   0.7442   0.7296    0.7296  as-is
+      parity(window-380)          0.8791   0.9284   0.9216   0.8517   0.8386    0.8386  as-is
+      parity(window-383)          0.9688   0.9818   0.9788   0.9594   0.9551    0.9551  as-is
+
+PART G - HOW the bar is cleared: model EM by REQUIRED REACH on the criterion cells
+
+    Convention imported from the committed instrument, not invented here: gate_par_run logs SPAN quartiles because 'a w-token
+    window is exact exactly when w >= span', so a bounded-reach reader declines monotonically across the quartiles and a
+    whole-prefix counter is flat (§A5C.1). On the terminal D9 law the required reach is w_req = 384 - (first marker position).
+    pilot (step 40500)
+      k=7   w_req 102..384   1.0000(n=4177,w_req<=316) 1.0000(n=4129,w_req<=348) 1.0000(n=4059,w_req<=369) 1.0000(n=4019,w_req<=384)
+      k=8   w_req 130..384   1.0000(n=4121,w_req<=325) 1.0000(n=4193,w_req<=354) 1.0000(n=4079,w_req<=371) 0.9997(n=3991,w_req<=384)
+      k=15  w_req 195..384   1.0000(n=4242,w_req<=354) 0.9998(n=4234,w_req<=369) 1.0000(n=4151,w_req<=378) 1.0000(n=3757,w_req<=384)
+      k=16  w_req 220..384   0.9993(n=4278,w_req<=356) 0.9991(n=4257,w_req<=370) 0.9992(n=3856,w_req<=378) 0.8154(n=3993,w_req<=384)
+
+    dip (step 40000)
+      k=7   w_req 102..384   1.0000(n=4177,w_req<=316) 1.0000(n=4129,w_req<=348) 1.0000(n=4059,w_req<=369) 0.9995(n=4019,w_req<=384)
+      k=8   w_req 130..384   1.0000(n=4121,w_req<=325) 1.0000(n=4193,w_req<=354) 1.0000(n=4079,w_req<=371) 0.9997(n=3991,w_req<=384)
+      k=15  w_req 195..384   0.5370(n=4242,w_req<=354) 0.4206(n=4234,w_req<=369) 0.4117(n=4151,w_req<=378) 0.3591(n=3757,w_req<=384)
+      k=16  w_req 220..384   1.0000(n=4278,w_req<=356) 1.0000(n=4257,w_req<=370) 1.0000(n=3856,w_req<=378) 1.0000(n=3993,w_req<=384)
+
+PART H - the same axis at full resolution: model EM by FIRST MARKER POSITION
+
+    PART G's last quartile is where every residual error lives, so it is resolved here. A suffix-window reader of width w is
+    exact exactly on the episodes whose first marker sits at position >= 384 - w, so the position at which EM saturates IS
+    the reader's effective reach — read off, not inferred. EM [Wilson 95% CI] (n).
+    pilot (step 40500)
+      k=7
+        first_pos 0        1.0000 [0.9873, 1.0000]  n=299
+        first_pos 1        1.0000 [0.9870, 1.0000]  n=292
+        first_pos 2        1.0000 [0.9876, 1.0000]  n=306
+        first_pos 3        1.0000 [0.9878, 1.0000]  n=311
+        first_pos 4-5      1.0000 [0.9932, 1.0000]  n=558
+        first_pos 6-7      1.0000 [0.9928, 1.0000]  n=530
+        first_pos 8-15     1.0000 [0.9980, 1.0000]  n=1935
+        first_pos 16-31    1.0000 [0.9988, 1.0000]  n=3187
+        first_pos 32-63    1.0000 [0.9991, 1.0000]  n=4372
+        first_pos 64-384   1.0000 [0.9992, 1.0000]  n=4594
+      k=8
+        first_pos 0        0.9971 [0.9839, 0.9995]  n=348
+        first_pos 1        1.0000 [0.9881, 1.0000]  n=318
+        first_pos 2        1.0000 [0.9885, 1.0000]  n=329
+        first_pos 3        1.0000 [0.9885, 1.0000]  n=331
+        first_pos 4-5      1.0000 [0.9936, 1.0000]  n=595
+        first_pos 6-7      1.0000 [0.9938, 1.0000]  n=613
+        first_pos 8-15     1.0000 [0.9983, 1.0000]  n=2313
+        first_pos 16-31    1.0000 [0.9989, 1.0000]  n=3589
+        first_pos 32-63    1.0000 [0.9991, 1.0000]  n=4327
+        first_pos 64-384   1.0000 [0.9989, 1.0000]  n=3621
+      k=15
+        first_pos 0        1.0000 [0.9943, 1.0000]  n=666
+        first_pos 1        1.0000 [0.9939, 1.0000]  n=624
+        first_pos 2        1.0000 [0.9940, 1.0000]  n=637
+        first_pos 3        1.0000 [0.9942, 1.0000]  n=654
+        first_pos 4-5      1.0000 [0.9967, 1.0000]  n=1176
+        first_pos 6-7      1.0000 [0.9964, 1.0000]  n=1060
+        first_pos 8-15     0.9997 [0.9984, 0.9999]  n=3488
+        first_pos 16-31    1.0000 [0.9991, 1.0000]  n=4233
+        first_pos 32-63    1.0000 [0.9987, 1.0000]  n=3033
+        first_pos 64-384   1.0000 [0.9953, 1.0000]  n=813
+      k=16
+        first_pos 0        0.0000 [0.0000, 0.0052]  n=735
+        first_pos 1        0.9987 [0.9927, 0.9998]  n=767
+        first_pos 2        0.9985 [0.9918, 0.9997]  n=688
+        first_pos 3        1.0000 [0.9938, 1.0000]  n=618
+        first_pos 4-5      1.0000 [0.9968, 1.0000]  n=1185
+        first_pos 6-7      0.9982 [0.9935, 0.9995]  n=1113
+        first_pos 8-15     0.9994 [0.9979, 0.9998]  n=3519
+        first_pos 16-31    0.9993 [0.9979, 0.9998]  n=4255
+        first_pos 32-63    0.9990 [0.9970, 0.9996]  n=2907
+        first_pos 64-384   1.0000 [0.9936, 1.0000]  n=597
+
+    dip (step 40000)
+      k=7
+        first_pos 0        0.9933 [0.9759, 0.9982]  n=299
+        first_pos 1        1.0000 [0.9870, 1.0000]  n=292
+        first_pos 2        1.0000 [0.9876, 1.0000]  n=306
+        first_pos 3        1.0000 [0.9878, 1.0000]  n=311
+        first_pos 4-5      1.0000 [0.9932, 1.0000]  n=558
+        first_pos 6-7      1.0000 [0.9928, 1.0000]  n=530
+        first_pos 8-15     1.0000 [0.9980, 1.0000]  n=1935
+        first_pos 16-31    1.0000 [0.9988, 1.0000]  n=3187
+        first_pos 32-63    1.0000 [0.9991, 1.0000]  n=4372
+        first_pos 64-384   1.0000 [0.9992, 1.0000]  n=4594
+      k=8
+        first_pos 0        0.9971 [0.9839, 0.9995]  n=348
+        first_pos 1        1.0000 [0.9881, 1.0000]  n=318
+        first_pos 2        1.0000 [0.9885, 1.0000]  n=329
+        first_pos 3        1.0000 [0.9885, 1.0000]  n=331
+        first_pos 4-5      1.0000 [0.9936, 1.0000]  n=595
+        first_pos 6-7      1.0000 [0.9938, 1.0000]  n=613
+        first_pos 8-15     1.0000 [0.9983, 1.0000]  n=2313
+        first_pos 16-31    1.0000 [0.9989, 1.0000]  n=3589
+        first_pos 32-63    1.0000 [0.9991, 1.0000]  n=4327
+        first_pos 64-384   1.0000 [0.9989, 1.0000]  n=3621
+      k=15
+        first_pos 0        0.2447 [0.2136, 0.2788]  n=666
+        first_pos 1        0.2724 [0.2390, 0.3087]  n=624
+        first_pos 2        0.3595 [0.3232, 0.3975]  n=637
+        first_pos 3        0.4388 [0.4013, 0.4771]  n=654
+        first_pos 4-5      0.4252 [0.3972, 0.4536]  n=1176
+        first_pos 6-7      0.4208 [0.3914, 0.4507]  n=1060
+        first_pos 8-15     0.4094 [0.3932, 0.4258]  n=3488
+        first_pos 16-31    0.4259 [0.4111, 0.4409]  n=4233
+        first_pos 32-63    0.5167 [0.4989, 0.5344]  n=3033
+        first_pos 64-384   0.6445 [0.6110, 0.6767]  n=813
+      k=16
+        first_pos 0        1.0000 [0.9948, 1.0000]  n=735
+        first_pos 1        1.0000 [0.9950, 1.0000]  n=767
+        first_pos 2        1.0000 [0.9944, 1.0000]  n=688
+        first_pos 3        1.0000 [0.9938, 1.0000]  n=618
+        first_pos 4-5      1.0000 [0.9968, 1.0000]  n=1185
+        first_pos 6-7      1.0000 [0.9966, 1.0000]  n=1113
+        first_pos 8-15     1.0000 [0.9989, 1.0000]  n=3519
+        first_pos 16-31    1.0000 [0.9991, 1.0000]  n=4255
+        first_pos 32-63    1.0000 [0.9987, 1.0000]  n=2907
+        first_pos 64-384   1.0000 [0.9936, 1.0000]  n=597
+
+PART I - does any window readout DESCRIBE pilot's function? (agreement, not score)
+
+    PART D asks what each readout SCORES; a readout the model had adopted would also AGREE with it where both are wrong.
+    `agree` = fraction of episodes where the model's parity bit equals the readout's; `em` = that readout's own score.
+      cell    model EM          w=96         w=192         w=288         w=320         w=352         w=368         w=376         w=380         w=383         w=384
+      k=7       1.0000 0.6186/0.6186 0.4953/0.4953 0.5063/0.5063 0.5303/0.5303 0.6393/0.6393 0.7678/0.7678 0.8677/0.8677 0.9284/0.9284 0.9818/0.9818 1.0000/1.0000
+      k=8       0.9999 0.3876/0.3875 0.4949/0.4948 0.5027/0.5027 0.5117/0.5118 0.6088/0.6087 0.7423/0.7424 0.8559/0.8558 0.9217/0.9216 0.9788/0.9788 0.9999/1.0000
+      k=15      0.9999 0.5479/0.5480 0.5079/0.5080 0.5006/0.5005 0.4969/0.4969 0.5209/0.5208 0.6119/0.6119 0.7441/0.7442 0.8517/0.8517 0.9593/0.9594 0.9999/1.0000
+      k=16      0.9544 0.4524/0.4470 0.4984/0.5001 0.5091/0.5095 0.5030/0.5048 0.5188/0.5147 0.6163/0.6031 0.7527/0.7296 0.8724/0.8386 0.9993/0.9551 0.9544/1.0000
+      (cells print `agree/em`; predictions outside {even, odd} across all four cells: 0)
+
+PART I - does any window readout DESCRIBE control's function? (agreement, not score)
+
+    PART D asks what each readout SCORES; a readout the model had adopted would also AGREE with it where both are wrong.
+    `agree` = fraction of episodes where the model's parity bit equals the readout's; `em` = that readout's own score.
+      cell    model EM          w=96         w=192         w=288         w=320         w=352         w=368         w=376         w=380         w=383         w=384
+      k=7       0.0000 0.3814/0.6186 0.5047/0.4953 0.4937/0.5063 0.4697/0.5303 0.3607/0.6393 0.2322/0.7678 0.1323/0.8677 0.0716/0.9284 0.0182/0.9818 0.0000/1.0000
+      k=8       1.0000 0.3875/0.3875 0.4948/0.4948 0.5027/0.5027 0.5118/0.5118 0.6087/0.6087 0.7424/0.7424 0.8558/0.8558 0.9216/0.9216 0.9788/0.9788 1.0000/1.0000
+      k=15      0.0000 0.4520/0.5480 0.4920/0.5080 0.4995/0.5005 0.5031/0.4969 0.4792/0.5208 0.3881/0.6119 0.2558/0.7442 0.1483/0.8517 0.0406/0.9594 0.0000/1.0000
+      k=16      1.0000 0.4470/0.4470 0.5001/0.5001 0.5095/0.5095 0.5048/0.5048 0.5147/0.5147 0.6031/0.6031 0.7296/0.7296 0.8386/0.8386 0.9551/0.9551 1.0000/1.0000
+      (cells print `agree/em`; predictions outside {even, odd} across all four cells: 0)
+
