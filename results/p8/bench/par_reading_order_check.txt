@@ -1,0 +1,187 @@
+vg3 PAR re-verifier round (Amendment 5 correction 2): the reading
+order's own structural claims, MACHINE-CHECKED.
+
+Amendment 5 correction asserted three structural properties of the
+corrected PAR reading order and none of them was ever executed:
+
+  * that R3's criterion-side conjunct picks out a count-resolution
+    ceiling (it is scoped "on some row of the wave" — and the wave
+    contains the H1-blocked BDH pilot);
+  * that R4's Arm-A branch list is "an exhaustive partition" of the
+    Arm-A 0/2 outcomes;
+  * that R8' classifies every non-zero `gate_par` read into exactly one
+    of three bands.
+
+This file executes all three, plus the two the re-verifier round adds
+(the `gate_par_run` HIGH/middle/LOW reduction and the hand-off matrix).
+Every predicate below is transcribed from the filed clause it names, and
+each PART prints both the FILED form and the CORRECTED form so the defect
+and its repair are visible in the same table.
+
+  PART A  (BLOCKER, §A5C2.1) ROW SCOPE. R3's criterion-side conjunct,
+          evaluated literally over every committed vg1 PAR row, and then
+          again scoped to CONTROL rows. Unscoped it fires — and every
+          firing pair is on `vg_par_bdh_pilot`, the row §A5.5 gives "no
+          bar, no capability read" and §A5.10 gives no conclusion.
+  PART B  (major, §A5C2.2) R4's Arm-A branch list as a partition. The
+          filed list is checked cell by cell over the outcome grid: it
+          has OVERLAPS (cells matching >= 2 cases) and a GAP (cells
+          matching none). The corrected ordered list with its catch-all
+          matches exactly one case in every cell.
+  PART C  (minor, §A5C2.7) R8''s bands. Every attainable pair-sum pair
+          (multiples of 1/256, n = 256 EM cells) is classified under the
+          filed three-clause form and under the corrected single
+          statistic S = max(pair sums). The filed form double-classifies
+          S = 1.50 exactly, which is attainable (384/256).
+  PART D  (major, §A5C2.4) the `gate_par_run` reduction. The filed text
+          states no reduction over a row's gate reads or over the two
+          Arm-B seeds; the corrected reduction is checked for
+          exhaustiveness and disjointness, and the max-vs-median
+          divergence is exhibited on the one trajectory that is actually
+          measured (the bounded-window sweep of §A5C.1).
+  PART E  (minor, §A5C2.8) the hand-off matrix. Every (Arm-A case x
+          Arm-B branch) combination is enumerated; the filed levers admit
+          a MUTUAL hand-off (each arm pointing at the other, no
+          executable lever); the corrected precedence rule 4 leaves
+          exactly one executable assignment in every combination.
+
+Deterministic, CPU-only, no torch, no model. PART A reads the three
+committed `results/p8/fleet/vg_par_*.jsonl`; everything else is closed
+form over the clause text.
+
+==============================================================================
+PART A (BLOCKER, §A5C2.1) - R3's criterion-side conjunct, unscoped vs CONTROL-scoped
+==============================================================================
+
+  Per-row census of the conjunct's ingredients (97 gate reads each):
+
+      row                     reads  m78>=0.9   consecutive pairs firing
+      vg_par_gpt_s0              97         0                          0
+      vg_par_gpt_s1              97         0                          0
+      vg_par_bdh_pilot           97         6                          5
+
+  FILED ("on some row of the wave"): 5 firing pairs.
+      vg_par_bdh_pilot  it 45000 -> 45500   m78 0.9688/0.9727   m1516 0.0000/0.0000
+      vg_par_bdh_pilot  it 45500 -> 46000   m78 0.9727/0.9492   m1516 0.0000/0.0000
+      vg_par_bdh_pilot  it 46000 -> 46500   m78 0.9492/0.9688   m1516 0.0000/0.0000
+      vg_par_bdh_pilot  it 46500 -> 47000   m78 0.9688/0.9727   m1516 0.0000/0.0000
+      vg_par_bdh_pilot  it 47000 -> 47500   m78 0.9727/0.9727   m1516 0.0000/0.0000
+
+  CORRECTED (§A5C2.1, control rows only): 0 firing pairs.
+
+  Every firing pair under the filed scope comes from vg_par_bdh_pilot - the row §A5.5 gives
+  "no bar, no capability read" and §A5.10 gives no conclusion of any kind. Under the filed text
+  that row alone can license R3's eval-pool-CHANGING redesign; under §A5C2.1 it cannot license
+  anything. THE H1 FORM IS THE RULE THIS CLOSES.
+
+==============================================================================
+PART B (major, §A5C2.2) - is R4's Arm-A branch list a partition?
+==============================================================================
+
+  Outcome grid: 6534 cells over (M34w <= M34, MED34, M1516p).
+  §A5C.3 claims: "Every Arm-A 0/2 falls in exactly one case."
+
+      FILED list      cells matching 0 cases (GAP):    360
+      FILED list      cells matching >=2 (OVERLAP):   2532
+
+  A GAP witness (matches NO filed case) - the most encouraging null Arm A can produce:
+      M34w=0.60 M34=0.90 MED34=0.80 M1516p=1.00   filed=[]   corrected=v
+      i.e. {3,4} acquired and held while {15,16} rose above 0.75 post-ramp, and the row is still 0/2.
+
+  An OVERLAP witness (matches (i) AND a case scoped to the whole run):
+      M34w=0.00 M34=0.90 MED34=0.80 M1516p=0.00   filed=['i', 'iii']   corrected=iii
+      (i) is scoped to warm gates only; (iii) is scoped to the whole run, so a row that is flat
+      through warm and moves during the ramp satisfies BOTH - and (iii) forbids the lever (i) prescribes.
+      §A5.3/R5's own exposure arithmetic (72k warm answers vs the ~286k first-movement
+      precedent) makes that the MODAL Arm-A trajectory, not a corner case.
+
+      overlap breakdown:  (i)&(ii) 648   (i)&(iii) 300   (i)&(iv) 1584   overlaps NOT involving (i): 0
+
+      CORRECTED list  cells matching exactly one case:   6534  (0 gaps, 0 overlaps by construction:
+                      ordered first-match + catch-all (v))
+      corrected occupancy: (i) 990  (ii) 1620  (iii) 750  (iv) 2574  (v) 600
+
+      Every one of the 360 filed-GAP cells lands in corrected case (v). (v) is the gap, named -
+      and §A5C2.2 files it as an OPEN limitation: no pre-registered lever fires there.
+
+==============================================================================
+PART C (minor, §A5C2.7) - R8''s bands over every attainable pair sum
+==============================================================================
+
+  Pair sums are sums of two EMs over n = 256, so they are multiples of 1/256:
+      1.50 = 384/256 is ATTAINABLE; 1.20 = 307.2/256 is not.
+
+      FILED bands     (513^2 = 263169 cells): 20481 double-classified, 0 unclassified
+      witness: k7+k8 = 0.0000, k15+k16 = 1.5000  ->  ['counting', 'unresolved']   (opposite readings)
+      769 of the 20481 double-classified cells sit at exactly max(pair sums) = 1.50.
+      cells where the filed bands were UNAMBIGUOUS and the corrected statistic disagrees: 0
+
+      CORRECTED       every cell classified exactly once (single statistic, half-open bands).
+      S >= 1.50 counting | 1.20 < S < 1.50 unresolved | S <= 1.20 constant
+
+      the §A5C.5 calibration points, re-classified under the corrected statistic:
+        gpt_s1 it=500                S = 0.988  ->  constant
+        gpt_s1 it=11500              S = 1.074  ->  constant
+        gpt_s1 it=22500              S = 1.047  ->  constant
+        pilot rise it=44500          S = 1.398  ->  unresolved
+        pilot acq it=45000           S = 1.949  ->  counting
+        pilot recapture it=47999     S = 1.566  ->  counting
+      All six unchanged: the correction closes the boundary, it does not move a reading.
+
+==============================================================================
+PART D (major, §A5C2.4) - the `gate_par_run` reduction
+==============================================================================
+
+  Arm-level reduction over the two Arm-B control seeds: 10201 (G0, G1) cells, labels ['HIGH', 'LOW', 'MIDDLE']
+      exactly one label per cell (total function): True
+        HIGH       121 cells
+        LOW       3721 cells
+        MIDDLE    6359 cells
+
+      A SPLIT arm (0.95 / 0.55) reads MIDDLE -> raise `running_frac`, the cheap lever;
+      it does NOT read HIGH, so it cannot reach R3's pool change. That is the point of the rule.
+
+  Why the final-four MEDIAN and not max-over-gates: the one trajectory that IS measured
+  (§A5C.1's bounded-window sweep on the seed-1177 pool) rises through training -
+      w=192: 0.6719   w=256: 0.8398   w=288: 0.8711   w=320: 0.9297   w=352: 0.9688
+      so a reader whose effective window grows crosses 0.9 late; max-over-gates lets ONE transient
+      read at the bar license the most expensive branch in the wave, and the median of the final
+      four cannot. Both are reported; only the median decides.
+
+==============================================================================
+PART E (minor, §A5C2.8) - the hand-off matrix
+==============================================================================
+
+  Filed levers, enumerated over (Arm-A case x Arm-B branch). A cell DEADLOCKS when Arm A hands
+  the family to Arm B while Arm B hands it to Arm A: no executable lever anywhere in the wave.
+
+      Arm A  Arm B   Arm A lever       Arm B lever (filed disjuncts)    filed     corrected Arm B
+      i      R3      double warm       pool change (deferred, prec.3)   ok        pool change (deferred, prec.3)
+      i      R3b     double warm       raise frac / HANDOFF->A          ok        raise frac
+      i      MIDDLE  double warm       raise frac                       ok        raise frac
+      i      LOW     double warm       raise frac / HANDOFF->A          ok        raise frac
+      ii     R3      slow ramp         pool change (deferred, prec.3)   ok        pool change (deferred, prec.3)
+      ii     R3b     slow ramp         raise frac / HANDOFF->A          ok        raise frac
+      ii     MIDDLE  slow ramp         raise frac                       ok        raise frac
+      ii     LOW     slow ramp         raise frac / HANDOFF->A          ok        raise frac
+      iii    R3      HANDOFF->B        pool change (deferred, prec.3)   ok        pool change (deferred, prec.3)
+      iii    R3b     HANDOFF->B        raise frac / HANDOFF->A          DEADLOCK  raise frac
+      iii    MIDDLE  HANDOFF->B        raise frac                       ok        raise frac
+      iii    LOW     HANDOFF->B        raise frac / HANDOFF->A          DEADLOCK  raise frac
+      iv     R3      slow ramp         pool change (deferred, prec.3)   ok        pool change (deferred, prec.3)
+      iv     R3b     slow ramp         raise frac / HANDOFF->A          ok        raise frac
+      iv     MIDDLE  slow ramp         raise frac                       ok        raise frac
+      iv     LOW     slow ramp         raise frac / HANDOFF->A          ok        raise frac
+      v      R3      none (amendment)  pool change (deferred, prec.3)   ok        pool change (deferred, prec.3)
+      v      R3b     none (amendment)  raise frac / HANDOFF->A          ok        raise frac
+      v      MIDDLE  none (amendment)  raise frac                       ok        raise frac
+      v      LOW     none (amendment)  raise frac / HANDOFF->A          ok        raise frac
+
+      filed: 2 deadlocking combinations; corrected: 0.
+      The residual case §A5C2.8 files OPEN: Arm A in (iii) with Arm B's `running_frac` ALREADY at
+      0.75 has no within-mechanism lever left on either arm; that outcome routes to §A5C2.2(v)'s
+      amendment route and is disclosed, not papered over.
+
+==============================================================================
+ALL READING-ORDER CHECKS PASS
+==============================================================================

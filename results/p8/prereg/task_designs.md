@@ -4405,3 +4405,639 @@ produced. `p7/test_harness.py` ends "ALL HARNESS TESTS PASS",
 `ff_task_structure.txt` is byte-identical across two consecutive
 re-runs, and the FF eval pools are unchanged — `p7/test_tasks.py`
 carries `FF_POOL_SHAS` and it is green.
+
+## Amendment 5 correction 2 (2026-08-17) — vg3 PAR re-verifier round,
+## the FINAL amendment round on this pre-registration
+## (machinery: none — no trainer byte changes; measurements in
+## `results/p8/bench/par_reading_order_check.{py,txt}`,
+## `results/p8/bench/par_prelaunch_smoke.{py,txt}` and the re-run
+## `results/p8/bench/par_verifier_fixpass.{py,txt}`)
+
+The vg3 PAR **re-verifier** confirmed all nine of Amendment 5
+correction's closures — reproducing the §A5C.1 window table, the
+extended RP family, the PAD_T gate cost, the vg1 recount and all five
+composition guards with its own implementations — and returned
+**fix_required** on **nine NEW findings** the corrections themselves
+created (1 blocker, 3 major, 5 minor). Every added clause is new surface;
+that is why this is the **third and final** amendment round on this
+pre-registration.
+
+**This round converges by DISCLOSURE, not by perfection.** Each finding
+below ends in exactly one of two states, and each says which:
+**CLOSED** — fixed, and reproduced by this filing's own code; or
+**DISCLOSED** — filed in §A5C2.9 as a named open limitation, with what it
+is, which readings it weakens, what would close it, and the statement
+that the wave launches with it open. No clause was added that this
+filing could not execute: the three structural claims the corrections
+asserted and never ran (R3's scope, R4's "exhaustive partition", R8''s
+bands) are now **machine-checked**, together with the two the round adds,
+in `par_reading_order_check.py`.
+
+**Append-only discipline.** Amendment 5's and Amendment 5 correction's
+filed text is not edited. Each subsection names the clause it
+**supersedes**, and the superseding text binds.
+
+### §A5C2.0 The nine findings and where each lands
+
+| # | severity | finding (re-verifier's words, compressed) | lands |
+|---|---|---|---|
+| 1 | **blocker** | R3's new criterion-side conjunct is scoped "on some row of the wave", and the wave contains the H1-blocked BDH pilot — so an eval-pool-changing redesign can be licensed by the row §A5.5 gives "no bar, no capability read" | **CLOSED** §A5C2.1 (row scope, stated once, audited over every clause) |
+| 2 | major | R4's replacement Arm-A branch list is asserted to be an exhaustive partition and is neither exhaustive nor disjoint | **CLOSED** §A5C2.2 (a real partition, machine-checked) + **DISCLOSED** L1 (case (v) has no lever) and L6 (R5 re-scoped) |
+| 3 | major | R3's conditions are stated twice, in two subsections that can disagree because their conjuncts are measured on different rows | **CLOSED** §A5C2.3 (stated once; the span profile demoted to reported evidence) + **DISCLOSED** L4 |
+| 4 | major | `gate_par_run`'s HIGH/middle/LOW has no stated reduction over a row's ~97 gate reads or over the two Arm-B seeds | **CLOSED** §A5C2.4 (final-four median, both-seeds rule, machine-checked) + **DISCLOSED** L3 |
+| 5 | minor | the stale §A5.7 rider still requires every RP result to carry the 0.5282 family max that §A5C.2 disproved | **CLOSED** §A5C2.5 |
+| 6 | minor | `par_verifier_fixpass.py` PART B's span table takes the best orientation per split AND for the overall, so the splits cannot reproduce the overall | **CLOSED** §A5C2.6 (bench fixed and re-run; §A5C.1's table superseded) |
+| 7 | minor | R8''s bands overlap at exactly 1.50, a reachable value, with opposite readings either side | **CLOSED** §A5C2.7 (one statistic, half-open bands) |
+| 8 | minor | three branches hand the family to the other arm with nothing forbidding them firing together — a wave can deadlock | **CLOSED** §A5C2.8 (precedence 4) + **DISCLOSED** L7 (residual) |
+| 9 | minor | two pre-launch obligations still open at HEAD (the 300-step GPU smoke of both arms; the spec-tag mismatch) | **CLOSED** §A5C2.10 (smoke RUN and committed; tag map filed on the FF precedent) |
+
+**Reproduction record.** `par_reading_order_check.py` (CPU, ~2 s, no
+torch) transcribes each filed clause into a predicate and executes it:
+PART A recomputes R3's conjunct over the three committed
+`results/p8/fleet/vg_par_*.jsonl`; PART B enumerates a 6,534-cell Arm-A
+outcome grid; PART C enumerates all 263,169 attainable pair-sum cells;
+PART D enumerates the 10,201-cell two-seed reduction; PART E enumerates
+the 20-cell hand-off matrix. It ends `ALL READING-ORDER CHECKS PASS` and
+its asserts fail if any repaired property regresses.
+`par_prelaunch_smoke.py` checks the new GPU smoke artifacts against the
+obligation text clause by clause and ends
+`PAR PRE-LAUNCH SMOKE OBLIGATION SATISFIED`.
+
+### §A5C2.1 (BLOCKER) ROW SCOPE — every branch-selecting conjunct
+### reads CONTROL rows only, and the H1-blocked pilot licenses nothing
+
+**Supersedes** §A5C.3 R3's phrase "**on some row of the wave**", and
+scopes §A5C.3's precedence item 1 ("read on Arm-A rows") and item 2
+("Arm B's branch comes from `gate_par_run`") to control rows.
+
+**The defect, measured** (`par_reading_order_check.txt` PART A; my own
+recount from the three committed vg1 jsonls, 97 gate reads each):
+
+| row | gate reads | gates with `m78` ≥ 0.9 | consecutive pairs satisfying R3's conjunct |
+|---|---|---|---|
+| `vg_par_gpt_s0` (control) | 97 | 0 | **0** |
+| `vg_par_gpt_s1` (control) | 97 | 0 | **0** |
+| `vg_par_bdh_pilot` | 97 | **6** | **5** |
+
+The five firing pairs are `it` 45000→45500→46000→46500→47000→47500 with
+`m78` = 0.9688 / 0.9727 / 0.9492 / 0.9688 / 0.9727 / 0.9727 and
+`m1516` = **0.0000 at every one of them**. So under the filed text the
+single most likely source of R3's criterion-side conjunct in vg3 is
+`vg3par_cur_bdh_pilot` — the row §A5.5 gives "**no bar, no capability
+read**" and §A5.10 gives no conclusion of any kind — and it would
+license R3's **eval-pool-CHANGING redesign**, the most expensive and
+least reversible branch in the program. §A5C.3 R4(iii) classifies that
+same shape ({7,8} passing, {15,16} pinned) as the **bounded-window
+basin**, i.e. the failure the correction exists to keep away from a pool
+change.
+
+**BINDING — the row-scope rule, stated once for the whole PAR reading
+order.**
+
+> **CONTROL ROWS** are the four §A5.5 gptrope rows
+> `vg3par_cur_gpt_s0`, `vg3par_cur_gpt_s1`, `vg3par_rp_gpt_s0`,
+> `vg3par_rp_gpt_s1` (fleet tags `par_curr_s0`, `par_curr_s1`,
+> `par_rp_s0`, `par_rp_s1`; §A5C2.10's map), plus any §8 adjudicating
+> third-seed row `vg3par_{cur,rp}_gpt_s2` actually run.
+> `vg3par_cur_bdh_pilot` (fleet tag `par_curr_bdh_pilot`) is **NOT** a
+> control row.
+>
+> **Every conjunct, bar, count, trigger and reduction in the PAR reading
+> order — R1, R1a, R2, R3, R3b, R4(i)–(v), R4b, R5, R6, R7 and
+> precedence 1–4 — is evaluated ONLY on control rows.** No measurement
+> taken on `vg3par_cur_bdh_pilot` may satisfy, or contribute to
+> satisfying, any of them. In particular **R3's criterion-side condition
+> reads: on some CONTROL row, `m78` ≥ 0.9 at two consecutive gates while
+> `m1516` ≤ 0.6 at both.** "Both arms 0/2" counts the two gptrope
+> control seeds of each arm and nothing else.
+
+**The audit the finding asked for — every clause checked for the same
+leak.** The pilot is an **Arm-A row**, so the leak was not confined to
+R3: §A5C.3's precedence item 1 routes Arm A's branch off "Arm-A rows",
+and R4(i)–(iv) and R5 are all stated per row.
+
+| clause | what it reads | rows it may read, after this rule |
+|---|---|---|
+| R1 / R2 / R7 | 2/2, 0/2, 1/2 | the two gptrope **control** seeds of the arm |
+| R1a | final gate read `it` | Arm-A **control** rows |
+| R3 (a) both 0/2 | pass counts | control seeds |
+| R3 (b) `gate_par_run` HIGH | `gate_par_run` | Arm-B **control** rows (§A5C2.4) |
+| **R3 (c) criterion side** | `m78`, `m1516` | **control** rows — *this is the blocker's fix* |
+| R3b | R3's conjuncts, (c) negated | as R3 |
+| R4 (i)–(v) | `m34`, `m1516` | Arm-A **control** rows |
+| R4b | `gate_par_run` middle zone | Arm-B **control** rows |
+| R5 | `gate_par_k3`/`k4` floor | Arm-A **control** rows |
+| R6 | nothing measured | — |
+| precedence 1–4 | the above | the above |
+| **R8′** | pair sums of any `gate_par` read | **any row, including the pilot — see below** |
+
+**R8′ is the one deliberate exception, and it is not a leak.** R8′
+(§A5C2.7) classifies a *read*; it selects no branch. A pilot read may be
+classified — §A5C.5's table does exactly that for the vg1 pilot — but
+such a classification **counts toward no 0/2, satisfies no conjunct of
+R1–R7, and licenses nothing**, by this rule and by §A5.5 and §A5.10. A
+report that says "the pilot's {7,8} pair sum reached 1.95, which R8′
+classifies as genuine partial counting" is permitted; a report that
+moves from there to any branch, bar or conclusion is not.
+
+**Verification** (`par_reading_order_check.txt` PART A): the conjunct
+fires **5 times unscoped** and **0 times control-scoped**, and every
+firing pair is on the pilot. The check asserts both, so a future edit
+that re-widens the scope fails the bench.
+
+### §A5C2.2 (major) R4's Arm-A branch list, made a real partition
+
+**Supersedes** §A5C.3's R4 case list (i)–(iv) **and its claim** "Every
+Arm-A 0/2 falls in exactly one case", and **supersedes the scope
+sentence of §A5.6 R5** ("never leave the floor **by it=6000**") — see the
+disclosure L6.
+
+**The defect, measured** (`par_reading_order_check.txt` PART B; a
+6,534-cell grid over the four statistics the filed cases use):
+
+- **OVERLAP, 2,532 cells.** Filed (i) is scoped to warm gates only
+  (`m34` < 0.60 at every gate with `it` ≤ `PAR_WARM_END`) while
+  (ii)/(iii)/(iv) are scoped to the whole run, so their conjunction is
+  satisfiable. Breakdown: (i)&(ii) 648, (i)&(iii) 300, (i)&(iv) 1,584,
+  and **0 overlaps that do not run through (i)** — the whole defect is
+  (i)'s scope. Witness: `M34w`=0.00, `M34`=0.90, `MED34`=0.80,
+  `M1516p`=0.00 → filed `['i','iii']`, i.e. simultaneously "double the
+  warm" and "(iii): NOT (i)'s warm doubling — it feeds the basin". By
+  §A5.3/R5's own exposure arithmetic (72k warm answers against the
+  ≈286k first-movement precedent) "flat through warm, moves during the
+  ramp" is the **modal** Arm-A trajectory, not a corner case.
+- **GAP, 360 cells.** `gate_par` = min(`m78`, `m1516`), so `m78` = 0.95
+  with `m1516` = 0.80 is still a 0/2 row: not (ii) (median ≥ 0.8), not
+  (iii) (`m1516` > 0.75 post-ramp), not (iv) (`m34` did reach 0.9), not
+  (i) if `m34` moved during warm. **The most encouraging null the
+  curriculum arm can produce was unrouted.**
+
+**BINDING — the statistics, defined once.** For one Arm-A **control**
+row, over that row's own gate reads:
+
+| symbol | definition |
+|---|---|
+| `M34` | max of `m34` over **all** gates of the row |
+| `MED34` | **median** of `m34` over the row's **final four** gate reads (§A5.5 protocol: `it` = 46500, 47000, 47500 and the last read at 47999) |
+| `M1516p` | max of `m1516` over gates with `it` ≥ `PAR_RAMP_END` |
+
+A median over an even count is the **mean of the two middle values**;
+this sentence binds wherever "median of the final four" appears in the
+PAR reading order (§A5C.3 R4(ii)/(iii) and §A5C2.4).
+
+**BINDING — the branch list, evaluated IN ORDER; the first case that
+matches is the row's case.** Ordered evaluation makes it disjoint by
+construction; case (v) is a catch-all, which makes it exhaustive by
+construction. Both properties are asserted in
+`par_reading_order_check.py` over the whole grid.
+
+- **(i) NEVER LEFT THE FLOOR** — `M34` < 0.60. ⇒ warm too short (R5's
+  pre-classification) ⇒ **double the warm** (0–12000, ramp
+  12000–24000). *Changed from filed: the floor is now read over the
+  WHOLE run, not only over warm gates.*
+- **(ii) ACQUIRED THEN DECAYING** — `M34` ≥ 0.90 and `MED34` < 0.80.
+  ⇒ **slow the ramp** (`PAR_RAMP_END` 30000). Unchanged.
+- **(iii) PERSISTENT PLATEAU** — `M34` ≥ 0.90 and `MED34` ≥ 0.80 and
+  `M1516p` ≤ 0.75. ⇒ **hand the family to Arm B**; warm doubling and
+  ramp slowing remain **excluded by pre-registration** (they feed the
+  basin); the k_hi 16 → 8 shrink remains available only under R3.
+  Unchanged except that its conjuncts are now the table's statistics.
+- **(iv) PARTIAL, UNRESOLVED** — 0.60 ≤ `M34` < 0.90. ⇒ **slow the
+  ramp**. Unchanged.
+- **(v) NEAR MISS AT THE TOP PAIR (NEW — the catch-all, and it is
+  exactly the filed GAP)** — everything else, which is precisely
+  `M34` ≥ 0.90 **and** `MED34` ≥ 0.80 **and** `M1516p` > 0.75 with the
+  row still 0/2: {3,4} acquired and held, {15,16} rose above the plateau
+  bar, and the criterion still never passed twice. Reading: **not** a
+  bounded-window basin (the top pair moved), **not** a closure of the
+  curriculum lever, and **no pre-registered lever fires**. It is
+  **not** a licence to buy steps (R6 binds) and **not** a licence to
+  change an eval pool (that is R3's alone, on R3's own condition,
+  §A5C2.3). The pre-registered next step is procedural: the row is
+  reported as a near-miss with `M34`, `MED34`, `M1516p` and the
+  criterion trace stated, and the next lever is chosen in a **new
+  append-only amendment that must name §A5C2.2(v)** — so the outcome
+  cannot be quietly re-described as (ii), (iii) or (iv) after the fact.
+  **This is filed as open limitation L1.**
+
+**BINDING — two Arm-A control seeds in different cases.** §A5C.3's
+precedence assigns "at most one next lever per arm" but its cases are
+per row. If the two Arm-A control seeds land in **different** cases, Arm
+A takes **no lever this iteration**; the §8 adjudicating third seed
+(seed-init 2, `vg3par_cur_gpt_s2`) is run on Arm A — the machinery R7
+already pre-registers for a 1/2 split, ≈15 min at the measured gptrope
+wall — and the **majority case governs**. If all three land in different
+cases, Arm A falls to case (v)'s amendment route.
+
+**Verification** (`par_reading_order_check.txt` PART B): over 6,534
+cells the corrected list matches **exactly one** case in every cell
+(occupancy (i) 990, (ii) 1620, (iii) 750, (iv) 2574, (v) 600), and every
+one of the 360 filed-GAP cells lands in **(v)** — the gap is not papered
+over, it is named and disclosed.
+
+### §A5C2.3 (major) R3 and R3b, stated ONCE
+
+**Supersedes** §A5C.1's sentence "a profile flat within 0.10 across
+s1..s4 is consistent with whole-prefix counting and is a **necessary,
+not sufficient**, condition for R3", §A5C.1's two-statistic
+flat/declining rule, and §A5C.3's separate statements of R3's and R3b's
+conjunct lists.
+
+**The defect.** R3's conditions were stated in two subsections that can
+disagree, because their conjuncts are measured on **different rows**:
+`gate_par_run` (and therefore the span keys) exists only on Arm-B rows
+(`train.py:1180`), while `m78`/`m1516` exist on every row. So "Arm B is a
+declining-span window reader **and** a control row shows `m78` ≥ 0.9
+twice with `m1516` ≤ 0.6" was **barred from R3** by §A5C.1's necessary
+condition and **excluded from R3b** by R3b's own text — an unrouted state
+on the most expensive branch in the wave. Separately, §A5C.1's two
+clauses used two different statistics (s1−s4 for "declines", max−min for
+"flat"), so a non-monotone profile could satisfy neither: the re-run
+bench exhibits one, `window-111`, whose s1−s4 is **0.0895** while its
+max−min is **0.1052** (§A5C2.6's table).
+
+**BINDING — the single statement.** Given both arms 0/2 on their control
+seeds and `gate_par_run` **HIGH** under §A5C2.4's reduction:
+
+- **R3** fires **iff** the criterion-side condition holds: on some
+  **control** row, `m78` ≥ 0.9 at two consecutive gates while
+  `m1516` ≤ 0.6 at both (§A5C2.1).
+- **R3b** fires **iff** it does not.
+
+R3 and R3b are exhaustive and disjoint on that one condition, by
+construction. Everything else §A5C.3 says about the two branches — R3's
+reading, its k_hi 16 → 8 redesign and its full pool-change cost; R3b's
+reading, its prohibition on any eval-pool change, and its lever — stands
+unchanged.
+
+**BINDING — the span profile is REPORTED, not a conjunct.** Every
+`gate_par_run` is reported with all four span keys and with
+**`DECL` = s1 − s4** at the §A5C2.4 reduction; `DECL` ≥ 0.10 is read as
+"declining — the trailing-window signature", `DECL` < 0.10 as "not
+declining". One statistic, two exhaustive cases; non-monotone profiles
+are reported with all four values beside `DECL`. The profile is **R3b's
+supporting evidence and no branch's conjunct**. *What that costs is
+disclosed as L4:* a declining Arm-B span profile no longer blocks R3.
+The reason it may be given up is measured, not argued: **no version of
+that pool can certify a whole-prefix counter** (§A5C.1 — in the running
+law p ≤ 383 < 384, so a w = 383 reader scores 1.0000 there), so the
+pool-change licence never rested on it; it rests entirely on the
+criterion side, which the span profile cannot bear on. Precedence 3
+(pool change taken last, deferred while either arm has an unexhausted
+within-mechanism lever) is unchanged and still applies.
+
+### §A5C2.4 (major) The `gate_par_run` reduction, quantified
+
+**Supersedes** §A5C.3's precedence item 2 ("Arm B's branch comes from
+`gate_par_run`: HIGH → R3 or R3b; middle → raise `running_frac`; LOW →
+R4's Arm-B lever") **insofar as it leaves the reduction unstated**, and
+§A5C.1's unreduced phrase "a `gate_par_run` ≥ 0.9".
+
+**The defect.** Every other instrument in the corrected reading order is
+explicitly quantified — R3's condition is "at two consecutive gates",
+R4(i) was "at every gate with `it` ≤ `PAR_WARM_END`", R4(ii)/(iii) are
+"the median of the row's final four gate reads" — while HIGH/middle/LOW
+had **no reduction at all**, neither over a row's ~97 gate reads nor over
+the two Arm-B seeds. It is the switch that decides whether R3's pool
+change is on the table, and it was a free choice among final-read,
+max-over-gates and per-seed readings.
+
+**BINDING.** Per Arm-B **control** row,
+**`G` = the median of `gate_par_run` over the row's final four gate
+reads** (`it` = 46500, 47000, 47500 and the last read; median of four =
+mean of the middle two, §A5C2.2). Reported beside `G` but **not**
+deciding: `Gmax` (max over all gates), the final read, and the four span
+keys under the same reduction (§A5C2.3's `DECL`). Arm level, over the
+**two** Arm-B control seeds:
+
+| arm-level reading | condition |
+|---|---|
+| **HIGH** | `G` ≥ 0.9 on **both** seeds |
+| **LOW** | `G` ≤ 0.6 on **both** seeds |
+| **MIDDLE** | otherwise — **including any split**, and including any pair straddling the two bars |
+
+**Why the final-four median and not max-over-gates.** The one
+`gate_par_run` trajectory anyone has measured is §A5C.1's bounded-window
+sweep on the seed-1177 pool, and it **rises**: w = 192 → 0.6719,
+256 → 0.8398, 288 → 0.8711, 320 → **0.9297**, 352 → 0.9688. A reader
+whose effective window grows through training crosses 0.9 late and
+noisily, so a max-over-gates reduction lets **one** transient read at the
+bar license the most expensive branch in the wave; the median of the
+final four cannot. Both numbers are reported; only the median decides.
+
+**Why "both seeds" for HIGH.** A split arm (say 0.95 / 0.55) reads
+MIDDLE and takes the **cheap** lever (raise `running_frac`), not the pool
+change. The rule is deliberately asymmetric in the protective direction:
+HIGH and LOW each need agreement, and every disagreement routes to the
+cheapest branch.
+
+**Verification** (`par_reading_order_check.txt` PART D): the reduction is
+a total function on the 10,201-cell (G₀, G₁) grid — HIGH 121 cells, LOW
+3,721, MIDDLE 6,359, exactly one label per cell — and (0.95, 0.55) is
+asserted to read MIDDLE. *What the reduction is NOT is disclosed as L3:*
+it is a choice, not a calibration.
+
+### §A5C2.5 (minor) §A5.7's stale rider
+
+**Supersedes** §A5.7's last sentence — "In the meantime, every RP result
+carries the **0.5282** family max and the 0.5783 / 0.5761 matched-refuge
+pair" — and its leak range "fitted trailing-window counters
+**0.5148–0.5282**".
+
+§A5C.2 carried the RP audit family to its own stated cutoff and measured
+the true max at **0.5354** (`fit:window-111-count`), superseding three
+sites — but not §A5.7, which §A5C.12 then affirmatively listed as
+untouched. Under this repo's append-only rule an unnamed clause binds as
+filed, so the pre-registration was carrying **two live riders demanding
+different family maxima**. Corrected here:
+
+> Every RP result carries the **0.5354** family max (`fit:window-111-count`,
+> §A5C.2) and the 0.5783 / 0.5761 matched-refuge pair; the residual leak
+> in Arm B's fitted trailing-window family is **0.5148–0.5354**.
+
+**§A5C.12 is corrected on this point**: what is untouched in §A5.7 is its
+**OPEN DECISION** on the mean-matched c-supports (a different law, not
+implemented, not shipped) — *not* its rider numbers. The 0.5282 figure is
+superseded everywhere it appears and no report may cite it as the family
+max.
+
+### §A5C2.6 (minor) The span table at ONE orientation
+
+**Supersedes** §A5C.1's reference-profile table.
+
+`par_verifier_fixpass.py` PART B called its best-orientation `em()` on
+each span bin **independently** and again for the overall column, so a
+row's four split values could not reproduce the overall value printed
+beside them — the same defect §A5C.9 fixed in the Arm-A bench, recurring
+in the bench the binding reading rule points at. The trainer has **no
+orientation freedom**: `p7/gates.py::gate_par_run` logs
+`gate_par_run_s{i}` = `(hits & mask).sum() / n_i` on raw `pred == gold`,
+so a model implementing one w-window readout produces **one** orientation
+across every split. The bench now picks the orientation on the **whole
+pool** and prints every bin at it, with an `orient` column, and
+**asserts** that the bins' weighted mean equals the overall EM.
+
+Re-measured (`par_verifier_fixpass.txt` PART B, re-run in place; cuts
+s1 ≤ 143, s2 (143,203], s3 (203,278], s4 > 278, n = 66/62/64/64):
+
+| reader | s1 | s2 | s3 | s4 | overall | orient |
+|---|---|---|---|---|---|---|
+| window-192 | 1.0000 | 0.8710 | **0.3438** | **0.4688** | 0.6719 | as-is |
+| window-288 | 1.0000 | 1.0000 | 1.0000 | **0.4844** | 0.8711 | as-is |
+| window-320 | 1.0000 | 1.0000 | 1.0000 | 0.7188 | 0.9297 | as-is |
+| window-352 | 1.0000 | 1.0000 | 1.0000 | 0.8750 | 0.9688 | as-is |
+| whole prefix | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | as-is |
+
+(window-96's s3 likewise reads 0.3906, not 0.6094.) The corrected values
+are the numbers a trainer would actually log. **No branch moves**: at
+every reader clearing HIGH the corrected `DECL` = s1 − s4 is still
+≥ 0.10 (w=320: 0.281; w=352: 0.125) and the whole-prefix reader is still
+flat at 1.0000. One classification does change and it is the evidence for
+§A5C2.3's single-statistic rule: `window-111` has s1 − s4 = **0.0895**
+(not declining) but max − min = **0.1052** (not flat) — under the filed
+two-statistic pair it was neither, and under `DECL` it is unambiguous.
+The overall EMs, the criterion column and every other number in
+§A5C.1/§A5C.2/§A5C.4/§A5C.5/§A5C.8 are unchanged; `par_rp_shortcuts.txt`
+and `par_curriculum_shortcuts.txt` are untouched by this pass.
+
+### §A5C2.7 (minor) R8′ on one statistic
+
+**Supersedes** §A5C.5's R8′ band statement ("≤ 1.20 on both pairs …
+≥ 1.50 on either pair … 1.20–1.50 ⇒ unresolved").
+
+Both cells are EMs over n = 256, so a pair sum is a multiple of 1/256 and
+**1.500 = 384/256 is attainable exactly** (1.20 = 307.2/256 is not), and
+at that value the filed text says both "genuine partial counting" and
+"unresolved — NOT called counting".
+
+**BINDING — R8″.** Let **`S` = max(`k7`+`k8`, `k15`+`k16`)**. Then:
+**`S` ≥ 1.50 ⇒ genuine partial counting** on whichever pair reaches 1.50,
+reported as such and checked against that pair's audited family max
+(0.5117 for {7,8} and {15,16}, 0.5000 for {3,4});
+**1.20 < `S` < 1.50 ⇒ unresolved**, reported as unresolved and NOT called
+counting; **`S` ≤ 1.20 ⇒ constant readout mid-crossing**, reported as a
+transient. Exhaustive, disjoint, and 1.50 belongs to the counting band
+alone. The filed semantics are preserved exactly ("≤ 1.20 on both" ⇔
+`S` ≤ 1.20; "≥ 1.50 on either" ⇔ `S` ≥ 1.50); only the ambiguity is
+closed.
+
+**Verification** (`par_reading_order_check.txt` PART C): over all
+513² = 263,169 attainable cells the filed form double-classifies
+**20,481** (769 of them at exactly `S` = 1.50, the rest where one pair is
+in [1.20, 1.50] and the other is ≥ 1.50); the corrected form classifies
+every cell exactly once, and **0** cells where the filed bands were
+unambiguous change their reading. §A5C.5's six calibration points are
+re-classified and all six are unchanged (gpt_s1 0.988/1.074/1.047 →
+constant; pilot rise 1.398 → unresolved; pilot acquisition 1.949 and
+recapture 1.566 → counting). R8′ as filed is superseded by R8″ only in
+its boundary, not in any reading it has ever produced.
+
+### §A5C2.8 (minor) No mutual hand-off (precedence 4)
+
+**ADDS** precedence rule 4 to §A5C.3's list; rules 1–3 stand.
+
+Three branches hand the family to the other arm and nothing forbade them
+firing together: R4(iii) "hand the family to Arm B"; R3b "…or the family
+is handed to Arm A"; R4's Arm-B lever "…OR hand the family to Arm A".
+Arm A in case (iii) with Arm B on either disjunction's second limb is a
+reachable combination in which **each arm points at the other and no
+lever is executable**.
+
+**BINDING — precedence 4.** A hand-off is **not executable against a
+hand-off**. If the outcome routes Arm A to case (iii) (hand to Arm B)
+**and** Arm B's branch offers a hand-off to Arm A (R3b's or R4's second
+disjunct), **both hand-offs are refused**: Arm B takes its
+within-mechanism disjunct — **raise `running_frac` to 0.75**, with
+§A5.3's terminal-exposure cost restated at the decision — and Arm A takes
+no lever this iteration and is reported as "handed off, awaiting Arm B's
+raised-frac result". Both arms are re-read next iteration.
+
+**Verification** (`par_reading_order_check.txt` PART E): all 20
+(Arm-A case × Arm-B branch) combinations are enumerated; the filed levers
+deadlock in **2** of them ((iii)×R3b and (iii)×LOW) and the corrected
+rule deadlocks in **0**. *The residual is disclosed as L7:* if Arm B's
+`running_frac` is already at 0.75, the within-mechanism lever is
+exhausted on both arms and the outcome routes to §A5C2.2(v)'s amendment
+route.
+
+### §A5C2.9 OPEN LIMITATIONS — the wave launches with these OPEN
+
+Each of these is a defect this round chose **not** to close, because
+closing it would need a new clause whose own correctness this filing
+could not verify. Each is named, each says what it weakens and by how
+much, and each says what would close it. **The 17-row wave launches with
+all seven open, and no reading of its results may be stated as though
+they were closed.**
+
+**L1 — Arm-A case (v) has no pre-registered lever.** §A5C2.2 makes the
+Arm-A branch list a real partition by adding a catch-all, and the
+catch-all is exactly the outcome the filed list missed: {3,4} acquired
+and held, {15,16} above 0.75 post-ramp, criterion still not passed —
+**600 of the 6,534 grid cells**, and the most *encouraging* null the
+curriculum arm can produce. *Weakens:* the pre-stated reading order's
+completeness for Arm A. In that outcome the wave has no pre-committed
+next lever, so the lever is chosen after seeing the data — the exact
+hazard a pre-registration exists to prevent. *Bounded by:* the outcome
+still cannot buy steps (R6), cannot change an eval pool (R3 alone), and
+the choosing amendment must name §A5C2.2(v), so the outcome cannot be
+re-described as (ii)/(iii)/(iv). *What would close it:* a lever
+calibrated on a measured near-miss trajectory. None exists — no Arm-A
+curriculum row has ever been run at k_hi = 16 beyond the vg1 pilot, so
+any lever filed now would be an invention. **Launches open.**
+
+**L2 — R3's licence is, on all evidence available, unreachable from
+control rows.** Across **194** vg1 control gate reads (`vg_par_gpt_s0`
+and `_s1`, 97 each) there are **zero** gates with `m78` ≥ 0.9; the only
+precedent for R3's conjunct anywhere in the record is the BDH pilot,
+which §A5C2.1 now excludes. *Weakens:* R3 as a live branch. The practical
+consequence is that "both arms 0/2 with `gate_par_run` HIGH" will almost
+certainly read **R3b** (bounded-window basin) and the k_hi 16 → 8
+redesign will not be licensed by this wave. *This is the intended
+conservatism of the H1 rule, not an accident* — but it is a real
+narrowing of what a null can conclude, and a report may not present R3b
+as "the wave chose the basin reading" when R3 was nearly unreachable by
+construction. *What would close it:* a control row producing
+`m78` ≥ 0.9 at two consecutive gates. **Launches open.**
+
+**L3 — the `gate_par_run` reduction is a choice, not a calibration.** No
+Arm-B row has ever been run: there is no measured `gate_par_run`
+trajectory anywhere in this program, and the final-four-median /
+both-seeds rule of §A5C2.4 is calibrated only on **synthetic window
+readers scored on the frozen pool**. *Weakens:* any claim that HIGH /
+MIDDLE / LOW is well-separated in practice, and any inference from a
+MIDDLE reading in particular (MIDDLE is 6,359 of the 10,201 grid cells
+and absorbs every seed disagreement). *What would close it:* the first
+Arm-B row's own trajectory, against which the reduction should be
+re-stated in its own amendment before it is read a second time.
+**Launches open.**
+
+**L4 — the span profile now selects no branch, and its threshold is
+uncalibrated on any trained model.** §A5C2.3 demotes the profile from a
+necessary condition for R3 to reported evidence for R3b, and its
+`DECL` ≥ 0.10 threshold is calibrated only on synthetic w-window readers
+on the seed-1177 pool. *Weakens:* R3b's supporting-evidence clause, and
+it means a declining Arm-B span profile no longer blocks R3. *Bounded
+by:* the criterion-side condition, which is what actually licenses the
+pool change, and precedence 3. *What would close it:* a trained Arm-B row
+whose span profile can be compared against the synthetic readers'.
+**Launches open.**
+
+**L5 — R1a certifies on a thin sliver at its own boundary.** §A5C.7
+requires an Arm-A row's final gate read to be at
+`it` ≥ `PAR_RAMP_END` + 2000 to count as a capability read. A criterion
+that fires exactly at `it` = 18000 gives a final read at 20000 and
+certifies a recipe on **2000 steps (~24k answers) of frozen-phase
+training against ~362k for a full phase**. The bar is pre-stated and
+measurable, and R1a's re-run resolution (`--crit-arm-it 18000`) exists
+and works — but a pass at the boundary is a much weaker certification
+than a pass at 48000, and R1/R2 do not currently distinguish them.
+*Weakens:* R1/R2 certification strength on an early-passing Arm-A row.
+*What would close it:* a frozen-phase exposure floor in R1a, which this
+filing cannot calibrate without a single measured curriculum run.
+**Launches open.**
+
+**L6 — R5's pre-classification is re-scoped, and that is a change, not a
+clarification.** §A5C2.2 case (i) reads the {3,4} floor over the **whole
+run**, superseding §A5.6 R5's "never leave the floor **by it=6000**".
+This is what removes the (i)&(iii) overlap — but it also means a row that
+is floored through warm and *later* moves is **no longer**
+pre-classified as "warm too short", and so no longer takes the
+warm-doubling lever R5 promised it. *The reason it was changed:* if
+{3,4} reaches 0.60 at any point in the run, the warm stage was not the
+binding constraint on {3,4} acquisition, and the failure is downstream —
+which is exactly (iii)'s argument that warm doubling feeds the basin.
+*Weakens:* R5's exposure argument as a general pre-classification; it now
+governs only rows whose {3,4} pair never moves at all. This is stated
+here rather than buried because it narrows a clause that existed to stop
+a null being over-read. **Launches open.**
+
+**L7 — precedence 4 has a residual deadlock.** If Arm A is in case (iii)
+and Arm B's `running_frac` is **already** at 0.75 from a previous
+iteration, the within-mechanism lever is exhausted on both arms and
+§A5C2.8's refusal leaves nothing executable. That outcome routes to
+§A5C2.2(v)'s amendment route by construction. *Weakens:* the claim that
+the reading order always yields a next step; it does not, in the second
+iteration of one specific branch. *What would close it:* a
+pre-registered second Arm-B lever, which this filing will not invent.
+**Launches open.**
+
+### §A5C2.10 Pre-launch obligations, restated after this pass
+
+1. **CLOSED — the 300-step GPU smoke of BOTH arms, including one
+   `save_full`, under `.gpu.lock`** (§A5.9.2 / §A5C.11.1). Run by this
+   filing on the 4090 at git `96444a6`; artifacts committed beside the
+   checker:
+   `results/p8/bench/vg3par_smoke_cur.mallory-dev-3.918c2130.jsonl`
+   (Arm A, `--par-curriculum`),
+   `results/p8/bench/vg3par_smoke_rp.mallory-dev-3.24db972e.jsonl`
+   (Arm B, `--par-running-frac 0.5`) and
+   `results/p8/bench/vg3par_smoke_cur_rs.mallory-dev-3.10236447.jsonl`
+   (Arm A resumed from the Arm-A `save_full`). Checkpoints are disk-only
+   and are not committed. `par_prelaunch_smoke.py` re-checks every clause
+   of the obligation and ends
+   `PAR PRE-LAUNCH SMOKE OBLIGATION SATISFIED`:
+   - **12** `gate_par_run` keys on the `--par-running-frac` row
+     (`gate_par_run` + `_p1..p4` + `_s1..s4` + `_c1_4/_c5_10/_c11_16`),
+     **0** on the curriculum row — §A5C.3 R4b's premise ("Arm A rows have
+     no `gate_par_run` at all") confirmed on the GPU and not only in the
+     source; the {3,4} diagnostics appear on the curriculum row only.
+   - `criterion.keys` = `["gate_par"]` on all three rows, bar 0.9 × 2,
+     cells [7, 8, 15, 16], `run_seed` 1177 — `gate_par_run` never gates.
+   - **Checkpoint retention proven end to end** (§A5.9.3, which R3 / R3b /
+     R4 all depend on): the `save_full` written at `it` = 200 was reloaded
+     with `--resume-full`, and every gate cell of the final read is
+     **identical** across the resume (loss delta 3.0e-04, bf16 reduction
+     order).
+   - R8″ applied to all eight live gate reads: every one is the constant
+     readout with its pair sums pinned at **1.000** — §A5C.5's invariant,
+     now observed on a live GPU row rather than only on the vg1 records.
+2. **CLOSED — the spec-tag mismatch** (§A5C.11.2), on the precedent
+   §A4C2.5 set for FF: the two spellings denote the same rows and both
+   are now filed, rather than one file being edited to match the other.
+   `p8ops/spec_parse_check.py p8ops/specs/vg3_par.json` → **5/5 rows
+   parse**, re-run by this filing, every row reporting
+   `criterion ["gate_par"]`, and each row's parsed flags matching its
+   §A5.5 protocol exactly. **Binding map:**
+
+   | §A5.5 row name | `p8ops/specs/vg3_par.json` tag (what the fleet writes) |
+   |---|---|
+   | `vg3par_cur_gpt_s0` / `_s1` | `par_curr_s0` / `par_curr_s1` |
+   | `vg3par_rp_gpt_s0` / `_s1` | `par_rp_s0` / `par_rp_s1` |
+   | `vg3par_cur_bdh_pilot` | `par_curr_bdh_pilot` |
+   | `vg3par_{cur,rp}_gpt_s2` (conditional third seed) | not yet manifested — §8 / R7 / §A5C2.2 |
+
+   Either spelling may be used in the record. **§A5C2.1's row-scope rule
+   is stated over BOTH spellings**, because an unnamed spelling is
+   exactly how a scope rule leaks.
+3. **Standing, unchanged** — checkpoint retention on every row (R3 / R3b /
+   R4 read the final state).
+4. `p7/test_harness.py` ends "ALL HARNESS TESTS PASS",
+   `p7/test_tasks.py` ends "ALL TASK TESTS PASS" and
+   `p7/test_gates.py` ends "ALL GATE TESTS PASS" on the combined tree
+   (U `eb19af2` + FF `96444a6` + this pass), re-run by this filing under
+   `.gpu.lock`.
+
+### §A5C2.11 What did NOT change
+
+**No trainer behaviour changes in this pass at all.** `p7/train.py`,
+`p7/gates.py`, `p7/data_tasks.py` and every default are untouched, so
+every run record and every stream golden is byte-identical to `96444a6`
+— which the smoke rows demonstrate, having been produced by that commit's
+trainer. Unchanged: the criterion (`gate_par` = min over cells
+{7,8,15,16} ≥ 0.9 twice), its cells, its seeds 1084/1085/1092/1093,
+`criterion_keys('f1','par') = ('gate_par',)`, all 32 PAR eval pools and
+their shas, the seed-1177 running pool, the 12 `gate_par_run` keys, the
+k-curriculum stage table and its constants, the running law and its
+golden, D9/D10, §A5.3's economics, §A5C.2's RP family and its NOT-BLOCKED
+verdict at margin +0.0146, §A5C.4's +25.0% / +50.0% gate cost, §A5C.5's
+vg1 recount, §A5C.6's five composition guards, §A5C.7's R1a and
+`--crit-arm-it`, §A5C.8's re-scoped RP mechanism and its c-marginals,
+§A5C.9's Arm-A orientation fix and the criterion-side family max 0.5117,
+the §A5.5 row table, R1/R2/R6/R7, and **the H1 form (§A5.10), which this
+round's blocker fix enforces rather than amends**. Files this pass
+touches: `results/p8/prereg/task_designs.md` (append-only),
+`results/p8/bench/par_verifier_fixpass.{py,txt}` (span table at one
+orientation), and the new
+`results/p8/bench/par_reading_order_check.{py,txt}`,
+`results/p8/bench/par_prelaunch_smoke.{py,txt}` and the three smoke
+jsonls.

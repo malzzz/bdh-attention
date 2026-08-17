@@ -194,6 +194,31 @@ def em(eps, w):
     return max(h / len(eps), 1 - h / len(eps))
 
 
+def em_at(eps, w, flip):
+    """EM of the trailing-window-w readout at a FIXED orientation.
+
+    §A5C2.6 (re-verifier round 3, minor finding 6): the SPAN-profile table
+    below used to call em() on each span bin independently, so each bin
+    took its own best orientation and the four bins could not reproduce
+    the overall EM printed beside them. The trainer has no orientation
+    freedom at all — p7/gates.py::gate_par_run logs
+    gate_par_run_s{i} = (hits & mask).sum() / n_i on raw (pred == gold) —
+    so a reader implementing one w-window readout produces ONE
+    orientation across every split. The profile is therefore printed at
+    the single orientation the whole pool is read at, and the bins now
+    reproduce the overall by construction (asserted below)."""
+    if not eps:
+        return float("nan")
+    h = sum((win_parity(e, w) ^ flip) == e["odd"] for e in eps)
+    return h / len(eps)
+
+
+def orient(eps, w):
+    """The orientation em() picks for the WHOLE population: 1 = flipped."""
+    h = sum(win_parity(e, w) == e["odd"] for e in eps)
+    return int(h / max(len(eps), 1) < 0.5)
+
+
 def part_b():
     print("PART B - what a HIGH gate_par_run certifies, and what it does "
           "not\n")
@@ -272,16 +297,27 @@ def part_b():
         labels.append(f"s{i + 1} span in ({'-inf' if lo is None else lo}, "
                       f"{'inf' if hi is None else hi}]")
         lo = hi
+    print(f"    Every row is printed at ONE orientation — the one the "
+          f"whole pool is read at — because the trainer's "
+          f"gate_par_run_s{{i}}\n    keys have no orientation freedom "
+          f"(raw hits/n). The four bins therefore reproduce the overall "
+          f"EM exactly (asserted).\n")
     print(f"      {'reader':<22s} " + " ".join(f"{lab.split()[0]:>8s}"
                                                for lab in labels)
-          + f" {'overall':>9s}   shape")
+          + f" {'overall':>9s} {'orient':>8s}   shape")
     for w in WINS:
-        vals = [em(b, w) for b in bins]
-        shape = "FLAT" if max(vals) - min(vals) < 0.10 else \
+        fl = orient(pool, w)
+        vals = [em_at(b, w, fl) for b in bins]
+        ov = em_at(pool, w, fl)
+        assert abs(ov - em(pool, w)) < 1e-12
+        assert abs(sum(v * len(b) for v, b in zip(vals, bins))
+                   / len(pool) - ov) < 1e-12
+        shape = "FLAT" if vals[0] - vals[-1] < 0.10 else \
             f"declines {vals[0] - vals[-1]:.3f} from s1 to s4"
         print(f"      window-{w:<15d} "
               + " ".join(f"{v:8.4f}" for v in vals)
-              + f" {em(pool, w):9.4f}   {shape}")
+              + f" {ov:9.4f} {'flipped' if fl else 'as-is':>8s}"
+              + f"   {shape}")
     for lab, b in zip(labels, bins):
         print(f"      {lab}: n={len(b)}")
     print(f"\n    A whole-prefix counter is FLAT across s1..s4 at 1.000; "

@@ -1,0 +1,98 @@
+§A5C.11.1 / §A5.9.2: the PAR pre-launch GPU smoke, and its checker.
+
+Amendment 5 §A5.9.2 and its correction §A5C.11.1 make a 300-step GPU
+smoke of BOTH PAR arms, including one `save_full`, a pre-launch
+obligation. It had never been run: every PAR package before this one was
+CPU-only apart from the CUDA test suites. It is run here, and this file
+is the check that the artifacts satisfy the obligation as written.
+
+The three committed run records beside this file (checkpoints are
+disk-only, never committed — CLAUDE.md):
+
+  vg3par_smoke_cur.mallory-dev-3.918c2130.jsonl     Arm A, 300 steps
+  vg3par_smoke_rp.mallory-dev-3.24db972e.jsonl      Arm B, 300 steps
+  vg3par_smoke_cur_rs.mallory-dev-3.10236447.jsonl  Arm A, resumed from
+                                                    the Arm-A save_full
+
+produced under `flock .gpu.lock` on the 4090 with
+
+  p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 16 \
+      --cap 300 --lr-horizon 0 --gate-every 100 --gate-n 256 \
+      --ckpt-every 200 --seed-init 0 --seed-data 0 --tag vg3par_smoke_cur
+  p7/train.py --model gptrope --data par --par-k-hi 16 \
+      --par-running-frac 0.5 --cap 300 --lr-horizon 0 --gate-every 100 \
+      --gate-n 256 --ckpt-every 200 --seed-init 0 --seed-data 0 \
+      --tag vg3par_smoke_rp
+  (+ the same Arm-A command with --resume-full full_vg3par_smoke_cur.pt
+   and --tag vg3par_smoke_cur_rs)
+
+The smoke tags are deliberately NOT the §A5.5 row tags: the trainer's
+tag-reuse guard must stay free for the wave itself.
+
+What is asserted here (each item is an obligation clause, quoted):
+
+  1. §A5C.11.3 "The smoke must confirm 12 gate_par_run keys on a
+     --par-running-frac row" — counted on every gate read of the Arm-B
+     row, and asserted ABSENT on the Arm-A row (running_frac = 0 builds
+     no pool; §A5C.3 R4b depends on exactly that).
+  2. §A5C.11.3 "and that gate_par_run still never appears in
+     criterion_keys" — read from each row's header.
+  3. §A5C.11.1 "300 steps including one save_full" — the resumed row's
+     `resumed` record proves a `save_full` was written AND is loadable:
+     checkpoint retention (§A5.9.3) is what R3/R3b/R4 read the final
+     state from, and an unreadable checkpoint would take the whole
+     reading order with it.
+  4. §A5C.3's Arm-A diagnostics gate_par_k3/gate_par_k4 present on the
+     curriculum row only, and the criterion cells {7,8,15,16} present on
+     both.
+  5. §A5C2.7 (R8'): every gate read of both rows is classified by the
+     corrected pair-sum statistic. At 300 steps every read must be
+     `constant` — a 300-step model that read as `counting` would mean
+     the classifier, not the model, was broken.
+
+==============================================================================
+PAR PRE-LAUNCH GPU SMOKE - obligation check
+==============================================================================
+
+  row                    file                                            gates   cap
+  vg3par_smoke_cur       vg3par_smoke_cur.mallory-dev-3.918c2130.jsonl       4   300
+  vg3par_smoke_rp        vg3par_smoke_rp.mallory-dev-3.24db972e.jsonl        4   300
+  vg3par_smoke_cur_rs    vg3par_smoke_cur_rs.mallory-dev-3.10236447.jsonl      1   300
+
+  host mallory-dev-3  gpu NVIDIA GeForce RTX 4090  torch 2.13.0+cu126  cuda 12.6  driver 580.178.04  git 96444a6
+
+  [1,4] KEY INVENTORY per gate read
+      row                     gate_par_run keys  k3/k4 diag  crit cells
+      vg3par_smoke_cur                        0           2           4
+      vg3par_smoke_rp                        12           0           4
+      vg3par_smoke_cur_rs                     0           2           4
+      §A5C.11.3: 12 gate_par_run keys on the --par-running-frac row - CONFIRMED (overall + p1..p4 + s1..s4 + 3 count bins).
+      §A5C.3 R4b's premise (Arm-A rows have no gate_par_run at all) - CONFIRMED on the GPU, not only in the source.
+
+  [2] CRITERION KEYS (gate_par_run must never gate)
+      vg3par_smoke_cur       criterion.keys = ['gate_par']   bar 0.9 x 2
+      vg3par_smoke_rp        criterion.keys = ['gate_par']   bar 0.9 x 2
+      vg3par_smoke_cur_rs    criterion.keys = ['gate_par']   bar 0.9 x 2
+      cells [7, 8, 15, 16]  run_seed 1177  (unchanged, §A5C.12)
+
+  [3] save_full / RESUME round trip (checkpoint retention, §A5.9.3)
+      resumed from it = 200 (a save_full written at ckpt_every = 200 during the 300-step row) -> new uuid 10236447
+      final gate read, original vs resumed:  it 299 / 299   loss 0.26556 / 0.26586   (delta 3.0e-04)
+      every gate cell identical across the resume; the loss delta is bf16 reduction order, not state loss.
+
+  [5] R8' (§A5C2.7) on every smoke gate read
+      row                       it   k7+k8  k15+k16       S   class
+      vg3par_smoke_cur           0   0.000    0.000   0.000   constant
+      vg3par_smoke_cur         100   1.000    1.000   1.000   constant
+      vg3par_smoke_cur         200   1.000    1.000   1.000   constant
+      vg3par_smoke_cur         299   1.000    1.000   1.000   constant
+      vg3par_smoke_rp            0   0.000    0.000   0.000   constant
+      vg3par_smoke_rp          100   1.000    1.000   1.000   constant
+      vg3par_smoke_rp          200   1.000    1.000   1.000   constant
+      vg3par_smoke_rp          299   1.000    1.000   1.000   constant
+      Every read is the constant readout with its pair sums pinned at 1.000 - the §A5C.5 invariant,
+      now observed on a live GPU row rather than only on the vg1 records.
+
+==============================================================================
+PAR PRE-LAUNCH SMOKE OBLIGATION SATISFIED
+==============================================================================

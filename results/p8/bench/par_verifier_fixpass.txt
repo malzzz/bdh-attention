@@ -79,15 +79,18 @@ PART B - what a HIGH gate_par_run certifies, and what it does not
     reach a reader must cover to see every marker; a w-window is exact exactly when w >= span. Quartiles are cut on the POOL's
     own spans, exactly as the trainer cuts them (PAR_RUN_SPAN_QS = (0.25, 0.5, 0.75)).
 
-      reader                       s1       s2       s3       s4   overall   shape
-      window-96                0.6061   0.5484   0.6094   0.5000    0.5117   declines 0.106 from s1 to s4
-      window-111               0.6364   0.5968   0.5312   0.5469    0.5781   declines 0.089 from s1 to s4
-      window-192               1.0000   0.8710   0.6562   0.5312    0.6719   declines 0.469 from s1 to s4
-      window-256               1.0000   1.0000   0.8125   0.5469    0.8398   declines 0.453 from s1 to s4
-      window-288               1.0000   1.0000   1.0000   0.5156    0.8711   declines 0.484 from s1 to s4
-      window-320               1.0000   1.0000   1.0000   0.7188    0.9297   declines 0.281 from s1 to s4
-      window-352               1.0000   1.0000   1.0000   0.8750    0.9688   declines 0.125 from s1 to s4
-      window-383               1.0000   1.0000   1.0000   1.0000    1.0000   FLAT
+    Every row is printed at ONE orientation — the one the whole pool is read at — because the trainer's gate_par_run_s{i}
+    keys have no orientation freedom (raw hits/n). The four bins therefore reproduce the overall EM exactly (asserted).
+
+      reader                       s1       s2       s3       s4   overall   orient   shape
+      window-96                0.6061   0.5484   0.3906   0.5000    0.5117    as-is   declines 0.106 from s1 to s4
+      window-111               0.6364   0.5968   0.5312   0.5469    0.5781    as-is   FLAT
+      window-192               1.0000   0.8710   0.3438   0.4688    0.6719    as-is   declines 0.531 from s1 to s4
+      window-256               1.0000   1.0000   0.8125   0.5469    0.8398    as-is   declines 0.453 from s1 to s4
+      window-288               1.0000   1.0000   1.0000   0.4844    0.8711    as-is   declines 0.516 from s1 to s4
+      window-320               1.0000   1.0000   1.0000   0.7188    0.9297    as-is   declines 0.281 from s1 to s4
+      window-352               1.0000   1.0000   1.0000   0.8750    0.9688    as-is   declines 0.125 from s1 to s4
+      window-383               1.0000   1.0000   1.0000   1.0000    1.0000    as-is   FLAT
       s1 span in (-inf, 143]: n=66
       s2 span in (143, 203]: n=62
       s3 span in (203, 278]: n=64
