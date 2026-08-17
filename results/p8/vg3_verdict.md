@@ -209,9 +209,10 @@ UNCLASSIFIED **carries no write-up entitlement**. The first version's
 it spends an entitlement that does not exist, and it is false — the two
 omitted B=64 rows peaked *higher* (0.119, 0.113) than either curriculum
 row (0.090). §A4C2.7 L3 was filed precisely to stop the
-value-EM/unset-EM split being read as a rescue. Curriculum-arm
-`gate_ff_s1`, which §A4C.1 makes that arm's primary branch key:
-`cur_s0` 0.1719 final / 0.2305 max, `cur_s1` 0.1953 / 0.2109.
+value-EM/unset-EM split being read as a rescue. (For completeness, the
+same rows' `gate_ff_s1` at the terminal read: `cur_s0` 0.1719 final /
+0.2305 max, `cur_s1` 0.1953 / 0.2109 — reported, but the classifying
+reduction is the S1-end LEVEL/RISE above, not these.)
 
 **The disclosed instrument defect is still the FF finding with the
 longest reach**, now with the gate cell's own numbers (seed 983, R=6 —
