@@ -262,7 +262,15 @@ weakened (`cii_confirmatory.md` corrected accordingly).
   cheap sizing measurement is the bounded-reader ceiling **per
   command→probe distance bin**; but it is not what the pre-registration
   says to do next.
-- **U and FF converge on episode length**, independently.
+- **The pre-vg3 "U and FF both point at episode length" reading is
+  withdrawn for U.** That framing came from vg2, before the axis was
+  tested. vg3 tested it: `u_diag_curr_s0` IS the staged-geometry lever
+  (a train-time episode-length/distance ramp) and it produced no release,
+  no fire, and no drift (0.410 / 0.246 / 0.247, L-inf 0.040). Under R8b
+  that is not a closure — but it is certainly not support. FF's episode
+  length remains implicated on its own evidence (an 11.8-command mean
+  against a bar its bounded family reaches); U's does not, and the two
+  should no longer be described as converging.
 - **All 8B U/FF/PAR columns remain BLOCKED.**
 
 ## 6. Ops — including a data loss that is mine
