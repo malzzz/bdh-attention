@@ -3832,3 +3832,22 @@ the H1 form (§A3.10) all stand. The only files that change behaviour are
 `p8diag/u_loadsweep.py` (bars + classification), `p8diag/u_decompose.py`
 (five descriptive columns), `p8diag/u_overfit.py` (registration check)
 and the new `p8diag/u_drift.py`.
+
+### §A3C2.11 Errata on this amendment (append-only correction)
+
+One arithmetic overstatement in §A3C2.8 L1, found by this filing's own
+re-check of every number it filed, and corrected here rather than
+edited:
+
+> "*Does not weaken*: … or **L2** (0.804 / 0.581, both ≥ KB + 0.21 /
+> KB + 0.14)."
+
+**Superseded.** The measured gaps between each informative cell's L2 bar
+and its corrected key-blind envelope are **0.2120 on 908** (0.804 −
+0.592) and **0.1385 on 918** (0.581 − 0.4423) — so the second figure is
+KB + 0.138, not KB + 0.14. The clause the sentence supports is unchanged
+and holds on the corrected numbers: both L2 bars sit above their cell's
+query-blind envelope by more than the margin m = 0.10 and by more than
+2 binomial SE (0.089 / 0.098), so an **L2** verdict is not weakened by
+limitation L1. Every other number in §A3C2.1–§A3C2.8 was re-checked
+against `results/p8/bench/u_envelope_round3.txt` and stands.
