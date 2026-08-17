@@ -950,7 +950,7 @@ reports why a set of that size could not have carried it.**
 | **`results/p8/8e2/n3reg_{i1,i2,s0}_c{0..19}.json`, `n3reg.json`** | **§9: the N3 control as pre-registered, re-run on the same episodes** |
 | `results/p8/8e2/sae_{i1,i2,untr}.json`, `sae_causal_{i1,i2}.json` | C2 WriteSAE and its N6 controls (n = 30 episodes/concept) |
 | `results/p8/8e2/verdict.json` | thresholds, M1–M8, gates, mechanical reading-order verdict |
-| `results/p8/8e2/harness.log` | `p7/test_harness.py` run before commit (prereg §15) |
+| `results/p8/8e2/harness.log`, **`harness_correction.log`** | `p7/test_harness.py` run before each commit (prereg §15); the correction-pass run ends `ALL HARNESS TESTS PASS`. It exercises another wave's in-flight `p7/` edits, not this track's: nothing under `p8e2/` is on the trainer's import path (`grep -rn p8e2 p7/*.py` is empty), so the harness is a courtesy check here, not a gate. |
 | `p8e2/` | the instrument: `corpora.py`, `monosem.py`, `causal.py`, **`power.py`**, `writesae.py`, drivers (**`run_power.py`**), `analyze.py`, **`analyze_power.py`**, and the two self-test suites |
 | `results/p8/8e2_report.html` | rendered report, published at <https://claude.ai/code/artifact/e7edd368-d5a0-491c-965c-6c5bab73e3ed> |
 
