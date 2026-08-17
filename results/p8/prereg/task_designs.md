@@ -3298,3 +3298,537 @@ the §A5.7 open decision on the mean-unmatched c-supports, and the H1 form
 record can see: `gate_par_run` now logs four additional split keys on
 rows that already logged it. No eval pool, no train law, no criterion and
 no Arm-A record is altered by it.
+---
+
+## Amendment 3 correction 2 (2026-08-17) — vg3 U re-verifier round,
+## the FINAL amendment round on this pre-registration
+## (machinery `3a3711f`; every number below re-measured by this filing,
+## `results/p8/bench/u_envelope_round3.{py,txt}`)
+
+The vg3 U re-verifier read the Amendment 3 correction and returned
+**fix_required** with one blocker, two majors and four minors. All ten
+of the original findings were re-verified CLOSED. This filing reproduced
+every new finding with its own measurements — none is disputed.
+
+**This is the third and final amendment round on the vg3
+pre-registration.** Rounds 1 and 2 each closed their findings and each
+introduced new ones, because every added clause is new surface. A
+pre-registration converges by DISCLOSURE, not by perfection. So every
+item below ends in exactly one of two states, and says which:
+
+* **CLOSED** — fixed, with the fix reproduced by this filing; or
+* **DISCLOSED** — filed as a named open limitation in §A3C2.8, with what
+  it is, which readings it weakens and by how much, and what would close
+  it. **The wave launches with every §A3C2.8 limitation open.**
+
+Nothing in the wave has run; no U row has launched. Append-only
+discipline is unchanged: Amendment 3's and the Amendment 3 correction's
+filed text is not edited, each subsection names the clause it
+**supersedes**, and the superseding text binds.
+
+### §A3C2.0 The seven findings and where each lands
+
+| # | severity | finding (re-verifier's words, compressed) | state | where |
+|---|---|---|---|---|
+| 1 | **blocker** | §A3C.2's key-blind envelope KB is a max over a family that OMITS the min-count / "odd-one-out" readout — query-blind, closed-form, the exact complement of chain-latest | **CLOSED** (+ 3 disclosures) | §A3C2.1 |
+| 2 | major | R1's release trigger sits below the completed query-blind frontier on the frozen primary cell and carries no margin discipline | **CLOSED** (+ 1 disclosure) | §A3C2.2 |
+| 3 | major | restated R2b (§A3C.5) and un-superseded R7 give OPPOSITE readings of the same expected outcome on `u_diag_curr_s0`; no precedence rule | **CLOSED** | §A3C2.3 |
+| 4 | minor | R10(a)/R10(b) overlapping triggers, opposite consequences, no precedence | **CLOSED** | §A3C2.4 |
+| 5 | minor | R8b's trigger statistic has no committed implementation and its wording does not match what the committed script prints | **CLOSED** | §A3C2.5 |
+| 6 | minor | "fires" is undefined for `u_diag_mix_s0`, whose stopping conjunction is not the umix conjunction R2 names | **CLOSED** | §A3C2.6 |
+| 7 | minor | `u_overfit.py`'s registered-protocol check omits `--compile` and `--device` | **CLOSED** | §A3C2.7 |
+
+**Reproduction record** (this filing's own scripts, not the
+re-verifier's): the whole closed-form family re-implemented from the
+episode dict and scored on all six plain cells; the K=2 degeneracy
+proved episode-by-episode rather than argued; a query-blind BAYES
+ceiling computed over the observable key pattern from an independent
+100000-episode draw per cell; the (latest, retain) query-blind hull and
+its mixture frontier; R8b's L∞ statistic recomputed over the four
+committed control jsonls. Committed as
+`results/p8/bench/u_envelope_round3.{py,txt}` (CPU, deterministic, every
+seed and draw count printed beside its number).
+
+### §A3C2.1 (BLOCKER) The key-blind envelope was a max over an
+### INCOMPLETE family — CLOSED, and three licensing decisions move
+
+**Supersedes** §A3C.2's bar table (the **KB column** and both derived
+bar columns), §A3C.2's per-row classification rule, §A3C.2's L1 reading
+sentence "a reader that implements keyed lookback bounded at ~3 facts
+scores the w3 row itself … which is L1 on every cell", and §A3.4's
+standing-rider family list. The W3 column, the split counts, the margin
+m = 0.10, the retain-only rule and every L0/L1/L2 *reading* stand as
+filed except where named below.
+
+**The defect, reproduced.** §A3C.2's family contained `chain-latest` —
+"the last value of the MOST-written key" — and not its exact complement,
+"the value of the LEAST-written key". `make_u_episode` binds the chain
+key A exactly R+1 ≥ 2 times and each of the K−1 distractors exactly
+ONCE, so the min-write-count key set **is** the distractor set, and the
+RETAIN split asks for a probed distractor's value. The readout never
+looks at the probe key, so it is query-blind by the same definition
+chain-latest is. Measured on the frozen cells (retain split, n = 256):
+
+| readout | 898 K2R1 | 899 K2R2 | 900 K2R3 | 901 K2R4 | 908 K3R1 | 918 K4R1 |
+|---|---|---|---|---|---|---|
+| singleton-uniform | **1.000** | **1.000** | **1.000** | **1.000** | 0.500 | 0.333 |
+| singleton-first | **1.000** | **1.000** | **1.000** | **1.000** | **0.592** | **0.442** |
+| singleton-latest | **1.000** | **1.000** | **1.000** | **1.000** | 0.408 | 0.231 |
+| perkey-uniform | 0.500 | 0.500 | 0.500 | 0.500 | 0.333 | 0.250 |
+| chain-first | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| *filed KB (max over the incomplete family)* | 0.433 | 0.350 | 0.308 | 0.180 | 0.296 | 0.279 |
+
+All five join the query-blind family; the max over it is the corrected
+KB. The re-verifier's reading is confirmed exactly: under the SHIPPED
+classifier a query-blind reader earned per-cell L2/L2/L2/L1/L0, i.e.
+**row L1**, i.e. "not floor-flat", i.e. *the lever counted as fired* and
+entered the R3/R4 adoption ordering while being certified as "keyed
+retrieval bounded at the measured window".
+
+**Why the K = 2 cells die, proved rather than argued.** At K = 2 the
+min-count set is a SINGLETON on every retain episode and its value IS
+the answer — checked episode-by-episode on all four K=2 cells
+(`test_tasks.py::test_u_loadsweep_bars`, PART B of the bench). The
+retain readout ceiling there is **1.000 by construction**, and the
+program already has the ruling for that situation on file: the SH-U2
+straddle rider (2026-08-16 amendment item 3) holds that a split whose
+readout ceiling is 1.000 by construction is **never above-ceiling
+evidence**. Cells 898 / 899 / 900 / 901 therefore cannot certify
+anything on retain, at any bar.
+
+**Corrected bars (binding).** m = 0.10 unchanged.
+
+| cell | facts/ep | retain n | KB (completed) | W3 | L1 = KB+m | L2 = W3+m | status |
+|---|---|---|---|---|---|---|---|
+| 898 K2R1 | 3 | 127 | 1.000 | 1.000 | — | — | PRIMARY (criterion cell), never classified |
+| 899 K2R2 | 4 | 120 | **1.000** | 0.725 | — | — | **DEGENERATE**, never classifies |
+| 900 K2R3 | 5 | 107 | **1.000** | 0.495 | — | — | **DEGENERATE**, never classifies |
+| 901 K2R4 | 6 | 133 | **1.000** | 0.504 | — | — | **DEGENERATE**, never classifies |
+| 908 K3R1 | 4 | 125 | **0.592** | 0.704 | **0.692** | **0.804** | informative |
+| 918 K4R1 | 5 | 104 | **0.442** | 0.481 | **0.542** | **0.581** | informative |
+
+**Classification (mechanical, produced by `p8diag/u_loadsweep.py`):**
+
+- a cell is **informative** iff KB + m ≤ 1.0 **and** KB < W3; otherwise
+  it prints **DEGEN** and takes no part in the verdict;
+- per informative cell — **L2** if retain ≥ W3+m; **L1** if retain ≥
+  KB+m; else **L0**;
+- **per row, over the INFORMATIVE cells only** — L2 if all are L2, L0 if
+  all are L0, L1 otherwise;
+- a sweep with **no** informative cell returns **UNCLASSIFIABLE** and
+  does **not** discharge the R2 obligation.
+
+This replaces "all five cells" in §A3C.2's per-row rule. On the
+committed sweep exactly two cells are informative.
+
+**The classification is mixture-closed, and that is now stated rather
+than assumed.** §A3.1 records that the family is not closed under
+mixtures — true across splits. The classification reads ONE split
+(retain), and on a single split a mixture's score is a convex
+combination of its components', so max-over-family **is** max-over-hull
+there. No query-blind mixture can beat the corrected KB on retain.
+
+**Evidence that the completion is now enough** (PART C). A query-blind
+reader's complete observable statistic on a U episode is the **key
+pattern** — which event positions belong to the most-written key and
+which to each singleton — because values are fresh nonces and the chain
+key is identifiable from write counts alone. The Bayes-optimal reader of
+that pattern upper-bounds *every* query-blind readout of it, enumerated
+or not. Estimated from an independent 100000-episode draw per cell
+(seed 30030+10K+R) and evaluated on the frozen gate episodes:
+**QB = 0.5874 on 908 and 0.3826 on 918**, i.e. at or BELOW the completed
+enumeration's own 0.592 / 0.442. The completed KB is therefore not
+leaving a further readout un-enumerated on the two informative cells;
+the residual gap is frozen-set sampling noise in the conservative
+direction. (Limitation L3 of §A3C2.8 states what this does not cover.)
+
+**What moves, named exactly** — these are the licensing decisions the
+corrected floor changes:
+
+1. **A query-blind reader no longer fires a lever.** Best query-blind
+   retain is 0.592 on 908 (bar 0.692) and 0.442 on 918 (bar 0.542):
+   **L0 on both → row L0 → not fired.** Under the filed bars it was row
+   L1 → fired. This is the blocker, closed.
+2. **Three of the five load-sweep cells stop classifying.** 899 / 900 /
+   901 print and never vote. The R2 licensing step now rests on 908 and
+   918 alone.
+3. **"L1 = window-bounded keyed retrieval" no longer holds cell by
+   cell.** A pure keyed-lookback-w3 reader scores 0.704 on 908 (L1 by
+   **+0.012**) and 0.481 on 918 (**L0**, short by 0.062). It still
+   classifies **row L1**, so §A3C.2's L1 *reading* and its mandatory
+   rider stand at the row level — but the sentence "which is L1 on every
+   cell" is superseded, and the noise consequence is DISCLOSED as L1 in
+   §A3C2.8.
+
+**What does NOT move.** The R2 fire bar is untouched and is not exposed:
+the maximum of min(latest, retain) over the completed query-blind hull
+on the primary cell is **0.5316**, against a 0.9 conjunction on three
+splits (PART E). The `latest` and `decor` splits are still query-blind
+saturated on every cell (chain-latest 1.000), so the retain-only rule
+stands. Split counts, W3, facts/episode = K+R, every pool byte, the
+criterion conjunction and its bar are unchanged. §A3C.2's L0, L1 and L2
+readings, R8b's calibration figures (§A3C2.5) and R10(b)(4)'s use of the
+classification all stand as filed.
+
+**Machinery, and how it was verified.** `p8diag/u_loadsweep.py` carries
+the five added readouts in `readout_scores`/`KEY_BLIND`, the corrected
+`PINNED` table, `informative()`, a `DEGEN` verdict and `row_class()`;
+the bars are still RE-DERIVED from the frozen generators at run time and
+asserted against `PINNED`. `p8diag/u_decompose.py` carries the same five
+in its per-token form, and its `check_scores` asserts the two
+independent implementations agree to 1e-12 on every episode of all six
+plain cells — a cross-check, not a restatement.
+`test_tasks.py::test_u_loadsweep_bars` now pins the K=2 degeneracy
+episode-by-episode, the informative-cell count, `UNCLASSIFIABLE`, and
+the property that the query-blind envelope itself classifies **L0** on
+both informative cells.
+
+### §A3C2.2 (major) R1 gets the margin discipline §A3C.2's bars got
+
+**Supersedes** §A3.7 **R1**'s second sentence — "The **latest-up /
+retain-at-floor** signature (chain-latest: 1.000/0.000/1.000) is
+pre-classified as shortcut adoption, not progress" — which named ONE
+query-blind point where the whole query-blind FRONTIER needed naming.
+R1's 0.55 / 0.45 / ≥3-consecutive-reads trigger itself stands as filed
+and is **added to**, not replaced.
+
+**Measured on the frozen primary cell** (n = 256, PART E). Within the
+filed family the best point at latest ≥ 0.55 was `emit-2nd-latest`
+(0.643 / 0.433) and the filed-family mixture frontier held retain
+**0.4274** at latest 0.550 — R1 sat 0.023 above it, with no stated
+margin. With the family completed, `singleton-*` adds (0.000, 1.000) and
+the query-blind hull becomes {(0.000, 1.000), (0.643, 0.433), (1.000,
+0.000)}; at latest 0.550 it holds retain **0.5154**. **R1 as filed sits
+0.065 BELOW the completed query-blind frontier**: a per-episode mixture
+of `emit-2nd-latest` and the odd-one-out readout — neither of which
+reads a key — clears 0.55 / 0.45 with slack, on three consecutive reads
+as easily as on one.
+
+R1 is not decorative: it gates R7 ("the mechanism is confirmed for that
+lever" plus a 96k budget re-open), R10(b)'s suspension-and-buy-4-more-
+rows branch, and R8/R8b's all-censor precondition.
+
+**R1c (binding).** A gate read counts toward R1's ≥3-consecutive-read
+streak only if
+
+> `gate_u_latest ≥ 0.55` **AND** `gate_u_retain ≥ max(0.45,
+> QBhull(gate_u_latest) + 0.10)`
+
+where `QBhull` is the upper (latest, retain) frontier of the **completed
+query-blind family** on the frozen primary cell, pinned at the three
+vertices above and re-derived from the frozen generators at run time. A
+read that clears the filed 0.55/0.45 but not the hull margin is recorded
+as **query-blind-envelope adoption** and takes exactly the consequence
+R1 already prescribes for chain-latest: **it closes that row, it does not
+re-open any axis, it does not confirm a mechanism under R7, and it does
+not trigger R10(b).** The generalization is from one point to the hull;
+the consequence is R1's own, unchanged.
+
+Effective retain bars, so the rule is legible without running anything:
+**0.6154 at latest 0.55**, 0.5713 at 0.60, 0.5334 at 0.643, 0.4643 at
+0.70, and the flat 0.45 floor from latest ≈ 0.712 upward. Why the hull
+and not the per-readout max: R1 reads two splits jointly, and across
+splits the family is *not* mixture-closed (§A3.1) — the hull is.
+
+**Implemented and pinned**: `p8diag/u_drift.py` (`qb_hull`,
+`hull_retain`, `r1_read`, `r1_streak`), tested in
+`p8diag/test_u_drift.py`, which asserts that every query-blind readout
+lies on or under the pinned frontier, that the filed rule accepts the
+0.550/0.5154 query-blind point while R1c refuses it, that a read 0.10
+above the hull still releases, and that all four committed control runs
+have R1 streak 0 under both rules.
+
+**The trade, stated rather than buried** (and DISCLOSED as L4): this
+converts a false-positive risk into a false-negative one. A genuinely
+partial keyed reader whose (latest, retain) point happens to sit within
+0.10 of the hull is now recorded as envelope adoption rather than as a
+release. R8's all-censor precondition therefore becomes *easier* to
+satisfy — which is why R8 keeps its second conjunct (the plateau
+reproducing the key-blind envelope) and why R8b, now implemented
+(§A3C2.5), is the branch that catches exactly that row.
+
+### §A3C2.3 (major) Precedence on `u_diag_curr_s0`: §A3C.5 R2b governs,
+### R7 does not
+
+**Adds** a precedence rule; supersedes nothing. §A3C.5's third bullet
+and §A3.7 R7 give opposite readings of the same, expected outcome, and
+the choice would otherwise be made after the data is seen:
+
+* §A3C.5: "an early pass followed by no armed fire is recorded as
+  *stage-dependent pass, endpoint censored*. It does not fire the lever,
+  and it is pre-classified as evidence that the staged law's easier
+  geometry — not the curriculum-to-endpoint recipe — carried the frozen
+  gate."
+* §A3.7 R7: "released but censored (R1 satisfied, then < 0.9 at cap) ⇒
+  the mechanism is confirmed for that lever, and the budget axis
+  re-opens for that new recipe only (96k single cosine)."
+
+An early pass is ≥2 consecutive records with `crit_pass = 1` at
+it < 24000 — all three keys ≥ 0.9 — which satisfies R1's per-read
+condition trivially, and R1c's too. With `--gate-every 500` and the row
+now always running to 48000, three consecutive qualifying reads are the
+normal case, so the row `--crit-arm-it` exists to produce lands in both
+branches.
+
+**Precedence (binding).** On `u_diag_curr_s0`, and on any future row
+launched with `--crit-arm-it`:
+
+1. **§A3C.5's stage clauses are read FIRST and they govern.** An early
+   pass with no armed fire is *stage-dependent pass, endpoint censored*,
+   full stop. It does not fire the lever and it does not confirm a
+   mechanism.
+2. **R7 does not apply to a release whose qualifying reads are all
+   DISARMED** (`crit_armed = 0`, i.e. it < 24000). R7's "released but
+   censored" reading requires a release supported by ≥3 consecutive
+   R1c-qualifying reads with `crit_armed = 1`. The trainer already logs
+   `crit_armed` on every record of a `--crit-arm-it` row (`train.py`
+   1235–1240), so this is decidable from the row's own jsonl with no new
+   instrument.
+3. If the row *does* accumulate an armed R1c release and then censors at
+   cap, R7 applies exactly as filed — the 96k re-open is bought by the
+   endpoint law, which is what R2b was built to guarantee.
+4. Reason the order is this way round, pre-stated: the whole point of
+   `--crit-arm-it` is that a pass on the staged law is not a pass on the
+   frozen endpoint law. Letting R7 read a disarmed release as
+   "mechanism confirmed" would hand the easier geometry the credit the
+   arming was introduced to withhold, and would buy 96k GPU-minutes with
+   it.
+
+### §A3C2.4 (minor) Precedence between R10(a) and R10(b)
+
+**Adds** a tie-break; supersedes nothing. R10(a) fires on "base_s2
+censors (R1 not satisfied)" and R10(b) on "base_s2 releases (R1) or
+fires (R2)". The criterion needs 2 consecutive reads at ≥ 0.9
+(`p7/gates.py:152`, `CRIT_CONSEC = 2`) while R1 needs 3 consecutive at
+the weaker bar, so a fire preceded by one sub-bar read satisfies both
+triggers, whose consequences are opposite ("the vg1/vg2 basis stands"
+vs "the wave's lever conclusions are suspended").
+
+**Precedence (binding): R10(b) wins every overlap.** `u_diag_base_s2` is
+read as R10(b) if it satisfies **either** trigger — an R1c release
+**or** an R2 fire — and as R10(a) only if it satisfies **neither**.
+Pre-stated reason: R10(b) is the conservative branch. It suspends lever
+conclusions and buys a seed-rate measurement; R10(a) lets the lever rows
+be read as filed. An outcome that is ambiguous between "the lever-free
+control acquired" and "it did not" must not be resolved toward the
+branch that licenses more, and a lever-free row that met the criterion
+has plainly acquired whatever the criterion measures whether or not its
+gate reads happened to line up three-in-a-row first.
+
+### §A3C2.5 (minor) R8b's trigger statistic has an implementation
+
+**Supersedes** §A3C.2 R8b's clause "at least one row's back-half means
+sit more than 0.10 in L∞ from the nearest key-blind family member on the
+primary cell — the §A3.1 statistic, where the four committed control
+runs sit at 0.021–0.036" to the extent that it named a statistic no
+committed script computed for the wave's own rows.
+`u_plateau_readouts.py::part_b` computes L∞ only for a hardcoded
+vg1/vg2 glob under `results/p8/fleet`, and prints `d:sampler`,
+`d:uniform` and `d:keyed` — not the min over the key-blind family. The
+vg3 rows write to `results/p8` and were not in that list. Same defect
+class as original finding 9, on a branch the previous correction
+introduced.
+
+**Binding now.** R8b's statistic is
+
+> `min over the COMPLETED key-blind family of L∞( row back-half means,
+> that readout's (latest, retain, decor) on the frozen primary cell )`,
+
+back half = `it ≥ cap/2`, computed by `p8diag/u_drift.py --jsonl`, which
+reads any wave row's own jsonl, prints the statistic beside the R1c
+verdict, and names the nearest family member. R8b fires when the
+statistic exceeds **0.10** on at least one row of an all-censoring wave.
+
+**Calibration re-checked under the COMPLETED family** — the previous
+figures were `d:sampler` alone, so completing the family could have
+moved them. It does not: the added readouts sit far from the observed
+plateau (`singleton-*` at (0.000, 1.000, 0.000), `perkey-uniform` at
+(0.500, 0.500, 0.500)), so the recency sampler is still the nearest
+member on all four committed control runs and the figures reproduce
+exactly — vg1_u_gpt_s1 **0.036**, vg2_u_gpt_s0 **0.035**, vg2_u_gpt_s1
+**0.022**, vg2_u_bdh_pilot **0.021**. Pinned in
+`p8diag/test_u_drift.py`.
+
+`u_drift.py` is a **reading** instrument: it touches no pool byte, no
+checkpoint and no trainer default, and it decides nothing — it computes
+the two statistics R1c and R8b are stated in.
+
+### §A3C2.6 (minor) "Fires" is now defined for `u_diag_mix_s0`
+
+**Adds** a definition; supersedes nothing. `u_diag_mix_s0` is the one
+row whose stopping conjunction is not the umix conjunction R2 names:
+`p7/train.py --parse-only` prints criterion `['gate_k4',
+'gate_u_latest', 'gate_u_retain']` for `--recipe mix` against
+`['gate_u_latest', 'gate_u_retain', 'gate_u_decor']` for the umix rows,
+so a mix stop with `gate_u_decor` < 0.9 was both a pass (its own
+criterion) and not a fire (R2's), with R6's licensing clause attaching
+to whichever reading was chosen afterwards.
+
+**Binding.** On `u_diag_mix_s0` the two events are recorded separately
+and both are readable from the row's own jsonl, because a `mix` run logs
+the whole `u` family every gate regardless of which keys drive the stop
+(`train.py` 1146, `gate_families ['rec','u','ff']`):
+
+* **PASS** = the row's own criterion stop (`gate_k4` AND
+  `gate_u_latest` AND `gate_u_retain` ≥ 0.9, twice consecutively). This
+  is the "A PASS" of §A3.7 R6 and carries exactly R6's licensing — "the
+  production instrument suffices", a §6.7 instrument revision, never a
+  task change, and still subject to the R2 load-sweep re-score.
+* **FIRE** = the **umix conjunction** — `gate_u_latest` AND
+  `gate_u_retain` AND `gate_u_decor` ≥ 0.9 on the same two consecutive
+  gate records. Only a FIRE plus a non-L0 load-sweep class is an R2 fire
+  on this row.
+* A PASS that is not a FIRE (i.e. `gate_u_decor` < 0.9) is recorded as
+  **"mix pass, decor-censored"**. It takes R6's PASS licensing and
+  **not** R2's, and it may not be described as the U conjunction having
+  been met. `u_diag_mix` remains outside the R3/R4 ordering either way
+  (R6).
+
+### §A3C2.7 (minor) R0's registered-protocol check covers the execution
+### path
+
+**Supersedes** nothing in the filed text; it closes a gap between
+§A3C.8's registered table and the shipped check. The table registers
+"B=16, 4000 steps …; bf16 autocast on cuda; **eager (no compile)**" and
+the script's own help calls compile "a failure mode, not a read", but
+`u_overfit.py`'s off-protocol list compared only `n_ep`, `steps`,
+`batch`, `lr`, `seed_init`, `seed_data`, `model`, `n_layer_gpt`,
+`n_embd` — so `--compile` (and a non-cuda `--device`) could print
+`registered: 1` and discharge R0 against a protocol registering eager.
+R0 is the rung that gates all ladder spend.
+
+**Binding now:** the check is a named function, `off_protocol(args)`,
+and includes `compile` (registered `False`) and `device` compared on its
+family (registered `cuda`, so `cuda:1` still registers because the bf16
+autocast branch keys off the same prefix, while `cpu` does not). Pinned
+in `p8diag/test_u_drift.py::test_r0_registration_covers_the_execution_path`.
+
+### §A3C2.8 OPEN LIMITATIONS — the wave launches with these OPEN
+
+Filed as limitations rather than closed with further clauses, per the
+convergence discipline stated at the head of this amendment. Each names
+what it is, which readings it weakens and by how much, and what would
+close it.
+
+**L1 — the L0/L1 boundary is no longer separated from sampling noise
+for a window-bounded reader.** Under the corrected floor the
+informative cells have retain n = 125 (908) and n = 104 (918), so
+2 binomial SE at p ≈ 0.5 is **0.089** and **0.098** — the margin
+m = 0.10 is only just outside it, and the L1/L2 band on 918 is
+**0.038 wide**, well inside it. Concretely: a pure keyed-lookback-w3
+reader clears 908's L1 bar by **+0.012** and misses 918's by 0.062.
+*Weakens*: any row that classifies **L1** on the corrected instrument.
+An L1 verdict certifies "not floor-flat on at least one informative
+cell" and NOT "window-bounded keyed retrieval"; the difference between a
+w3 reader and the query-blind envelope on 908 is 0.112, of which 0.100
+is the margin. An L1/L2 distinction taken on 918 alone is not certified
+at all. *Does not weaken*: **L0** (a query-blind reader lands there with
+0.100 and 0.100 of margin on the two cells) or **L2** (0.804 / 0.581,
+both ≥ KB + 0.21 / KB + 0.14). *What would close it*: raising `--gate-n`
+on the load-sweep re-score only — the sweep is eval-only and cheap, and
+n = 1024 would put 2 SE at ≈ 0.031 — which requires re-deriving the
+pinned bars at the new n and re-filing this table, i.e. a fourth round.
+**The wave launches with L1 open**, and any L1 verdict it produces
+carries this paragraph.
+
+**L2 — the R2 licensing step now rests on two cells.** 898 / 899 / 900 /
+901 are retain-degenerate and 908 / 918 are what remains, so a generator
+change or a pool retirement touching either cell retires the instrument.
+*Weakens*: the generality of any L1/L2 verdict — it is a statement about
+K ∈ {3, 4} at R = 1, not about load in general, and specifically not
+about the R-axis (899/900/901 were the R = 2/3/4 cells and they no
+longer vote). *What would close it*: a load sweep with more K ≥ 3 cells,
+which retires no pool byte (the cells derive as 777+100+10K+R) but does
+need its own pre-registration of bars. **The wave launches with L2
+open.**
+
+**L3 — the completed family is still an enumeration.** PART C's
+pattern-Bayes ceiling bounds every query-blind readout that is a
+function of the **key pattern**, and shows the enumeration is not
+leaving headroom there (0.5874 vs 0.592 on 908; 0.3826 vs 0.442 on 918).
+It does **not** bound a readout that uses something outside the pattern —
+episode length, the filler-token gaps between events, or any correlation
+those carry with the generator's placement branches through the rng
+stream. *Weakens*: the claim "KB is the query-blind ceiling", which
+should be read as "KB is the ceiling over the committed family, and over
+every pattern-based reader". *What would close it*: a ceiling computed
+over a richer sufficient statistic, or a trained query-blind probe. The
+standing rider stands: a query-blind readout later found above a bar
+retroactively invalidates that bar's licensing, and this filing's
+correction is itself the precedent. **The wave launches with L3 open.**
+
+**L4 — R1c trades a false positive for a false negative.** §A3C2.2
+raises the effective retain bar from 0.45 to **0.6154 at latest 0.55**
+(and to 0.4643 at latest 0.70; unchanged above latest ≈ 0.712), so a row
+whose genuine partial-keyed signal happens to sit within 0.10 of the
+query-blind hull is recorded as envelope adoption rather than as a
+release. *Weakens*: R8's all-censor precondition, which becomes easier
+to satisfy — a wave that would have shown one "release" under filed R1
+can now read as all-censoring and reach R8's axis closures. *Mitigated,
+not closed*, by R8's second conjunct (the plateau must reproduce the
+key-blind envelope) and by R8b, now implemented, which is exactly the
+branch for a censored-but-drifting row. *What would close it*: a power
+analysis of R1 at n = 256 against a stated partial-keyed alternative,
+which does not exist and is not bought here. **The wave launches with
+L4 open.**
+
+**L5 — the Amendment 3 record is not re-run.**
+`results/p8/bench/u_plateau_readouts.{py,txt}` and §A3.4's standing-rider
+table carry the *filed* family; this filing supersedes them with
+`u_envelope_round3.{py,txt}` rather than re-running or editing them
+(append-only). *Weakens*: nothing licensing — the shipped instruments
+(`u_loadsweep.py`, `u_decompose.py`, `u_drift.py`) all carry the
+completed family and are the tools every reading actually runs through —
+but any future quotation of §A3.4's family list or of PART A's KB column
+is quoting a superseded table and must carry this amendment.
+**The wave launches with L5 open.**
+
+**L6 — nothing sequences the 5-row cloud spend behind R0.**
+`p8ops/specs/vg3_u.json` contains only the five cloud rows; R0
+(`p8diag/u_overfit.py`, local) is not in the manifest, so §A3.7 R0's
+"no other row is read until this rung is green" is a reading rule with
+no launch interlock, and §A3C.11 item 5 (the multiprobe GPU smoke, now
+confirmatory) is still un-run. *Weakens*: nothing in the reading order —
+R0's halt still binds on the READ — but it means the wave can spend
+before R0 is green. *What would close it*: a manifest-level dependency
+in `p8ops`, or running R0 first by hand. **The wave launches with L6
+open**, and the operator note is: run `p8diag/u_overfit.py` under
+`.gpu.lock` before the manifest.
+
+### §A3C2.9 Pre-launch obligations, restated after this pass
+
+§A3C.11's list stands, with these changes:
+
+1. `p8diag/u_overfit.py` — shipped; its registered check now covers the
+   execution path (§A3C2.7).
+2. `p8diag/u_loadsweep.py` — shipped; bars corrected and re-pinned
+   (§A3C2.1). Still a launch dependency.
+3. `p8diag/u_decompose.py` — **shipped** (it was outstanding in
+   §A3C.11), decision-free, and now carrying the completed family in its
+   per-token form.
+4. `p8diag/u_drift.py` — **NEW and shipped**: R1c and R8b have an
+   implementation (§A3C2.2, §A3C2.5).
+5. `p8ops/specs/vg3_u.json` — landed, unchanged by this pass.
+6. GPU smoke for the multiprobe row — still required, confirmatory only.
+7. Checkpoint retention on every ladder row — unchanged and mandatory.
+8. `p7/test_harness.py` ends "ALL HARNESS TESTS PASS", `p7/test_tasks.py`
+   ends "ALL TASK TESTS PASS", `p8diag/test_u_decompose.py` ends "ALL
+   U-DECOMPOSE TESTS PASS" and `p8diag/test_u_drift.py` ends "ALL
+   U-DRIFT TESTS PASS" on the machinery commit.
+
+### §A3C2.10 What did NOT change
+
+No trainer behaviour changes in this pass at all — `p7/train.py`,
+`p7/gates.py`, `p7/data_tasks.py` and every default are untouched, so
+every run record and every stream golden is byte-identical to the
+previous commit. The criterion conjunction, its bar, its cells, its
+seeds, the six plain and two straddle eval pools, the split counts
+129/127/83, the W3 ceilings, facts/episode = K+R, the margin m = 0.10,
+the retain-only classification rule, §A3C.2's L0/L1/L2 *readings* and
+their riders, R2's fire bar, R3–R6, R8, R9, R10's substance, §A3C.4's
+economics and R5b, §A3C.6's sizing, §A3C.8's registered table (other
+than the two knobs added to its check), §A3C.10's U-small clauses and
+the H1 form (§A3.10) all stand. The only files that change behaviour are
+`p8diag/u_loadsweep.py` (bars + classification), `p8diag/u_decompose.py`
+(five descriptive columns), `p8diag/u_overfit.py` (registration check)
+and the new `p8diag/u_drift.py`.
