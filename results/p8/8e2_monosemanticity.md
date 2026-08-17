@@ -665,10 +665,10 @@ the curve — see the mechanism note below.)
 | m | oracle captures | EM(abl) | **Δ/Ceiling** | 95 % CI | oracle flip |
 |---|---|---|---|---|---|
 | 1 | 0.023 | 0.960 | +0.003 | [+0.000, +0.007] | 0.000 |
-| 4 | 0.052 | 0.960 | +0.003 | [−0.003, +0.009] | 0.000 |
+| 4 | 0.052 | 0.960 | +0.003 | [−0.003, +0.008] | 0.000 |
 | 16 | 0.109 | 0.949 | +0.034 | [+0.022, +0.049] | 0.001 |
 | **32** | 0.151 | 0.944 | **+0.048** | [+0.032, +0.070] | **0.005** |
-| 128 | 0.267 | 0.930 | +0.087 | [+0.065, +0.111] | 0.027 |
+| 128 | 0.267 | 0.930 | +0.087 | [+0.065, +0.110] | 0.027 |
 | **512** | 0.453 | 0.907 | **+0.148** | [+0.130, +0.167] | **0.130** |
 | 2 048 | 0.744 | 0.895 | +0.181 | [+0.156, +0.206] | 0.356 |
 | 8 192 | 0.982 | 0.844 | +0.317 | [+0.268, +0.371] | 0.523 |
@@ -680,7 +680,7 @@ whole write contribution: **9.8 %** of the ℓ\* state read.)
 
 | m | oracle captures | EM(abl) | **Δ/Ceiling** | 95 % CI | oracle flip |
 |---|---|---|---|---|---|
-| 1 | 0.023 | 0.942 | −0.002 | [−0.006, +0.000] | 0.000 |
+| 1 | 0.023 | 0.942 | −0.002 | [−0.005, +0.000] | 0.000 |
 | 4 | 0.046 | 0.943 | −0.004 | [−0.009, −0.001] | 0.000 |
 | 16 | 0.087 | 0.941 | +0.000 | [−0.007, +0.006] | 0.000 |
 | **32** | 0.117 | 0.939 | **+0.004** | [−0.006, +0.013] | **0.000** |
@@ -725,7 +725,10 @@ confound.
 A **read-mass oracle** (rank by `|q|·‖S[n,:]‖`, the most damaging
 ablation of the level's *total* read) is reported alongside in
 `power_curve.json`. It removes 66.5 % / 74.4 % of the level's state read
-at m = 512 with ΔEM = 0.000, and 91.8 % / 92.1 % at m = 2 048 with
+at m = 512 with ΔEM = −0.0005 / −0.0015 (i.e. the ablation very slightly
+*raises* EM; quoted signed rather than as "0.000" because the sign is
+real and the direction is conservative against the finding), and
+91.8 % / 92.1 % at m = 2 048 with
 Δ/Ceiling of only 0.030 / 0.024. **Removing read *mass* is not the same
 as removing the *binding*** — that dissociation is measured. The usual
 account of it (LayerNorm renormalizes a uniform loss of scale, so what
@@ -747,7 +750,7 @@ refutes it, four ways:
 | the fact's share of the level read (5.7 % / 9.8 %) | s0's share is 24.5 % and its curve is *non-monotone*, peaking at 0.910 and falling to 0.082; the share orders the arms but not the curves |
 | how much of the fact's own contribution the set captures | i1 m = 8 192 captures 0.982 → **+0.317**; m = 16 384 captures 1.000 — the extra 8 192 addresses carry **< 2 %** more — → **+0.765**. i2: 0.991 → +0.530 vs 1.000 → +0.680 |
 | the same, at matched capture across set types | a random 16 384-set captures **0.504** of the fact's contribution and moves **+0.0055**; the oracle's 512-set captures **0.453** and moves **+0.1484** (§6A.4) |
-| how much of the level's total read the set removes | the read oracle removes 66.5 % / 74.4 % at m = 512 for ΔEM **0.000**, and 91.8 % / 92.1 % at m = 2 048 for 0.030 / 0.024 |
+| how much of the level's total read the set removes | the read oracle removes 66.5 % / 74.4 % at m = 512 for ΔEM **−0.0005 / −0.0015**, and 91.8 % / 92.1 % at m = 2 048 for 0.030 / 0.024 |
 | set size | three **equal-size** 16 384-address sets on i1: oracle top half **+0.7651**, uniform random half **+0.0055**, oracle *bottom* half **−0.0014** (§6A.4) |
 
 One positive structural fact does survive, and it is the reason no
@@ -894,7 +897,17 @@ question. It was measured, in the same episodes:
 | i2 | top 2 048 + 6 144 tail | +0.135 | [+0.109, +0.163] | no (−0.395) |
 
 So on s0 the fact-oracle's top-m is **demonstrably not** the best m-set,
-by a wide margin, at m = 8 192. On the two subjects the same construction
+by a wide margin, at m = 8 192. Stated exactly, because the arithmetic
+matters: on s0 the padded set is **episode-identical to the oracle's own
+top 2 048** — the 6 144 padding addresses are completely inert, and
+`randbig.json:P4_oracle_is_not_a_supremum.arms.s0` shows `orc_m2048` and
+`pad_m8192` agreeing on every field to full precision. So what P4
+exhibits on s0 is the top-2 048 effect *preserved* at size 8 192, not a
+distinct set that finds more of the binding. That is still a genuine
+counter-example to the supremum framing — a same-size set beating the
+oracle's same-size set is exactly what "not a supremum" means, and it is
+only possible because the curve is non-monotone — but it is not evidence
+that some cleverer set locates the binding better. On the two subjects the same construction
 does not beat the oracle — but "does not beat it in the one construction
 we tried" is not a supremum either. **Consequence for the blocker
 statement**: the m ≤ 512 unreachability claim of §1.2 must be read as a
@@ -1183,8 +1196,10 @@ reading order**: the registered claim first, the unregistered lane second.
 > raw-norm F3 checkpoints in this lineage (2 initializations at ONE data
 > seed, REC family only): at a declared search budget of 2.07 × 10⁸ tests
 > the paper's uncontrolled selectivity method reports 5 324–14 275
-> "concept synapses" per level — 15–30 % of that yield at ℓ = 1–3 is
-> reproduced by a single label shuffle through the identical method —
+> "concept synapses" per level — 18–25 % of that yield at ℓ = 1–3 is
+> reproduced by a single label shuffle through the identical method on
+> i1, and 20 % at ℓ = 1 and ℓ = 3 on i2, the exception being i2 at
+> ℓ = 2 where the shuffle yields 62 of 8 248 (0.75 %) —
 > while the max-statistic threshold at FWER 0.05 is 1.0, so none of them
 > survives; and every unit that survives the eligible-lane bar is a TOKEN
 > or ROLE detector, with zero KEY, zero VAL and zero IS_PROBED_FACT
@@ -1345,6 +1360,14 @@ correction-pass lanes: `p8e2/run_power.py power|n3reg|randbig|padset
 and `python p8e2/analyze_rand.py`. `analyze_rand.py` is deliberately
 separate: it must not rewrite `power_curve.json`, whose committed values
 the record and an independent referee have already checked.
+
+**A reproducer calling the stage functions directly must set
+`torch.backends.cuda.matmul.allow_tf32 = True`** — `run_power.py` sets it
+inside `main()` (line ~559), so it is invisible to anyone who imports the
+stages or re-implements the driver. Without it the ledger identity still
+passes with a wide margin, so the omission does not silently corrupt a
+run; it is recorded because "every number ships with what is needed to
+re-take it" includes the flags.
 Instrument self-tests: `p8e2/test_8e2.py` (**40** checks, incl. the
 level-0 theorem, exact equivalence of the surgical probe read with
 `BDH.forward`, and the P1 positive control for `with_rows('zero')`) and
