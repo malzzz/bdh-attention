@@ -575,3 +575,1188 @@ neutral operational fact stands unchanged: mixture runs launched between
 ea85921 and c238b7a would have failed at first save_full (none were). The
 CLAUDE.md staging line stands on its own merits and protects both sides of a
 shared file; it is not a finding against K2's conduct.
+
+---
+
+## Amendment 3 (2026-08-17) — vg3 U: the diagnostic ladder
+## (machinery `d2994a0`; measurements in
+## `results/p8/bench/u_plateau_readouts.{py,txt}`)
+
+Source: `results/p8/prereg/remedy_proposals_draft.md` §1 — the merged
+U-diagnosis-first + U-lever-first design from the 12-agent remedy panel
+(ledger §R2 below), approved by Mallory 2026-08-17 with **decision 1: the
+B=32 hedge pair is DROPPED** (the multiprobe row carries the economics
+axis; one lever per row). Panel numbers have no standing: every number
+below is re-taken from the committed bench script, and §A3.8 lists each
+place the measurement supersedes the panel. Nothing here amends D1–D11
+for the frozen `mix` recipe, and no eval byte moves.
+
+### A3.1 Mechanism targeted, and why the closed explanations miss it
+
+vg2 closed **budget** (96k moved no split's back-half mean —
+`vg2_verdict.md`) and Amendment 2 closed **density** (the aligned U lane
+realizes 94.0% of its B=16 geometric ceiling — 15.04 of 16.0
+answers/step, PART E). Both are levers on how much signal reaches the
+model. Neither says what the control *learned*, and that is now measured.
+
+All four committed U control runs sit in the **key-blind corner** of the
+closed-form readout family (PART B, L∞ over the three splits): 0.021–0.036
+from the recency-weighted value sampler (0.370 / 0.284 / 0.273 on the
+frozen primary cell), 0.071–0.086 from uniform-over-in-episode-values
+(0.333³), and **0.725–0.748 from the nearest key-conditional readout**
+(lookback-w2/w3, keyed-oracle — all 1.000 on latest). Back-half means:
+vg1_u_gpt_s1 0.404/0.248/0.252 (n=49); vg2_u_gpt_s0 0.400/0.249/0.275;
+vg2_u_gpt_s1 0.391/0.263/0.269; vg2_u_bdh_pilot 0.385/0.263/0.258 (n=97
+each). Stated as the identification it is, not more: the family is **not
+closed under mixtures**, so this is *consistent with a key-blind value
+guess with a recency tilt*, not *identified as the recency sampler* (the
+U-lever-first critic's repair, adopted). What survives either reading is
+the negative: **no partial keyed-retrieval circuit is present in any
+committed run**, so the live question is acquisition of the selection
+circuit, not signal quantity — the axis budget and density never touched.
+
+Two supporting facts, both measured. (i) The operative currency is
+answers/step, not the supervised-token share: `p7/train.py` computes
+`loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)` — the MEAN over
+supervised tokens — so an aligned U batch is a full-magnitude update over
+its B binding decisions regardless of the LM tokens other batches carry
+(PART F). Amendment 1's "U answers are 3.31% of supervised tokens in
+umix" is true and is **not** the quantity that matters. (ii) U trains at
+median fact→probe distance 116 (train draws) / 144 (frozen eval pool),
+*beyond* REC-F3's hardest stage (median 106) — the task this same control
+acquires routinely — with the curriculum removed by D5 (PART C).
+
+### A3.2 Instrument degeneracy — BINDING on every future U read
+
+**keyed-lookback-w3 scores 1.000 / 1.000 / 1.000 on the FROZEN seed-898
+primary cell** (PART A) — a full pass of the unchanged umix conjunction
+(`gate_u_latest` AND `gate_u_retain` AND `gate_u_decor` ≥ 0.9, twice).
+The cause is structural, not a bug: at K=2, R=1 an episode holds exactly
+3 facts, so a bounded 3-fact keyed window IS the complete Bayes solution
+of the cell.
+
+Consequences, pre-stated and binding beyond this wave:
+
+1. A primary-cell pass certifies **key-conditional retrieval with recency
+   resolution over a 3-fact window**, and nothing about update semantics
+   at load. It is not, by itself, a U capability claim.
+2. **Any** future U pass — this wave's, the 8B wave's, any later
+   iteration's — must have its retained checkpoint re-scored on the plain
+   load-sweep cells (899 K2R2, 900 K2R3, 901 K2R4, 908 K3R1, 918 K4R1;
+   eval-only, cheap) **before the pass licenses anything**.
+3. The load sweep does discriminate, so the check is known to work:
+   w3's min-split there is 0.725 / 0.495 / 0.504 / 0.704 / 0.481 — all
+   sub-bar — while keyed-oracle stays 1.000³ on every cell (PART A).
+4. NEW, and not in the panel: **both straddle cells are w3-degenerate
+   too** (948 and 951 score 1.000/1.000/1.000), so the straddle cells
+   cannot serve as the degeneracy check either. Only the plain load sweep
+   can. (The SH-U2 straddle rider of the 2026-08-16 amendment is
+   unaffected; this adds the w=3 row to what that rider must report.)
+5. The conjunction still kills the weaker windows on the primary cell:
+   lookback-w2 is 1.000/0.606/1.000 (retain kills it) and chain-latest is
+   1.000/0.000/1.000 (the SH-U1 readout the mix conjunction was amended
+   for). lookback-w1 is numerically identical to emit-latest
+   (0.357/0.173/0.000) — a 1-fact keyed window is emit-latest wearing a
+   key, not a keyed readout.
+
+### A3.3 Machinery: three default-OFF knobs on the U TRAIN lane
+
+Landed at `d2994a0` in `p7/data_tasks.py` / `p7/train.py`; **U1/U2/U3**
+in the module docstring are the normative implementation.
+
+- **U1 staged train geometry** — `u_train_row(gap_hi=, long_tail=,
+  target=)` + `MixedStreamer.set_u_stage`, table `u_stage_v1`
+  (`U_STAGE0_END` 6000, `U_RAMP_END` 24000): D3's own two clauses ramp
+  from (0, False, 120) to the FROZEN endpoint (GAP_HI, LONG_TAIL,
+  U_TARGET) by step 24000 and stay there. **D5 is not amended**: for a
+  `--u-curriculum v1` umix row it binds as the ENDPOINT of the ramp
+  (reached at 24000, held for the back half); for `mix` and for every
+  other recipe it stands verbatim. Stage is a pure function of `it` (the
+  F3 mechanism), so `--resume-full` is stage-exact with no new stream
+  state — tested across the it=6000 boundary
+  (`test_tasks.py::test_u_curriculum_resume_exact`, 38 distinct stages,
+  restore mid-run reproduces the stream bit-for-bit).
+- **U2 eval-law cell** — `--u-cell K,R` (`fixed_cell=(K,R)`): the U train
+  row is drawn under the eval cell's own law (K, R fixed, straddle off,
+  force_post coin at `U_EVAL_DECOR`) but from `pool="train"`, so the R6
+  held-out discipline is intact. K is capped at 2 ≤ K ≤ 4, R at 1..4.
+- **U3 strict-subset multiprobe** — `--u-multiprobe`: probe 1 is the
+  episode's own D2 probe **verbatim** (a multiprobe row is a byte-PREFIX
+  of the single-probe row from the same rng, pinned by
+  `test_u_ladder_rows`), then K−2 of the remaining K−1 keys, so at least
+  one key is never probed and the query-blind set-difference readout is
+  never determined (rev_residue R3). Training rows only; eval pools stay
+  single-probe. Row bound is **derived, not empirical**: `U_ROW_MAX` =
+  `MAX_EP_TOKENS` 460 + (Kmax−2)×(`U_PROBE_TOKENS_MAX` 9 + 1) = 480 ≤ 511,
+  asserted inside `u_train_row`; the measured max over 100000 draws (seed
+  909) is 384 tokens and is reported as confirmation, not as the bound
+  (PART E).
+
+Guards (refuse rather than silently no-op — the `--gated-bias`
+precedent): all three knobs require `--recipe umix`; the frozen `mix`
+recipe refuses them at **both** layers (MixedStreamer asserts on
+`u_cell`/`u_multiprobe`/`set_u_stage`, and argparse errors), because
+propagating a U-lane change into the production mixture retires the mix
+golden hashes and is its own amendment; `--u-cell` with `--u-curriculum`
+is refused as an unregistered composition. `u_cell` / `u_multiprobe` /
+`u_curriculum` join `CRITICAL_ARGS` and the args-level `check_cfg` loop,
+whose `if k in pa` guard keeps pre-vg3 full checkpoints resumable
+(harness full-resume test green).
+
+**Byte identity** (Amendment-2 procedure, captured pre-change and
+re-derived inside the committed bench, PART F): all six plain U eval
+pools, both straddle pools, and the mix / umix / ffmix training streams
+hash identically before and after. Primary cell 898 K2R1 n=256 sha256
+`29ba97ee…8856`, splits **129/127/83** unchanged; the eight pool shas are
+pinned as `U_POOL_SHAS` / `U_STRADDLE_SHAS` in
+`test_tasks.py::test_u_eval_pool_bytes` (verified green by this filing).
+Stream goldens: `mix` seed 17/23 unchanged (`932b321b…`, `791b8875…`);
+**new** goldens `GOLDEN_UMIX_SEED31` `4a96873e…` and `GOLDEN_FFMIX_SEED31`
+`5664b4b9…` (no family-pure stream golden existed before). **Nothing is
+retired.**
+
+### A3.4 Shortcut-ceiling statement for U (standing rider)
+
+The committed panel (PART A) is the full closed-form family —
+uniform-value, emit-latest, emit-first, emit-2nd-latest, chain-latest,
+recency-sampler, keyed-lookback w∈{1,2,3}, keyed-oracle — scored on the
+primary cell, all five plain load-sweep cells, both straddle cells, and
+every curriculum stage. Frozen primary cell (latest/retain/decor):
+uniform 0.333/0.333/0.333; emit-latest 0.357/0.173/0.000; emit-first
+0.000/0.394/0.000; emit-2nd-latest 0.643/0.433/1.000; chain-latest
+1.000/0.000/1.000; recency-sampler 0.370/0.284/0.273; lookback-w1
+0.357/0.173/0.000; w2 1.000/0.606/1.000; **w3 1.000/1.000/1.000**;
+keyed-oracle 1.000³.
+
+Every reported U gate number carries this table, exactly as gate_ff
+carries the 0.309 floor rider (Amendment 1) and the straddle cells carry
+the w-fact-lookback rider (2026-08-16 amendment item 3).
+
+**The curriculum teaches no shortcut**, measured over the whole family
+rather than argued: the maximum across-stage spread of any readout on any
+split is **0.011** (lookback-w3) — emit-latest 0.535→0.529 latest,
+chain-latest 0.953→0.950, recency-sampler 0.320→0.320, emit-2nd-latest
+0.307→0.305 (PART D, n=20000/stage, seed 4242).
+
+**Multiprobe elimination ceiling** (query-blind reader that knows the
+per-key latest values and what it has already emitted, then guesses
+uniformly among the rest, PART E): SHIPPED strict-subset slot1 0.350 /
+slot2 0.405 / slot3 0.500, overall **0.397**; the REJECTED probe-ALL-K
+spec slot1 0.350 / slot2 0.585 / slot3 0.714 / slot4 1.000
+(deterministic), overall 0.592. This is a bound on TRAIN rows only — the
+frozen eval pools stay single-probe, so the criterion cell is untouched
+and a multiprobe row's gate numbers stay directly comparable to vg1/vg2.
+
+### A3.5 Supervision economics, measured through `MixedStreamer.batch()`
+
+(B=16, T=512, 600 steps/config, seed 7 — PART E; this is the call
+`train.py` makes.)
+
+| config | aligned % | rows/step | answers/step | ans/row |
+|---|---|---|---|---|
+| umix baseline | 94.0% | 15.04 | 15.04 | 1.00 |
+| umix `--u-cell 2,1` | 94.0% | 15.04 | 15.04 | 1.00 |
+| umix `--u-multiprobe` | 94.0% | 15.04 | **31.45** | 2.09 |
+| umix `--u-curriculum` @0/4/8 | 94.0/94.2/94.0% | — | 15.04/15.07/15.04 | 1.00 |
+| `mix` (reference) | 64.7% | 10.35 | 10.35 (u 5.09 + ff 5.25) | 1.00 |
+| `ffmix` (reference) | 93.8% | 15.01 | 15.01 | 1.00 |
+
+Two of the three rungs are **economically neutral by construction** (the
+eval-law cell and every curriculum stage) — they are pure distribution
+levers, which is what one-lever-per-row wants. Multiprobe is the
+economics rung and its honest price at B=16 is **2.09× total keyed
+decisions and 1.00× EVAL-MATCHED supervision**: the first-probe slot rate
+is unchanged at 15.04/step because it is still one per row; the extra
+16.4 answers/step are probes 2..K−1, whose context is conditioned on
+earlier QA pairs and therefore does **not** match the single-probe eval
+distribution. Probes/row histogram 1×30097 / 2×29902 / 3×40001, mean
+2.099 (PART E).
+
+### A3.6 Validation rows (all gptrope control rows; H1-form)
+
+Common protocol unless stated: `--recipe umix`, 48k single cosine
+(`--cap 48000 --lr-horizon 0`), gate cadence 500, `--gate-n 256`, bf16
+gates, frozen seed-898 cell, **criterion conjunction unchanged**
+(`gate_u_latest` AND `gate_u_retain` AND `gate_u_decor`). Measured
+planning envelope from the committed vg2 jsonls: a 48k umix row walled
+29.8 min (`vg2_u_gpt_s1.…jsonl` at it=48000) / 44.2 min
+(`vg2_u_gpt_s0.…`) on gptrope and 46.7 min on the bdh pilot — the
+design's "~75 min/row" is a planning ceiling, not a price.
+
+| row | protocol | reads |
+|---|---|---|
+| `u_diag_overfit` | LOCAL, `p8diag/u_overfit.py`: 512 fixed train-pool episodes of the gate-cell law, answer-only supervision, B=16, 4k steps (~10 GPU-min under `.gpu.lock`) | optimization sanity: train-set EM ≥ 0.99 |
+| `u_diag_base_s2` | umix, `--seed-init 2 --seed-data 2`, checkpoints retained (24k copy + final) → `p8diag/u_decompose.py` | 3rd independent protocol observation + basin decomposition |
+| `u_diag_evaldist_s0` | umix `--u-cell 2,1`, seed 0 | breadth lever (D6 train/eval gap) |
+| `u_diag_dense_s0` | umix `--u-multiprobe`, **B=16**, seed 0 | economics lever (R3), priced at 2.09×/1.00× |
+| `u_diag_curr_s0` | umix `--u-curriculum v1`, seed 0 | curriculum lever (D3 ramp / F3 precedent) |
+| `u_diag_mix_s0` | `--recipe mix`, zero new machinery, seed 0; gate_u_* read conditional on gate_k4 | production-instrument check (NOT one lever — §A3.7 R6) |
+
+No BDH row is in this ladder: the family is uncalibrated because the
+**control** fails, so BDH re-enters only at re-validation (§8).
+
+### A3.7 PRE-STATED READING ORDER (binding; a null may not be
+### reinterpreted later)
+
+**R0 — gate on the oracle.** `u_diag_overfit` train-EM < 0.99 ⇒ an
+optimization defect in the aligned single-token lane: **halt** ladder
+spend and audit before any lever conclusion is drawn. No other row is
+read until this rung is green.
+
+**R1 — release trigger, conjunction-aware.** A row counts as having
+released the basin only if **gate_u_latest ≥ 0.55 AND gate_u_retain ≥
+0.45** on ≥3 consecutive gate reads. The **latest-up / retain-at-floor**
+signature (chain-latest: 1.000/0.000/1.000) is **pre-classified as
+shortcut adoption, not progress** — it closes that row and it does not
+re-open any axis.
+
+**R2 — fire = the umix conjunction** (all three keys ≥ 0.9, twice
+consecutively). A fired row **licenses nothing** until its retained
+checkpoint is re-scored on the plain load-sweep cells (899/900/901,
+908/918) per §A3.2; the lever counts as fired only if that load read is
+not floor-flat. Straddle cells may not substitute (both are
+w3-degenerate).
+
+**R2b — early fire under a curriculum.** A criterion firing on
+`u_diag_curr_s0` **before final-stage entry** (it < 24000) is recorded as
+"early stop at stage s" and is not a validity pass on its own: no trainer
+flag arms the criterion late, so this is a reading rule plus a
+checkpoint-retention obligation — the checkpoint is re-scored on the load
+sweep and the row is re-run to cap under the frozen endpoint law before
+the lever is called fired.
+
+**R3 — exactly one lever fires** ⇒ iteration 4 is that lever as a minimal
+recipe amendment (append-only here) plus a 2-seed control re-validation
+at the unchanged conjunction. Freezing it into the frozen `mix` recipe is
+a **separate** amendment (it retires the mix goldens and needs a gate_k4
+sanity read).
+
+**R4 — several fire** ⇒ adopt in ascending order of task distortion:
+`u_diag_curr` (schedule only) > `u_diag_dense` (R3 training convention) >
+`u_diag_evaldist` (trains on the tested cell's law). `u_diag_mix` is not
+in this ordering (R6).
+
+**R5 — multiprobe rider.** If `u_diag_dense` fires, the adopting
+amendment must state the train/eval mismatch for probes 2..K−1 and the
+first-probe loss must be read **separately** from the aggregate. The
+trainer logs one aggregate loss today, so a first-probe loss channel is a
+**prerequisite** of that adoption, not an optional extra.
+
+**R6 — `u_diag_mix` is relabelled, and the relabel binds.** It is not one
+lever: measured, `mix` cuts U supervision to 5.09 answers/step (vs umix
+15.04) on 64.7% aligned steps *while* adding REC + FF and the REC F3
+curriculum. A PASS is attributable only as "the production instrument
+suffices" (and still requires the R2 load-sweep re-scoring, and licenses
+a §6.7 instrument revision, not a task change). A NULL **closes nothing**
+and may not be quoted as evidence against the scaffold hypothesis.
+
+**R7 — released but censored** (R1 satisfied, then < 0.9 at cap) ⇒ the
+mechanism is confirmed for that lever, and the budget axis re-opens **for
+that new recipe only** (96k single cosine, `--lr-horizon 96000`) and only
+with a still-climbing, non-plateau trajectory as evidence. vg2's budget
+closure stands for the old distribution and is not re-opened by anything
+else in this wave; a plateau is a closure, never a reason to buy steps.
+
+**R8 — everything censors with R0 green and the plateau reproducing the
+key-blind envelope** ⇒ before any task-side verdict the waiting-time
+discipline requires **one repeat seed** of `u_diag_curr` and of
+`u_diag_mix` (a single negative 48k row closes nothing at unknown
+per-seed rates — 8D.1 measured ≈43%/seed for cold REC). If the repeats
+also censor, the D3 / breadth / R3-economics axes close **for umix at the
+§A3 protocol**, and the named next candidate is the scale-down axis
+("U-small": U_TARGET 160, gap_hi 4, long_tail False, K=2 fixed, R∈{1,2},
+straddle out of the primary instrument). **U-small is NOT licensed
+here** — it retires pool bytes and golden hashes and requires its own
+amendment, a fresh SH shortcut audit on the new pools, and a 2-seed
+control re-validation; small-U numbers would never be quoted against
+full-U numbers (R24 convention).
+
+**R9 — 1/2 splits** inside any two-seed reading go to the §8
+adjudicating third seed (seed-init 2); majority governs.
+
+### A3.8 Where the measurement supersedes the panel (measured wins)
+
+| quantity | panel / critic | binding (u_plateau_readouts.txt) |
+|---|---|---|
+| U stage-0 / 4 / 8 median distance | 25 / 52–56 / 119–120 | **24 / 54 / 116** (seed 4242, n=20000) |
+| U stage-8 mean distance; max ep_len | 134–135; 357–369 | **131.6; 367** |
+| REC-f3 stage-8 median distance | 108 | **106** (stage-0 14 / stage-4 49 reproduce) |
+| emit-latest, stage-0 train draws | 0.517 / 0.231 | **0.535 / 0.250** |
+| recency-sampler, stage-0 train draws | 0.309 / 0.214 | **0.320 / 0.213** |
+| chain-latest on train draws | 0.489 "flat" | **0.488 pooled** — and the informative form is per split, 0.953 latest / 0.026 retain |
+| umix answers/step at B=16 | 15.2 | **15.04** converged (14.93 at the reference's 60-step count) |
+| mix U answers/step | 5.4 | **5.09** (mix FF 5.25 vs the record's 5.0) |
+| share of umix steps that are pure-U aligned | "~95%" | **94.0%** |
+| multiprobe density | 12× (designer, probe-all-K @B=64) / 4.2× (critic) | **2.09× total, 1.00× eval-matched** at the shipped strict-subset spec and B=16 |
+
+The stage drifts are seed/n effects (every stage number now carries seed
+4242 and n=20000 from a committed script). The economics drifts are
+**methodological**: this bench drives `MixedStreamer.batch()` while
+`ff_severing_survival.py` replays `Streamer._refill` and refills *before*
+checking the aligned queue, buying one extra aligned batch in 60 steps.
+Every reading the 15.2 headline supported (aligned lane near its B=16
+ceiling; no density headroom) survives — and any document quoting 15.2 /
+5.4 / 5.0 carries this reconciliation.
+
+**Line-number drift, recorded honestly**: the loss-normalization audit
+cites the *expression*, located by pattern at run time, not a line. It
+printed `train.py:748` for the panel, `:840` in the committed txt (at
+`d2994a0`), and `:1019` when this filing re-ran the script at HEAD
+(`a77eaad`, after the FF and PAR commits). The expression is unchanged;
+the line number is not an invariant and is not cited as one.
+
+### A3.9 Obligations that must clear before any ladder row launches
+
+1. **`p8diag/u_overfit.py` and `p8diag/u_decompose.py` do not exist yet.**
+   Rows 1 and 2 cannot run without them; the decomposition instrument
+   classifies each frozen-cell prediction into {latest-chain value,
+   superseded, probed-distractor value, other in-episode value,
+   out-of-episode nonce, non-nonce} per split, converting §A3.1's
+   inference into an observation.
+2. No wave spec exists (`p8ops/specs/vg3_u_*.json`); `spec_parse_check`
+   must dry-run clean against the row table above before manifest. The
+   trainer side is already dry-run clean (each knob parses and prints its
+   resolved contract; six guard combinations refuse).
+3. No GPU smoke and no B-smoke has been taken for the multiprobe row: at
+   B=16 with 2.09 answers/row it is ~29% longer in supervised tokens than
+   baseline but identical in sequence length. VRAM/it-s from a short
+   smoke under `.gpu.lock` supersedes any estimate.
+4. Checkpoint retention is mandatory on every ladder row (§A3.7 R2/R2b
+   depend on re-scoring); `p8ops/mirror.sh all` is the backup path.
+
+### A3.10 H1-form (unchanged)
+
+Every row here is **control calibration**. No BDH conclusion of any kind
+follows from any U cell until a recipe iteration passes the control at
+the family bar, and — per §A3.2 — not even then until the passing
+checkpoint has been re-scored on the load-sweep cells. The 8B unlock
+matrix's U column stays blocked; the ladder can license a recipe, never a
+capability.
+
+---
+
+## Amendment 4 (2026-08-17) — vg3 FF: the combined wave, `ffmix90` +
+## `ffcur` (machinery `6dbedb5`; measurements in
+## `results/p8/bench/ff_task_structure.{py,txt}` and
+## `results/p8/bench/ff_mixture_economics.{py,txt}`)
+
+Source: `remedy_proposals_draft.md` §2 — FF-mixture-economics +
+FF-task-structure, both from the 12-agent remedy panel (ledger §R2),
+approved by Mallory 2026-08-17 with **decision 2: explicit-erase (EE) is
+DEFERRED to iteration 4** (§A4.9). Panel numbers have no standing; every
+number below is re-taken from the committed bench scripts and §A4.8 lists
+each supersession. No FF eval byte moves and no golden hash retires.
+
+### A4.1 Mechanism targeted: the floor IS the answer marginal, and
+### `<unset>` is uncopyable
+
+Measured on the frozen gate cell (seed 983, R=6, n=256, `preds_ff`'s own
+pool — ff_task_structure.txt PART A; independently re-derived by this
+filing from `p7/data_tasks.ff_eval_episodes`):
+
+- **P(answer == `<unset>`) = 79/256 = 0.30859** — bit-exact the plateau
+  of every vg1/vg2 FF run: the three vg2 finals are 0.313 / 0.309 / 0.313
+  and gate_ff never exceeded 0.328 across 97 gate reads of all three
+  (`vg2_verdict.md`).
+- **P(answer token in ctx) = 177/256 = 0.69141** — the exact complement,
+  and the copy/induction route's **ceiling**.
+- **Episodes whose body contains `<unset>`: 0/256.** The token is
+  *context-absent*, so the only acquisition route this scale has ever
+  demonstrated (copy/induction — all of P7 REC) cannot emit it.
+
+FF is therefore two tasks sharing one output position: copy (177/256) and
+classify-to-a-fixed-symbol (79/256), with no surface cue separating them,
+and every RESET-final episode re-rewards the constant answer. Cell
+composition, for the record: probed-register command counts {1:81, 2:99,
+3:76}; commands/episode 11.81; resets/episode 2.83 (max 8); dist mean
+143.6 (q10/50/90 44/131/266); ep_len mean 297.8 (max 354);
+`leak_stale`-testable 96/256 under the value-answer definition and
+175/256 under the any-superseded definition — **the definition is stated
+with the number** (both are binding forms; §4.2's leak key uses the
+value-answer definition).
+
+**Why the closed explanations do not cover it.** Budget: FF shows no
+trend at all across 97×3 gate reads — not deceleration. Density: ffmix
+realizes 94% of the B=16 aligned-lane geometric ceiling (15.01–15.04 of
+16.0, ff_mixture_economics.txt PART A), so nothing task-side can raise
+it. Severing: closed by Amendment 2 — only 42.5% of packed FF answer
+tokens survived the O2 mask, the lane fix landed at `c238b7a`, and all
+three re-run rows stayed pinned at the floor. The one named untested lever — mixture share
+/ LM fraction — is bought here rather than argued (§A4.3), but no share
+change removes a mass point: at **any** FF share one third of FF's own
+gradient reinforces the basin token, and `<unset>`'s context-absence
+still blocks the copy path. Task structure is the axis `vg2_verdict.md`
+explicitly left open ("leaving mixture economics and task structure").
+
+### A4.2 Machinery: two new RECIPE NAMES, zero generator-law changes
+
+Landed at `6dbedb5` (`p7/data_tasks.py`, `p7/gates.py`, `p7/train.py`);
+**FF1/FF2** in the `data_tasks` module docstring are normative.
+
+- **`ffmix90`** = `MIX_FRACS["ffmix90"] = (0, 0, 0.90, 0.10)` — a mixture
+  row only. The economics lever at its own name so the vg2 `ffmix` rows
+  stay reproducible.
+- **`ffcur`** = the `ffmix` vector **verbatim** (FF .75 / LM .25 — density
+  and LM share held fixed so the task lever is isolated) plus a
+  train-time staged command depth: `ff_stage_v1(it)` +
+  `MixedStreamer.set_ff_stage`, flips_hi **1 → 2 → 3 at 0 / 20000 /
+  28000**, where S3 (flips_hi=3) **is the binding D8 law byte-for-byte**.
+  Stage is a pure function of `it` (the F3 mechanism), so `--resume-full`
+  is stage-exact with no new stream state; resume exactness across the
+  it=20000 boundary is tested at stream level and end-to-end, and a
+  `ffcur → ffmix` resume is refused via `CRITICAL_ARGS`.
+- **D5 is scoped, not amended**: its "the F3 curriculum applies to the REC
+  component only" clause continues to govern `mix`, `umix` and `ffmix`;
+  `ffcur` is a *new recipe* carrying its own train-lane FF curriculum,
+  and `set_ff_stage` is refused on the frozen `mix` recipe (mirroring
+  `set_u_stage`) and refuses flips_hi < 1. D8 is unamended — S3 is it.
+- **Fail-closed invariants added at import**: every `MIX_FRACS` row must
+  have LM > 0 (the measured `Streamer._refill` hang, §A4.5), and
+  `GATE_FAMILIES` must cover every `MIX_FRACS` row (instead of a
+  run-start `KeyError`).
+
+**New logged keys** (all logged every gate, **never gating**):
+
+- `gate_ff_value` / `gate_ff_unset` — the §4.2 answer-type audit split
+  (no separate bar), computed on the same episodes as `gate_ff`, for
+  **every** FF-family recipe (`gate_ff_audit`).
+- `gate_ff_s1` — the S1-SURFACE diagnostic cell for `ffcur` runs only:
+  seed **1683** = 777 + 900 + R at R=6, flips_hi=1, held-out, its **own
+  distribution**, and **never compared numerically to `gate_ff`**. On
+  that cell the constant readout scores **0.0000 by construction** (no
+  `<unset>` answer exists) and the task readout 1.000, so "is retrieval
+  forming?" is read on a 0-to-1 scale (ff_task_structure.txt PART D).
+
+**Byte identity** (Amendment-2 procedure, computed on a clean
+`git archive HEAD` checkout pre-change and on the worktree post-change —
+ff_task_structure.txt PART E): **all ten** FF eval pools identical,
+including the six committed §4.2 cells, enumerated rather than described
+as a range: **980 (R=3), 981 (R=4), 983 (R=6, gate cell), 985 (R=8),
+987 (R=10), 989 (R=12)**; gate cell sha `d7488b55…`. Pinned as
+`FF_POOL_SHAS` in `test_tasks.py::test_ff_eval_pool_bytes` together with
+the 79/256 and 177/256 re-assertions (verified green by this filing).
+Golden streams: none retired; `mix` 17/23, `umix` 31, `ffmix` 31
+unchanged; **new** `ffmix90` seed 31 `dc66602f…`, `ffcur@S1` seed 31
+`fa8db149…`, `ffcur@S2` seed 31 `ca230dda…`, and **`ffcur@S3` seed 31 ==
+`ffmix` seed 31 byte-for-byte** — the "ffcur uses ffmix's vector
+verbatim" claim made executable (`test_ff_recipes`).
+
+### A4.3 What the .90/.10 vector really moves (measured, and it is not
+### density)
+
+2-seed means at B=16 (ff_mixture_economics.txt PART C):
+
+| quantity | ffmix | ffmix90 | ratio |
+|---|---|---|---|
+| aligned-step share | 0.9392 | 0.9783 | 1.04× |
+| FF answers/step | 15.03 | 15.65 | 1.04× |
+| LM tokens/step DRAWN | 493.4 | 175.8 | 0.36× |
+| LM tokens/step **SURVIVING** | 442.0 | **158.7** | **0.36× (2.78× drop)** |
+| FF share of supervised tokens | 0.0329 | 0.0903 | 2.75× |
+| LM-step cadence (1 in N) | 16.4 | 46.4 | 2.82× |
+| FF episodes per 48k | 721,280 | 751,360 | 1.04× |
+
+The answers/step half is real and small — the aligned lane is already at
+94% of its B=16 ceiling, so the vector **cannot buy density**. The
+lever's real effect is on the other side of the mixture: surviving LM
+gradient mass drops **2.78×** and the LM-step cadence stretches 1-in-16 →
+1-in-46. **Pre-stated on both branches**: if the constant-`<unset>` basin
+is maintained by periodic LM-step interference, a B=16 pass **confirms
+the LM-interference channel** — it is not read as "contradicting the
+saturation arithmetic".
+
+B=64 is the only knob with real headroom: 60.2 → 62.6 answers/step and
+**3.00–3.01M FF episodes per 48k = 4.0×** the B=16 volume (PART A;
+supersedes the design's "4.2×"). `ffcur` is **density-neutral at every
+stage** — 15.04 / 15.04 / 15.01 answers/step and 435.8 / 439.2 / 446.2
+surviving LM tokens/step at S1/S2/S3, 1.00 answers/row throughout (PART
+B) — because D3's budget fill holds FF episode length stage-invariant
+(295.9 / 296.2 / 296.5 tokens, |Δ| 0.5 token). That is what makes the
+ffmix90-vs-ffcur pair a clean two-lever design.
+
+**The lr / optimization-scale confound, pre-stated on BOTH branches**
+(the FF-mixture-economics critic's repair): a B=64 **null** closes volume
+**at the §A3 protocol recipe** (lr 2e-3, 48k cap, fixed step count), not
+volume per se — 4× tokens/step at fixed lr is a different optimization
+treatment, and lower-noise gradients can entrench a noise-escaped
+attractor as easily as break it. A B=64 **pass** confounds per-step count
+with total volume and with effective optimization scale at fixed lr —
+acceptable under H1-form, which asks only whether the control can learn
+the task under *some* reasonable recipe; mechanism attribution is not
+claimed from that row.
+
+### A4.4 The `ffcur` stage laws and the S1-end decision instrument
+
+Stage laws, n=20000 draws/stage, **seed 4242 pinned** (PART C):
+
+| stage | P(`<unset>`) | cmds/ep | ep_len | dist | resets/ep |
+|---|---|---|---|---|---|
+| S1 flips_hi=1 (it < 20000) | **0.0000** | 4.50 | 295.9 | 166.0 | 0.00 |
+| S2 flips_hi=2 (it < 28000) | 0.2501 | 6.74 | 296.2 | 153.8 | 1.12 |
+| S3 flips_hi=3 (D8 law) | 0.3302 | 9.03 | 296.5 | 144.7 | 2.26 |
+
+S1's zero is **by construction** (the first command per register is
+always SET and flips_hi=1 leaves zero extra commands, so the RESET branch
+is unreachable — 0/20000): the constant-answer basin does not exist while
+the key-conditional retrieval circuit forms.
+
+**Cut provenance, measured not asserted**: at 15.03 answers/step, S1-end
+at 20000 buys ≈300k supervised answers against the umix first-movement
+precedent of ≈286k (gate_u_latest 0.054 @ 19k, Amendment 2); the
+designer's 10k would have bought ≈150k — an S1-end read taken before the
+only comparable trajectory had moved. S3 still gets 20000 of the 48k cap
+at the exact binding law.
+
+**The raw gate cannot read S1 success** (PART D): on the frozen cell
+first-SET-probed scores 0.31641 against the constant floor 0.30859 — a
+difference of **2 episodes = 0.27 binomial sd at n=256**. The shipped
+instrument is the answer-type split plus the S1-surface cell:
+
+| state of the control | gate_ff | value-EM | unset-EM |
+|---|---|---|---|
+| constant-`<unset>` (the floor) | 0.3086 | 0.0000 | 1.0000 |
+| S1 law generalized as first-SET | 0.3164 | 0.4576 | 0.0000 |
+| stale-blind copy circuit | 0.6914 | 1.0000 | 0.0000 |
+| query-blind last-written | 0.2969 | 0.1751 | 0.5696 |
+| competent (keyed oracle) | 1.0000 | 1.0000 | 1.0000 |
+
+Three of those states are within 0.02 raw EM; every one is separated in
+the split. On the S1-surface cell (1683) the largest **bounded** readout
+is window-x192 at 0.5312, so a `gate_ff_s1` climb reads as S1 retrieval
+only **above 0.53**; anything at or below is not evidence. The cell
+carries **no bar** — it is a trajectory key.
+
+**No spurious-fire hazard**: a model that perfectly learned the S1 law
+tops out at the 0.691 copy ceiling on the frozen S3 gate cell, far below
+the 0.9 bar, so the `ffcur` criterion cannot fire during S1. (Contrast
+§A3.7 R2b, where U's curriculum does carry that hazard.)
+
+### A4.5 Shortcut-ceiling statement for FF (the standing rider next to
+### every reported `gate_ff`)
+
+Frozen gate cell (983, R=6, n=256 — ff_task_structure.txt PART B):
+constant-`<unset>` **0.30859** (the Amendment-1 floor rider);
+last-SET-of-probed (stale-blind copy) **0.69141**; first-SET-of-probed
+0.31641; last-SET-anywhere 0.17969; last-written-anywhere 0.29688;
+uniform-over-register-states 0.24805; uniform-value 0.10240;
+keyed-oracle 1.000. **Every query-blind readout caps at the 0.309
+floor.**
+
+Bounded-context families, which the design's "R2 already kills bounded
+lookback" sentence got wrong and which is **deleted and replaced by this
+table**: the key-conditional w-COMMAND lookback scores **0.4297 / 0.5273
+/ 0.6445 at w = 1/2/3** and first crosses the 0.9 bar at **w=8 (0.9062)**
+of a mean 11.8-command episode; the positional window over the model's
+actual input (ctx+probe) scores 0.4258 / 0.6328 / 0.7852 / 0.9141 /
+0.9961 at X = 64/128/192/256/320 and first crosses at **X=256** of a
+~298-token episode.
+
+**Binding consequence**: intermediate `gate_ff` values are read against
+this table — a climb to 0.53 is the w=2 ceiling, not partial binding —
+and the table is the companion rider to every reported `gate_ff`, exactly
+as the 0.309 floor is.
+
+**Load-dependent crossings (NEW, not in the panel), for §4.2 R-sweep
+SCORING**: R=3 crosses at w=4 (0.9258) of 6.1 commands and X=256; R=4 at
+w=6; R=6 at w=8; R=8/10/12 never cross within w ≤ 12. Consequence: a high
+EM at R=3 is **weaker evidence** than the same EM at R=6+, and the
+sweep's SLOPE is the endpoint. This binds the battery/eval package's
+ceiling riders; it does not affect this wave's control gate (R=6).
+
+**Streamer hang guard, measured** (ff_mixture_economics.txt PART D): with
+fracs (0, 0, 1.0, 0.0), 20000 draws produced a packed buffer of 0 tokens
+(need 8209) and 20000 rows in the aligned queue with `Streamer._refill`
+still spinning — the trainer would hang at step 0 with no error and no
+log line. **LM > 0 is a mechanical requirement**, now asserted at import
+over every `MIX_FRACS` row. `ffmix90`'s 0.10 is the smallest
+pre-registered value and still leaves ~1 LM step in 43.
+
+### A4.6 Validation rows
+
+48k single cosine (`--cap 48000 --lr-horizon 0`), gate cadence 500,
+`--gate-n 256`, bf16, criterion `gate_ff` ≥ 0.9 twice → +2k consolidation
+(for a validity control the stopping event IS the validity event, §5).
+Planning envelope from the committed vg2 jsonls: FF rows walled **32.3 /
+45.8 min** (gptrope s0/s1) and **48.7 min** (bdh pilot) at 48k —
+`vg2_ff_gpt_s0.…jsonl`, `vg2_ff_gpt_s1.…jsonl`,
+`vg2_ff_bdh_pilot.…jsonl`. The panel's "75 min/row" is a **planning
+ceiling**, not a price.
+
+| row | protocol |
+|---|---|
+| `vg3ff_e90_gpt_s0` / `_s1` | gptrope, `--recipe ffmix90 --batch 16`, seed-init/data 0 and 1 — the named-lever pair |
+| `vg3ff_e90b64_gpt_s0` / `_s1` | gptrope, `--recipe ffmix90 --batch 64`, seeds 0 and 1 — the economics ceiling (62.5 answers/step, 3.00M FF episodes/48k) |
+| `vg3ff_cur_gpt_s0` / `_s1` | gptrope, `--recipe ffcur`, seeds 0 and 1 — the task-structure pair |
+| `vg3ff_cur_bdh_pilot` | bdh mult 32 raw, `--recipe ffcur`, seed 0 — recipe/plumbing sanity only, **no bar, no capability read** (§8) |
+| `vg3ff_*_gpt_s2` | CONDITIONAL: the §8 adjudicating third seed, on the variant that split 1/2 only |
+| `vg3ff_mixctl_gpt_s0` | CONDITIONAL bridge (§A4.7 clause 3): gptrope, `--recipe mix --batch 16`, seed 0; runs **only after** some variant goes 2/2 |
+
+### A4.7 PRE-STATED READING ORDER (binding; a null may not be
+### reinterpreted later)
+
+**Economics arm.**
+1. Read the **B=16 pair first**. 0/2 at B=16 **and** 0/2 at B=64 ⇒ **the
+   supervision-economics axis is CLOSED for FF at the §A3 protocol
+   recipe** (lr 2e-3, 48k cap, fixed step count) — the vector at its
+   ceiling and 4.0× volume both insufficient. Not "volume is closed"
+   without that scope.
+2. B=16 0/2 but B=64 2/2 ⇒ FF is **calibrated at {ffmix90, B=64}**;
+   economics was binding through volume; the contrasts-only licensing
+   clause below engages and the bridge row runs.
+3. B=16 2/2 ⇒ FF calibrated at **{ffmix90, B=16}** (the minimal passing
+   variant is the calibrated recipe), and it is read as **confirming the
+   LM-interference channel** (§A4.3), not as contradicting arithmetic.
+4. Any 1/2 ⇒ the §8 third adjudicating seed (seed-init 2) on that variant
+   only, before any branch is taken.
+
+**Curriculum arm.** The S1-end read at it=20000 is taken on
+`gate_ff_value`/`gate_ff_unset` and `gate_ff_s1` — **never** on the raw
+gate (§A4.4).
+5. **Rising but below 0.45 at S1-end** ⇒ **RE-CUT the schedule** (this is
+   the PRIMARY branch, pre-authorized: one re-cut amendment, appended
+   here, stating the new cuts and their measured answer-exposure).
+6. **Flat at the floor at S1-end** ⇒ the curriculum lever **closes**:
+   retrieval is not forming even where the basin does not exist, so FF
+   inherits U's diagnosis (§A3) rather than an FF-specific result.
+7. Terminal signatures: `gate_ff` pinned at 0.309 = basin held;
+   **value-EM high / unset-EM ≈ 0** = "retrieval formed, erase rule did
+   not" — a genuinely new diagnostic state, below bar, and the signature
+   that indicates the deferred EE lever (§A4.9); **value-EM mid /
+   unset-EM high** = the constant basin plus recency noise, which
+   **collapses onto U's shared recency diagnosis** and is not scored as
+   an FF-specific finding; ≥ 0.9 twice = pass.
+
+**Joint reading across the two arms.**
+8. Economics censors **and** curriculum passes ⇒ the constant-answer
+   basin is the mechanism and **`ffcur` becomes the FF recipe**.
+9. Both pass ⇒ the cheapest passing recipe is certified for 8B (`ffcur`
+   carries no batch/VRAM change; `ffmix90` carries no schedule state —
+   the tie-break is measured cost at manifest time, stated in the
+   certifying amendment).
+10. Both censor ⇒ FF's failure **collapses onto U's open diagnosis**
+    (one shared cause, handled in the U ladder), and the EE iteration
+    (§A4.9) is launched only on the pre-stated S3-shock signature.
+
+**Contrasts-only licensing (the crux, binding).**
+- A 2/2 family-pure pass discharges the §2.1/§8 H1-form task-validity
+  obligation for FF **at the calibrated recipe** (family-pure, same
+  vector and B). BDH FF arms become interpretable for absolute capability
+  reads **at that recipe only** — that is the like-for-like cell.
+- It does **NOT** license absolute FF verdicts from **frozen-mix** 8B
+  cells. Measured gap: `mix` delivers **5.25 FF answers/step**
+  (u_plateau_readouts.txt PART E) vs 15.65 family-pure at B=16 and 62.51
+  at B=64 — a **≈3.0× / ≈11.9×** supervision deficit that the validity
+  gate deliberately does not probe (§6.7 chose family-pure to exclude
+  mixture interference; the same choice cuts the other way for
+  licensing). Frozen-mix FF cells stay interpretable as **contrasts**
+  (arm vs arm at matched economics, paired seeds / shared stream, §7), so
+  the §4 matrix's B1a-vs-B0 FF reading survives — but a mix-cell FF null
+  **must not** be read as "arm lacks FF" absolutely, and the starred
+  B1a/B3 FF cells' pass predictions **must not** be scored falsified from
+  a frozen-mix cell alone.
+- **The bridge row is the only thing that closes that gap**:
+  `vg3ff_mixctl_gpt_s0`, gptrope on the frozen `mix` at 48k. `gate_ff` is
+  logged every 500 in every mix run (`GATE_FAMILIES`) and the mix
+  criterion (`gate_k4` ∧ `gate_u_latest` ∧ `gate_u_retain`) will not
+  fire, so the row trains to cap censored and yields the full `gate_ff`
+  curve. **≥ 0.9** ⇒ frozen-mix FF economics suffice and the 8B FF
+  columns are fully licensed for absolute reads. **Floors while
+  family-pure passed** ⇒ frozen-mix FF cells are declared **economically
+  censored** for absolute reads, and the remedy goes through the §3
+  freeze rule (amend the mix FF share, with a validity re-run for the
+  changed family — or attach family-pure FF add-on cells at the
+  calibrated recipe to the 8B arms).
+
+### A4.8 Where the measurement supersedes the panel (measured wins)
+
+| quantity | panel / critic | binding (committed benches) |
+|---|---|---|
+| ffcur stage laws P(`<unset>`) | 0.0000/0.2517/0.3315 (seed unstated); critic 0.0000/0.2510/0.3372 @seed 0 | **0.0000 / 0.2501 / 0.3302** (seed 4242 pinned, n=20000) |
+| ffcur ep_len / dist per stage | 296.0/296.1/296.4; 165.8/152.4/144.6 | **295.9/296.2/296.5; 166.0/153.8/144.7** |
+| LM surviving tok/step, ffmix B=64 | 1812–1824 (designer); 1754 (critic) | **1745.3 / 1745.4** (both seeds) |
+| LM surviving tok/step, ffmix90 B=64 | 667–676 (designer); 728 (critic) | **680.6 / 581.5**, mean **631** (LM batches are rare here — the honest read is the seed pair) |
+| LM-interference ratio | ~2.5× (brief) / 2.7× (critic) | **2.78×** (2-seed mean 442 → 159; per-seed 2.60× and 3.01×) |
+| aligned-lane ceiling fraction | 15.2/16 = 95% | **15.01–15.04 = 94%** (the 15.2 headline is `ff_severing_survival.py`'s refill-before-queue-check; reading unchanged) |
+| B=64 FF episode volume | 4.2× | **4.0×** (3.00M vs 0.75M per 48k) |
+| positional-window convention | — | measured over **ctx+probe** (the model's input): 0.4258/0.6328/0.7852/0.9141; over ctx alone the same readout gives 0.4492/0.6523/0.8008/0.9219 — the committed script uses ctx+probe and says so |
+| vg2 FF row wall | 75 min (design est) | **32.3 / 45.8 / 48.7 min** (committed vg2 jsonls) — est_minutes is a planning ceiling |
+
+Everything else reproduced bit-exactly, including 79/256, 177/256, the
+readout table, {1:81, 2:99, 3:76}, `leak_stale` 96/256 and 175/256, the
+w-lookback family and its w=8 crossing, and the answers/step tables.
+
+### A4.9 Explicit-erase (EE): DEFERRED to iteration 4 (Mallory,
+### 2026-08-17)
+
+No `--ff-explicit-reset` flag, no `explicit_reset` knob and no EE pool
+exists anywhere in the tree, and this amendment creates none. Reason: EE
+pools are a **new distribution** and carry their own SH-audit obligation
+(fresh closed-form family on the realized EE pools, own floor rider, own
+byte-identity baseline) — there is no reason to pay that until the
+curriculum answers. EE is launched only on the pre-stated signatures of
+§A4.7 clause 7 (climbs during S1/S2 and is recaptured at the full
+`<unset>` rate; or value-EM high with unset-EM ≈ 0), and only through its
+own amendment.
+
+### A4.10 Obligations before any FF row launches
+
+1. **GPU**: a 300-step **B=64** gptrope smoke including one `save_full`
+   under `.gpu.lock` (VRAM, it/s, aligned queue ≈3.4k rows mid-cycle)
+   before any `ffmix90`-B=64 spec is manifested. B=64 does not fit the
+   BDH form on a 24 GB card (bdh mult-32 measured 7000 MB at B=16, §8
+   costing); a future B=64 BDH recipe would be `--accum 4` at B=16 and
+   gets its own mini-prereg.
+2. No `p8ops` spec json exists yet; `spec_parse_check` must dry-run clean
+   for all four invocations (ffmix90 B=16 / ffmix90 B=64 / ffcur / bdh
+   ffcur pilot) before manifest.
+3. `gate_families.md` carries its own append-only amendment for the three
+   new logged keys (`gate_ff_value`, `gate_ff_unset`, `gate_ff_s1`);
+   this file binds their **meaning and non-gating status**.
+
+### A4.11 H1-form (unchanged)
+
+Every row here is control calibration. No BDH conclusion of any kind
+follows from any FF cell until a recipe iteration passes the control, and
+even then only at the calibrated recipe and only as scoped by the
+contrasts-only rule (§A4.7). The 8B unlock matrix's FF column — including
+the starred B1a/B3 state-editability cells, which are FF-criterion
+cells — stays blocked.
+
+---
+
+## Amendment 5 (2026-08-17) — vg3 PAR: the head-to-head, k-curriculum vs
+## repaired running-parity (machinery `a77eaad`; measurements in
+## `results/p8/bench/par_curriculum_shortcuts.{py,txt}` and
+## `results/p8/bench/par_rp_shortcuts.{py,txt}`)
+
+Source: `remedy_proposals_draft.md` §3 — PAR-k-curriculum and
+PAR-alternative-to-curriculum (PAR-RP), both from the 12-agent remedy
+panel (ledger §R2), approved by Mallory 2026-08-17 with **decision 3: the
+head-to-head is BOUGHT** — both arms ship, because the two designs
+disagree mechanistically in a way argument cannot settle. Panel numbers
+have no standing; every number below is re-taken from the committed bench
+scripts or recomputed here from the committed vg1 jsonls, and §A5.8 lists
+each supersession. No PAR eval byte moves; the `gate_par` criterion is
+untouched in both arms.
+
+### A5.1 Mechanism targeted: shortcut adoption **plus recapture**, not
+### starvation
+
+Amendment 2 item 3 already recorded PAR's failure as shortcut adoption
+and stated "density remedies are not indicated". The vg1 re-analysis
+(recomputed for this amendment from `results/p8/fleet/vg_par_gpt_s0.…
+jsonl`, `vg_par_gpt_s1.…jsonl`, `vg_par_bdh_pilot.…jsonl`, 97 gate reads
+each) sharpens it into two facts:
+
+1. **The control oscillates between the two constant basins — a saddle,
+   not learning.** Classifying each gate read by which parity the model
+   emits (even-side cells k8,k16 vs odd-side k7,k15), `vg_par_gpt_s0`
+   flips sign **32 times** across its 97 reads (33 if the all-zero it=0
+   read is counted as a transition — the panel's figure), and
+   `vg_par_gpt_s1` flips **24 times**. gpt_s0's `gate_par` is **0.000 at
+   every one of its 97 reads**; gpt_s1's single non-zero `gate_par`
+   (0.4258 at it=22500, all four cells in 0.426–0.621) is the **crossing
+   transient of a sign flip** — constant-even at 23000 and constant-odd
+   at 23500 — not a counting event. NEW relative to the panel, which
+   quoted the 0.426 without noting it is the flip transient.
+2. **The BDH pilot acquired counting and was RECAPTURED.** pair-min{7,8}
+   reads 0.969 / 0.973 / 0.949 / 0.969 / 0.973 / 0.973 at it = 45000,
+   45500, 46000, 46500, 47000, 47500 — six consecutive gates — then
+   **0.590 at the final read (it=47999; k8 0.973 → 0.590)**. Throughout
+   that window k15 = 0.000 and k16 = 1.000, i.e. the high-k pair stayed
+   pinned at the constant-even readout and `gate_par` stayed 0.000: the
+   acquisition was **small-k only**, which is exactly the bounded-window
+   signature named in §A5.4.
+
+So the PAR problem is **basin escape AND basin retention**, and the
+closed explanations do not reach it: budget is closed (the U lesson,
+§A5.7 R6), density is closed by construction here — `--data par` has
+**no packed lane**, every row is episode-aligned including LM filler, so
+survival is 1.000 and there is nothing to sever or to un-sever
+(par_curriculum_shortcuts.txt PART D). Starvation is not the mechanism;
+supervision geometry and presentation order are.
+
+### A5.2 Machinery: two arms, both TRAIN-lane only, one lever per row
+
+Landed at `a77eaad` (`p7/data_tasks.py`, `p7/gates.py`, `p7/train.py`);
+**PAR1/PAR2** in the `data_tasks` docstring are normative.
+
+**Arm A — k-curriculum** (`--par-curriculum`): `make_par_episode(k_lo=)`
++ `ParStreamer.set_k_window` + `par_stage_v1(it, k_hi)`, with the
+schedule constants at module level (`PAR_WARM_END` 6000, `PAR_RAMP_END`
+18000, `PAR_WARM_LO/HI` 2/5): warm k ~ U{2..5} to 6000, top ramping to
+`--par-k-hi` by 18000, then **the frozen D9 law U{0..k_hi} for the last
+30k of a 48k cap**. `k_lo = 2` is the anti-presence mechanism (on a naive
+U{0..1} warm stage marker-presence scores 1.000 on train; with every
+episode carrying markers it degenerates to a constant, and the warm
+window's two even + two odd values pin **both** constants at 0.5070).
+Logs the in-window diagnostic pair `gate_par_k3` / `gate_par_k4` (the
+already-registered §4.3 cells 1080/1081, from the existing `preds_par`
+cache — no new pool), **logged, never gating**. Gate-cost delta, counted
+not estimated: the criterion gate is 4 cells × n=256 = **397,312** forward
+tokens; the two diagnostics add **198,656 (+50.0%)**.
+
+**Arm B — running parity** (`--par-running-frac`):
+`make_par_running_episode` + `ParStreamer(running_frac=)`. **The shipped
+law is the CRITIQUE'S repaired one**, not the designer's: p ~ U{112..383};
+prefix-scaled band (last marker ~ U{p−96, p−1}, the other c−1 uniform
+below it — D9's R15 decorrelation carried into the running half);
+c|even ~ U{2,4..16}, c|odd ~ U{1,3..15}; row length exactly 390 with ONE
+supervised token at index p+4. Self-tests over 20000 draws (PART A):
+P(odd) 0.5031, per-p-octile P(odd) 0.488–0.520, corr(c,p) +0.0047, exactly
+c markers in the prefix and 0 after the probe on 20000/20000, last marker
+in [p−96, p−1] on 20000/20000. `gate_par_run` is **MANDATORY** whenever
+`running_frac > 0` (seed **1177**, n=256, with per-episode (p, c) metadata
+cached for 4 p-quartile and 3 count-bin splits = 8 logged keys), **never
+a criterion term**, seed-collision asserted at import against every
+committed band. Gate-cost delta, counted: **+64,871 tokens = +16.3%** (its
+rows end at the probe — mean 253 tokens vs 388).
+
+**Guards** (one lever per row): `--par-curriculum` × `--par-running-frac`
+refused; `--par-unary` × `running_frac > 0` refused in argparse **and**
+asserted in the `ParStreamer` constructor; both flags refused outside
+`--data par`; `running_frac` range-checked. Resume safety is **two-layer**:
+`par_curriculum` and `par_running_frac` join the real `CRITICAL_ARGS`
+comparison, **plus** a `POST_HOC_CRITICAL` block inside `check_cfg` that
+raises unconditionally — **not downgradeable by `--allow-cfg-change`** —
+when a saved-args dict lacks the key while the flag is set (the
+`align_queue`-refusal precedent). Both paths are proven in
+`p7/test_harness.py::test_par_arm_flags`.
+
+**D9/D10 scope**: D9 is **not amended** — it governs every PAR eval pool
+and the terminal train draws, and Arm A's frozen phase *is* D9's
+k ~ U{0..k_hi}. The running law is a **new train-lane law** that appears
+at eval exactly once, as the logged-only `gate_par_run` pool. D10 (PAR
+.75 / LM .25) is unchanged; at `running_frac 0.5` the PAR .75 splits into
+terminal .375 / running .375.
+
+**Byte identity** (baselines recorded at `6dbedb5` before any edit and
+re-verified after — par_curriculum_shortcuts.txt PART E): **all 32 PAR
+eval pools** (16 plain + 16 unary, k ∈ {0,1,3,4,7,8,15,16,23,24,31,32,
+47,48,63,64}) equal pre/post, gate cells 1084 `83718c6d…`, 1085
+`39f6e0ca…`, 1092 `15a29a39…`, 1093 `080f27b4…`; pinned as
+`PAR_POOL_SHAS` / `PAR_UNARY_POOL_SHAS` in
+`test_tasks.py::test_par_eval_pool_bytes` (verified green by this
+filing). Stream goldens: `ParStreamer(31)` `738413cd…`,
+`ParStreamer(31, unary_ref=True)` `b3b3963c…`, `ParStreamer(19)`
+`dcdf3298…` all equal pre/post — **no golden retired** — plus one NEW
+golden for the remedy config, `ParStreamer(31, running_frac=0.5)`
+`5fbff9cb…`. Mechanism: `k_lo` defaults to 0 so `rng.randint(k_lo, k_hi)`
+consumes the identical stream, and the running coin is drawn **only** when
+`running_frac > 0` (short-circuit).
+
+### A5.3 Measured economics (never estimated)
+
+Real `ParStreamer`, B=16, T=512, 600 steps, seed 7.
+
+Arm A is **density-neutral** (par_curriculum_shortcuts.txt PART D): PAR
+answers/step 12.05 frozen-law / 11.81 warm / 11.90 ramp-mid / 12.01
+ramp-end (max |Δ| 0.242 = binomial draw noise at 600 steps), against the
+draw expectation B × par_frac = 12.0. **Survival 1.000, executable**: PAR
+answers/step == PAR rows/step in every cell. LM is 370.6–391.6 supervised
+tokens/step on 3.95–4.19 aligned LM rows/step — **short aligned rows, not
+a packed lane**. The design's "LM packed survival, stage-invariant" names
+a lane that does not exist and is **struck**.
+
+Arm B **halves terminal-law exposure** — the arm's intended bet, recorded
+as a known cost (par_rp_shortcuts.txt PART D): at `running_frac 0.5` the
+total is unchanged at 11.87 answers/step but terminal drops **12.05 →
+6.00** (0.498×; **578k → 288k** terminal answers over a 48k cap) with
+running at 5.87; at the escalation value 0.75 terminal drops to 3.01. A
+slow terminal curve is therefore ambiguous between mechanism failure and
+halved exposure unless this number is carried — so it is carried, here
+and in every RP report.
+
+**Exposure the Arm-A schedule buys** (PART D): warm 6000 steps ≈ **72k**
+supervised answers; ramp 12000 ≈ **145k**; frozen law 30000 ≈ **362k**.
+See §A5.7 R5 — 72k is well below the ≈286k first-movement precedent that
+re-cut ffcur's S1, and the reading order handles it rather than hiding
+it.
+
+### A5.4 Shortcut-ceiling statement for PAR (standing rider, both arms)
+
+**Arm A, train side** (full audited family — constants, parity(ep_len),
+marker-presence, parity(band-count), parity(last-mark-pos), bounded
+suffix windows w ∈ {96,192,288}, and FITTED first/last-position and
+window-count classifiers, fit and tested on disjoint 20000-draw sets,
+seed 4242 — par_curriculum_shortcuts.txt PART B):
+
+- **Warm window U{2..5}: family max 0.5930 (parity form of the w=288
+  bounded counter) / 0.6583 (its fitted-count form).** The design's
+  "warm-stage family max ≤ 0.50 + noise" is **REFUTED and is not what
+  ships**; the critic's ~0.589 is the parity form. What the design got
+  right survives: both constants 0.5070 and presence 0.5070 (dead,
+  because k_lo = 2).
+- Ramp: the constant transient peaks at **0.5969** (hi = 6, i.e. 3/5 of
+  the window); the fitted w=288 counter is the argmax at **every**
+  window, decaying 0.6406 (hi=6) → 0.5575 (hi=16).
+- Final law U{0..16} = the vg1 distribution verbatim: constants 0.5264
+  (= 9/17), presence 0.5315, parity(w=288) 0.5799, fitted w=288-count
+  0.5949.
+- **Criterion side** (the frozen cells 7/8/15/16 at seeds
+  1084/1085/1092/1093, pair-min as `gate_par` takes it — PART C):
+  constants pair-min 0.0000, presence 0.0000, parity(band-count) 0.4023,
+  parity(last-mark-pos) 0.4766, parity(w=192) 0.5000, parity(w=288)
+  **0.5117** (the family max), fitted w=288-count 0.0039. **Family max at
+  the criterion 0.5117 vs the 0.9 bar**, and it is invariant across
+  curriculum phases because the curriculum adds no eval distribution.
+- **NAMED FAILURE SIGNATURE (new, binding on the reading)**: a
+  warm-taught bounded counter appears as **{3,4} passing while {15,16}
+  sticks near 0.6**. That is the bounded-window basin, **not** progress —
+  and it is exactly the shape of the vg1 BDH pilot's small-k acquisition
+  (§A5.1 fact 2). Clearing 0.9 at {15,16} requires k resolved to ±1, i.e.
+  counting the whole 384-token body (w=384 scores 1.0000 and IS the
+  task).
+
+**Arm B, the running law** (committed audit family, fit 100000 / test
+100000, seed 4242, binomial sd 0.0016 — par_rp_shortcuts.txt PART B):
+constants 0.5003, parity(ep_len) 0.5003, presence 0.5003, parity(p)
+0.5005, fitted threshold-p 0.4996, parity(last-mark-pos) 0.5009,
+parity(gap last→probe) 0.5006, parity(window-16/32/64/96)
+0.5035/0.5039/0.5090/**0.5203**, fitted window-16/32/64/96-count
+0.5013/0.5060/**0.5148**/**0.5282**. **FAMILY MAX 0.5282.** Verdict
+against the pre-registered launch block (> 0.55 blocks): **NOT
+BLOCKED.**
+
+- **The critique's "every committed audit-family member ≤ 0.510" does NOT
+  reproduce** and must not be carried as written: three members exceed it
+  (the three bolded above). Diagnosed cause: the repaired c-supports are
+  **mean-unmatched** — E[c|even] = 9.0 vs E[c|odd] = 8.0 — so any
+  estimator of count MAGNITUDE carries a sliver of parity. It is a 1–3
+  point effect at the widest bounded window, far below the block and
+  below the same member's terminal-law counterpart.
+- **The repair was necessary, measured**: the designer's ORIGINAL law
+  scores presence **0.5514** and parity/fitted window-64 **0.5682** —
+  both above its own 0.55 launch block (PART A).
+- **Matched-refuge statement** (SH-U2 style, replacing "no refuge by
+  construction"): the strongest 2-gap spacing-Bayes readout scores
+  **0.5783 on the running law vs 0.5761 on the frozen D9 terminal TRAIN
+  law the controls already train** — a matched refuge, not a regression;
+  the critique's (d0,d1) variant reproduces at 0.5523 / 0.5761. Every
+  bounded committed member is **below** its terminal-law counterpart
+  (deltas −0.025 to −0.032).
+- **Wide windows are partly the task**, stated rather than hidden: a
+  trailing window of w tokens contains the whole prefix whenever p ≤ w.
+  Under p ~ U{112..383}: P(p ≤ 192) = 0.298, P(p ≤ 288) = 0.651,
+  P(p ≤ 96) = 0.000 — which is why p_min was raised to 112 and why the
+  committed family stops at w = 96.
+- `gate_par_run`'s own pool floor: realized P(odd) 0.4727 at n=256, so the
+  **constant readout scores 0.5273 on that exact pool** — LOW ≤ 0.6 sits
+  ≈0.07 above the pool's own floor and HIGH ≥ 0.9 far above it (PART E).
+
+Both tables are **standing riders**: every reported `gate_par` carries the
+criterion-side family max (0.5117), and every reported `gate_par_run`
+carries its 0.5273 constant floor and the 0.5282 family max.
+
+### A5.5 Validation rows
+
+48k single cosine, gate cadence 500, `--gate-n 256`, bf16, criterion
+`gate_par` (min over the trained-range pair cells) **unchanged in both
+arms**; §8 discipline unchanged, including the PAR exception (the fixed
+depth transformer is the positive control only on the trained-range
+curve; PAR's positive control proper is the CoT/restate arm, 8C.3).
+Planning envelope from the committed vg1 jsonls: PAR gptrope rows walled
+**14.9 min** (`vg_par_gpt_s0`) and **9.2 min** (`vg_par_gpt_s1`) at 48k,
+bdh pilot **39.6 min** — the design's "~75 min/row" is a planning
+ceiling, not a price.
+
+| row | protocol |
+|---|---|
+| `vg3par_cur_gpt_s0` / `_s1` | gptrope 12×256 SDPA, `--data par --par-curriculum --par-k-hi 16`, seed-init/data 0 and 1 |
+| `vg3par_rp_gpt_s0` / `_s1` | gptrope, `--data par --par-k-hi 16 --par-running-frac 0.5`, seed-init/data 0 and 1 |
+| `vg3par_cur_bdh_pilot` | bdh mult 32 raw, curriculum arm, seed 0 — plumbing sanity only, **no bar, no capability read** (§8). The arm is chosen because vg1's recapture dynamics make the curriculum trajectory the more informative smoke |
+| `vg3par_{cur,rp}_gpt_s2` | CONDITIONAL: the §8 adjudicating third seed, on whichever arm split 1/2 |
+
+Tags are distinct per arm on purpose: both panel designs proposed
+`vg3_par_gpt_s0` for their own arm, and a head-to-head cannot reuse a tag
+(the trainer's tag-reuse guard would refuse it anyway).
+
+### A5.6 PRE-STATED READING ORDER (binding; a null may not be
+### reinterpreted later)
+
+**R1 — either arm 2/2 ⇒ that arm's recipe IS the PAR recipe.** The
+certified arm binds onto **all future PAR arms, including the 8B BDH
+wave** (the k-curriculum critic's amendment-scope repair, adopted): a
+future PAR arm that does not run the certified recipe is not
+interpretable against the §4.3 criterion.
+
+**R2 — both 2/2 ⇒ the cheaper machinery is certified** and the other arm
+is retained as supporting evidence. Cheapness is measured, not asserted:
+Arm B carries no schedule state and no resume-phase surface and costs
++16.3% of PAR-gate forward tokens; Arm A costs +50.0% and adds a phase
+boundary to every resume. The certifying amendment states the comparison
+it used.
+
+**R3 — both 0/2 with `gate_par_run` HIGH (≥ 0.9)** ⇒ running parity was
+acquired but the count axis was not: a **count-resolution ceiling**. Next
+branch is **task scale — shrink k_hi 16 → 8 with cells {3,4,7,8}**. That
+is an eval-pool-changing redesign (pool and golden retirement stated up
+front, fresh SH audit on the new cells, its own amendment).
+
+**R4 — both 0/2 with `gate_par_run` LOW (≤ 0.6)** ⇒ each arm escalates
+within its own mechanism, one lever per iteration:
+- Arm B: raise `running_frac` to **0.75** (terminal exposure drops to
+  3.01 answers/step — the known cost is restated at that decision), OR
+  hand the family to Arm A with this result as its prior.
+- Arm A: **(i)** no seed leaves the {3,4} floor by it=6000 ⇒ **double the
+  warm** (0–12000, ramp 12000–24000) — and see R5, which pre-classifies
+  this case; if a doubled warm also never moves {3,4}, PAR at body 384 is
+  miscalibrated for ~30M and the shrink-the-task axis of R3 is invoked.
+  **(ii)** {3,4} acquired then decaying during the ramp while {15,16}
+  never rise (the recapture signature, and the vg1 pilot's exact shape)
+  ⇒ **slow the ramp** (`PAR_RAMP_END` 30000).
+
+**R4b — `gate_par_run` in the middle zone (0.6 < x < 0.9)** ⇒ the
+raise-`running_frac` branch of R4, not a closure.
+
+**R5 — warm-length calibration, pre-classified so a null cannot be
+over-read.** The approved schedule buys only **72k** supervised answers
+in the warm phase (§A5.3) against the ≈286k first-movement precedent that
+re-cut ffcur's S1; even the design's own warm-doubling branch reaches only
+145k. Therefore: an Arm-A 0/2 **in which `gate_par_k3`/`gate_par_k4`
+never leave the floor by it=6000** is pre-classified as **"warm too
+short" → the R4(i) doubling branch**, and is **NOT** a closure of the
+curriculum lever. Only an Arm-A 0/2 with the {3,4} pair moving (and then
+decaying, or plateauing under the frozen law) reads on the mechanism. The
+coordinator may instead re-cut `PAR_WARM_END` / `PAR_RAMP_END` **before**
+launch; that is its own append-only amendment and it supersedes this
+clause's exposure numbers.
+
+**R6 — budget is NOT a PAR branch.** The U lesson binds: no outcome of
+this wave licenses raising the cap, and the k-curriculum design's "budget
+is the last lever if the curve is rising everywhere" clause is
+**explicitly not adopted**. A plateau closes a lever; it never buys steps.
+Claims stay protocol-level rates with seed budgets, never per-cell
+outcomes.
+
+**R7 — 1/2 in either arm** ⇒ the §8 adjudicating third seed (seed-init 2)
+on that arm; majority governs.
+
+**R8 — reading `gate_par` itself.** `gate_par` = min over the four
+trained-range cells; a criterion stop is never a capability verdict
+(§6.4), the k > 16 curve cells are not read from a gptrope row (§8 PAR
+exception), and any nonzero `gate_par` is checked against the sign-flip
+transient signature of §A5.1 before it is called counting.
+
+### A5.7 The RP c-support asymmetry: an OPEN decision, recorded
+
+The residual leak in Arm B's family (fitted trailing-window counters
+0.5148–0.5282) comes from E[c|even] − E[c|odd] = 1. A mean-matched
+variant (e.g. c|even ~ U{2,4..14}, c|odd ~ U{1,3..15}, both mean 8) would
+likely remove it, **but that is a different law from the one approved**,
+so it was not implemented or shipped. It is recorded here as a decision
+for the coordinator with its mechanism measured; if it is ever adopted it
+is a new law, a new golden, a fresh audit table and its own amendment. In
+the meantime, every RP result carries the 0.5282 family max and the
+0.5783 / 0.5761 matched-refuge pair.
+
+### A5.8 Where the measurement supersedes the panel (measured wins)
+
+| quantity | panel / critic | binding |
+|---|---|---|
+| warm-stage family max (Arm A) | "0.50 + noise" (design); ~0.589 (critic) | **0.5930 parity / 0.6583 fitted** (w=288 bounded counter) |
+| RP audit family | "every committed member ≤ 0.510" | **max 0.5282**; three members above 0.510 — the claim does not reproduce and is not carried |
+| RP matched refuge | 0.557 running / 0.588 terminal | **0.5783 running / 0.5761 terminal** (strongest variant differs by law: (d1,d2) running, (d0,d1) terminal, the latter reproducing at 0.5523 / 0.5761) |
+| RP designer's original law | presence 0.556 / window-64 0.572 | **0.5514 / 0.5682** — same sign, same verdict (above its own 0.55 block) |
+| `gate_par_run` gate cost | "~1/4 of the PAR gate" | **+16.3%** counted exactly (mean row 253 vs 388 tokens); the {3,4} diagnostics' +50% DOES reproduce exactly |
+| committed `shortcut_audit.md` PAR line (terminal train law, w=288) | 0.587 (2000-fit/2000-test) | **0.5801 parity / 0.5949 fitted** at 200k/100k draws — same conclusion, ±0.008 |
+| vg1 constant-sign flips, gpt_s0 | 33 | **32** resolved flips across 97 reads (33 counting the all-zero it=0 read); gpt_s1 **24** |
+| vg1 gpt_s1 "best pair-min{7,8} 0.426" | quoted as a partial-counting datum | **the flip transient** at it=22500 (all four cells 0.426–0.621, constant-even at 23000, constant-odd at 23500) |
+| vg1 bdh pilot recapture | 0.949–0.973 ×6 gates, k8 0.973 → 0.59 | **reproduces exactly** (45000–47500; 0.590 at it=47999), with the added fact that k15/k16 stayed 0.000/1.000 throughout |
+| PAR row wall | ~75 min (design est) | **14.9 / 9.2 min** gptrope, **39.6 min** bdh pilot (committed vg1 jsonls) |
+
+### A5.9 Obligations before any PAR row launches
+
+1. No `p8ops` spec exists (`p8ops/specs/vg3_par_*.json`);
+   `spec_parse_check` must dry-run clean against the §A5.5 row table
+   before manifest. The trainer's `--parse-only` contract already prints
+   `par_curriculum` / `par_stage_breaks` / `par_running_frac`.
+2. No GPU smoke of either arm has been run (the packages were CPU-only
+   apart from the CUDA test suites). A 300-step smoke including one
+   `save_full` under `.gpu.lock` is taken before manifest, as the FF wave
+   requires.
+3. Checkpoint retention on every row: R3/R4 depend on reading
+   `gate_par_run` and the {3,4} pair against the final state.
+
+### A5.10 H1-form (unchanged)
+
+Every row here is control calibration. No BDH conclusion of any kind
+follows from any PAR cell until an arm passes the control — and the BDH
+pilot's vg1 small-k acquisition is **not** an exception: it is a no-bar
+plumbing observation on a family whose control has never passed, and
+under §A5.4's named failure signature it is precisely the shape a
+bounded-window basin produces. The 8B unlock matrix's PAR column stays
+blocked.
+
+---
+
+## §R2 ledger (2026-08-17) — the vg3 remedy design panel, and how these
+## three amendments were checked
+
+**Panel**: 12 agents overnight — 6 independent designers (2 per family,
+deliberately opposing lenses: diagnosis-first vs lever-first for U,
+mixture-economics vs task-structure for FF, k-curriculum vs
+running-parity for PAR) and 6 adversarial critics, one per design.
+**Outcome: 6/6 verdicted repairable, 0 fatal.** Full designs and
+critiques: `results/p8/design_review/remedy_panel_20260817.json`
+(`.designs` / `.critiques`, matched by `design_name`; each critique's
+`repairable_flaws` and `strongest_version` were treated as mandatory
+repairs, not suggestions). Coordinator synthesis, explicitly non-binding:
+`results/p8/prereg/remedy_proposals_draft.md`. Trigger:
+`results/p8/vg2_verdict.md`.
+
+**Mallory's three modifications (2026-08-17), carried in Amendments 3–5**:
+(1) U's B=32 hedge pair dropped — the multiprobe row carries the
+economics axis, one lever per row; (2) FF explicit-erase deferred to
+iteration 4; (3) the PAR head-to-head bought — both arms ship.
+
+**What the adversarial round bought, recorded because it priced itself**:
+one instrument degeneracy (the U primary cell cannot distinguish a
+3-fact-window circuit from keyed selection — §A3.2, and the straddle
+cells turned out to be degenerate too, which the panel did not know); one
+self-blocking law (PAR-RP's original running law failed its own 0.55
+launch block at presence 0.5514 / window-64 0.5682 — measured,
+`par_rp_shortcuts.txt` PART A, and the shipped law is the critique's
+repair); one false shortcut claim deleted (FF's "R2 already kills bounded
+lookback", replaced by the computed ceiling table — §A4.5); one
+nonexistent measurement struck (PAR's "LM packed survival": `--data par`
+has no packed lane); one false resume claim fixed (PAR `CRITICAL_ARGS`,
+now two-layer); and several designer numbers that drifted under
+reproduction.
+
+**Provenance discipline applied to the panel itself.** Panel-round
+numbers were uncommitted and had no standing. Every number in Amendments
+3–5 comes from a committed bench script
+(`u_plateau_readouts.{py,txt}`, `ff_task_structure.{py,txt}`,
+`ff_mixture_economics.{py,txt}`, `par_curriculum_shortcuts.{py,txt}`,
+`par_rp_shortcuts.{py,txt}`) or from a committed measurement file
+(`results/p8/fleet/*.jsonl`), and each amendment carries a table of the
+places where the measurement **supersedes** the panel (§A3.8, §A4.8,
+§A5.8).
+
+**Checks run by this filing before the amendments were written**: all
+five bench scripts re-run from the committed tree at `a77eaad` —
+`ff_task_structure`, `ff_mixture_economics`, `par_curriculum_shortcuts`
+and `par_rp_shortcuts` reproduce their committed `.txt` **byte for
+byte**; `u_plateau_readouts` reproduces every measured number and differs
+in exactly one place, the loss-normalization line number, which the
+script locates **by pattern** at run time (`:840` when it was committed
+at `d2994a0`, `:1019` at HEAD after the FF and PAR commits, `:748` in the
+panel) — the expression is unchanged and the line number is not an
+invariant. The pinned pool hashes were re-verified green
+(`test_u_eval_pool_bytes`, `test_ff_eval_pool_bytes`,
+`test_par_eval_pool_bytes`), and the FF gate cell's 79/256 `<unset>` /
+177/256 answer-in-ctx / 0 context occurrences and the U primary splits
+129/127/83 were re-derived independently from the generators. The vg1 PAR
+re-analysis in §A5.1 was recomputed from the committed
+`results/p8/fleet/vg_par_*.jsonl` (and it moved one panel number: 32
+resolved sign flips, not 33).
+
+**Machinery commits bound by these amendments**: U `d2994a0`, FF
+`6dbedb5`, PAR `a77eaad` — all with `p7/test_harness.py` ending "ALL
+HARNESS TESTS PASS" and `p7/test_tasks.py` ending "ALL TASK TESTS PASS"
+on their trees.
+
+**Standing**: this ledger records process, not results. Nothing in the
+vg3 wave has run; the H1-form rule is untouched by all three amendments
+(§A3.10, §A4.11, §A5.10).
