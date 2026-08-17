@@ -41,13 +41,7 @@
    "est_minutes": 50,
    "vram_mb": 3000,
    "lane": "sm_89"
-  },
-  {
-   "tag": "ff_cur_bdh_pilot",
-   "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --recipe ffcur --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag ff_cur_bdh_pilot --outdir results/p8 >> results/p8/ff_cur_bdh_pilot.log 2>&1",
-   "est_minutes": 55,
-   "vram_mb": 7000,
-   "lane": "sm_89"
   }
- ]
+ ],
+ "_comment": " | 2026-08-17: ff_cur_bdh_pilot CUT before launch \u2014 the launch audit identified it as the wave's one waste row: A4.6 gives it 'no bar, no capability read', A4C.1 excludes it from the arm classification, and clause 13 says it never adjudicates, so no outcome it can produce licenses anything. Its stated purpose (recipe/plumbing sanity) is discharged by the A4.10 obligation-1 smoke instead."
 }

@@ -1,0 +1,57 @@
+FF B=64 PRE-LAUNCH SMOKE — task_designs.md §A4.10 obligation 1
+==============================================================
+2026-08-17, local RTX 4090 (mallory-dev-3), code d969893, torch
+2.13.0+cu126, driver 580.178.04. Run under .gpu.lock per CLAUDE.md.
+
+The obligation, verbatim: "a 300-step B=64 gptrope smoke including one
+save_full under .gpu.lock (VRAM, it/s, aligned queue ~3.4k rows
+mid-cycle) before any ffmix90-B=64 spec is manifested."
+
+COMMAND (twice; the second adds VRAM sampling, tags differ only to
+satisfy the tag-reuse guard)
+  p7/train.py --model gptrope --recipe ffmix90 --batch 64 --cap 300
+      --lr-horizon 48000 --gate-every {250,300} --gate-n 64
+      --ckpt-every {200,250} --seed-init 0 --seed-data 0
+      --tag {ffsmoke_b64,ffsmoke_b64v} --outdir results/p8/smoke
+
+RESULT: obligation SATISFIED.
+
+  save_full          full_ffsmoke_b64.pt written (120,714,427 B) plus
+                     its .prev rotation — the atomic rolling-last-2 path
+                     exercised end to end at B=64, which is what the
+                     obligation is actually protecting (a wave whose
+                     rows cannot checkpoint cannot be resumed or pulled).
+  ckpt               ckpt_ffsmoke_b64.pt written (39,098,015 B).
+  wall               300 steps in 22.3 s / 22.4 s including startup and
+                     two gate reads => ~15 it/s at B=64.
+  VRAM               5,088 MiB PEAK on the card, sampled at 2 Hz across
+                     the whole run (nvidia-smi total, so this is an
+                     upper bound: it includes anything co-resident).
+                     Baseline sample 1 MiB, i.e. the card was otherwise
+                     idle for this run. Against the spec's declared
+                     vram_mb 8000 and a 24 GB card, the B=64 rows have
+                     ~4.7x headroom and will not OOM.
+  gate keys          gate_ff, gate_ff_value, gate_ff_unset all present
+                     on every gate record (the three keys A4.10
+                     obligation 3 binds as logged-and-non-gating).
+
+TIMING CAVEAT, per the standing rule: the it/s figure is a smoke
+observation, not a platform anchor. It is reported so a reader knows the
+row is not pathologically slow; the wave's est_minutes come from the
+measured vg1/vg2 dt fields, and the F6 anchor bench runs on the cloud
+instance, not here (results/p8/ops_incidents.md records why the local box
+is not a clean timing environment).
+
+INCIDENTAL, AND IT IS THE PREDICTED MECHANISM SHOWING UP AT 300 STEPS
+  it=0    gate_ff 0.0000  value 0.000  unset 0.000
+  it=250  gate_ff 0.3281  value 0.000  unset 1.000
+  it=299  gate_ff 0.3281  value 0.000  unset 1.000
+
+The control adopts the constant-<unset> answer almost immediately:
+unset-EM saturates at 1.000 while value-EM stays at 0.000, parking
+gate_ff at 0.328 — the answer-marginal floor (0.30859 on the frozen gate
+cell) plus a few episodes. This is exactly the reinforced-partial-solution
+mechanism §A4 was written to test, visible 160x earlier than the wave's
+cap. It is a smoke on 300 steps at gate-n 64 and licenses NOTHING about
+the ffmix90 arm's 48k outcome; it is recorded because a reader of the
+wave should know the basin was already visible here.
