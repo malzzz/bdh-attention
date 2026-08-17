@@ -1,0 +1,588 @@
+<title>The Concept-Synapse Null</title>
+<style>
+  /* ---- tokens: complete light palette on bare :root ---- */
+  :root{
+    --ground:#F6F8F8;
+    --surface:#FFFFFF;
+    --sunk:#EDF1F1;
+    --ink:#14191C;
+    --ink-2:#3A464B;
+    --ink-3:#66757A;
+    --rule:#D9E1E1;
+    --rule-2:#C3CFCF;
+    --accent:#0B6E5F;
+    --accent-soft:#DCEDE8;
+    --pass:#2E6E4E;
+    --fail:#A6392A;
+    --void:#7A6A46;
+    --pass-bg:#E4F0E8;
+    --fail-bg:#F7E5E1;
+    --void-bg:#F2EDDF;
+    --bar-track:#E2E9E9;
+    --shadow:0 1px 0 rgba(20,25,28,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#0D1214;
+      --surface:#141B1D;
+      --sunk:#101718;
+      --ink:#E7EDEC;
+      --ink-2:#B3C0C0;
+      --ink-3:#849696;
+      --rule:#25302F;
+      --rule-2:#33403F;
+      --accent:#48B7A0;
+      --accent-soft:#16302B;
+      --pass:#6BC091;
+      --fail:#E58A78;
+      --void:#CBB483;
+      --pass-bg:#152A20;
+      --fail-bg:#33201C;
+      --void-bg:#2A2417;
+      --bar-track:#1E2827;
+      --shadow:0 1px 0 rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0D1214;
+    --surface:#141B1D;
+    --sunk:#101718;
+    --ink:#E7EDEC;
+    --ink-2:#B3C0C0;
+    --ink-3:#849696;
+    --rule:#25302F;
+    --rule-2:#33403F;
+    --accent:#48B7A0;
+    --accent-soft:#16302B;
+    --pass:#6BC091;
+    --fail:#E58A78;
+    --void:#CBB483;
+    --pass-bg:#152A20;
+    --fail-bg:#33201C;
+    --void-bg:#2A2417;
+    --bar-track:#1E2827;
+    --shadow:0 1px 0 rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    font-size:17px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono,code,.num,th,.chip,.eyebrow,.tag{
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px 96px}
+  .col{max-width:68ch}
+
+  /* ---- masthead ---- */
+  header{
+    border-bottom:1px solid var(--rule);
+    padding:56px 0 30px;
+    margin-bottom:44px;
+  }
+  .eyebrow{
+    font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 18px;
+  }
+  h1{
+    font-size:clamp(34px,5.2vw,52px);line-height:1.06;margin:0 0 18px;
+    font-weight:600;letter-spacing:-.015em;text-wrap:balance;
+  }
+  .standfirst{
+    font-size:20px;line-height:1.5;color:var(--ink-2);margin:0 0 30px;
+    max-width:60ch;text-wrap:pretty;
+  }
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px 28px;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:12.5px;color:var(--ink-3);
+  }
+  .meta b{color:var(--ink-2);font-weight:400}
+
+  h2{
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    color:var(--ink-3);font-weight:400;
+    margin:64px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--rule);
+  }
+  h3{font-size:21px;font-weight:600;margin:34px 0 10px;letter-spacing:-.01em}
+  p{margin:0 0 16px;text-wrap:pretty}
+  a{color:var(--accent);text-underline-offset:2px}
+  strong{font-weight:600}
+  code{
+    font-size:.86em;background:var(--sunk);border:1px solid var(--rule);
+    border-radius:3px;padding:.08em .34em;
+  }
+  .lede{font-size:18.5px;color:var(--ink-2)}
+
+  /* ---- tables ---- */
+  .scroll{overflow-x:auto;margin:22px 0 8px;border:1px solid var(--rule);
+          border-radius:4px;background:var(--surface);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px}
+  th{
+    font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:400;text-align:left;
+    padding:11px 16px;border-bottom:1px solid var(--rule-2);
+    white-space:nowrap;background:var(--sunk);
+  }
+  td{padding:10px 16px;border-bottom:1px solid var(--rule);vertical-align:top;
+     font-family:"Iowan Old Style",Palatino,Georgia,serif}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;
+  }
+  td.k{color:var(--ink-2);white-space:nowrap}
+  .hi{color:var(--accent);font-weight:600}
+  .zero{color:var(--fail);font-weight:600}
+  caption{caption-side:bottom;text-align:left;padding:10px 16px 12px;
+          font-size:12.5px;color:var(--ink-3);line-height:1.5}
+
+  /* ---- status chips: state is the content, so it gets a form ---- */
+  .chip{
+    display:inline-block;font-size:10.5px;letter-spacing:.09em;
+    text-transform:uppercase;padding:3px 8px;border-radius:3px;
+    border:1px solid currentColor;white-space:nowrap;
+  }
+  .chip.pass{color:var(--pass);background:var(--pass-bg)}
+  .chip.fail{color:var(--fail);background:var(--fail-bg)}
+  .chip.void{color:var(--void);background:var(--void-bg)}
+
+  /* ---- the headline figure ---- */
+  .fig{
+    margin:30px 0 10px;border:1px solid var(--rule);border-radius:4px;
+    background:var(--surface);padding:26px 26px 20px;box-shadow:var(--shadow);
+  }
+  .fig h4{
+    margin:0 0 22px;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:400;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  .rows{display:grid;gap:16px}
+  .row{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;
+       gap:16px;align-items:center}
+  .row .lbl{font-size:14px;color:var(--ink-2);line-height:1.35}
+  .track{height:12px;background:var(--bar-track);border-radius:2px;position:relative}
+  .bar{height:100%;border-radius:2px;background:var(--accent)}
+  .bar.nil{background:var(--fail);min-width:2px}
+  .row .val{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-variant-numeric:tabular-nums;font-size:14px;min-width:5.5ch;text-align:right;
+  }
+  .figfoot{margin:20px 0 0;font-size:13px;color:var(--ink-3);line-height:1.55}
+
+  /* ---- gate strip ---- */
+  .gates{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+         margin:24px 0 8px}
+  .gate{border:1px solid var(--rule);border-radius:4px;background:var(--surface);
+        padding:18px 20px;box-shadow:var(--shadow)}
+  .gate .tag{font-size:11px;letter-spacing:.11em;color:var(--ink-3);display:block;margin-bottom:8px}
+  .gate p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+
+  .pull{
+    border-left:2px solid var(--accent);padding:2px 0 2px 22px;margin:28px 0;
+    font-size:19px;line-height:1.5;color:var(--ink);max-width:62ch;
+  }
+  ol.notes{padding-left:22px;max-width:68ch}
+  ol.notes li{margin-bottom:14px}
+  ul.plain{padding-left:22px;max-width:68ch}
+  ul.plain li{margin-bottom:9px}
+  footer{margin-top:72px;padding-top:22px;border-top:1px solid var(--rule);
+         font-size:13px;color:var(--ink-3);line-height:1.6}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:no-preference){
+    .bar{animation:grow .7s cubic-bezier(.2,.7,.3,1) both}
+    @keyframes grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1)}}
+  }
+</style>
+
+<div class="wrap">
+<header>
+  <p class="eyebrow">Phase 8 · Track 8E.2 · pre-registered result</p>
+  <h1>The Concept-Synapse Null</h1>
+  <p class="standfirst">A controlled replication of the BDH paper's signature
+  claim. Given the same search budget, the paper's own selectivity statistic
+  has no discriminating power at all — and the addresses it nominates carry
+  none of the binding.</p>
+  <div class="meta">
+    <span><b>Subjects</b> ckpt_m128_i1, ckpt_m128_i2</span>
+    <span><b>Pre-registration</b> abec9355, filed before the instrument existed</span>
+    <span><b>Result commit</b> b8e09a1</span>
+    <span><b>2026-08-16</b></span>
+  </div>
+</header>
+
+<div class="col">
+<p class="lede">P7_RESEARCH §3.4 assessed the paper's evidence for concept
+synapses and found three defects: it is <em>post-hoc</em>, it is
+<em>correlational</em>, and it reports <em>no baseline given the same search
+budget</em>. This battery was written to repair all three, with its bar,
+reading order and ceiling analysis committed before any measurement
+existed. Zero replications of the claim exist in public literature. This
+is the first, and it is negative.</p>
+</div>
+
+<h2>Verdict</h2>
+<div class="col">
+<p>The reading order is applied mechanically — the first matching row is the
+verdict, no judgement call at the end.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>verdict.json · reading_order. The z-standardised lane was an
+  unregistered addition of my own; its null runs to 10⁶, so it carries no
+  weight and is reported void rather than quietly dropped.</caption>
+  <thead><tr><th>Lane</th><th class="num">Row</th><th>Verdict</th></tr></thead>
+  <tbody>
+    <tr><td><strong>π_ctx over the full declared budget</strong> — as pre-registered</td>
+        <td class="num">3</td>
+        <td><span class="chip fail">Null</span> no monosemantic structure above the search budget</td></tr>
+    <tr><td>π_ctx restricted to eligible units — unregistered refinement</td>
+        <td class="num">5</td>
+        <td><span class="chip fail">Inflation</span> the untrained model clears the same bar</td></tr>
+    <tr><td>z-standardised — unregistered addition</td>
+        <td class="num">—</td>
+        <td><span class="chip void">Void</span> its own null is numerically unbounded</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="fig">
+  <h4>Measured at ℓ* = 5, on the same episodes, through the same ledger</h4>
+  <div class="rows">
+    <div class="row">
+      <span class="lbl">Delete the fact's writes at ℓ* — <em>the ceiling</em></span>
+      <div class="track"><div class="bar" style="width:67%"></div></div>
+      <span class="val">0.370</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Whole-fact transplant at ℓ* — <em>the steering ceiling</em></span>
+      <div class="track"><div class="bar" style="width:100%"></div></div>
+      <span class="val">0.549</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Ablate the 32 most concept-selective addresses</span>
+      <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
+      <span class="val">0.000</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Transplant those same 32 addresses</span>
+      <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
+      <span class="val">0.000</span>
+    </div>
+  </div>
+  <p class="figfoot">Checkpoint i1, n = 1 972 episodes; i2 gives 0.460 /
+  0.408 / 0.000 / 0.000 on n = 1 963. Bars scaled to the largest measured
+  effect. The instrument had ample power and used it.</p>
+</div>
+
+<div class="col">
+<p class="pull">Ablating the 32 most concept-selective synapse addresses
+returns the identical answer on 1 972 / 1 972 episodes as the
+depth-preserving control. Not the same rate — the same episode-by-episode
+outcome. At <em>m</em> = 512, sixteen times the bar's set size, it is
+1 970 / 1 972.</p>
+</div>
+
+<h2>Instrument-validity gates</h2>
+<div class="col"><p>All three pass. Any one of them tripping would have
+voided the battery outright, with no 8E.2 claim of any kind.</p></div>
+
+<div class="gates">
+  <div class="gate">
+    <span class="tag">V-1 · capability linkage</span>
+    <span class="chip pass">Pass</span>
+    <p>The query-blind <code>bdh128d_f3_s0</code> must <em>fail</em> the
+    selection-linked clauses. It does: ratio 0.000, flip 0.000 on n = 2 000.
+    A battery a query-blind checkpoint could pass is not measuring selection.</p>
+  </div>
+  <div class="gate">
+    <span class="tag">V-2 · pipeline correctness</span>
+    <span class="chip pass">Pass</span>
+    <p>At level 0, <code>x_sparse</code> is an exact function of the token id,
+    so KEY purity must sit at chance <em>as a theorem</em>. Measured: 0.01613
+    — that is 1/62 to four figures. TOKEN purity at the same level: 1.000.</p>
+  </div>
+  <div class="gate">
+    <span class="tag">V-3 · exactness</span>
+    <span class="chip pass">Pass</span>
+    <p>Ledger identity 4.3–4.5 × 10⁻⁶ against a 10⁻³ gate, on raw and denom
+    norm alike. Per-episode surgical gate drops: 28, 37 and 0 of 2 000.</p>
+  </div>
+</div>
+
+<h2>What the search budget does to the paper's statistic</h2>
+<div class="col">
+<p>The declared budget is 196 608 unit-sites × 1 051 concepts =
+<strong>2.066 × 10⁸ tests</strong>. The null shuffles concept labels across
+token positions, preserving every per-concept marginal, and records the
+maximum purity over the entire budget — 200 times.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>disc_{arm}_l{0..5}.json · 1 000-episode discovery corpus,
+  250 708 tokens, 200 shuffles.</caption>
+  <thead><tr><th>Lane</th><th class="num">Threshold (FWER ≤ 0.05)</th>
+    <th class="num">Max of 200</th><th class="num">Median</th></tr></thead>
+  <tbody>
+    <tr><td><strong>All 196 608 unit-sites — pre-registered</strong></td>
+        <td class="num zero">1.0000</td><td class="num">1.0000</td><td class="num zero">1.0000</td></tr>
+    <tr><td>Eligible units only (i1)</td><td class="num">0.7929</td><td class="num">0.8467</td><td class="num">0.6894</td></tr>
+    <tr><td>Eligible units only (i2)</td><td class="num">0.8542</td><td class="num">0.9191</td><td class="num">0.7020</td></tr>
+    <tr><td>Eligible units only — untrained arm</td><td class="num">0.6830</td><td class="num">0.7163</td><td class="num">0.6326</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="col">
+<p><strong>The pre-registered statistic is saturated.</strong> At this budget
+the maximum purity reachable under pure label noise is 1.0 in the
+<em>median</em> shuffle — so no observation could ever have cleared the
+threshold. That is a finding about the statistic, not about the model, and
+it is the quantitative answer to <em>"no baseline given the same search
+budget"</em>: given the same budget, there is no signal left to detect.</p>
+</div>
+
+<h2>What clears, and what it is</h2>
+<div class="col">
+<p>Under the eligible-restricted repair, thousands of units clear. Every
+one of them, on both checkpoints, at every level, wins on a surface-token or
+a role concept.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>Candidate monosemantic units — threshold + AUC ≥ 0.90 + firing
+  rate ≥ 1%. Zero win on KEY, zero on VAL, zero on IS_PROBED_FACT.</caption>
+  <thead><tr><th>Level</th><th>i1 — winning families</th><th>i2 — winning families</th></tr></thead>
+  <tbody>
+    <tr><td class="k">0</td><td class="mono">186 · TOKEN 186</td><td class="mono">275 · TOKEN 272, ROLE 3</td></tr>
+    <tr><td class="k">1</td><td class="mono">765 · TOKEN 765</td><td class="mono">1 305 · TOKEN 1 300, ROLE 5</td></tr>
+    <tr><td class="k">2</td><td class="mono">1 340 · TOKEN 1 231, ROLE 109</td><td class="mono">1 714 · TOKEN 1 617, ROLE 97</td></tr>
+    <tr><td class="k">3</td><td class="mono">1 483 · TOKEN 1 168, ROLE 315</td><td class="mono">2 437 · TOKEN 2 091, ROLE 346</td></tr>
+    <tr><td class="k">4</td><td class="mono">2 103 · TOKEN 1 434, ROLE 669</td><td class="mono">1 939 · TOKEN 913, ROLE 1 026</td></tr>
+    <tr><td class="k"><strong>5 = ℓ*</strong></td><td class="mono">907 · ROLE 476, TOKEN 431</td><td class="mono">903 · ROLE 580, TOKEN 323</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="col">
+<p>At ℓ* not one of the twenty frozen binding concepts has a candidate unit
+at all: the single most KEY-selective eligible address reaches π_ctx of only
+0.065–0.392 on i1 and 0.054–0.528 on i2, below even the family-restricted
+threshold. The causal leg was run on those sets anyway, so the strongest
+available candidate got a fair test.</p>
+<p>The untrained-model arm clears the same bar — 181 candidate units
+spanning 9 concepts, at its own identically-constructed threshold. That is
+what puts the refined lane on row 5 rather than row 4 or 6.</p>
+</div>
+
+<h2>The causal leg</h2>
+<div class="col">
+<p>Twenty frozen concepts × 100 episodes on an evaluation corpus that shares
+no pairing with the discovery corpus, roughly 48 conditions per episode, all
+of it exact write algebra on a per-episode ledger.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>causal_{i1,i2,s0}_c{0..19}.json · exact-match accuracy.
+  s0 is the query-blind V-1 control.</caption>
+  <thead><tr><th>Condition</th><th class="num">i1</th><th class="num">i2</th><th class="num">s0 / V-1</th></tr></thead>
+  <tbody>
+    <tr><td>No intervention</td><td class="num">0.961</td><td class="num">0.941</td><td class="num">0.268</td></tr>
+    <tr><td>Depth-preserving control, m = 32</td><td class="num">0.962</td><td class="num">0.941</td><td class="num">0.268</td></tr>
+    <tr><td><strong>Targeted ablation, m = 32</strong></td><td class="num">0.962</td><td class="num">0.941</td><td class="num">0.268</td></tr>
+    <tr><td>Norm- and rate-matched random, mean of 20</td><td class="num">0.962</td><td class="num">0.941</td><td class="num">0.267</td></tr>
+    <tr><td>Shuffled-feature harvest</td><td class="num">0.960</td><td class="num">0.941</td><td class="num">0.267</td></tr>
+    <tr><td>Paper-method set — top 32 by raw purity</td><td class="num">0.961</td><td class="num">0.941</td><td class="num">0.267</td></tr>
+    <tr><td>Read-path ablation</td><td class="num">0.962</td><td class="num">0.941</td><td class="num">0.268</td></tr>
+    <tr><td>Concept-absent ablation</td><td class="num">0.961</td><td class="num">0.941</td><td class="num">0.267</td></tr>
+    <tr><td><strong>Delete the fact's writes at ℓ*</strong></td><td class="num hi">0.592</td><td class="num hi">0.481</td><td class="num">0.000</td></tr>
+    <tr><td>Delete the fact's writes at every level</td><td class="num hi">0.001</td><td class="num hi">0.000</td><td class="num">0.000</td></tr>
+    <tr><td><strong>Whole-fact transplant at ℓ*</strong></td><td class="num hi">0.549</td><td class="num hi">0.408</td><td class="num">0.002</td></tr>
+    <tr><td><strong>Targeted transplant, m = 32</strong></td><td class="num zero">0.000</td><td class="num zero">0.000</td><td class="num">0.000</td></tr>
+    <tr><td>Donor-only baseline</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>The set-size curve is flat everywhere</h3>
+<div class="scroll">
+<table>
+  <caption>Δ = EM(control) − EM(ablation). The bar attaches at m ≤ 32; the
+  full curve is reported because ablating enough units breaks anything.</caption>
+  <thead><tr><th>m</th><th class="num">1</th><th class="num">4</th><th class="num">16</th>
+    <th class="num">32</th><th class="num">128</th><th class="num">512</th></tr></thead>
+  <tbody>
+    <tr><td class="k">Δ, i1</td><td class="num">0.000</td><td class="num">−0.001</td><td class="num">0.000</td>
+        <td class="num zero">0.000</td><td class="num">+0.001</td><td class="num">−0.000</td></tr>
+    <tr><td class="k">Δ, i2</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000</td>
+        <td class="num zero">0.000</td><td class="num">+0.001</td><td class="num">0.000</td></tr>
+    <tr><td class="k">Flip rate, both</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">0.000</td>
+        <td class="num zero">0.000</td><td class="num">0.000</td><td class="num">0.000</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>The bar, clause by clause</h2>
+<div class="scroll">
+<table>
+  <caption>Inference: Wilson 95% for proportions; 10 000-resample bootstrap
+  clustered by concept — the concept is the unit of generalisation, n = 20
+  clusters, not the episode. A bar is met only if the interval excludes it.</caption>
+  <thead><tr><th>Clause</th><th>Bar</th><th>Measured</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td class="k">M1</td><td>≥ 20 units, ≥ 5 concepts, ℓ ≥ 1</td>
+        <td class="mono">0 units (registered lane)</td><td><span class="chip fail">Fail</span></td></tr>
+    <tr><td class="k">M2</td><td>π_ctx ≥ 0.50 × π_raw</td>
+        <td class="mono">1.00 — but see note 2</td><td><span class="chip void">Passes as written</span></td></tr>
+    <tr><td class="k">M3</td><td>Δ / Ceiling ≥ 0.50, CI lower &gt; 0.25</td>
+        <td class="mono">0.000, CI [0.000, 0.000]<br>Ceiling 0.370 CI [0.348, 0.392] · 0.460 CI [0.437, 0.485]</td>
+        <td><span class="chip fail">Fail</span></td></tr>
+    <tr><td class="k">M4</td><td>|ΔEM| ≤ 0.05, CI upper &lt; 0.10</td>
+        <td class="mono">0.000, CI [0.000, 0.000]</td><td><span class="chip void">Pass, vacuously</span></td></tr>
+    <tr><td class="k">M5</td><td>Δ − Δ_random ≥ 0.10 and above the 95th pct of 20 draws</td>
+        <td class="mono">−0.000; random p95 = 0.001</td><td><span class="chip fail">Fail</span></td></tr>
+    <tr><td class="k">M6</td><td>shuffled-feature Δ ≤ 0.05, 0 units above threshold</td>
+        <td class="mono">0.002 and 0.000; perm-0 max below threshold</td><td><span class="chip pass">Pass</span></td></tr>
+    <tr><td class="k">M7</td><td>flip ≥ 0.20 and ≥ 0.25 × Transplant, CI excluding 0.05, donor-only ≤ 0.02</td>
+        <td class="mono">0.000, Wilson [0.0000, 0.0019] · [0.0000, 0.0020]<br>Transplant 0.549 / 0.408 · donor-only 0.000</td>
+        <td><span class="chip fail">Fail</span></td></tr>
+    <tr><td class="k">M8</td><td>every clause on both checkpoints, no per-checkpoint tuning</td>
+        <td class="mono">identical on i1 and i2</td><td><span class="chip void">Holds, for the negative</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>The paper's method against the controlled one</h2>
+<div class="col">
+<p>The uncontrolled method — post-hoc raw selectivity, no null, no
+eligibility filter, no intervention — was run as its own lane on the same
+activations, because the comparison is the durable contribution whatever
+the primary claim's sign.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>Units at raw purity ≥ 0.9 for some concept: the real corpus,
+  against one label shuffle passed through the identical method.</caption>
+  <thead><tr><th>Level</th><th class="num">0</th><th class="num">1</th><th class="num">2</th>
+    <th class="num">3</th><th class="num">4</th><th class="num">5</th></tr></thead>
+  <tbody>
+    <tr><td class="k">i1 — real</td><td class="num">608</td><td class="num">5 800</td><td class="num">6 828</td>
+        <td class="num">9 993</td><td class="num">14 275</td><td class="num">8 938</td></tr>
+    <tr><td class="k">i1 — shuffled</td><td class="num">0</td><td class="num zero">1 064</td><td class="num zero">1 672</td>
+        <td class="num zero">1 803</td><td class="num">228</td><td class="num">1</td></tr>
+    <tr><td class="k">i2 — real</td><td class="num">218</td><td class="num">5 324</td><td class="num">8 248</td>
+        <td class="num">7 710</td><td class="num">13 596</td><td class="num">11 988</td></tr>
+    <tr><td class="k">i2 — shuffled</td><td class="num">0</td><td class="num zero">1 067</td><td class="num">62</td>
+        <td class="num zero">1 571</td><td class="num">1 175</td><td class="num">1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="col">
+<p>Among i1's 5 800 level-1 "concept synapses" the method reports 301 for
+specific bound keys and 267 for specific bound values; at level 2, 576 and
+490. Top-1 raw purity for the twenty frozen binding concepts reaches
+<strong>1.000</strong> at levels 1–3 on both checkpoints. Then the controlled
+lane answers each claim in turn:</p>
+<ul class="plain">
+  <li>At the declared budget the max-statistic threshold is <strong>1.0</strong> — none of them survives.</li>
+  <li>Demanding a real firing rate and AUC ≥ 0.90, <strong>every survivor is a token or role detector</strong>.</li>
+  <li>Ablating the paper's own top 32 by raw purity moves accuracy by <strong>0.000</strong>.</li>
+  <li>An <strong>untrained</strong> model at the same config, through the same pipeline, clears the same bar.</li>
+</ul>
+<p>One qualification, in the paper's favour and recorded as such: the trained
+checkpoints' yield genuinely exceeds the untrained arm's, which produces
+0–512 such units and almost all of them positional. Training does create
+real high-purity structure. It is role, token and position structure, and at
+512 addresses it is not the binding.</p>
+</div>
+
+<h2>The WriteSAE leg</h2>
+<div class="col">
+<p>A top-<em>k</em> sparse autoencoder per head at ℓ*, at the operating point
+fixed in advance — <code>M = 2N = 8192</code>, <code>k = 16</code>. It
+reconstructs well (fraction of variance unexplained 0.010–0.029 per head,
+against 0.212–0.235 for the untrained control), and its features clear the
+selectivity bar. So do the untrained model's features, which fires the SAE's
+own trivial-readout control: a dictionary with M &gt; N always finds sparse
+directions; the question was whether they are concept directions.</p>
+<p><strong>Ablating the 32 most concept-selective SAE features at ℓ* costs
+0.000</strong> — identical to 32 random features, on both checkpoints. The
+change of basis finds nothing the native address basis missed.</p>
+</div>
+
+<h2>Outcomes the pre-registration did not anticipate</h2>
+<div class="col">
+<ol class="notes">
+  <li><strong>The registered statistic is degenerate at the declared
+  budget.</strong> Its threshold is 1.0 in the median shuffle, so M1 could
+  not have passed for any observation. Row 3's gloss must be read as
+  "nothing <em>could</em> survive" — a stronger statement about the
+  statistic than about the model.</li>
+  <li><strong>M2's arithmetic does not discriminate.</strong> π_ctx ≥ 0.50 ×
+  π_raw holds for 100% of candidates because they were <em>selected</em> on
+  π_ctx. What settles "is this token identity?" is the winning-family
+  report, which says token or role for every survivor. The clause and the
+  control give opposite readings; the control is right.</li>
+  <li><strong>The 1% firing-rate criterion is not transportable to a sparse
+  dictionary.</strong> Top-16-of-8192 gives a mean feature density of 0.00195
+  by construction, so the criterion excludes 98.9% of SAE features. Any
+  cross-basis comparison needs a density-matched criterion.</li>
+  <li><strong>The level profile inverts the one already in the record.</strong>
+  R3 measured level 0 as the <em>most</em> causally important (0.41 EM drop)
+  and the middle levels as mild. At mult-128 raw, level 0 is nearly inert
+  (ceiling 0.055) and the deep levels carry the binding (0.445, 0.490). The
+  pre-registration's trap — the level that is simultaneously most important
+  and most trivially monosemantic — turns out to sit at levels 1–4, not 0.</li>
+  <li><strong>The z-standardised lane, my own unregistered addition, is
+  void</strong>: units whose within-family activation is numerically constant
+  have an unresolvable variance, and its null runs to 10⁶–10⁷.</li>
+</ol>
+</div>
+
+<h2>Scope</h2>
+<div class="col">
+<p>What is licensed, with the mandatory tags: on both acquired mult-128
+raw-norm F3 checkpoints in this lineage — two initializations at
+<strong>one data seed</strong>, REC family only, ℓ* = 5 — sets of ≤ 512
+synapse addresses selected for concept purity on a held-out discovery split
+carry no measurable part of a binding.</p>
+<p>What is not: any rate over checkpoints, since n = 2 is not a denominator;
+any claim about other norms, widths, task families or natural text; any
+claim controlling for the data seed, which both checkpoints share, so
+data-stream-specific structure here is replicated rather than controlled;
+and no timing, throughput or cost claim, because the GPU was shared
+throughout.</p>
+<p>A negative generalises no further than a positive would. What this rules
+out is the ≤ 512-address, single-level, single-binding version of the
+concept-synapse claim on these two checkpoints — which is the version the
+paper's evidence class asserts.</p>
+</div>
+
+<footer>
+  <p>Full record and every measurement file:
+  <code>results/p8/8e2_monosemanticity.md</code>,
+  <code>results/p8/8e2/*.json</code>. Instrument:
+  <code>p8e2/</code>. Pre-registration:
+  <code>results/p8/prereg/battery_8e2.md</code>, append-only.
+  Reproduce with <code>bash p8e2/run_all.sh</code>, then
+  <code>python p8e2/analyze.py</code>.</p>
+  <p>Instrument self-tests 24/24 including the level-0 theorem and exact
+  equivalence of the surgical probe read with the model's own forward;
+  <code>p7/test_harness.py</code> passes. Checkpoints and activation
+  intermediates are disk-only and never committed.</p>
+</footer>
+</div>

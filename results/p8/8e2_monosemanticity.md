@@ -483,6 +483,7 @@ paper's evidence class asserts.
 | `results/p8/8e2/verdict.json` | thresholds, M1–M8, gates, mechanical reading-order verdict |
 | `results/p8/8e2/harness.log` | `p7/test_harness.py` run before commit (prereg §15) |
 | `p8e2/` | the instrument: `corpora.py`, `monosem.py`, `causal.py`, `writesae.py`, drivers, `analyze.py`, and the two self-test suites |
+| `results/p8/8e2_report.html` | rendered report, published at <https://claude.ai/code/artifact/e7edd368-d5a0-491c-965c-6c5bab73e3ed> |
 
 Reproduce: `bash p8e2/run_all.sh` (idempotent, one `flock` per command),
 then `python p8e2/analyze.py` and `python p8e2/summarize.py`.
