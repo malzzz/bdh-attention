@@ -217,18 +217,19 @@
 
 <div class="wrap">
 <header>
-  <p class="eyebrow">Phase 8 · Track 8E.2 · pre-registered result · corrected</p>
+  <p class="eyebrow">Phase 8 · Track 8E.2 · pre-registered result · corrected twice</p>
   <h1>The Concept-Synapse Null</h1>
   <p class="standfirst">A controlled replication of the BDH paper's signature
   claim. Given the same search budget, the paper's own selectivity statistic
-  has no discriminating power at all — and the binding it claims to localise
-  is spread across thousands of addresses, far more than any set the search
-  nominates.</p>
+  has no discriminating power at all: it nominates thousands of "concept
+  synapses" that a label shuffle reproduces and a null erases. That
+  dissociation is the headline the reading order designated before any
+  measurement existed, and it leads here for that reason.</p>
   <div class="meta">
     <span><b>Subjects</b> ckpt_m128_i1, ckpt_m128_i2</span>
     <span><b>Pre-registration</b> abec9355, filed before the instrument existed</span>
-    <span><b>Result commit</b> b8e09a1, corrected after adversarial review</span>
-    <span><b>2026-08-16</b></span>
+    <span><b>Result commit</b> b8e09a1, corrected twice after adversarial review</span>
+    <span><b>2026-08-17</b></span>
   </div>
 </header>
 
@@ -243,7 +244,7 @@ is the first, and it is negative.</p>
 </div>
 
 <div class="correction">
-  <span class="tag">Correction · 2026-08-16, after adversarial verification</span>
+  <span class="tag">Correction 1 · 2026-08-16, after adversarial verification</span>
   <h3>The original headline is withdrawn</h3>
   <p>The result commit <code>b8e09a1</code> is pushed history and cannot be
   rewritten. Its subject line read:</p>
@@ -253,19 +254,51 @@ is the first, and it is negative.</p>
   address sets, while the battery tested only <em>purity-selected</em>,
   matched-random, shuffled-feature and paper-raw sets. And the bars it was
   scored against — M3 and M7 — turn out to have been <strong>unreachable at
-  the pre-registered set sizes by any selection procedure</strong>: an oracle
-  handed the probed fact's own writes reaches only 0.048 (i1) and 0.004 (i2)
-  of the level ceiling at <em>m</em> = 32, and needs 8 192–16 384 of the
-  level's 32 768 addresses to reach half of it.</p>
-  <p>The corrected lead is the reachability measurement itself, and the
-  purity-search negative is reported subordinate to it and correctly scoped.
-  The sentence "the instrument had ample power and used it" is deleted: the
+  the pre-registered set sizes by any independent ranking of addresses,
+  a fact-privileged oracle included</strong>: that oracle reaches only 0.048
+  (i1) and 0.004 (i2) of the level ceiling at <em>m</em> = 32, and needs
+  8 192–16 384 of the level's 32 768 addresses to reach half of it.</p>
+  <p>The purity-search negative is kept and correctly scoped. The sentence
+  <em>"The instrument had power and used it."</em> is deleted: the
   instrument had power against <em>whole-fact</em> interventions, and almost
   none against 32-address ones. The missing positive control for the code
   path that produced every zero has been added and the path is
   <strong>not</strong> broken. Everything on the discovery side — the
   saturated null, the family breakdown, the paper-method dissociation —
   is unchanged.</p>
+</div>
+
+<div class="correction">
+  <span class="tag">Correction 2 · 2026-08-17, after an independent referee</span>
+  <h3>Three things correction 1 got wrong, and two it under-claimed</h3>
+  <p><strong>The mechanism is withdrawn.</strong> Correction 1 gave the
+  probed fact's small share of the level read (5.7% / 9.8%) as "the
+  structural reason" for the unreachability. Its own lane refutes that: at
+  <em>m</em> = 8 192 the oracle has captured 0.982 of the fact's own
+  contribution and reaches +0.317 of ceiling, while <em>m</em> = 16 384 —
+  whose extra addresses carry under 2% more of it — reaches +0.765.
+  Captured mass does not predict the endpoint. <strong>No mechanism is
+  established; the finding is the measured curve.</strong></p>
+  <p><strong>The pre-registered headline is restored.</strong> Reading-order
+  row 3 says that if the paper-method lane simultaneously reports "concept
+  synapses", <em>that dissociation is the headline</em>. It does. The first
+  version led with the ≤ 512 negative and correction 1 led with the
+  unregistered reachability lane; both displaced the registered headline,
+  which now leads again — with reachability immediately after it, labelled
+  as the major unregistered finding it is.</p>
+  <p><strong>Under-claims repaired.</strong> The oracle lane licenses a
+  stronger statement than "the purity-selected sets did nothing", now
+  stated in <em>Scope</em>. And the one control the lane was missing — a
+  <strong>matched-size random set at large m</strong> — has been run on all
+  three arms and is reported below; it is what separates "these addresses
+  matter" from "a lesion this large matters".</p>
+  <p>Also corrected: a misquotation in this report (the deleted sentence
+  was rendered here with a word that was never in it), four confidence
+  intervals and one positive-control cell that disagreed with their
+  measurement file, the range over which the purity search can be said to
+  underperform the oracle, and a tolerance claim in the pre-registration's
+  Amendment A1 that its own file exceeds on the control arm. Amendment A2
+  carries all of it into the pre-registration, which is append-only.</p>
 </div>
 
 <h2>Verdict</h2>
@@ -294,45 +327,306 @@ verdict, no judgement call at the end.</p>
 </table>
 </div>
 
-<div class="fig">
-  <h4>Measured at ℓ* = 5, on the same episodes, through the same ledger</h4>
-  <div class="rows">
-    <div class="row">
-      <span class="lbl">Delete the fact's writes at ℓ* — <em>the ceiling</em></span>
-      <div class="track"><div class="bar" style="width:67%"></div></div>
-      <span class="val">0.370</span>
-    </div>
-    <div class="row">
-      <span class="lbl">Whole-fact transplant at ℓ* — <em>the steering ceiling</em></span>
-      <div class="track"><div class="bar" style="width:100%"></div></div>
-      <span class="val">0.549</span>
-    </div>
-    <div class="row">
-      <span class="lbl">Ablate the 32 most concept-selective addresses</span>
-      <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
-      <span class="val">0.000</span>
-    </div>
-    <div class="row">
-      <span class="lbl">Transplant those same 32 addresses</span>
-      <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
-      <span class="val">0.000</span>
-    </div>
-  </div>
-  <p class="figfoot">Checkpoint i1, n = 1 972 episodes; i2 gives 0.460 /
-  0.408 / 0.000 / 0.000 on n = 1 963. Bars scaled to the largest measured
-  effect. The two whole-fact rows are what the instrument has power
-  against; the two 32-address rows sit at a set size where the best
-  possible selection reaches 0.048 of the ceiling — see
-  <em>Reachability</em> below.</p>
+<h2>The headline · the paper's method against the controlled one</h2>
+<div class="col">
+<p><strong>This is the headline the pre-registration designates.</strong>
+Reading-order row 3 — the row that fired — says: report the null
+distribution, the untrained arm and the paper-method lane side by side, and
+if that lane simultaneously reports "concept synapses", <em>that
+dissociation is the headline</em>. It does, so it is; it leads here because
+the reading order was filed before any measurement existed, not because it
+is the most surprising thing in the file.</p>
+<p>The uncontrolled method — post-hoc raw selectivity, no null, no
+eligibility filter, no intervention — was run as its own lane on the same
+activations, because the comparison is the durable contribution whatever
+the primary claim's sign.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>Units at raw purity ≥ 0.9 for some concept: the real corpus,
+  against one label shuffle passed through the identical method.</caption>
+  <thead><tr><th>Level</th><th class="num">0</th><th class="num">1</th><th class="num">2</th>
+    <th class="num">3</th><th class="num">4</th><th class="num">5</th></tr></thead>
+  <tbody>
+    <tr><td class="k">i1 — real</td><td class="num">608</td><td class="num">5 800</td><td class="num">6 828</td>
+        <td class="num">9 993</td><td class="num">14 275</td><td class="num">8 938</td></tr>
+    <tr><td class="k">i1 — shuffled</td><td class="num">0</td><td class="num zero">1 064</td><td class="num zero">1 672</td>
+        <td class="num zero">1 803</td><td class="num">228</td><td class="num">1</td></tr>
+    <tr><td class="k">i2 — real</td><td class="num">218</td><td class="num">5 324</td><td class="num">8 248</td>
+        <td class="num">7 710</td><td class="num">13 596</td><td class="num">11 988</td></tr>
+    <tr><td class="k">i2 — shuffled</td><td class="num">0</td><td class="num zero">1 067</td><td class="num">62</td>
+        <td class="num zero">1 571</td><td class="num">1 175</td><td class="num">1</td></tr>
+  </tbody>
+</table>
 </div>
 
 <div class="col">
-<p class="pull">Ablating the 32 most concept-selective synapse addresses
-returns the identical answer on 1 972 / 1 972 episodes as the
-depth-preserving control. Not the same rate — the same episode-by-episode
-outcome. At <em>m</em> = 512, sixteen times the bar's set size, it is
-1 970 / 1 972. What that rules out is that the purity search found anything
-even at the few-percent scale the set size permits.</p>
+<p>Among i1's 5 800 level-1 "concept synapses" the method reports 301 for
+specific bound keys and 267 for specific bound values; at level 2, 576 and
+490. Top-1 raw purity for the twenty frozen binding concepts reaches
+<strong>1.000</strong> at levels 1–3 on both checkpoints. Then the controlled
+lane answers each claim in turn:</p>
+<ul class="plain">
+  <li>At the declared budget the max-statistic threshold is <strong>1.0</strong> — none of them survives.</li>
+  <li>Demanding a real firing rate and AUC ≥ 0.90, <strong>every survivor is a token or role detector</strong>.</li>
+  <li>Ablating the paper's own top 32 by raw purity moves accuracy by
+  <strong>0.000</strong> — at a set size where the reachable maximum is
+  0.048 / 0.004 of the ceiling. <em>Re-scoped by the correction:</em> this
+  shows the paper's set is no better than the battery's own, not that 32
+  addresses cannot matter.</li>
+  <li>An <strong>untrained</strong> model at the same config, through the same
+  pipeline, clears the same bar — at a ~3× different sparsity operating
+  point (x-density 0.500 vs 0.119–0.184), which is not a like-for-like
+  comparison.</li>
+</ul>
+<p>The dissociation survives the correction and this was checked: the first,
+second and fourth legs are <strong>discovery-side</strong> and use no causal
+bar at all, so nothing in the reachability finding touches them. Only the
+third needed re-scoping.</p>
+<p>One qualification, in the paper's favour and recorded as such: the trained
+checkpoints' yield genuinely exceeds the untrained arm's, which produces
+0–512 such units and almost all of them positional. Training does create
+real high-purity structure. It is role, token and position structure — and
+the sets of ≤ 512 addresses it nominates do not carry the binding's read
+mass that a same-size oracle would have found.</p>
+</div>
+
+<h2>Reachability — the major unregistered finding</h2>
+<div class="col">
+<p><strong>Unregistered lane, added by the correction passes.</strong> It
+scores no pre-registered clause; it prices what the pre-registered clauses
+could detect, which is why it is reported here rather than as the headline.
+It ran on <em>exactly</em> the episodes the causal leg ran on — same RNG
+stream, per-episode no-op array element-wise identical on all three arms —
+so every comparison is within-episode.</p>
+<p>Addresses at ℓ* are ranked by an <strong>oracle</strong> that is handed
+the probed fact's own writes: the share of the fact's contribution to the
+level's state read that each address carries. It is the strongest member of
+the class of procedures that score addresses <em>independently</em> and take
+the top m — which is every procedure the battery ran and every one the
+paper's evidence class describes. It is <em>not</em> a search over subsets,
+and the difference turns out to matter. Δ and the ceiling are both
+referenced to the unablated model.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>power_curve.json · fact-oracle ablation at ℓ* = 5, n = 1 972
+  (i1) / 1 963 (i2) episodes over the 20 frozen concepts. Ceiling 0.369 /
+  0.460, transplant ceiling 0.549 / 0.408. CIs are the pre-registered
+  bootstrap, clustered by concept.</caption>
+  <thead><tr><th>m</th>
+    <th class="num">i1 · captured</th><th class="num">i1 · Δ ÷ ceiling</th><th class="num">i1 · flip</th>
+    <th class="num">i2 · captured</th><th class="num">i2 · Δ ÷ ceiling</th><th class="num">i2 · flip</th></tr></thead>
+  <tbody>
+    <tr><td class="k">1</td><td class="num">0.023</td><td class="num">+0.003</td><td class="num">0.000</td>
+        <td class="num">0.023</td><td class="num">−0.002</td><td class="num">0.000</td></tr>
+    <tr><td class="k">16</td><td class="num">0.109</td><td class="num">+0.034</td><td class="num">0.001</td>
+        <td class="num">0.087</td><td class="num">+0.000</td><td class="num">0.000</td></tr>
+    <tr><td class="k"><strong>32</strong> — the bar's size</td>
+        <td class="num">0.151</td><td class="num zero">+0.048</td><td class="num zero">0.005</td>
+        <td class="num">0.117</td><td class="num zero">+0.004</td><td class="num zero">0.000</td></tr>
+    <tr><td class="k">128</td><td class="num">0.267</td><td class="num">+0.087</td><td class="num">0.027</td>
+        <td class="num">0.212</td><td class="num">+0.016</td><td class="num">0.001</td></tr>
+    <tr><td class="k"><strong>512</strong> — the sweep's end</td>
+        <td class="num">0.453</td><td class="num zero">+0.148</td><td class="num">0.130</td>
+        <td class="num">0.399</td><td class="num zero">+0.056</td><td class="num">0.023</td></tr>
+    <tr><td class="k">2 048</td><td class="num">0.744</td><td class="num">+0.181</td><td class="num">0.356</td>
+        <td class="num">0.756</td><td class="num">+0.137</td><td class="num">0.170</td></tr>
+    <tr><td class="k">8 192</td><td class="num">0.982</td><td class="num">+0.317</td><td class="num">0.523</td>
+        <td class="num">0.991</td><td class="num hi">+0.530</td><td class="num">0.388</td></tr>
+    <tr><td class="k">16 384</td><td class="num">1.000</td><td class="num hi">+0.765</td><td class="num">0.547</td>
+        <td class="num">1.000</td><td class="num">+0.680</td><td class="num">0.408</td></tr>
+    <tr><td class="k">32 768 — the whole level</td>
+        <td class="num">1.000</td><td class="num">+0.817</td><td class="num">0.549</td>
+        <td class="num">1.000</td><td class="num">+0.692</td><td class="num">0.409</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="col">
+<p class="pull">The M3 bar is Δ ÷ ceiling ≥ 0.50. An oracle first reaches
+it at m = 16 384 on i1 and m = 8 192 on i2 — 256× to 512× the registered
+set size of 32. At m = 32 the reachable maximum is 0.048 and 0.004.</p>
+<p><strong>Why the curve looks like this is not established, and the
+first correction's answer was wrong.</strong> It offered the probed fact's
+share of the level's state read — 5.7% (i1), 9.8% (i2) — as the structural
+reason. The same lane refutes it, and so does every other single-number
+summary of the removed set:</p>
+<ul class="plain">
+  <li><em>Captured mass of the fact's own contribution</em> — 0.982 at
+  m = 8 192 gives +0.317; 1.000 at m = 16 384, under 2% more, gives
+  +0.765.</li>
+  <li><em>Captured mass, compared across set types</em> — a random
+  16 384-address set captures <strong>0.504</strong> and moves +0.006; the
+  oracle's 512-address set captures 0.453 and moves +0.148.</li>
+  <li><em>Removed share of the level's total read</em> — a read-optimal set
+  removes 66.5% / 74.4% of it at m = 512 for ΔEM of exactly 0.000.</li>
+  <li><em>Set size</em> — three sets of 16 384 addresses each on i1 move
+  +0.765, +0.006 and −0.001.</li>
+</ul>
+<p>One structural fact does survive, and it is why no additive summary
+works: the endpoint composes <strong>superadditively</strong> along the
+oracle's own ranking. Ablating ranks 0–8 192 gives +0.317 and ablating
+ranks 8 192–16 384 <em>alone</em> gives −0.001, yet ablating their union
+gives +0.765. Accuracy is a thresholded readout, so effects need not add.
+Separating a threshold account from a renormalization account needs a
+logit-margin endpoint, which this battery does not have — named as
+follow-on, not run.</p>
+<p>Two further facts the curve exposes. The M3 ratio's numerator (row
+zeroing) and denominator (whole-fact write subtraction) are different
+operators: zeroing <em>every</em> row of ℓ* reaches only 0.817 / 0.692 of
+the ceiling, so the ratio has no route to 1.0 at any set size, and the
+STRONG tier's 0.80 clause is unattainable on i2 outright. And the floor is
+not architectural — on the query-blind control checkpoint the same oracle
+reaches 0.622 of the ceiling at m = 512 and 0.910 at m = 2 048, where the
+acquired subjects reach 0.148 and 0.056. (Norm and acquisition are
+confounded between those arms, so this shows the floor is not universal;
+it does not attribute the difference to acquisition.)</p>
+<p><strong>Caveat carried with every number here:</strong> these oracles
+are privileged-information upper-bound <em>estimates</em>, not
+combinatorial suprema. They use per-episode quantities no discovery
+procedure can see, and they rank addresses independently rather than
+searching subsets, so a cleverer <em>set</em> of the same size is not
+formally excluded — only any procedure that ranks addresses independently
+on a statistic weaker than the truth. On the control arm such a set is not
+hypothetical; it is measured below.</p>
+</div>
+
+<h3>The size control — which addresses, not how many</h3>
+<div class="col">
+<p>Without this the whole right-hand end of the curve reads as "a large
+enough lesion eventually breaks the level". In each episode of the causal
+leg, a <strong>uniformly random</strong> set of m addresses and the
+<strong>oracle's own top m</strong> were ablated at the same m, on the same
+state — so the pair differs only in <em>which</em> addresses are gone.</p>
+</div>
+
+<div class="fig">
+  <h4>Three sets of 16 384 addresses each — half the level — checkpoint i1</h4>
+  <div class="rows">
+    <div class="row">
+      <span class="lbl">Oracle's top half — captures 1.000 of the fact</span>
+      <div class="track"><div class="bar" style="width:100%"></div></div>
+      <span class="val">+0.765</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Uniformly random half — captures 0.504</span>
+      <div class="track"><div class="bar nil" style="width:0.8%"></div></div>
+      <span class="val">+0.006</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Oracle's bottom half — captures 0.000</span>
+      <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
+      <span class="val">−0.001</span>
+    </div>
+  </div>
+  <p class="figfoot">randbig.json · Δ ÷ ceiling at ℓ* = 5, n = 1 972
+  episodes over the 20 frozen concepts, same episodes as the causal leg
+  (per-episode no-op identical, 1 972/1 972). Bars scaled to the largest
+  effect. Same intervention, same size, same state — only the choice of
+  addresses differs.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>randbig.json · random vs oracle at matched size, within episode.
+  "Captures" is the set's share of the probed fact's own read contribution;
+  CIs are the pre-registered bootstrap clustered by concept.</caption>
+  <thead><tr><th>m</th>
+    <th class="num">i1 · random Δ ÷ ceiling</th><th class="num">i1 · captures</th>
+    <th class="num">i1 · oracle Δ ÷ ceiling</th>
+    <th class="num">i2 · random Δ ÷ ceiling</th><th class="num">i2 · captures</th>
+    <th class="num">i2 · oracle Δ ÷ ceiling</th></tr></thead>
+  <tbody>
+    <tr><td class="k">512</td>
+        <td class="num zero">+0.000</td><td class="num">0.022</td><td class="num">+0.148</td>
+        <td class="num zero">−0.001</td><td class="num">0.025</td><td class="num">+0.056</td></tr>
+    <tr><td class="k">2 048</td>
+        <td class="num zero">+0.006</td><td class="num">0.070</td><td class="num">+0.181</td>
+        <td class="num zero">−0.001</td><td class="num">0.074</td><td class="num">+0.137</td></tr>
+    <tr><td class="k">8 192</td>
+        <td class="num zero">+0.003</td><td class="num">0.256</td><td class="num">+0.317</td>
+        <td class="num zero">−0.003</td><td class="num">0.260</td><td class="num hi">+0.530</td></tr>
+    <tr><td class="k"><strong>16 384</strong> — half the level</td>
+        <td class="num zero">+0.006</td><td class="num">0.504</td><td class="num hi">+0.765</td>
+        <td class="num zero">−0.001</td><td class="num">0.507</td><td class="num hi">+0.680</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="col">
+<p class="pull">A random half of the level captures more of the probed
+fact's own read contribution than the oracle's 512-address set does — and
+moves accuracy twenty-five times less. The reachability curve is not a
+lesion-size curve.</p>
+<p>One disagreement, from my own run. The referee that proposed this
+control reported random sets moving accuracy by <em>exactly</em> 0.000 at
+every m, from two concepts (n = 198). Over all twenty frozen concepts
+(n = 1 972) exactly 0.000 holds only at m = 512; at m = 2 048 the random
+effect is +0.006 of ceiling with a CI excluding zero — four episodes out of
+1 972. The bounded statement is the correct one: a random set moves the
+ratio by at most +0.006 anywhere up to half the level.</p>
+</div>
+
+<h3>The oracle is not a supremum — a same-size set that beats it</h3>
+<div class="col">
+<p>On the query-blind control arm the curve is <em>non-monotone</em>: the
+oracle's top 2 048 reaches 0.910 of the ceiling and its top 8 192 — a
+strict superset, with more captured mass — only 0.228. That makes a
+same-size competitor constructible from the oracle's own ranking: take its
+top 2 048 and pad to 8 192 from its inert tail. Because effects do not add,
+whether the construction works is an empirical question, so it was
+measured on the same episodes.</p>
+</div>
+
+<div class="scroll">
+<table>
+  <caption>randbig.json · P4_oracle_is_not_a_supremum. All sets are 8 192
+  addresses at ℓ* = 5, scored in the same episodes.</caption>
+  <thead><tr><th>Arm</th><th>Set of 8 192 addresses</th>
+    <th class="num">Δ ÷ ceiling</th><th class="num">Beats the oracle?</th></tr></thead>
+  <tbody>
+    <tr><td class="k">s0 · query-blind</td><td>fact-oracle top 8 192</td>
+        <td class="num">+0.228</td><td class="num">—</td></tr>
+    <tr><td class="k">s0 · query-blind</td><td><strong>top 2 048 + 6 144 from the oracle's tail</strong></td>
+        <td class="num hi">+0.910</td><td class="num hi">yes, by +0.682</td></tr>
+    <tr><td class="k">i1</td><td>fact-oracle top 8 192</td>
+        <td class="num">+0.317</td><td class="num">—</td></tr>
+    <tr><td class="k">i1</td><td>top 2 048 + 6 144 from the oracle's tail</td>
+        <td class="num">+0.176</td><td class="num">no</td></tr>
+    <tr><td class="k">i2</td><td>fact-oracle top 8 192</td>
+        <td class="num">+0.530</td><td class="num">—</td></tr>
+    <tr><td class="k">i2</td><td>top 2 048 + 6 144 from the oracle's tail</td>
+        <td class="num">+0.135</td><td class="num">no</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="col">
+<p>So on that arm the oracle's top-m is demonstrably <em>not</em> the best
+m-set. On the two subjects the same construction does not beat it, and at
+m ≤ 512 — where the blocker statement lives — their curves are monotone
+and no counter-example is known. Every "unreachable" sentence in this
+report is therefore a bound over <strong>independently ranked</strong>
+sets, and the pre-registration's Amendment A2 now says so in the
+amendment's own text rather than only in the record.</p>
+</div>
+
+<h3>The positive control the battery was missing</h3>
+<div class="col">
+<p>Every zero above comes from one function — the synapse-row zeroing in
+<code>p8e2/causal.py</code> — and the committed self-tests checked only
+that it clears rows <em>in the state</em>, never that clearing them
+reaches the readout. A silently inert intervention would have produced
+exactly the same table. It is not inert: zeroing the whole level moves EM
+from 0.961 to <strong>0.660</strong> (i1) and 0.941 to
+<strong>0.623</strong> (i2); a fact-oracle set's Δ has a CI excluding zero
+from m = 16 (i1) and m = 128 (i2); and in the <em>already committed</em>
+per-episode files the m = 32 ablation perturbs the mean gold logit at the
+10⁻⁶–10⁻³ level while deleting the fact's writes moves it by 6–8 nats.
+Three CPU self-tests now enforce this permanently.</p>
 </div>
 
 <h2>Instrument-validity gates</h2>
@@ -485,96 +779,45 @@ of it exact write algebra on a per-episode ledger.</p>
 </table>
 </div>
 
-<h2>Reachability — how far the bars were out of reach</h2>
-<div class="col">
-<p><strong>Unregistered lane, added by the correction pass.</strong> It
-scores no pre-registered clause; it prices what the pre-registered clauses
-could detect. It ran on <em>exactly</em> the episodes the causal leg ran
-on — same RNG stream, per-episode no-op array element-wise identical —
-so every comparison is within-episode.</p>
-<p>Addresses at ℓ* are ranked by an <strong>oracle</strong> that is handed
-the probed fact's own writes: the share of the fact's contribution to the
-level's state read that each address carries. That is the ordering a
-perfect discovery procedure would nominate, and no procedure the battery
-ran — or that the paper describes — can beat it. Δ and the ceiling are
-both referenced to the unablated model.</p>
-</div>
-
-<div class="scroll">
-<table>
-  <caption>power_curve.json · fact-oracle ablation at ℓ* = 5, n = 1 972
-  (i1) / 1 963 (i2) episodes over the 20 frozen concepts. Ceiling 0.369 /
-  0.460, transplant ceiling 0.549 / 0.408. CIs are the pre-registered
-  bootstrap, clustered by concept.</caption>
-  <thead><tr><th>m</th>
-    <th class="num">i1 · captured</th><th class="num">i1 · Δ ÷ ceiling</th><th class="num">i1 · flip</th>
-    <th class="num">i2 · captured</th><th class="num">i2 · Δ ÷ ceiling</th><th class="num">i2 · flip</th></tr></thead>
-  <tbody>
-    <tr><td class="k">1</td><td class="num">0.023</td><td class="num">+0.003</td><td class="num">0.000</td>
-        <td class="num">0.023</td><td class="num">−0.002</td><td class="num">0.000</td></tr>
-    <tr><td class="k">16</td><td class="num">0.109</td><td class="num">+0.034</td><td class="num">0.001</td>
-        <td class="num">0.087</td><td class="num">+0.000</td><td class="num">0.000</td></tr>
-    <tr><td class="k"><strong>32</strong> — the bar's size</td>
-        <td class="num">0.151</td><td class="num zero">+0.048</td><td class="num zero">0.005</td>
-        <td class="num">0.117</td><td class="num zero">+0.004</td><td class="num zero">0.000</td></tr>
-    <tr><td class="k">128</td><td class="num">0.267</td><td class="num">+0.087</td><td class="num">0.027</td>
-        <td class="num">0.212</td><td class="num">+0.016</td><td class="num">0.001</td></tr>
-    <tr><td class="k"><strong>512</strong> — the sweep's end</td>
-        <td class="num">0.453</td><td class="num zero">+0.148</td><td class="num">0.130</td>
-        <td class="num">0.399</td><td class="num zero">+0.056</td><td class="num">0.023</td></tr>
-    <tr><td class="k">2 048</td><td class="num">0.744</td><td class="num">+0.181</td><td class="num">0.356</td>
-        <td class="num">0.756</td><td class="num">+0.137</td><td class="num">0.170</td></tr>
-    <tr><td class="k">8 192</td><td class="num">0.982</td><td class="num">+0.317</td><td class="num">0.523</td>
-        <td class="num">0.991</td><td class="num hi">+0.530</td><td class="num">0.388</td></tr>
-    <tr><td class="k">16 384</td><td class="num">1.000</td><td class="num hi">+0.765</td><td class="num">0.547</td>
-        <td class="num">1.000</td><td class="num">+0.680</td><td class="num">0.408</td></tr>
-    <tr><td class="k">32 768 — the whole level</td>
-        <td class="num">1.000</td><td class="num">+0.817</td><td class="num">0.549</td>
-        <td class="num">1.000</td><td class="num">+0.692</td><td class="num">0.409</td></tr>
-  </tbody>
-</table>
+<div class="fig">
+  <h4>Measured at ℓ* = 5, on the same episodes, through the same ledger</h4>
+  <div class="rows">
+    <div class="row">
+      <span class="lbl">Delete the fact's writes at ℓ* — <em>the ceiling</em></span>
+      <div class="track"><div class="bar" style="width:67%"></div></div>
+      <span class="val">0.370</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Whole-fact transplant at ℓ* — <em>the steering ceiling</em></span>
+      <div class="track"><div class="bar" style="width:100%"></div></div>
+      <span class="val">0.549</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Ablate the 32 most concept-selective addresses</span>
+      <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
+      <span class="val">0.000</span>
+    </div>
+    <div class="row">
+      <span class="lbl">Transplant those same 32 addresses</span>
+      <div class="track"><div class="bar nil" style="width:0.4%"></div></div>
+      <span class="val">0.000</span>
+    </div>
+  </div>
+  <p class="figfoot">Checkpoint i1, n = 1 972 episodes; i2 gives 0.460 /
+  0.408 / 0.000 / 0.000 on n = 1 963. Bars scaled to the largest measured
+  effect. The two whole-fact rows are what the instrument has power
+  against; the two 32-address rows sit at a set size where the best
+  possible selection reaches 0.048 of the ceiling — see
+  <em>Reachability</em> above.</p>
 </div>
 
 <div class="col">
-<p class="pull">The M3 bar is Δ ÷ ceiling ≥ 0.50. An oracle first reaches
-it at m = 16 384 on i1 and m = 8 192 on i2 — 256× to 512× the registered
-set size of 32. At m = 32 the reachable maximum is 0.048 and 0.004.</p>
-<p>The structural reason is in the same file: the probed fact's
-<em>entire</em> write contribution is only <strong>5.7%</strong> (i1) and
-<strong>9.8%</strong> (i2) of the level's state read at the probe. The
-binding is not stored at a few addresses waiting to be found.</p>
-<p>Two further facts the curve exposes. The M3 ratio's numerator (row
-zeroing) and denominator (whole-fact write subtraction) are different
-operators: zeroing <em>every</em> row of ℓ* reaches only 0.817 / 0.692 of
-the ceiling, so the ratio has no route to 1.0 at any set size, and the
-STRONG tier's 0.80 clause is unattainable on i2 outright. And the floor is
-not architectural — on the query-blind control checkpoint the same oracle
-reaches 0.622 of the ceiling at m = 512 and 0.910 at m = 2 048, where the
-acquired subjects reach 0.148 and 0.056. (Norm and acquisition are
-confounded between those arms, so this shows the floor is not universal;
-it does not attribute the difference to acquisition.)</p>
-<p><strong>Caveat carried with every number here:</strong> these oracles
-are privileged-information upper-bound <em>estimates</em>, not
-combinatorial suprema. They use per-episode quantities no discovery
-procedure can see, and they rank addresses independently rather than
-searching subsets, so a cleverer <em>set</em> of the same size is not
-formally excluded — only any procedure ranking on a statistic weaker than
-the truth.</p>
-</div>
-
-<h3>The positive control the battery was missing</h3>
-<div class="col">
-<p>Every zero above comes from one function — the synapse-row zeroing in
-<code>p8e2/causal.py</code> — and the committed self-tests checked only
-that it clears rows <em>in the state</em>, never that clearing them
-reaches the readout. A silently inert intervention would have produced
-exactly the same table. It is not inert: zeroing the whole level moves EM
-from 0.961 to <strong>0.660</strong> (i1) and 0.941 to
-<strong>0.623</strong> (i2); a fact-oracle set's Δ has a CI excluding zero
-from m = 16 (i1) and m = 128 (i2); and in the <em>already committed</em>
-per-episode files the m = 32 ablation perturbs the mean gold logit at the
-10⁻⁵–10⁻³ level while deleting the fact's writes moves it by 6–8 nats.
-Three CPU self-tests now enforce this permanently.</p>
+<p class="pull">Ablating the 32 most concept-selective synapse addresses
+returns the identical answer on 1 972 / 1 972 episodes as the
+depth-preserving control. Not the same rate — the same episode-by-episode
+outcome. At <em>m</em> = 512, sixteen times the bar's set size, it is
+1 970 / 1 972. What that rules out is that the purity search found anything
+even at the few-percent scale the set size permits.</p>
 </div>
 
 <h2>The bar, clause by clause</h2>
@@ -605,64 +848,6 @@ Three CPU self-tests now enforce this permanently.</p>
         <td class="mono">identical on i1 and i2</td><td><span class="chip void">Holds, for the negative</span></td></tr>
   </tbody>
 </table>
-</div>
-
-<h2>The paper's method against the controlled one</h2>
-<div class="col">
-<p>The uncontrolled method — post-hoc raw selectivity, no null, no
-eligibility filter, no intervention — was run as its own lane on the same
-activations, because the comparison is the durable contribution whatever
-the primary claim's sign.</p>
-</div>
-
-<div class="scroll">
-<table>
-  <caption>Units at raw purity ≥ 0.9 for some concept: the real corpus,
-  against one label shuffle passed through the identical method.</caption>
-  <thead><tr><th>Level</th><th class="num">0</th><th class="num">1</th><th class="num">2</th>
-    <th class="num">3</th><th class="num">4</th><th class="num">5</th></tr></thead>
-  <tbody>
-    <tr><td class="k">i1 — real</td><td class="num">608</td><td class="num">5 800</td><td class="num">6 828</td>
-        <td class="num">9 993</td><td class="num">14 275</td><td class="num">8 938</td></tr>
-    <tr><td class="k">i1 — shuffled</td><td class="num">0</td><td class="num zero">1 064</td><td class="num zero">1 672</td>
-        <td class="num zero">1 803</td><td class="num">228</td><td class="num">1</td></tr>
-    <tr><td class="k">i2 — real</td><td class="num">218</td><td class="num">5 324</td><td class="num">8 248</td>
-        <td class="num">7 710</td><td class="num">13 596</td><td class="num">11 988</td></tr>
-    <tr><td class="k">i2 — shuffled</td><td class="num">0</td><td class="num zero">1 067</td><td class="num">62</td>
-        <td class="num zero">1 571</td><td class="num">1 175</td><td class="num">1</td></tr>
-  </tbody>
-</table>
-</div>
-
-<div class="col">
-<p>Among i1's 5 800 level-1 "concept synapses" the method reports 301 for
-specific bound keys and 267 for specific bound values; at level 2, 576 and
-490. Top-1 raw purity for the twenty frozen binding concepts reaches
-<strong>1.000</strong> at levels 1–3 on both checkpoints. Then the controlled
-lane answers each claim in turn:</p>
-<ul class="plain">
-  <li>At the declared budget the max-statistic threshold is <strong>1.0</strong> — none of them survives.</li>
-  <li>Demanding a real firing rate and AUC ≥ 0.90, <strong>every survivor is a token or role detector</strong>.</li>
-  <li>Ablating the paper's own top 32 by raw purity moves accuracy by
-  <strong>0.000</strong> — at a set size where the reachable maximum is
-  0.048 / 0.004 of the ceiling. <em>Re-scoped by the correction:</em> this
-  shows the paper's set is no better than the battery's own, not that 32
-  addresses cannot matter.</li>
-  <li>An <strong>untrained</strong> model at the same config, through the same
-  pipeline, clears the same bar — at a ~3× different sparsity operating
-  point (x-density 0.500 vs 0.119–0.184), which is not a like-for-like
-  comparison.</li>
-</ul>
-<p>The dissociation survives the correction and this was checked: the first,
-second and fourth legs are <strong>discovery-side</strong> and use no causal
-bar at all, so nothing in the reachability finding touches them. Only the
-third needed re-scoping.</p>
-<p>One qualification, in the paper's favour and recorded as such: the trained
-checkpoints' yield genuinely exceeds the untrained arm's, which produces
-0–512 such units and almost all of them positional. Training does create
-real high-purity structure. It is role, token and position structure — and
-the sets of ≤ 512 addresses it nominates do not carry the binding's read
-mass that a same-size oracle would have found.</p>
 </div>
 
 <h2>The WriteSAE leg</h2>
@@ -725,9 +910,24 @@ limitation as the native one rather than escaping it.</p>
   wording.</strong> The pre-registration says the removed rows are permuted
   across addresses within the level and head; the code permuted them among
   the selected addresses, which at m = 1 is the identity. The as-written
-  version was implemented and re-run on the same episodes: it changes no
-  number (all Δ within ±0.0015; 1 972/1 972 and 1 963/1 963 per-episode
-  agreement at m = 32).</li>
+  version was implemented and re-run on the same episodes: on both subjects
+  it changes no number (all Δ within ±0.0015; 1 972/1 972 and 1 963/1 963
+  per-episode agreement at m = 32). On the control arm the largest
+  divergence is 0.0030 — outside the tolerance the pre-registration's
+  Amendment A1 claimed for it, which Amendment A2 corrects. No clause is
+  scored on that arm's Δ.</li>
+  <li><strong>No mechanism for the reachability curve is
+  established.</strong> The fact's share of the level read, the set's
+  captured share of that fact's contribution, the set's share of the
+  level's total read and the set's size have each been measured, and each
+  fails to predict the endpoint. What survives is the curve — plus
+  superadditive composition along the ranking, which is why no additive
+  summary works.</li>
+  <li><strong>The oracle is not a supremum, and on one arm a same-size set
+  beats it.</strong> Built from the oracle's own ranking, an 8 192-address
+  set on the query-blind arm reaches 0.910 of the ceiling where the
+  oracle's own top 8 192 reaches 0.228. Every unreachability statement here
+  is a bound over independently ranked sets.</li>
 </ol>
 </div>
 
@@ -735,35 +935,56 @@ limitation as the native one rather than escaping it.</p>
 <div class="col">
 <p>What is licensed, with the mandatory tags — on both acquired mult-128
 raw-norm F3 checkpoints in this lineage, two initializations at
-<strong>one data seed</strong>, REC family only, ℓ* = 5:</p>
-<p><strong>Leading.</strong> A binding's read contribution at ℓ* is
-distributed over far more than 512 of the level's 32 768 addresses. An
-oracle handed the probed fact's own writes needs m ≈ 8 192–16 384 to
+<strong>one data seed</strong>, REC family only, ℓ* = 5 — stated in the
+pre-registered reading order, registered claim first:</p>
+<p><strong>1 · Registered (row 3).</strong> At a declared budget of
+2.07 × 10⁸ tests the paper's uncontrolled method reports 5 324–14 275
+"concept synapses" per level, a fifth of that yield at levels 1–3 is
+reproduced by a single label shuffle through the identical method, the
+max-statistic threshold at FWER 0.05 is 1.0 so none survives, and every
+unit that clears the eligible-lane bar is a token or role detector — zero
+for bound keys, zero for bound values, zero for the probed fact.</p>
+<p><strong>2 · Unregistered lane.</strong> A binding's read contribution at
+ℓ* is distributed over far more than 512 of the level's 32 768 addresses.
+An oracle handed the probed fact's own writes needs m ≈ 8 192–16 384 to
 remove half of what deleting the whole fact's writes at that level
-removes, and reaches only 0.048 / 0.004 of that ceiling at m = 32.</p>
-<p><strong>Subordinate, and scoped by it.</strong> Sets of ≤ 512 synapse
-addresses <em>selected for concept purity</em> on a held-out discovery
-split carry no measurable part of a binding — ablation costs 0.000 of a
-0.370–0.460 ceiling, transplant redirects at a 95% upper bound of 0.002 —
-at set sizes where the reachable maximum was itself a few percent of that
-ceiling.</p>
+removes, and reaches only 0.048 / 0.004 of that ceiling at m = 32; a
+uniformly random set of the same size moves it by at most +0.006 anywhere
+up to half the level. No mechanism is claimed — the licensed object is the
+curve.</p>
+<p><strong>3 · Subordinate to 2, and scoped by it.</strong> Sets of ≤ 512
+synapse addresses <em>selected for concept purity</em> on a held-out
+discovery split carry no measurable part of a binding — ablation costs
+0.000 of a 0.370–0.460 ceiling, transplant redirects at a 95% upper bound
+of 0.002 — at set sizes where the reachable maximum was itself a few
+percent of that ceiling.</p>
+<p><strong>4 · What the oracle lane licenses in its own right</strong>, and
+the strongest form of the negative available: at ℓ* = 5 on these two
+checkpoints, <strong>no set of ≤ 512 addresses obtained by ranking
+addresses independently on any statistic — a fact-privileged oracle
+included — removes more than 0.148 (i1) / 0.056 (i2) of the level ceiling,
+or flips more than 0.130 / 0.023.</strong> The purity-selected sets sit
+inside that bound, at 0.000.</p>
 <p>What is not licensed: the universally-quantified form ("≤ 512 addresses
 carry no part of a binding" — only purity-selected, matched-random,
-shuffled-feature, paper-raw and two oracle rankings were tested, not all
-32-subsets); any statement that the causal leg had power at m ≤ 512; any
-generalisation of the distributedness finding beyond ℓ* = 5 on these two
-checkpoints; any rate over checkpoints, since n = 2 is not a denominator;
-any claim about other norms, widths, task families or natural text; any
-claim controlling for the data seed, which both checkpoints share, so
-data-stream-specific structure here is replicated rather than controlled;
-and no timing, throughput or cost claim, because the GPU was shared
-throughout.</p>
+shuffled-feature, paper-raw, uniformly random and two oracle rankings were
+tested, not all 32-subsets); any unreachability statement read as a
+supremum over subsets rather than a bound over independent rankings; any
+mechanism for the curve; any statement that the causal leg had power at
+m ≤ 512; any generalisation of the distributedness finding beyond ℓ* = 5
+on these two checkpoints; any rate over checkpoints, since n = 2 is not a
+denominator; any claim about other norms, widths, task families or natural
+text; any claim controlling for the data seed, which both checkpoints
+share, so data-stream-specific structure here is replicated rather than
+controlled; and no timing, throughput or cost claim, because the GPU was
+shared throughout.</p>
 <p>A negative generalises no further than a positive would. What this rules
 out is the ≤ 512-address, single-level, single-binding,
 <em>purity-selected</em> version of the concept-synapse claim on these two
 checkpoints — which is the version the paper's evidence class asserts —
-and it now also reports why a set of that size could not have carried
-it.</p>
+and it now also reports that no independently ranked set of that size,
+oracle included, could have carried it. Why the curve has the shape it has
+is not answered here.</p>
 </div>
 
 <footer>
@@ -774,15 +995,21 @@ it.</p>
   <code>results/p8/prereg/battery_8e2.md</code>, append-only.
   Reproduce with <code>bash p8e2/run_all.sh</code>, then
   <code>python p8e2/analyze.py</code>. The correction-pass lanes:
-  <code>p8e2/run_power.py power|n3reg</code> and
-  <code>randsets</code>, then <code>python p8e2/analyze_power.py</code>.
-  The unreachable bars are recorded in the pre-registration's append-only
-  Amendment A1.</p>
+  <code>p8e2/run_power.py power|n3reg|randbig|padset</code> and
+  <code>randsets</code>, then <code>python p8e2/analyze_power.py</code> and
+  <code>python p8e2/analyze_rand.py</code>. The unreachable bars are
+  recorded in the pre-registration's append-only Amendment A1; Amendment A2
+  carries the upper-bound-estimate caveat into A1's own text, withdraws its
+  mechanism clause and corrects its tolerance claim on the control arm.</p>
   <p>Instrument self-tests 40/40 including the level-0 theorem, exact
   equivalence of the surgical probe read with the model's own forward, and
   the positive control for the row-zeroing intervention.
-  <code>p7/test_harness.py</code> passed before the original run; nothing
-  in <code>p8e2/</code> is imported by the trainer. Checkpoints and
-  activation intermediates are disk-only and never committed.</p>
+  <code>p7/test_harness.py</code> passed before each commit; nothing in
+  <code>p8e2/</code> is imported by the trainer, so it is a courtesy check
+  here rather than a gate. <code>verdict.json</code> is deliberately
+  unedited and still records the withdrawn V-1 inference — editing it after
+  the fact would be retro-fitting — so it must be read with the record's
+  §3.1. Checkpoints and activation intermediates are disk-only and never
+  committed.</p>
 </footer>
 </div>

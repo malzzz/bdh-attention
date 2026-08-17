@@ -847,3 +847,148 @@ NULL, in the pre-registered lane). The corrected result record is
 - 2026-08-16 — Amendment A1 appended (this section). The `b8e09a1`
   commit headline, which is pushed history and cannot be rewritten, is
   withdrawn in the result record's §0.
+
+---
+
+## 19. Amendment A2 — corrections to Amendment A1
+
+*(appended 2026-08-17, after an independent referee checked Amendment A1
+and the corrected result record and returned `fix_required`. Append-only:
+nothing above this line is altered — including A1 itself — and **the bars
+in §11 stand exactly as filed**. Where a clause of A1 is defective, the
+clause below **supersedes** it and says so explicitly; A1's text stays on
+the page so the correction history is legible. Like A1, this amendment
+changes no bar, rescores nothing, and converts no outcome. And like A1 it
+is bound by §15: **no timing, throughput or cost claim appears here or may
+be added by a later amendment**.)*
+
+### A2.1 A1.1's universal form is SUPERSEDED — it needs the upper-bound-estimate caveat
+
+A1.1 reads:
+
+> **§11's M3 … and M7 … could not have been met at m ≤ 32, nor at any m
+> on the §7.2 sweep {1, 4, 16, 32, 128, 512}, by ANY selection
+> procedure** on either subject checkpoint, at ℓ\* = 5.
+
+**That sentence is superseded by this one**, which is what the evidence
+in A1.2 supports:
+
+> **§11's M3 (Δ_targeted / Ceiling_{ℓ\*} ≥ 0.50, CI lower bound above
+> 0.25) and M7 (flip ≥ 0.20 absolute AND ≥ 0.25 × Transplant_{ℓ\*}) could
+> not have been met at m ≤ 32, nor at any m on the §7.2 sweep
+> {1, 4, 16, 32, 128, 512}, by any procedure that selects addresses by
+> RANKING THEM INDEPENDENTLY on a per-address statistic** — including a
+> fact-privileged oracle handed the probed fact's own writes, which is
+> the strongest member of that class — **on either subject checkpoint, at
+> ℓ\* = 5.**
+
+The reason the qualifier is not optional: the fact-oracle of A1.2 is a
+**privileged-information upper-bound ESTIMATE, not a combinatorial
+supremum over m-subsets**. It uses per-episode quantities no discovery
+procedure can see (the probed fact's own write set; the actual probe
+query at ℓ\*), and it ranks addresses independently rather than searching
+subsets, so a cleverer *set* of the same size is not formally excluded.
+That caveat was carried in the result record (§6A.2), in
+`p8e2/power.py`'s module docstring, and in the correction pass's own
+report of its disagreements — but **not** in A1's text, and A1.4 is
+written as a binding instruction for future batteries, so the uncaveated
+form was the operative one. This append fixes that.
+
+It is not a theoretical reservation. A same-size counter-example has now
+been **measured** (result record §6A.5, `results/p8/8e2/randbig.json`
+`P4_oracle_is_not_a_supremum`, `padset_{arm}_c{0..19}.json`): on the V-1
+arm `bdh128d_f3_s0`, a set of 8 192 addresses built from the oracle's own
+ranking (its top 2 048 padded with 6 144 addresses from its inert tail)
+reaches **0.910** of the level ceiling where the oracle's own top 8 192
+reaches **0.228**. On the two subjects the same construction does *not*
+beat the oracle (0.176 vs 0.317 on i1; 0.135 vs 0.530 on i2), and at
+m ≤ 512 — where the blocker statement lives — their curves are monotone
+and no counter-example is known. The blocker therefore stands in the
+superseded-and-restated form above, and in no stronger one.
+
+### A2.2 A1.2's "structural reason" sentence is WITHDRAWN
+
+A1.2 ends:
+
+> The probed fact's **entire** write contribution is only **5.7 %** (i1) /
+> **9.8 %** (i2) of the ℓ\* state read (L2 norm of the summed read
+> vector), which is the structural reason: the binding is not stored at a
+> few addresses to be found.
+
+**The measurement stands; the clause after the comma is withdrawn.** The
+same lane refutes that share as the explanation of the curve: at
+m = 8 192 the oracle has captured 0.982 of the fact's own contribution
+and reaches only +0.317 of ceiling, while m = 16 384 — whose extra 8 192
+addresses carry under 2 % more of that contribution — reaches +0.765; and
+a uniformly random set of 16 384 addresses captures **0.504** of the
+fact's contribution and moves the ratio by **+0.006**, where the oracle's
+512-address set captures 0.453 and moves +0.148. Captured mass, removed
+level-read mass and set size each fail to predict the endpoint (result
+record §6A.2.1, §6A.4). **No mechanism is established**; the finding is
+the measured curve. Nothing in A1's *recorded outcome* depends on the
+withdrawn clause — the unreachability is read off the curve, not off the
+share.
+
+### A2.3 A1.3's tolerance claim is corrected on the s0 arm
+
+A1.3 wrote, of the N3 control re-run as registered:
+
+> **It changes no number**: all Δ within ±0.0015 of the as-run control at
+> every m, per-episode agreement at m = 32 of 1 972/1 972 (i1),
+> 1 963/1 963 (i2), 1 996/2 000 (s0).
+
+**True on i1 and i2; false on s0, by the amendment's own committed file.**
+`results/p8/8e2/n3reg.json:arms.s0` gives `delta_vs_cross_address` =
+**−0.0025** at m = 16 and at m = 512, and at m = 512
+`ctrl_cross_address` 0.2650 vs `ctrl_within_set` 0.2680 — a 0.0030 gap,
+twice the stated tolerance. The corrected statement: **all Δ within
+±0.0015 on both subject checkpoints at every m; on the V-1 arm the
+largest divergence is 0.0030 EM (m = 512).** The per-episode agreement
+figures quoted above are unaffected and stand. No pre-registered clause
+is scored on the s0 arm's Δ, and C1 and the reachability finding live on
+i1 and i2, so nothing follows for any outcome — but the tolerance
+sentence named s0 and was wrong about it, and the prereg is append-only,
+so this is the correction.
+
+### A2.4 A new control, registered here as run (unregistered lane)
+
+Neither §9 nor A1 required a **size control** for the reachability curve.
+Without one, the large-m end of A1.2's table is readable as *"a large
+enough lesion eventually breaks the level"*. It has now been run on all
+three arms, over the causal leg's own episodes (`p8e2/run_power.py
+randbig`, `p8e2/analyze_rand.py`, `results/p8/8e2/randbig.json`,
+`randbig_{arm}_c{0..19}.json`; per-episode `noop` identical to the
+committed causal leg's on 1 972/1 972, 1 963/1 963 and 2 000/2 000):
+three sets of **16 384 addresses each** on i1 — the oracle's top half, a
+uniformly random half, and the oracle's *bottom* half — move Δ/Ceiling by
+**+0.765**, **+0.006** and **−0.001**. The curve is about which addresses
+are removed, at matched size.
+
+### A2.5 Two further binding instructions (extending A1.4)
+
+6. **Run the size control with the reachability curve, not after it.** A
+   matched-size random set at every m on the curve's grid is the control
+   that separates "this set matters" from "a set this large matters", and
+   it needs no new corpus, no training and no new episodes.
+7. **Never state a ranking-based reachability result as a supremum.** Say
+   *"by any procedure that ranks addresses independently, oracle
+   included"*, and — where the curve is non-monotone — expect a
+   constructible same-size set to beat the oracle, because one has been
+   measured (A2.1).
+
+### A2.6 What this amendment does NOT do
+
+It does not change any bar, threshold, reading-order row, control or
+scope clause of §1–§17, and it does not change A1's *recorded outcome*:
+M3, M5 and M7 were not attainable at the pre-registered set sizes on
+either subject, by any independent ranking including a privileged one.
+The registered verdict remains the one the reading order produced
+(row 3, NULL, in the pre-registered lane), and the C3 dissociation that
+row 3 designates as the headline is the headline of the corrected result
+record's §1.1. The corrected result record is
+`results/p8/8e2_monosemanticity.md` §0.1, §1, §6A.2.1, §6A.4 and §6A.5.
+
+- 2026-08-17 — Amendment A2 appended (this section). It supersedes A1.1's
+  universal clause, withdraws A1.2's mechanism clause, corrects A1.3's
+  tolerance claim on the s0 arm, and records the size control and the
+  measured counter-example. A1's text is left standing above, unedited.

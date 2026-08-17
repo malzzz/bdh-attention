@@ -1,0 +1,603 @@
+{
+ "lane": "UNREGISTERED P3 size control, added 2026-08-16 by the second correction pass; scores no pre-registered clause",
+ "question": "at matched set size, does ablating m addresses move the answer because of HOW MANY addresses are removed or because of WHICH ones",
+ "arms": {
+  "i1": {
+   "n_episodes": 1972,
+   "n_concepts": 20,
+   "lstar": 5,
+   "m_grid": [
+    512,
+    2048,
+    8192,
+    16384
+   ],
+   "n_addr_level": 32768,
+   "noop": 0.9614604462474645,
+   "delfact_l": 0.592292089249493,
+   "ceiling": 0.36916835699797157,
+   "by_m": {
+    "512": {
+     "rand": {
+      "em_abl": 0.9614604462474645,
+      "delta": 0.0,
+      "ratio": 0.0,
+      "ratio_ci": [
+       0.0,
+       0.0
+      ],
+      "captured_share_of_fact_contribution": 0.02226719432784354,
+      "removed_share_of_level_read": 0.019398898022527037
+     },
+     "fact": {
+      "em_abl": 0.9066937119675457,
+      "delta": 0.05476673427991885,
+      "ratio": 0.14835164835164832,
+      "ratio_ci": [
+       0.12965390224396658,
+       0.1671311164945117
+      ],
+      "captured_share_of_fact_contribution": 0.4532687216468201,
+      "removed_share_of_level_read": 0.41095599856295645
+     }
+    },
+    "2048": {
+     "rand": {
+      "em_abl": 0.9594320486815415,
+      "delta": 0.0020283975659229903,
+      "ratio": 0.005494505494505683,
+      "ratio_ci": [
+       0.0013245033112581819,
+       0.011034863783577918
+      ],
+      "captured_share_of_fact_contribution": 0.07010609090033518,
+      "removed_share_of_level_read": 0.06716843173436775
+     },
+     "fact": {
+      "em_abl": 0.8945233265720081,
+      "delta": 0.06693711967545646,
+      "ratio": 0.1813186813186815,
+      "ratio_ci": [
+       0.15629214211618248,
+       0.20596205962059616
+      ],
+      "captured_share_of_fact_contribution": 0.7441845480314858,
+      "removed_share_of_level_read": 0.7433478125875427
+     }
+    },
+    "8192": {
+     "rand": {
+      "em_abl": 0.960446247464503,
+      "delta": 0.0010141987829614951,
+      "ratio": 0.0027472527472528416,
+      "ratio_ci": [
+       -0.005471956224350355,
+       0.011315817943591404
+      ],
+      "captured_share_of_fact_contribution": 0.2562365777805659,
+      "removed_share_of_level_read": 0.25397467660069706
+     },
+     "fact": {
+      "em_abl": 0.8443204868154158,
+      "delta": 0.11713995943204869,
+      "ratio": 0.31730769230769235,
+      "ratio_ci": [
+       0.26795396077580513,
+       0.37110623418571326
+      ],
+      "captured_share_of_fact_contribution": 0.9816296549767074,
+      "removed_share_of_level_read": 0.9784539884776179
+     }
+    },
+    "16384": {
+     "rand": {
+      "em_abl": 0.9594320486815415,
+      "delta": 0.0020283975659229903,
+      "ratio": 0.005494505494505683,
+      "ratio_ci": [
+       -0.008462922234706393,
+       0.019355061794494244
+      ],
+      "captured_share_of_fact_contribution": 0.5044549177674686,
+      "removed_share_of_level_read": 0.503208425145362
+     },
+     "fact": {
+      "em_abl": 0.6790060851926978,
+      "delta": 0.28245436105476673,
+      "ratio": 0.7651098901098902,
+      "ratio_ci": [
+       0.6928104575163399,
+       0.8386639628657165
+      ],
+      "captured_share_of_fact_contribution": 0.9998426844817387,
+      "removed_share_of_level_read": 0.9981691623012144
+     }
+    }
+   },
+   "bands": {
+    "8192_16384": {
+     "size": 8192,
+     "em_abl": 0.9619675456389453,
+     "delta": -0.0005070993914807476,
+     "ratio": -0.0013736263736264208,
+     "ratio_ci": [
+      -0.005548042841732342,
+      0.0028612303290415347
+     ],
+     "captured_share_of_fact_contribution": 0.023400675835872815,
+     "removed_share_of_level_read": 0.024932116996893624
+    },
+    "16384_32768": {
+     "size": 16384,
+     "em_abl": 0.9619675456389453,
+     "delta": -0.0005070993914807476,
+     "ratio": -0.0013736263736264208,
+     "ratio_ci": [
+      -0.004070556309362134,
+      0.0
+     ],
+     "captured_share_of_fact_contribution": 0.00025165109875955065,
+     "removed_share_of_level_read": 0.0047518547401967995
+    }
+   },
+   "per_episode_noop_identity_vs_committed_causal": [
+    1972,
+    1972
+   ],
+   "reading": {
+    "m": 16384,
+    "random_ratio": 0.005494505494505683,
+    "random_captured": 0.5044549177674686,
+    "oracle_ratio": 0.7651098901098902,
+    "size_confound_excluded": true
+   }
+  },
+  "i2": {
+   "n_episodes": 1963,
+   "n_concepts": 20,
+   "lstar": 5,
+   "m_grid": [
+    512,
+    2048,
+    8192,
+    16384
+   ],
+   "n_addr_level": 32768,
+   "noop": 0.9414161996943454,
+   "delfact_l": 0.4814060112073357,
+   "ceiling": 0.4600101884870097,
+   "by_m": {
+    "512": {
+     "rand": {
+      "em_abl": 0.9419256240448294,
+      "delta": -0.0005094243504839557,
+      "ratio": -0.0011074197120708805,
+      "ratio_ci": [
+       -0.005780514076215137,
+       0.003393761241756068
+      ],
+      "captured_share_of_fact_contribution": 0.025329587430044653,
+      "removed_share_of_level_read": 0.023459492000299058
+     },
+     "fact": {
+      "em_abl": 0.9154355578196638,
+      "delta": 0.02598064187468163,
+      "ratio": 0.05647840531561466,
+      "ratio_ci": [
+       0.041294642857142905,
+       0.07264484317549016
+      ],
+      "captured_share_of_fact_contribution": 0.39866188110074885,
+      "removed_share_of_level_read": 0.3884121995918373
+     }
+    },
+    "2048": {
+     "rand": {
+      "em_abl": 0.9419256240448294,
+      "delta": -0.0005094243504839557,
+      "ratio": -0.0011074197120708805,
+      "ratio_ci": [
+       -0.0034324942791762523,
+       0.0
+      ],
+      "captured_share_of_fact_contribution": 0.07410511327788834,
+      "removed_share_of_level_read": 0.07188945707698531
+     },
+     "fact": {
+      "em_abl": 0.8782475802343352,
+      "delta": 0.06316861946001018,
+      "ratio": 0.13732004429678846,
+      "ratio_ci": [
+       0.11191314251332306,
+       0.1639876875975068
+      ],
+      "captured_share_of_fact_contribution": 0.7564563175821815,
+      "removed_share_of_level_read": 0.7166818490273723
+     }
+    },
+    "8192": {
+     "rand": {
+      "em_abl": 0.9429444727457973,
+      "delta": -0.0015282730514518672,
+      "ratio": -0.0033222591362126416,
+      "ratio_ci": [
+       -0.009533898305084644,
+       0.003393665158371058
+      ],
+      "captured_share_of_fact_contribution": 0.2600877487000554,
+      "removed_share_of_level_read": 0.25738513788518647
+     },
+     "fact": {
+      "em_abl": 0.6974019358125318,
+      "delta": 0.24401426388181358,
+      "ratio": 0.5304540420819491,
+      "ratio_ci": [
+       0.48570870535714283,
+       0.5753125627085962
+      ],
+      "captured_share_of_fact_contribution": 0.9905850607645614,
+      "removed_share_of_level_read": 0.9709047713087823
+     }
+    },
+    "16384": {
+     "rand": {
+      "em_abl": 0.9419256240448294,
+      "delta": -0.0005094243504839557,
+      "ratio": -0.0011074197120708805,
+      "ratio_ci": [
+       -0.007786429365962075,
+       0.006586349983715317
+      ],
+      "captured_share_of_fact_contribution": 0.5068819295734517,
+      "removed_share_of_level_read": 0.504707017572814
+     },
+     "fact": {
+      "em_abl": 0.6286296484971982,
+      "delta": 0.31278655119714727,
+      "ratio": 0.6799557032115172,
+      "ratio_ci": [
+       0.6260153497391636,
+       0.7326853686402683
+      ],
+      "captured_share_of_fact_contribution": 0.9999827381547957,
+      "removed_share_of_level_read": 0.9960270962481953
+     }
+    }
+   },
+   "bands": {
+    "8192_16384": {
+     "size": 8192,
+     "em_abl": 0.9419256240448294,
+     "delta": -0.0005094243504839557,
+     "ratio": -0.0011074197120708805,
+     "ratio_ci": [
+      -0.005747126436781638,
+      0.003424755381604847
+     ],
+     "captured_share_of_fact_contribution": 0.01752702374783664,
+     "removed_share_of_level_read": 0.04041853236006995
+    },
+    "16384_32768": {
+     "size": 16384,
+     "em_abl": 0.9414161996943454,
+     "delta": 0.0,
+     "ratio": 0.0,
+     "ratio_ci": [
+      -0.003367003367003435,
+      0.0032930845225026175
+     ],
+     "captured_share_of_fact_contribution": 3.748887000891566e-05,
+     "removed_share_of_level_read": 0.009536364299819664
+    }
+   },
+   "per_episode_noop_identity_vs_committed_causal": [
+    1963,
+    1963
+   ],
+   "reading": {
+    "m": 16384,
+    "random_ratio": -0.0011074197120708805,
+    "random_captured": 0.5068819295734517,
+    "oracle_ratio": 0.6799557032115172,
+    "size_confound_excluded": true
+   }
+  },
+  "s0": {
+   "n_episodes": 2000,
+   "n_concepts": 20,
+   "lstar": 5,
+   "m_grid": [
+    512,
+    2048,
+    8192,
+    16384
+   ],
+   "n_addr_level": 32768,
+   "noop": 0.2675,
+   "delfact_l": 0.0,
+   "ceiling": 0.2675,
+   "by_m": {
+    "512": {
+     "rand": {
+      "em_abl": 0.267,
+      "delta": 0.0005000000000000004,
+      "ratio": 0.0018691588785046745,
+      "ratio_ci": [
+       -0.01228169242407869,
+       0.01567961330873814
+      ],
+      "captured_share_of_fact_contribution": 0.020242998830741273,
+      "removed_share_of_level_read": 0.02575529697816819
+     },
+     "fact": {
+      "em_abl": 0.101,
+      "delta": 0.1665,
+      "ratio": 0.6224299065420561,
+      "ratio_ci": [
+       0.5742178091883431,
+       0.6722411140798316
+      ],
+      "captured_share_of_fact_contribution": 0.7737369886934757,
+      "removed_share_of_level_read": 0.7113381669074297
+     }
+    },
+    "2048": {
+     "rand": {
+      "em_abl": 0.266,
+      "delta": 0.0015000000000000013,
+      "ratio": 0.0056074766355140235,
+      "ratio_ci": [
+       -0.0095606873109016,
+       0.022684392495307105
+      ],
+      "captured_share_of_fact_contribution": 0.06741657442040741,
+      "removed_share_of_level_read": 0.07726428724266589
+     },
+     "fact": {
+      "em_abl": 0.024,
+      "delta": 0.24350000000000002,
+      "ratio": 0.9102803738317757,
+      "ratio_ci": [
+       0.8878999536658665,
+       0.9320754716981132
+      ],
+      "captured_share_of_fact_contribution": 0.9586999957859517,
+      "removed_share_of_level_read": 0.933585457444191
+     }
+    },
+    "8192": {
+     "rand": {
+      "em_abl": 0.2635,
+      "delta": 0.0040000000000000036,
+      "ratio": 0.014953271028037396,
+      "ratio_ci": [
+       -0.01236758223744127,
+       0.04364326375711579
+      ],
+      "captured_share_of_fact_contribution": 0.25485662443190815,
+      "removed_share_of_level_read": 0.2650492918044329
+     },
+     "fact": {
+      "em_abl": 0.2065,
+      "delta": 0.061000000000000026,
+      "ratio": 0.2280373831775702,
+      "ratio_ci": [
+       0.1234286797456194,
+       0.32982767833288795
+      ],
+      "captured_share_of_fact_contribution": 0.9999999852776528,
+      "removed_share_of_level_read": 0.9985463978946209
+     }
+    },
+    "16384": {
+     "rand": {
+      "em_abl": 0.2635,
+      "delta": 0.0040000000000000036,
+      "ratio": 0.014953271028037396,
+      "ratio_ci": [
+       -0.022514744102359072,
+       0.05018605302062555
+      ],
+      "captured_share_of_fact_contribution": 0.5035987800210714,
+      "removed_share_of_level_read": 0.5101053876280784
+     },
+     "fact": {
+      "em_abl": 0.2195,
+      "delta": 0.048000000000000015,
+      "ratio": 0.17943925233644864,
+      "ratio_ci": [
+       0.06529948564791765,
+       0.289342300891184
+      ],
+      "captured_share_of_fact_contribution": 0.9999999896287918,
+      "removed_share_of_level_read": 0.9985874102115632
+     }
+    }
+   },
+   "bands": {
+    "8192_16384": {
+     "size": 8192,
+     "em_abl": 0.2675,
+     "delta": 0.0,
+     "ratio": 0.0,
+     "ratio_ci": [
+      0.0,
+      0.0
+     ],
+     "captured_share_of_fact_contribution": 5.738453378493756e-09,
+     "removed_share_of_level_read": 0.0006925385333273653
+    },
+    "16384_32768": {
+     "size": 16384,
+     "em_abl": 0.267,
+     "delta": 0.0005000000000000004,
+     "ratio": 0.0018691588785046745,
+     "ratio_ci": [
+      0.0,
+      0.005976095617529886
+     ],
+     "captured_share_of_fact_contribution": 0.0,
+     "removed_share_of_level_read": 0.002088003607490464
+    }
+   },
+   "per_episode_noop_identity_vs_committed_causal": [
+    2000,
+    2000
+   ],
+   "reading": {
+    "m": 16384,
+    "random_ratio": 0.014953271028037396,
+    "random_captured": 0.5035987800210714,
+    "oracle_ratio": 0.17943925233644864,
+    "size_confound_excluded": false
+   }
+  }
+ },
+ "P4_oracle_is_not_a_supremum": {
+  "lane": "UNREGISTERED P4, added 2026-08-16 by the second correction pass; scores no pre-registered clause",
+  "question": "the oracle is a privileged-information ESTIMATE, not a supremum over m-subsets -- is there a same-size set, constructible from the oracle's own ranking, that beats it",
+  "arms": {
+   "i1": {
+    "n_episodes": 1972,
+    "n_concepts": 20,
+    "pad_m": 8192,
+    "pad_head": 2048,
+    "pad_from": 16384,
+    "noop": 0.9614604462474645,
+    "delfact_l": 0.592292089249493,
+    "ceiling": 0.36916835699797157,
+    "sets": {
+     "orc_m2048": {
+      "size": 2048,
+      "em_abl": 0.8945233265720081,
+      "delta": 0.06693711967545646,
+      "ratio": 0.1813186813186815,
+      "ratio_ci": [
+       0.15629214211618248,
+       0.20596205962059616
+      ],
+      "captured_share_of_fact_contribution": 0.7441845480314858
+     },
+     "orc_m8192": {
+      "size": 8192,
+      "em_abl": 0.8443204868154158,
+      "delta": 0.11713995943204869,
+      "ratio": 0.31730769230769235,
+      "ratio_ci": [
+       0.26795396077580513,
+       0.37110623418571326
+      ],
+      "captured_share_of_fact_contribution": 0.9816296549767074
+     },
+     "pad_m8192": {
+      "size": 8192,
+      "em_abl": 0.896551724137931,
+      "delta": 0.06490872210953347,
+      "ratio": 0.17582417582417584,
+      "ratio_ci": [
+       0.151349988316847,
+       0.1997454308093992
+      ],
+      "captured_share_of_fact_contribution": 0.7443258942503475
+     }
+    },
+    "same_size_set_beats_the_oracle": false,
+    "margin_pad_minus_oracle": -0.1414835164835165
+   },
+   "i2": {
+    "n_episodes": 1963,
+    "n_concepts": 20,
+    "pad_m": 8192,
+    "pad_head": 2048,
+    "pad_from": 16384,
+    "noop": 0.9414161996943454,
+    "delfact_l": 0.4814060112073357,
+    "ceiling": 0.4600101884870097,
+    "sets": {
+     "orc_m2048": {
+      "size": 2048,
+      "em_abl": 0.8782475802343352,
+      "delta": 0.06316861946001018,
+      "ratio": 0.13732004429678846,
+      "ratio_ci": [
+       0.11191314251332306,
+       0.1639876875975068
+      ],
+      "captured_share_of_fact_contribution": 0.7564563175821815
+     },
+     "orc_m8192": {
+      "size": 8192,
+      "em_abl": 0.6974019358125318,
+      "delta": 0.24401426388181358,
+      "ratio": 0.5304540420819491,
+      "ratio_ci": [
+       0.48570870535714283,
+       0.5753125627085962
+      ],
+      "captured_share_of_fact_contribution": 0.9905850607645614
+     },
+     "pad_m8192": {
+      "size": 8192,
+      "em_abl": 0.8792664289353032,
+      "delta": 0.06214977075904227,
+      "ratio": 0.13510520487264668,
+      "ratio_ci": [
+       0.10898876404494393,
+       0.16268980477223424
+      ],
+      "captured_share_of_fact_contribution": 0.756468357143509
+     }
+    },
+    "same_size_set_beats_the_oracle": false,
+    "margin_pad_minus_oracle": -0.3953488372093025
+   },
+   "s0": {
+    "n_episodes": 2000,
+    "n_concepts": 20,
+    "pad_m": 8192,
+    "pad_head": 2048,
+    "pad_from": 16384,
+    "noop": 0.2675,
+    "delfact_l": 0.0,
+    "ceiling": 0.2675,
+    "sets": {
+     "orc_m2048": {
+      "size": 2048,
+      "em_abl": 0.024,
+      "delta": 0.24350000000000002,
+      "ratio": 0.9102803738317757,
+      "ratio_ci": [
+       0.8878999536658665,
+       0.9320754716981132
+      ],
+      "captured_share_of_fact_contribution": 0.9586999957859517
+     },
+     "orc_m8192": {
+      "size": 8192,
+      "em_abl": 0.2065,
+      "delta": 0.061000000000000026,
+      "ratio": 0.2280373831775702,
+      "ratio_ci": [
+       0.1234286797456194,
+       0.32982767833288795
+      ],
+      "captured_share_of_fact_contribution": 0.9999999852776528
+     },
+     "pad_m8192": {
+      "size": 8192,
+      "em_abl": 0.024,
+      "delta": 0.24350000000000002,
+      "ratio": 0.9102803738317757,
+      "ratio_ci": [
+       0.8878999536658665,
+       0.9320754716981132
+      ],
+      "captured_share_of_fact_contribution": 0.9586999957859517
+     }
+    },
+    "same_size_set_beats_the_oracle": true,
+    "margin_pad_minus_oracle": 0.6822429906542056
+   }
+  }
+ }
+}

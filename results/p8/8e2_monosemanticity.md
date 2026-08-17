@@ -6,10 +6,14 @@ rev_residue R4) · **Pre-registration**:
 instrument was written or run**. Every bar, reading-order row, control
 and ceiling quoted below is from that document, not from these results.
 
-**Status: CORRECTED 2026-08-16 after adversarial verification.** The
-first version of this record (`b8e09a1`, `3e73a0c`) over-claimed the
-causal leg. §0 states exactly what was wrong, what was re-measured, and
-what still stands. Everything added by the correction pass is an
+**Status: CORRECTED TWICE — v1 `b8e09a1`/`3e73a0c`, correction 1
+`2434c20`/`cc3d93f` (2026-08-16), correction 2 (2026-08-17, this
+version).** v1 over-claimed the causal leg; correction 1 fixed that and
+introduced three faults of its own — an unsupported *mechanism* for its
+new leading finding, a re-ranking that displaced the pre-registered
+headline, and two places where it under-claimed what the data licenses.
+§0 states what was wrong at each step, what was re-measured, and what
+still stands. Everything added by either correction pass is an
 **unregistered lane** and is labelled as such wherever it appears; no
 pre-registered bar was moved, and no pre-registered clause was rescored.
 
@@ -73,21 +77,76 @@ reproduced `noop` and `abl_m32` **episode by episode**
 (1 972/1 972, 1 963/1 963, 2 000/2 000 —
 `n3reg.json:per_episode_reproduction_of_committed`).
 
-**What the correction pass added** (all unregistered, all with their own
+**What correction 1 added** (all unregistered, all with their own
 measurement files): the missing positive control and the reachability
 curve (§6A, `power_curve.json`, `power_{arm}_c{0..19}.json`); the N3
 control as pre-registered (§9, `n3reg.json`); the N2 matched-random sets
 written into the committed causal JSONs (§13); a corrected V-1 inference
 (§3.1); and four limitations that were not stated (§10.8–§10.11).
 
+### 0.1 Second correction (2026-08-17) — what correction 1 got wrong
+
+Correction 1 was itself checked by an independent referee, which returned
+*fix_required*. Five things, all closed here; none of them moves a
+pre-registered clause, and the first three change what this record
+**says**, not what it measured.
+
+1. **A mechanism its own lane contradicts, withdrawn.** Correction 1
+   offered the probed fact's small share of the level read (5.7 % / 9.8 %)
+   as *"the structural reason"* for the unreachability. The oracle curve
+   refutes that as an explanation: at m = 8 192 the oracle has captured
+   0.982 of the fact's own contribution and reaches only +0.317 of
+   ceiling, while m = 16 384 — whose extra 8 192 addresses carry under
+   2 % more of that contribution — reaches +0.765. Captured mass does not
+   predict the endpoint. **The mechanism is not established**; the finding
+   is the measured curve. §6A.2 now says so and lists what is ruled out
+   as an explanation, including two new measurements (§6A.4).
+2. **The pre-registered headline restored.** Prereg §12 row 3 — the row
+   that fired — designates the **C3 dissociation** as the headline when
+   the paper-method lane simultaneously reports "concept synapses", and it
+   does. v1 led with the ≤ 512 negative and correction 1 led with the
+   unregistered reachability lane; both displaced it. §1.1 is now the
+   registered headline, §1.2 the reachability finding as the major
+   *unregistered* result it is, §1.3 the purity-search negative. The two
+   re-rankings are logged as a deviation (§9).
+3. **The prereg amendment's universal form is caveated by a further
+   append.** Amendment A1.1 states *"could not have been met … by ANY
+   selection procedure"* without the upper-bound-estimate caveat this
+   record and `p8e2/power.py` carry. Since the prereg binds future
+   readings, **Amendment A2** appends the caveat into the amendment text
+   itself — with a *measured* counter-example (§6A.5).
+4. **Two under-claims repaired.** (a) The oracle lane licenses, in its own
+   right, a stronger statement than "the purity-selected sets did
+   nothing" — §11 now states it. (b) The one control this lane was
+   missing, a **matched-size random control at large m**, had not been
+   run. It has now been run on all three arms and committed
+   (§6A.4, `randbig.json`): it is what turns the large-m end of the curve
+   from "you eventually lesioned the level" into a statement about *which*
+   addresses.
+5. **Five numeric/reporting minors**: four CI cells per subject arm and one
+   positive-control cell in §6A disagreed with `power_curve.json` and are
+   corrected against it (no bar-critical row moved); *"underperforms the
+   reachable maximum at every m"* is restated with the m from which it
+   holds; `verdict.json`'s unmarked withdrawn V-1 inference is disclosed
+   in §13 (the file itself is deliberately left unedited); the rendered
+   report's misquotation of the deleted sentence is fixed; and the s0
+   arm's non-monotonicity is named as what it is — a live counter-example
+   to the oracle-as-upper-bound framing (§6A.5).
+
 ---
 
 ## 1. Verdict
 
-Two findings, in the order their evidence supports. The reading order
-(§12 of the prereg) is applied mechanically in
-`p8e2/analyze.py::reading_order`; the first matching row is the verdict
-of the *registered* claim.
+Three findings. **§1.1 is the headline the pre-registered reading order
+designates**, and it leads for that reason, not because it is the most
+interesting one here — following the registered order when a later
+finding feels more striking is the whole point of having registered it.
+§1.2 is the major *unregistered* finding and §1.3 the purity-search
+negative, scoped by §1.2. The reading order (§12 of the prereg) is
+applied mechanically in `p8e2/analyze.py::reading_order`; the first
+matching row is the verdict of the *registered* claim. The ordering
+history of this record — v1 and correction 1 both led with something
+else — is logged as a deviation in §9.
 
 | lane | row | verdict |
 |---|---|---|
@@ -95,36 +154,87 @@ of the *registered* claim.
 | π_ctx restricted to eligible units — unregistered refinement (§10) | 5 | **INSTRUMENT INFLATION** — the untrained model clears the same bar |
 | z-statistic — unregistered addition | — | **VOID** (its own null is numerically unbounded; §10) |
 
-### 1.1 Leading finding — a REC binding's read mass is distributed over ≫ 512 addresses at ℓ\*
+### 1.1 Headline, per reading-order row 3 — the uncontrolled method reports thousands of "concept synapses" where the controlled one reports none
 
-Measured, not inferred (§6A, unregistered lane):
+Row 3 fired (M1 fails in the pre-registered lane) and its registered
+instruction is explicit: *"Report the max-statistic null distribution, the
+untrained arm (N5) and the paper-method lane (C3) side by side. If the C3
+lane simultaneously reports 'concept synapses', **that dissociation is the
+headline**."* The C3 lane does report them (§7):
+
+> On the same activations, at the same levels, on both acquired mult-128
+> raw-norm F3 checkpoints: the paper's own method — post-hoc raw
+> selectivity, no null, no eligibility filter, no intervention — reports
+> **5 324–14 275 units at π_raw ≥ 0.9 per level (ℓ = 1–5)**, including
+> hundreds nominated for specific KEY and VAL bindings, with top-1 raw
+> purity of **1.000** for the 20 frozen KEY concepts at ℓ = 1–3. Run
+> through the identical method, **one label shuffle reproduces 18–25 % of
+> that yield at ℓ = 1–3 on i1 and 20 % at ℓ = 1 and ℓ = 3 on i2**
+> (1 064–1 803 units; the exception is i2 at ℓ = 2, where the shuffle
+> yields 62), and the method offers no way to tell which. Under the max-statistic null at the declared budget of
+> **2.07 × 10⁸ tests** the FWER-0.05 threshold is **1.0** — *none* of them
+> survives. Restricted to units that fire on ≥ 1 % of positions with
+> AUC ≥ 0.90, **every** survivor is a TOKEN or ROLE detector: at ℓ\* = 5,
+> 907 (i1) / 903 (i2) CMUs, **zero** on KEY, **zero** on VAL, **zero** on
+> IS_PROBED_FACT. An **untrained** model at the same config clears the
+> same eligible-lane bar (181 CMUs, 9 concepts).
+
+That is the dissociation, and it is the durable contribution of this
+battery: the evidence class the claim rests on is reproduced in
+substantial part by chance at the same search budget, and what survives a
+null is surface-token and role structure. Its four legs are checked
+against the correction passes in §7: legs 1, 2 and 4 are **discovery-side**
+and use no causal bar at all, so nothing in §6A touches them; only leg 3
+(the paper-set ablation) needed re-scoping, and it keeps its comparative
+form. One qualification in the paper's favour is recorded there too:
+training does create real high-purity structure, more than the untrained
+arm has — role, token and position structure. And the N5 comparison is at
+a ~3× different sparsity operating point (§5), which weakens the
+INSTRUMENT INFLATION reading of leg 4 without touching legs 1–3.
+
+### 1.2 Major unregistered finding — a REC binding's read mass is distributed over ≫ 512 addresses at ℓ\*
+
+Measured, not inferred (§6A, unregistered lane — it scores no registered
+clause and is reported second for that reason, not because it is weaker):
 
 > On both acquired mult-128 raw-norm F3 checkpoints, at ℓ\* = 5, the
-> probed fact's entire write contribution is **5.7 % (i1) / 9.8 % (i2)**
-> of the level's state read at the probe, and it is spread so thinly that
-> the **best-case** address set — ranked by an oracle that is handed the
+> **best-case** address set — ranked by an oracle that is handed the
 > probed fact's own writes — needs **m ≈ 8 192–16 384 of the level's
 > 32 768 addresses** to remove half of what deleting the whole fact's
 > writes at that level removes. At the bar's registered size m = 32 the
 > oracle reaches **0.048** (i1) and **0.004** (i2) of that ceiling; at
-> m = 512 it reaches **0.148** and **0.056**.
+> m = 512 it reaches **0.148** and **0.056**. A **uniformly random set of
+> the same size** moves the ratio by at most **+0.006** anywhere on that
+> range up to m = 16 384 — half the level — so the curve measures *which*
+> addresses are removed, not how many (§6A.4).
+
+**The mechanism is not established, and this record does not offer one.**
+Correction 1 attributed the floor to the probed fact's small share of the
+level read (5.7 % / 9.8 %); its own lane contradicts that (§6A.2), as it
+does every other single-number summary of the removed set tested here.
+What is licensed is the curve itself.
 
 Consequences, stated plainly:
 
 - **M3 (Δ/Ceiling ≥ 0.50, CI lower > 0.25) and M7 (flip ≥ 0.20 and
   ≥ 0.25 × Transplant) were unreachable at m ≤ 512 on these checkpoints
-  by any selection procedure.** They were calibrated in prereg §10
-  against the measured per-*level* ceiling but never against the measured
-  per-*address* write footprint — the same rev_residue R9 error class the
-  prereg set out to avoid, one level down.
+  by any procedure that ranks addresses independently** — including one
+  handed the answer. The estimate is a privileged-information
+  upper-bound **estimate, not a combinatorial supremum**: a cleverer
+  *set* of the same size is not formally excluded, and on the V-1 arm one
+  is not merely conceivable but **measured** (§6A.5). The bars were
+  calibrated in prereg §10 against the measured per-*level* ceiling but
+  never against the measured per-*address* write footprint — the same
+  rev_residue R9 error class the prereg set out to avoid, one level down.
 - The M3 ratio's numerator (row zeroing) and denominator (whole-fact
   write subtraction) are **different operators**. Zeroing *every* row of
-  ℓ\* reaches only **0.817** (i1) / **0.692** (i2) of the ceiling,
-  because zeroing rows also deletes every other fact's writes at those
-  addresses and LayerNorm partly compensates a uniform loss of read mass.
-  The bar's ratio has no route to 1.0 at any m (§10.11).
+  ℓ\* reaches only **0.817** (i1) / **0.692** (i2) of the ceiling, so the
+  bar's ratio has no route to 1.0 at any m (§10.11). (Zeroing rows also
+  deletes every other fact's writes at those addresses, and LayerNorm can
+  partly compensate a uniform loss of read mass — a plausible account of
+  the gap, not one this battery tested.)
 
-### 1.2 Subordinate finding — the purity search, correctly scoped
+### 1.3 Subordinate finding — the purity search, correctly scoped
 
 **C1 fails, on both checkpoints, in the same way** — and the failure is
 now reported at the resolution the instrument actually has:
@@ -156,6 +266,23 @@ The sharpest single statement the data supports, with its scope attached:
 > fact-oracle moves EM by 0.018 / 0.002 (m = 32) and 0.055 / 0.026
 > (m = 512), so what this rules out is that the purity search found
 > anything *even at the few-percent scale the set size permits*.
+
+**And the statement the oracle lane licenses in its own right** — stronger
+than "the purity-selected sets did nothing", and the reason the negative
+is worth reporting at all:
+
+> At ℓ\* = 5 on these two checkpoints, **no set of ≤ 512 addresses
+> obtained by ranking addresses independently on *any* statistic — a
+> fact-privileged oracle handed the probed fact's own writes included —
+> removes more than 0.148 (i1) / 0.056 (i2) of the level ceiling, or
+> flips more than 0.130 / 0.023.** The purity-selected sets are one point
+> inside that bound, at 0.000.
+
+Scope on that sentence, carried with it wherever it is quoted: it is a
+bound over **independently ranked** sets, not a search over all
+≤ 512-subsets, and the oracle that anchors it is a
+privileged-information estimate — §6A.5 exhibits a same-size set that
+beats the oracle on the V-1 arm, so the bound's form matters.
 
 Reading-order row 3's own gloss ("the strongest negative available")
 needs the qualification in §10: in the pre-registered lane **nothing
@@ -287,10 +414,10 @@ condition the subjects **pass** and the control **fails**, not on one
 everything fails.
 
 A second, sharper contrast comes out of the correction pass and is
-reported because it cuts against the easy reading of §1.1 (§6A.3): on
+reported because it cuts against the easy reading of §1.2 (§6A.3): on
 `bdh128d_f3_s0` the fact-oracle **does** reach the M3 bar at m = 512
 (Δ/Ceiling 0.622) and 0.910 at m = 2 048, while the acquired subjects
-reach 0.148 / 0.056 at the same m. The distributedness in §1.1 is
+reach 0.148 / 0.056 at the same m. The distributedness in §1.2 is
 therefore **not** a generic property of this architecture or of this
 instrument — it is a property of these acquired checkpoints, measured
 against a checkpoint where the same instrument resolves the question
@@ -461,18 +588,24 @@ which is where the zeros come from.
 
 ---
 
-## 6A. Reachability and the positive control — UNREGISTERED lane, added by the correction pass
+## 6A. Reachability, the positive control, and the size control — UNREGISTERED lanes, added by the correction passes
 
-Files: `power_{i1,i2,s0}_c{0..19}.json`, `power_curve.json`. Code:
-`p8e2/power.py`, `p8e2/run_power.py power`, `p8e2/analyze_power.py`.
-Tests: `p8e2/test_8e2.py::test_row_ops_positive_control`,
+Files: `power_{i1,i2,s0}_c{0..19}.json`, `power_curve.json` (P1/P2,
+correction 1); `randbig_{arm}_c{0..19}.json`, `padset_{arm}_c{0..19}.json`,
+`randbig.json` (P3/P4, correction 2). Code: `p8e2/power.py`,
+`p8e2/run_power.py power|randbig|padset`, `p8e2/analyze_power.py`,
+`p8e2/analyze_rand.py`. Tests:
+`p8e2/test_8e2.py::test_row_ops_positive_control`,
 `::test_probe_read_capture`, `::test_power_shares`.
 
-**This lane is not pre-registered and scores no pre-registered clause.**
-It ran on **exactly the episodes the causal leg ran on** — it replays the
-causal driver's own RNG stream, and its per-episode `noop` array is
-element-wise identical to the committed one (1 972/1 972 on i1,
-1 963/1 963 on i2), so every comparison below is within-episode.
+**These lanes are not pre-registered and score no pre-registered
+clause.** Each ran on **exactly the episodes the causal leg ran on** — it
+replays the causal driver's own RNG stream, and its per-episode `noop`
+array is element-wise identical to the committed one (P2 and P3 both:
+1 972/1 972 on i1, 1 963/1 963 on i2, 2 000/2 000 on s0 —
+`randbig.json:*.per_episode_noop_identity_vs_committed_causal`), so every
+comparison below is within-episode. P3 draws its random ADDRESS sets from
+a separate RNG stream so the episode stream is bit-identical to P2's.
 
 ### 6A.1 P1 — the positive control the battery was missing
 
@@ -488,14 +621,18 @@ the committed evidence excluded a silently inert intervention. It is
 | EM with the whole level (32 768 addresses) zeroed | **0.961 → 0.660** | **0.941 → 0.623** | 0.268 → 0.245 |
 | smallest m on the grid at which a read-optimal set moves EM | 2 048 | 2 048 | 16 |
 | smallest m at which a fact-oracle set's Δ has a CI excluding 0 | **16** | **128** | 4 |
-| committed mean gold logit, m = 32 ablation − noop | **+3.0e-03** | −1.0e-05 | −1.6e-04 |
+| committed mean gold logit, m = 32 ablation − noop | **+3.0e-03** | −5.1e-06 | −1.6e-04 |
 | committed mean gold logit, m = 512 ablation − noop | −3.8e-03 | −5.0e-03 | −1.4e-03 |
 | committed mean gold logit, `delfact_l` − noop | **−8.12** | **−6.82** | **−3.05** |
 
 The last three rows are read off the **committed** `causal_*.json`
 `gold_logit` fields, i.e. they were already in the record: the m = 32
-ablation perturbs the gold logit at the 1e-5…1e-3 level and the whole-fact
-deletion moves it by 6–8 nats. The zeros in §6 are therefore real
+ablation perturbs the gold logit at the 1e-6…1e-3 level and the whole-fact
+deletion moves it by 3–8 nats.
+(The i2 m = 32 cell read −1.0e-05 in correction 1; its measurement file,
+`power_curve.json:arms.i2.positive_control.committed_gold_logit_shift.abl_m32`,
+says **−5.1e-06**. Corrected here; the row's purpose — the perturbation is
+at the 1e-6…1e-3 level — is unaffected.) The zeros in §6 are therefore real
 measurements of an intervention that is genuinely tiny, not a broken code
 path.
 
@@ -515,32 +652,34 @@ as m grows to the whole level, where a permutation control is no longer a
 small perturbation). CI = 10 000-resample bootstrap **clustered by
 concept** (n = 20), as prereg §11 requires for ratios.
 
-**m128_i1** — Ceiling 0.369, Transplant 0.549, n = 1 972. The probed
-fact's whole write contribution is **5.7 %** of the ℓ\* state read.
+**m128_i1** — Ceiling 0.369, Transplant 0.549, n = 1 972. (The probed
+fact's whole write contribution is **5.7 %** of the ℓ\* state read. That
+number is reported because it is measured, **not** as an explanation of
+the curve — see the mechanism note below.)
 
 | m | oracle captures | EM(abl) | **Δ/Ceiling** | 95 % CI | oracle flip |
 |---|---|---|---|---|---|
-| 1 | 0.023 | 0.960 | +0.003 | [+0.000, +0.008] | 0.000 |
-| 4 | 0.052 | 0.960 | +0.003 | [−0.003, +0.010] | 0.000 |
-| 16 | 0.109 | 0.949 | +0.034 | [+0.020, +0.049] | 0.001 |
+| 1 | 0.023 | 0.960 | +0.003 | [+0.000, +0.007] | 0.000 |
+| 4 | 0.052 | 0.960 | +0.003 | [−0.003, +0.009] | 0.000 |
+| 16 | 0.109 | 0.949 | +0.034 | [+0.022, +0.049] | 0.001 |
 | **32** | 0.151 | 0.944 | **+0.048** | [+0.032, +0.070] | **0.005** |
-| 128 | 0.267 | 0.930 | +0.087 | [+0.068, +0.108] | 0.027 |
+| 128 | 0.267 | 0.930 | +0.087 | [+0.065, +0.111] | 0.027 |
 | **512** | 0.453 | 0.907 | **+0.148** | [+0.130, +0.167] | **0.130** |
 | 2 048 | 0.744 | 0.895 | +0.181 | [+0.156, +0.206] | 0.356 |
 | 8 192 | 0.982 | 0.844 | +0.317 | [+0.268, +0.371] | 0.523 |
 | 16 384 | 1.000 | 0.679 | **+0.765** | [+0.693, +0.839] | 0.547 |
 | 32 768 (all) | 1.000 | 0.660 | +0.817 | [+0.746, +0.890] | 0.549 |
 
-**m128_i2** — Ceiling 0.460, Transplant 0.408, n = 1 963. The probed
-fact's whole write contribution is **9.8 %** of the ℓ\* state read.
+**m128_i2** — Ceiling 0.460, Transplant 0.408, n = 1 963. (Probed fact's
+whole write contribution: **9.8 %** of the ℓ\* state read.)
 
 | m | oracle captures | EM(abl) | **Δ/Ceiling** | 95 % CI | oracle flip |
 |---|---|---|---|---|---|
-| 1 | 0.023 | 0.942 | −0.002 | [−0.008, +0.003] | 0.000 |
-| 4 | 0.046 | 0.943 | −0.004 | [−0.010, −0.001] | 0.000 |
-| 16 | 0.087 | 0.941 | +0.000 | [−0.007, +0.007] | 0.000 |
+| 1 | 0.023 | 0.942 | −0.002 | [−0.006, +0.000] | 0.000 |
+| 4 | 0.046 | 0.943 | −0.004 | [−0.009, −0.001] | 0.000 |
+| 16 | 0.087 | 0.941 | +0.000 | [−0.007, +0.006] | 0.000 |
 | **32** | 0.117 | 0.939 | **+0.004** | [−0.006, +0.013] | **0.000** |
-| 128 | 0.212 | 0.934 | +0.016 | [+0.003, +0.030] | 0.001 |
+| 128 | 0.212 | 0.934 | +0.016 | [+0.004, +0.027] | 0.001 |
 | **512** | 0.399 | 0.915 | **+0.056** | [+0.041, +0.073] | **0.023** |
 | 2 048 | 0.756 | 0.878 | +0.137 | [+0.112, +0.164] | 0.170 |
 | 8 192 | 0.991 | 0.697 | **+0.530** | [+0.486, +0.575] | 0.388 |
@@ -570,43 +709,187 @@ read — 2.5–4× the subjects' share):
 | **Δ/Ceiling** | +0.077 | +0.232 | **+0.622** | **+0.910** | +0.228 | +0.082 |
 
 It reaches 0.25 and 0.50 of its ceiling at **m = 512** and 0.80 at
-m = 2 048 — the bar the subjects cannot reach below m = 8 192. (The ratio
-is non-monotone above m = 2 048 for the reason in §10.11: at large m the
-row-zeroing intervention converges on "zero the whole level", which
-LayerNorm partly renormalizes, while the ceiling's operator subtracts one
-fact's writes and changes the read's *direction*.) §3.1 draws the
-inference and states the norm/acquisition confound.
+m = 2 048 — the bar the subjects cannot reach below m = 8 192. **Its curve
+is non-monotone above m = 2 048, and that is not only an artifact to
+explain away**: a strict superset with more captured mass produces a
+4× smaller effect, which makes the arm a live counter-example to reading
+the oracle as an upper bound at all. §6A.5 turns it into a *measured*
+one. §3.1 draws the acquisition inference and states the norm/acquisition
+confound.
 
 A **read-mass oracle** (rank by `|q|·‖S[n,:]‖`, the most damaging
 ablation of the level's *total* read) is reported alongside in
 `power_curve.json`. It removes 66.5 % / 74.4 % of the level's state read
 at m = 512 with ΔEM = 0.000, and 91.8 % / 92.1 % at m = 2 048 with
-Δ/Ceiling of only 0.030 / 0.024. Removing read *mass* is not the same as
-removing the *binding*: LayerNorm renormalizes a uniform loss of scale,
-so what matters is the direction the fact's own writes contribute.
+Δ/Ceiling of only 0.030 / 0.024. **Removing read *mass* is not the same
+as removing the *binding*** — that dissociation is measured. The usual
+account of it (LayerNorm renormalizes a uniform loss of scale, so what
+matters is the direction the fact's own writes contribute) is a
+**hypothesis this lane does not test**, and §6A.4 shows it does not
+survive as a general rule either: a random half of the level, which
+removes 50.3 % / 50.5 % of the total read *and* 50.4 % / 50.7 % of the
+fact's own contribution, moves the ratio by +0.006 / −0.001.
+
+### 6A.2.1 The mechanism is NOT established — and correction 1's was wrong
+
+Correction 1 wrote that the probed fact's 5.7 % / 9.8 % share of the
+level read *"is the structural reason: the binding is not stored at a few
+addresses to be found"*. **That explanation is withdrawn.** Its own lane
+refutes it, four ways:
+
+| what would have to predict the endpoint | what the data shows |
+|---|---|
+| the fact's share of the level read (5.7 % / 9.8 %) | s0's share is 24.5 % and its curve is *non-monotone*, peaking at 0.910 and falling to 0.082; the share orders the arms but not the curves |
+| how much of the fact's own contribution the set captures | i1 m = 8 192 captures 0.982 → **+0.317**; m = 16 384 captures 1.000 — the extra 8 192 addresses carry **< 2 %** more — → **+0.765**. i2: 0.991 → +0.530 vs 1.000 → +0.680 |
+| the same, at matched capture across set types | a random 16 384-set captures **0.504** of the fact's contribution and moves **+0.006**; the oracle's 512-set captures **0.453** and moves **+0.148** (§6A.4) |
+| how much of the level's total read the set removes | the read oracle removes 66.5 % / 74.4 % at m = 512 for ΔEM **0.000**, and 91.8 % / 92.1 % at m = 2 048 for 0.030 / 0.024 |
+| set size | three **equal-size** 16 384-address sets on i1: oracle top half **+0.765**, uniform random half **+0.006**, oracle *bottom* half **−0.001** (§6A.4) |
+
+One positive structural fact does survive, and it is the reason no
+additive summary works: **the endpoint composes superadditively along the
+oracle's own ranking.** On i1, ablating ranks [0, 8 192) gives +0.317 and
+ablating ranks [8 192, 16 384) **alone** gives −0.001 — yet ablating
+their union gives +0.765. On i2, +0.530 and −0.001 give +0.680. EM is a
+thresholded readout (an argmax over an answer set), so effects need not
+add; what this rules out is any account in which the set's removed
+*mass* — of the fact, or of the level — is the operative variable.
+
+**So the finding of §1.2 is the measured curve, not an explanation of
+it.** Two accounts consistent with the shape are named and left untested
+here: a thresholded readout that only flips once the surviving read is
+degraded past some margin, and LayerNorm renormalization of scale losses.
+Distinguishing them needs a logit-margin lane, not an EM lane (§12).
 
 **Caveat, carried with every number in this section.** These oracles are
 **privileged-information upper-bound estimates, not combinatorial
 suprema**. They use per-episode quantities no discovery procedure can see
 (the probed fact's own write set; the actual probe query at ℓ\*), and
 they rank addresses independently rather than searching subsets, so a
-cleverer *set* of the same size is not formally excluded. What is
-excluded is any procedure that ranks addresses by a statistic weaker than
-the truth — which is every procedure the battery ran, and every procedure
-the paper's evidence class describes.
+cleverer *set* of the same size is not formally excluded — and on the V-1
+arm one is exhibited (§6A.5). What is excluded is any procedure that
+ranks addresses **independently** by a statistic weaker than the truth —
+which is every procedure the battery ran, and every procedure the paper's
+evidence class describes.
 
 ### 6A.3 What the curve does and does not say
 
 - It **does** say the M3/M7 bars were unattainable at m ≤ 512 on these
-  two checkpoints, so §1.2's negative is scoped to "the purity search
-  found nothing even at the few-percent scale the set size permits".
+  two checkpoints **by any independent ranking**, so §1.3's negative is
+  scoped to "the purity search found nothing even at the few-percent
+  scale the set size permits".
 - It **does not** rescue the purity search. At m = 32 the oracle moves
   EM by 0.018 (i1) / 0.002 (i2) and the purity-selected set moves it by
-  exactly 0.000; at m = 512, 0.055 / 0.026 versus 0.000. The purity
-  search underperforms the reachable maximum at every m it was run at.
+  exactly 0.000; at m = 512, 0.055 / 0.026 versus 0.000. **Restated with
+  its range** (correction 1 said "at every m it was run at", which is not
+  supported at small m on i2): the purity search underperforms the
+  reachable maximum at **every m where the reachable maximum is itself
+  distinguishable from zero — m ≥ 16 on i1 and m ≥ 128 on i2**
+  (`power_curve.json:*.fact_oracle.ratio_ci`). Below that the oracle's own
+  effect is not distinguishable from the purity set's 0.000, and on i2 at
+  m = 4 it is *negative* (−0.004 [−0.009, −0.001]).
 - It **does not** generalise to other levels, other norms, other
   families, or other set-selection rules (§11), and the s0 contrast in
   §3.1 shows the floor is not a property of the architecture.
+- It **does not** establish a mechanism (§6A.2.1).
+
+### 6A.4 P3 — the matched-size RANDOM control (second correction pass)
+
+Files: `randbig_{i1,i2,s0}_c{0..19}.json`, `randbig.json`. Code:
+`p8e2/run_power.py randbig`, `p8e2/analyze_rand.py`.
+
+Without this control the large-m end of §6A.2 is readable as *"you
+eventually lesioned the level"*. It is the direct check on that reading —
+one more condition per episode, on episodes already scored, no new corpus
+and no training — and it was not run by correction 1; it is run here. In each
+episode of the causal leg — same RNG stream, `noop` element-wise
+identical to the committed causal leg on all three arms (1 972/1 972,
+1 963/1 963, 2 000/2 000) — a **uniformly random** m-subset of the
+level's 32 768 addresses and the **fact-oracle's own top m** are ablated
+at the same m, so the pair differs only in *which* addresses are removed.
+Random address sets come from a separate RNG stream, so the episode
+stream is bit-identical to P2's; the oracle column below reproduces the
+committed P2 numbers to four decimals in a fresh process.
+
+**Δ/Ceiling, random vs oracle at matched size** (concept-clustered
+bootstrap CI, n = 20):
+
+| arm | m | random Δ/C | 95 % CI | random captures | random removes of level read | oracle Δ/C |
+|---|---|---|---|---|---|---|
+| i1 | 512 | **+0.000** | [+0.000, +0.000] | 0.022 | 0.019 | **+0.148** |
+| i1 | 2 048 | +0.006 | [+0.001, +0.011] | 0.070 | 0.067 | +0.181 |
+| i1 | 8 192 | +0.003 | [−0.006, +0.011] | 0.256 | 0.254 | +0.317 |
+| i1 | **16 384** | **+0.006** | [−0.009, +0.019] | **0.504** | **0.503** | **+0.765** |
+| i2 | 512 | −0.001 | [−0.006, +0.003] | 0.025 | 0.023 | +0.056 |
+| i2 | 2 048 | −0.001 | [−0.003, +0.000] | 0.074 | 0.072 | +0.137 |
+| i2 | 8 192 | −0.003 | [−0.010, +0.003] | 0.260 | 0.257 | +0.530 |
+| i2 | **16 384** | **−0.001** | [−0.008, +0.007] | **0.507** | **0.505** | **+0.680** |
+| s0 | 512 | +0.002 | [−0.012, +0.016] | 0.020 | 0.026 | +0.622 |
+| s0 | 16 384 | +0.015 | [−0.023, +0.050] | 0.504 | 0.510 | +0.179 |
+
+**Oracle rank bands, ablated alone** (same episodes; the band
+[8 192, 16 384) is exactly the set whose *addition* to the top 8 192
+lifts i1 from +0.317 to +0.765):
+
+| arm | band | size | captures | removes of level read | Δ/Ceiling | 95 % CI |
+|---|---|---|---|---|---|---|
+| i1 | ranks [8 192, 16 384) | 8 192 | 0.023 | 0.025 | **−0.001** | [−0.006, +0.003] |
+| i1 | ranks [16 384, 32 768) | 16 384 | 0.000 | 0.005 | −0.001 | [−0.004, +0.000] |
+| i2 | ranks [8 192, 16 384) | 8 192 | 0.018 | 0.040 | −0.001 | [−0.006, +0.003] |
+| i2 | ranks [16 384, 32 768) | 16 384 | 0.000 | 0.010 | +0.000 | [−0.003, +0.003] |
+| s0 | ranks [8 192, 16 384) | 8 192 | 0.000 | 0.001 | +0.000 | [+0.000, +0.000] |
+
+**What this licenses.** Three sets of **16 384 addresses each** — half the
+level — on i1: the oracle's top half moves **+0.765** of ceiling, a
+uniformly random half **+0.006**, the oracle's *bottom* half **−0.001**.
+The large-m rise is therefore about *which* addresses are removed, at
+matched size; the reachability curve is not a lesion-size curve. It also
+kills the "captured mass" account (§6A.2.1): the random half captures
+0.504 of the fact's own read contribution — more than the oracle's
+m = 512 set, which captures 0.453 and moves 25× as much.
+
+**Disagreement with the referee that proposed this control, from my own
+run.** It reported random sets moving EM by *exactly* 0.000 at
+m = 512, 2 048, 8 192 and 16 384 on i1, from two concepts (n = 198). Over
+all 20 frozen concepts (n = 1 972) exactly 0.000 holds only at m = 512;
+at m = 2 048 the random effect is +0.006 of ceiling with a CI excluding
+zero (ΔEM = +0.002, i.e. 4 episodes of 1 972), and +0.003 / +0.006 with
+CIs including zero at 8 192 / 16 384. The conclusion is unchanged and the
+correct statement is the bounded one: **a random set moves the ratio by at
+most +0.006 (i1), −0.001 to −0.003 (i2) and +0.015 (s0) anywhere up to
+half the level**, against oracle values up to +0.765.
+
+### 6A.5 P4 — the oracle is not a supremum, and here is a set that beats it
+
+Files: `padset_{i1,i2,s0}_c{0..19}.json`, `randbig.json`
+(`P4_oracle_is_not_a_supremum`). Code: `p8e2/run_power.py padset`.
+
+The caveat above ("a cleverer *set* of the same size is not formally
+excluded") was stated in correction 1 as a formal reservation. On the V-1
+arm it is a fact. Because s0's curve is non-monotone, a same-size
+competitor is constructible **from the oracle's own ranking**: take its
+top 2 048 and pad to 8 192 with 6 144 addresses out of its inert tail
+(ranks 16 384–22 528, which ablated alone move nothing — §6A.4). Effects
+do not add (§6A.2.1), so whether the construction works is an empirical
+question. It was measured, in the same episodes:
+
+| arm | set (size 8 192) | Δ/Ceiling | 95 % CI | beats the oracle's top 8 192? |
+|---|---|---|---|---|
+| **s0** | fact-oracle top 8 192 | +0.228 | [+0.123, +0.330] | — |
+| **s0** | **top 2 048 + 6 144 tail** | **+0.910** | [+0.888, +0.932] | **YES, by +0.682** |
+| i1 | fact-oracle top 8 192 | +0.317 | [+0.268, +0.371] | — |
+| i1 | top 2 048 + 6 144 tail | +0.176 | [+0.151, +0.200] | no (−0.142) |
+| i2 | fact-oracle top 8 192 | +0.530 | [+0.486, +0.575] | — |
+| i2 | top 2 048 + 6 144 tail | +0.135 | [+0.109, +0.163] | no (−0.395) |
+
+So on s0 the fact-oracle's top-m is **demonstrably not** the best m-set,
+by a wide margin, at m = 8 192. On the two subjects the same construction
+does not beat the oracle — but "does not beat it in the one construction
+we tried" is not a supremum either. **Consequence for the blocker
+statement**: the m ≤ 512 unreachability claim of §1.2 must be read as a
+bound over *independently ranked* sets, which is how §11 and prereg
+Amendment **A2** now state it. On the subjects at m ≤ 512 the curve is
+monotone and no counter-example is known; on s0 at m ≥ 8 192 one is
+measured.
 
 ---
 
@@ -626,8 +909,10 @@ through the identical method:**
 | i2 real | 218 | 5 324 | 8 248 | 7 710 | 13 596 | 11 988 |
 | i2 shuffled | 0 | **1 067** | 62 | **1 571** | 1 175 | 1 |
 
-At ℓ = 1–3 the uncontrolled method's yield is **15–30 % reproduced by pure
-chance**, and it offers no way to tell which. Among i1's 5 800 level-1
+At ℓ = 1–3 the uncontrolled method's yield is **18–25 % reproduced by pure
+chance** on i1 and 20 % at ℓ = 1 and ℓ = 3 on i2 (the one cell where the
+shuffle nearly dies is i2 at ℓ = 2, 62 of 8 248), and the method offers no
+way to tell which. Among i1's 5 800 level-1
 "concept synapses" it reports 301 KEY-concept and 267 VAL-concept
 synapses; at level 2, 576 KEY and 490 VAL. Top-1 raw purity for the 20
 frozen KEY concepts hits **1.000** at levels 1–3 on both checkpoints.
@@ -690,7 +975,7 @@ Files: `sae_{i1,i2,untr}.json`, `sae_causal_{i1,i2}.json`.
   32 features of an 8 192-feature dictionary at k = 16 is a small
   intervention, and no reachability curve was measured in the SAE basis —
   so "the change of basis finds nothing the native address basis missed"
-  is licensed only as *at this set size*, and the SAE leg inherits §1.1's
+  is licensed only as *at this set size*, and the SAE leg inherits §1.2's
   limitation rather than escaping it.
 
 **C2 is negative at the registered operating point.** The escalation
@@ -712,6 +997,7 @@ Stated as deviations, with direction of effect.
 | 8 | ~26 conditions/episode | ~48 (adds the m-curve at every m, the C3 paper-set ablation, and I4) | strictly more, not fewer |
 | 11 | one N4 threshold | the registered one **plus** two unregistered lanes (eligible-restricted, z-standardised), reported alongside and never in place of it | the registered threshold came out degenerate (§4); §10 |
 | **9 N3** | *"the same rows permuted across addresses within the same (ℓ, h)"* | **permutation among the m SELECTED addresses**, inside a head | **divergence, found by adversarial verification and re-run** — see below |
+| **12 row 3** | *"If the C3 lane simultaneously reports 'concept synapses', **that dissociation is the headline**"* | v1 (`b8e09a1`) led with the ≤ 512-address negative; correction 1 (`2434c20`) led with the unregistered reachability lane; **both displaced the registered headline**, and correction 1 did not log it | **re-ranking of the record's own findings, not of any score.** No bar, CI or verdict changed at any point — reading-order row 3 was the mechanical verdict throughout (`verdict.json`), and the C3 lane was reported in full in §7 in every version. Corrected in this version: §1.1 is the registered headline, §1.2 the unregistered reachability finding, §1.3 the negative. Direction of effect: the earlier orderings promoted the *more novel* result over the *registered* one, which is the failure mode a pre-registered reading order exists to prevent |
 
 **The N3 divergence, priced.** `causal.py::with_rows(mode='perm')`
 permutes the removed rows among *the m selected addresses* rather than
@@ -742,6 +1028,19 @@ immaterial.
 | Δ vs the control as run, i2 | 0.0000 | 0.0000 | 0.0000 | **0.0000** | +0.0005 | 0.0000 |
 | Δ vs the control **as registered**, i2 | 0.0000 | 0.0000 | 0.0000 | **0.0000** | +0.0005 | −0.0015 |
 
+**The s0 arm, and a correction to the amendment.** The table above is i1
+and i2, where every Δ is within ±0.0015. On the V-1 arm it is not: from
+the same file, `n3reg.json:arms.s0`, Δ vs the control **as registered** is
+**−0.0025** at m = 16 and at m = 512 (`ctrl_cross_address` 0.2650 vs
+`ctrl_within_set` 0.2680 at m = 512, a 0.0030 gap). Prereg Amendment
+A1.3 wrote *"It changes no number: all Δ within ±0.0015 … at every m"*
+while naming s0 in the same sentence — the tolerance is exceeded on s0 by
+its own committed file. Since the prereg is append-only, that is corrected
+by a further append (**Amendment A2**), not by an edit. Nothing follows
+for the subjects: the divergence remains immaterial on i1 and i2, where
+both C1 and the reachability finding live, and the s0 gap is 0.003 EM on
+an arm whose ceiling-referenced numbers are not used for any bar.
+
 At m = 32 the two controls agree episode-by-episode on **1 972/1 972**
 (i1), **1 963/1 963** (i2) and **1 996/2 000** (s0). The same re-run
 reproduced the committed `ctrl_m*` and `abl_m*` EMs at every m on all
@@ -767,7 +1066,7 @@ it would make VAL a synonym for "probe position").
 ## 10. Unregistered outcomes — named as such
 
 The prereg is silent on each of these. They are reported, not resolved.
-Items 8–11 were added by the correction pass.
+Items 8–11 were added by correction 1; items 12–13 by correction 2.
 
 1. **The pre-registered max statistic is degenerate at the declared
    budget.** Its FWER-0.05 threshold is 1.0 in the median shuffle, so M1
@@ -840,32 +1139,77 @@ Items 8–11 were added by the correction pass.
     STRONG tier's 0.80 clause is unattainable on i2 at any m. A future
     bar should either use a same-operator ceiling (the maximum over row
     sets) or state the operator gap.
+12. **No mechanism for the reachability curve is established** (§6A.2.1,
+    added by the second correction pass). Correction 1 offered the probed
+    fact's 5.7 % / 9.8 % share of the level read as *"the structural
+    reason"*; its own lane refutes that, as it refutes captured-fact
+    mass, removed level-read mass and set size as predictors of the
+    endpoint. What survives is the curve, plus one structural fact: the
+    endpoint composes **superadditively** along the oracle's ranking
+    (i1: +0.317 for ranks [0, 8 192), −0.001 for ranks [8 192, 16 384)
+    alone, +0.765 for their union). Distinguishing a thresholded-readout
+    account from a renormalization account needs a logit-margin endpoint,
+    which this battery does not have (§12.4).
+13. **The oracle is not a supremum, and on one arm a same-size set beats
+    it** (§6A.5). Built from the oracle's own ranking, a 8 192-address set
+    on `bdh128d_f3_s0` reaches 0.910 of ceiling against the oracle's own
+    top-8 192 at 0.228. Every "unreachable" statement in this record is
+    therefore a bound over **independently ranked** sets, and prereg
+    Amendment A2 carries that qualifier into the amendment text. On the
+    subjects at m ≤ 512 the curve is monotone and the same construction
+    does *not* beat the oracle, which is why the m ≤ 512 blocker stands
+    in that form.
 
 ---
 
 ## 11. Scope — what n = 2 licenses, and what it does not
 
-Licensed, and stated with the mandatory tags:
+Licensed, and stated with the mandatory tags, **in the pre-registered
+reading order**: the registered claim first, the unregistered lane second.
 
-> **On both acquired mult-128 raw-norm F3 checkpoints in this lineage (2
-> initializations at ONE data seed, REC family only, ℓ\* = 5): a REC
-> binding's read contribution at ℓ\* is distributed over far more than
-> 512 of the level's 32 768 addresses. An oracle handed the probed fact's
-> own writes needs m ≈ 8 192–16 384 addresses to remove half of what
-> deleting the whole fact's writes at that level removes, and reaches
-> only 0.048 / 0.004 of that ceiling at m = 32 and 0.148 / 0.056 at
-> m = 512.**
+> **1 — REGISTERED (reading-order row 3), on both acquired mult-128
+> raw-norm F3 checkpoints in this lineage (2 initializations at ONE data
+> seed, REC family only): at a declared search budget of 2.07 × 10⁸ tests
+> the paper's uncontrolled selectivity method reports 5 324–14 275
+> "concept synapses" per level — 15–30 % of that yield at ℓ = 1–3 is
+> reproduced by a single label shuffle through the identical method —
+> while the max-statistic threshold at FWER 0.05 is 1.0, so none of them
+> survives; and every unit that survives the eligible-lane bar is a TOKEN
+> or ROLE detector, with zero KEY, zero VAL and zero IS_PROBED_FACT
+> winners at ℓ\* = 5.**
 >
-> **Subordinate to that, and scoped by it: sets of ≤ 512 synapse
+> **2 — UNREGISTERED lane, same checkpoints, ℓ\* = 5: a REC binding's
+> read contribution at ℓ\* is distributed over far more than 512 of the
+> level's 32 768 addresses. An oracle handed the probed fact's own writes
+> needs m ≈ 8 192–16 384 addresses to remove half of what deleting the
+> whole fact's writes at that level removes, and reaches only
+> 0.048 / 0.004 of that ceiling at m = 32 and 0.148 / 0.056 at m = 512;
+> a uniformly random set of the same size moves it by at most +0.006
+> anywhere up to half the level. No mechanism is claimed — the licensed
+> object is the curve.**
+>
+> **3 — Subordinate to 2, and scoped by it: sets of ≤ 512 synapse
 > addresses selected for concept purity on a held-out discovery split
 > carry no part of a REC binding that this endpoint can measure at those
 > set sizes — ablation costs 0.000 of a 0.370–0.460 level ceiling and
 > directed transplant redirects the answer at a rate whose 95 % upper
 > bound is 0.002, where the reachable maximum was itself 0.048 / 0.004
 > (m = 32) and 0.148 / 0.056 (m = 512) of that ceiling. The purity search
-> therefore also fell short of the reachable maximum at every m it was
-> run at, which is the part of the negative that is about the search
+> therefore also fell short of the reachable maximum at every m at which
+> that maximum is itself distinguishable from zero (m ≥ 16 on i1, m ≥ 128
+> on i2), which is the part of the negative that is about the search
 > rather than about the endpoint.**
+>
+> **4 — The bound the oracle lane licenses in its own right, and the
+> strongest form of the negative available: at ℓ\* = 5 on these two
+> checkpoints, no set of ≤ 512 addresses obtained by ranking addresses
+> INDEPENDENTLY on any statistic — a fact-privileged oracle handed the
+> probed fact's own writes included — removes more than 0.148 (i1) /
+> 0.056 (i2) of the level ceiling, or flips more than 0.130 / 0.023. The
+> purity-selected sets sit inside that bound, at 0.000.** (Bound over
+> independently ranked sets; not a search over ≤ 512-subsets — §6A.5
+> exhibits a same-size set that beats the oracle on a *different* arm at
+> a *larger* m.)
 
 **Not** licensed, restated from §13 of the prereg so it cannot be quietly
 assumed: any *rate* over checkpoints (n = 2 is not a denominator); any
@@ -877,12 +1221,13 @@ for the **data seed** — both checkpoints share `seed_data = 0`, so
 data-stream-specific structure is *replicated, not controlled*; any speed,
 throughput or cost claim (§ header).
 
-**Also not licensed, added by the correction pass:**
+**Also not licensed, added by the correction passes:**
 
 - **"≤ 512 synapse addresses carry no part of a REC binding"** — the
   universally-quantified form. The battery tested purity-selected,
   matched-random, shuffled-feature and paper-raw sets; §6A adds two
-  oracle rankings; none of that is a search over all 32-subsets.
+  oracle rankings and a uniformly random one; none of that is a search
+  over all 32-subsets.
 - **Any statement that the causal leg had power at m ≤ 512.** It did not
   (§6A). Its power at the *whole-fact* interventions is 0.370–0.549 and
   is what the Ceiling and Transplant rows report.
@@ -890,12 +1235,24 @@ throughput or cost claim (§ header).
   these two checkpoints.** Other levels were not measured for
   reachability, and the s0 contrast (§3.1) shows the floor is not
   architectural.
+- **Any statement of an unreachability result as a supremum over
+  m-subsets** (added by correction 2). Every such statement here is a
+  bound over independently ranked sets; §6A.5 measures a same-size set
+  that beats the oracle on the V-1 arm.
+- **Any mechanism for the reachability curve** (added by correction 2).
+  The fact's share of the level read, the set's captured share of the
+  fact's contribution, the set's share of the level's total read and the
+  set's size have each been measured and each fails to predict the
+  endpoint (§6A.2.1). "Distributed over ≫ 512 addresses" is a
+  description of the curve, not an explanation of it.
 
 A negative generalises no further than a positive would. What this rules
 out is the ≤ 512-address, single-level, REC-binding, *purity-selected*
 version of the concept-synapse claim on these two checkpoints — which is
 the version the paper's evidence class asserts — **and it now also
-reports why a set of that size could not have carried it.**
+reports that no independently ranked set of that size, oracle included,
+could have carried it.** Why the curve has the shape it has is not
+answered here.
 
 ---
 
@@ -903,8 +1260,8 @@ reports why a set of that size could not have carried it.**
 
 1. **P8_DESIGN §9 still has no budget line for 8E.2** (prereg §16.1). The
    track is eval-only — no training, forwards only, on 2 checkpoints plus
-   2 control arms — and the correction pass added three more eval-only
-   lanes over the same episodes. An append-only §A amendment is the
+   2 control arms — and the two correction passes added five more
+   eval-only lanes over the same episodes. An append-only §A amendment is the
    coordinator's call. **No duration is quoted**: the GPU was shared
    throughout and §15 forbids a timing or cost claim, which binds the
    budget line too — the coordinator should price this track by its
@@ -923,13 +1280,24 @@ reports why a set of that size could not have carried it.**
    headline operating point; no reachability curve exists in the SAE basis
    (§8). The post-RoPE channel-pair activation lane (§6.1 secondary) was
    not needed and was not run. The reachability curve was not measured at
-   ℓ ≠ 5, nor at the selectivity argmax (§10.10).
+   ℓ ≠ 5, nor at the selectivity argmax (§10.10). **And the mechanism
+   question §6A.2.1 opens is not answered**: EM is a thresholded readout,
+   so a logit-margin endpoint (how far the gold logit's margin moves as a
+   function of which addresses are removed) is the instrument that could
+   separate a threshold account from a renormalization account. It is
+   eval-only over these same episodes and is named here as follow-on, not
+   run.
 5. **`m128_i0`** (the censored run) was available as the optional
    acquisition-linkage arm and was **not** run; with C1 failing on both
    acquired checkpoints it could not have changed the verdict.
 6. **The rendered report** (`results/p8/8e2_report.html`) carried the
    withdrawn headline and has been regenerated against this corrected
-   record.
+   record — twice. Correction 2 also fixed a misquotation in it: the
+   report rendered the sentence deleted from old §6 as *"the instrument
+   had ample power and used it"*, adding a word that was never in
+   `b8e09a1` (*"**The instrument had power and used it.**"*). The record's
+   §0 quoted it correctly throughout. Both versions are published at the
+   same artifact URL.
 
 ---
 
@@ -937,7 +1305,7 @@ reports why a set of that size could not have carried it.**
 
 | file | contents |
 |---|---|
-| `results/p8/prereg/battery_8e2.md` | the pre-registration (frozen, append-only; **Amendment A1** records the unreachable bars) |
+| `results/p8/prereg/battery_8e2.md` | the pre-registration (frozen, append-only; **Amendment A1** records the unreachable bars, **Amendment A2** carries the upper-bound-estimate caveat into A1's text and corrects A1.3's tolerance claim on the s0 arm) |
 | `results/p8/8e2/battery_m128_i{1,2}.json` | O1 behavioural reference + raw-128 census |
 | `results/p8/8e2/surgery_m128_i{1,2}_k{2,4}.json` | O2 surgery reference and level profile |
 | `results/p8/8e2/o3_exactness_{i1,i2,s0}.json` | O3 ledger exactness (V-3) |
@@ -948,17 +1316,23 @@ reports why a set of that size could not have carried it.**
 | **`results/p8/8e2/power_{i1,i2,s0}_c{0..19}.json`** | **§6A: per-episode EM and share statistics for the oracle reachability curve and the P1 positive control (unregistered)** |
 | **`results/p8/8e2/power_curve.json`** | **§6A aggregate: Δ/Ceiling vs m with concept-clustered CIs, the 0.25/0.50/0.80 crossings, the M7 reach, the positive-control block** |
 | **`results/p8/8e2/n3reg_{i1,i2,s0}_c{0..19}.json`, `n3reg.json`** | **§9: the N3 control as pre-registered, re-run on the same episodes** |
+| **`results/p8/8e2/randbig_{i1,i2,s0}_c{0..19}.json`** | **§6A.4: per-episode EM and share statistics for the matched-size RANDOM sets, the paired oracle sets, and the oracle rank bands (unregistered, correction 2)** |
+| **`results/p8/8e2/padset_{i1,i2,s0}_c{0..19}.json`** | **§6A.5: per-episode EM for the same-size competitor set built from the oracle's own ranking (unregistered, correction 2)** |
+| **`results/p8/8e2/randbig.json`** | **§6A.4 + §6A.5 aggregate: random-vs-oracle Δ/Ceiling at matched size with concept-clustered CIs, the band table, the per-episode `noop` identity against the committed causal leg, and the `P4_oracle_is_not_a_supremum` block** |
 | `results/p8/8e2/sae_{i1,i2,untr}.json`, `sae_causal_{i1,i2}.json` | C2 WriteSAE and its N6 controls (n = 30 episodes/concept) |
-| `results/p8/8e2/verdict.json` | thresholds, M1–M8, gates, mechanical reading-order verdict |
-| `results/p8/8e2/harness.log`, **`harness_correction.log`** | `p7/test_harness.py` run before each commit (prereg §15); the correction-pass run ends `ALL HARNESS TESTS PASS`. It exercises another wave's in-flight `p7/` edits, not this track's: nothing under `p8e2/` is on the trainer's import path (`grep -rn p8e2 p7/*.py` is empty), so the harness is a courtesy check here, not a gate. |
-| `p8e2/` | the instrument: `corpora.py`, `monosem.py`, `causal.py`, **`power.py`**, `writesae.py`, drivers (**`run_power.py`**), `analyze.py`, **`analyze_power.py`**, and the two self-test suites |
+| `results/p8/8e2/verdict.json` | thresholds, M1–M8, gates, mechanical reading-order verdict. **Disclosure**: this file is unchanged since `b8e09a1` and still records `gates.V1_query_blind_arm.pass = true` with a note mentioning only co-residency — i.e. it carries the V-1 inference §3.1 withdraws, unmarked. It was deliberately **not** edited: it is the mechanical output of the pre-registered scoring, and rewriting it after the fact would be retro-fitting. A tool that reads `verdict.json` alone will therefore miss §3.1; anything quoting the V-1 gate must read §3.1 with it |
+| `results/p8/8e2/harness.log`, **`harness_correction.log`**, **`harness_correction2.log`** | `p7/test_harness.py` run before each commit (prereg §15); both correction-pass runs end `ALL HARNESS TESTS PASS`. They exercise another wave's in-flight `p7/` edits, not this track's: nothing under `p8e2/` is on the trainer's import path (`grep -rn p8e2 p7/*.py` is empty), so the harness is a courtesy check here, not a gate. The gate that does bind this track is `p8e2/test_8e2.py` (40/40). |
+| `p8e2/` | the instrument: `corpora.py`, `monosem.py`, `causal.py`, **`power.py`**, `writesae.py`, drivers (**`run_power.py`**, with the `randbig` and `padset` stages), `analyze.py`, **`analyze_power.py`**, **`analyze_rand.py`**, and the two self-test suites |
 | `results/p8/8e2_report.html` | rendered report, published at <https://claude.ai/code/artifact/e7edd368-d5a0-491c-965c-6c5bab73e3ed> |
 
 Reproduce: `bash p8e2/run_all.sh` (idempotent, one `flock` per command),
 then `python p8e2/analyze.py` and `python p8e2/summarize.py`. The
-correction-pass lanes: `p8e2/run_power.py power|n3reg --arm {i1,i2,s0}`
-(GPU, one `flock` per invocation), `p8e2/run_power.py randsets` (CPU),
-then `python p8e2/analyze_power.py`.
+correction-pass lanes: `p8e2/run_power.py power|n3reg|randbig|padset
+--arm {i1,i2,s0}` (GPU, one `flock` per invocation),
+`p8e2/run_power.py randsets` (CPU), then `python p8e2/analyze_power.py`
+and `python p8e2/analyze_rand.py`. `analyze_rand.py` is deliberately
+separate: it must not rewrite `power_curve.json`, whose committed values
+the record and an independent referee have already checked.
 Instrument self-tests: `p8e2/test_8e2.py` (**40** checks, incl. the
 level-0 theorem, exact equivalence of the surgical probe read with
 `BDH.forward`, and the P1 positive control for `with_rows('zero')`) and

@@ -1,0 +1,63 @@
+/data/repos/bdh-attention/p7/test_harness.py:202: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
+  return float(l), g
+train eps: dist min/med/max = 7/86/381, len max = 455
+streamer OK, mask frac = 0.0503; vocab = 573
+loss-mask severing OK: 2374 zeroed / 14408 kept over 240 windows (660 eos-verified dist resets)
+identity norm=denom rope=True: max|dlogit|=1.91e-06 rel=8.46e-07
+identity norm=raw rope=True: max|dlogit|=1.94e-06 rel=8.59e-07
+identity norm=denom rope=False: max|dlogit|=1.91e-06 rel=8.47e-07
+depth override OK
+grad_ckpt vs plain grad rel diff = 0.00e+00
+fast-vs-stateful norm=denom: rel=8.23e-07
+right-pad causality norm=denom: rel=7.80e-07
+fast-vs-stateful norm=raw: rel=9.65e-07
+right-pad causality norm=raw: rel=7.67e-07
+train parity: loss old=6.5478 new=6.5488 grad_cos=0.99981
+erase-none golden OK: bitwise on both norms/paths vs 2cb774e (NVIDIA GeForce RTX 4090, torch 2.13.0+cu126)
+erase fast-vs-stateful norm=raw mode=b1a: rel=1.81e-06
+erase fast-vs-stateful norm=raw mode=b1b: rel=3.10e-06
+erase fast-vs-stateful norm=denom mode=b1a: rel=2.05e-06
+erase fast-vs-stateful norm=denom mode=b1b: rel=4.19e-06
+erase split-read norm=raw mode=b1a: rel=9.04e-07
+erase split-read norm=raw mode=b1b: rel=1.10e-06
+erase split-read norm=denom mode=b1a: rel=9.04e-07
+erase split-read norm=denom mode=b1b: rel=1.14e-06
+erase chunk-invariance b1a/raw: worst pairwise rel=2.03e-06 over C in (64,128,256)
+erase chunk-invariance b1b/denom: worst pairwise rel=3.90e-06 over C in (64,128,256)
+erase fp64 trained-key reference b1a: worst rel o/S = 1.00e-06, den/z (pre-division) = 1.54e-07
+erase fp64 trained-key reference b1b: worst rel o/S = 1.14e-06, den/z (pre-division) = 1.54e-07
+erase_ckpt vs plain grad rel: encoder=0.00e+00 erase_w=0.00e+00
+erase compile explain mode=b1a ckpt=False: graphs=1 breaks=0
+erase compile explain mode=b1a ckpt=True: graphs=1 breaks=0
+erase compile explain mode=b1b ckpt=False: graphs=1 breaks=0
+erase compile explain mode=b1b ckpt=True: graphs=1 breaks=0
+erase fullgraph compiled step OK (loss=0.3329, grads finite, realized max-s 1.5287)
+erase trainer flags OK (require-compile forced on; 4 guards refuse)
+gated fast-vs-stateful norm=raw gamma~0.9: rel=8.51e-07
+gated fast-vs-stateful norm=raw gamma~0.7: rel=1.03e-06
+gated fast-vs-stateful norm=denom gamma~0.9: rel=9.82e-07
+gated fast-vs-stateful norm=denom gamma~0.7: rel=9.79e-07
+gated split-read norm=raw: rel=6.31e-07
+gated split-read norm=denom: rel=6.97e-07
+gated chunk-invariance raw/gamma~0.9: worst pairwise rel=1.16e-06 over C in (64, 128, 256)
+gated chunk-invariance denom/gamma~0.9: worst pairwise rel=1.13e-06 over C in (64, 128, 256)
+gated chunk-invariance raw/gamma~0.7: worst pairwise rel=1.21e-06 over C in (16, 32, 64)
+gated chunk-invariance denom/gamma~0.7: worst pairwise rel=1.06e-06 over C in (16, 32, 64)
+gated fp64 trained-key reference gamma~0.9 C=128: worst rel o/S = 6.43e-06
+gated fp64 trained-key reference gamma~0.7 C=64: worst rel o/S = 8.65e-06
+gated denom-ordering: rel vs fp64 direct = 6.24e-07; decayed/undecayed median ratio (t>=128) = 0.019
+gated decay ledger: reconstruction rel S=1.85e-06 z=1.92e-06
+gated_ckpt vs plain grad rel: encoder=0.00e+00 gate_u=0.00e+00
+gated compile explain norm=raw ckpt=False: graphs=1 breaks=0
+gated compile explain norm=raw ckpt=True: graphs=1 breaks=0
+gated compile explain norm=denom ckpt=False: graphs=1 breaks=0
+gated compile explain norm=denom ckpt=True: graphs=1 breaks=0
+gated fullgraph compiled step OK (loss=0.3333, grads finite, realized rebase 19.1)
+gated rebase observable OK: in-envelope 12.8 < 80 <= tripped 102.4; context alive
+gated trainer flags OK (require-compile forced on; 5 guards refuse)
+full resume: N+M vs resumed max param diff = 0.00e+00 (params moved 3.17e-04 after save)
+full resume OK (exact continuation, cfg assert, alias warns, tag-reuse guard, finished-run refusal, pre-kernel cfg compat)
+PAR arm flags OK: curriculum resume exact (diff 0.0e+00, moved 3.8e-04), flipped flag refused by CRITICAL_ARGS, pre-flag checkpoint refused with the flag / accepted without, gate_par_run mandatory + never gating, 4 composition guards
+U ladder flags OK: pre-vg3 checkpoint refused with each of the 4 keys / accepted without, flipped knob not downgradeable by --allow-cfg-change (cap still is), --crit-arm-it disarms update (streak 1 disarmed vs 0 armed) and logs crit_armed/crit_pass, 3 pair guards + 3 scope guards
+ALL HARNESS TESTS PASS
