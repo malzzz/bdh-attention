@@ -113,6 +113,39 @@ tasks_t1_decisions.md):
       whenever B are available, so realized proportions equal the draw
       fractions exactly.
 
+vg3 U DIAGNOSTIC LADDER (remedy_proposals_draft.md §1, merged
+U-diagnosis-first + U-lever-first; measurements in
+results/p8/bench/u_plateau_readouts.{py,txt}). Three default-OFF knobs
+on the U TRAIN lane only — the eval generators, the gate cells and the
+frozen `mix` recipe are untouched, and with every knob at its default
+the U train stream consumes the identical rng sequence and emits
+byte-identical rows (pinned by the umix/ffmix golden hashes and the
+eval-pool shas in test_tasks.py):
+
+  U1. staged train geometry (`u_train_row(gap_hi=, long_tail=,
+      target=)` + `MixedStreamer.set_u_stage`, table `u_stage_v1`):
+      D3's own two clauses (probe-side final gap, interior token
+      budget) ramp from (0, False, 120) to the FROZEN endpoint
+      (GAP_HI, LONG_TAIL, U_TARGET) by step 24000 and stay there. The
+      endpoint IS the current law, so the back half of a curriculum run
+      trains the distribution vg1/vg2 trained. D5 is unchanged as an
+      ENDPOINT statement; `mix` never calls set_u_stage (asserted).
+  U2. eval-law cell (`fixed_cell=(K, R)`): the U train row is drawn
+      under the eval cell's own law — (K, R) fixed, straddle off,
+      force_post coin at U_EVAL_DECOR — but from pool="train", so the
+      R6 held-out discipline is intact. Diagnoses the D6 train/eval
+      distribution gap.
+  U3. STRICT-SUBSET multiprobe (`multiprobe=True`): probe 1 is the D2
+      probe of the episode, verbatim, so the first-probe slot's joint
+      distribution (ctx, probe, answer) equals the single-probe train
+      law exactly; then K-2 of the remaining K-1 keys are probed in
+      random order, so at least ONE key is never probed and the
+      query-blind set-difference ("elimination") readout is never
+      determined — the rev_residue R3 objection to probing ALL K keys.
+      Elimination is not free: its measured closed-form ceiling per
+      probe slot is committed in u_plateau_readouts.txt. Training rows
+      only; the eval pools stay single-probe.
+
 New checkpoints only; V3.1 mixture arms are never scored against P7
 numbers (R24)."""
 
@@ -151,6 +184,50 @@ V31 = VocabV31()
 U_TARGET = 300          # D3: fixed token target for U episode rows
 FF_TARGET = 300
 GAP_HI, LONG_TAIL = 8, True   # D5: hardest-stage geometry, fixed
+U_EVAL_DECOR = 0.5      # R2 decorrelation coin on the U eval cells
+
+# vg3 U1: v1 staged train geometry (default OFF; --u-curriculum v1).
+# Stage 0 runs to 6000 and the ramp closes at 24000 onto the FROZEN
+# endpoint, so the back half of a 48k row trains today's distribution.
+# Pacing rationale (U-lever-first §2.1): umix delivers 15.04 aligned
+# answers/step at B=16 (MEASURED through MixedStreamer.batch in
+# results/p8/bench/u_plateau_readouts.txt PART E; ff_severing_survival's
+# 15.2 is ~1% high — see that file's reconciliation note), so 6000
+# stage-0 steps buy ~90k supervised answers and the post-ramp 24k steps
+# buy ~361k.
+U_STAGE0_END, U_RAMP_END = 6000, 24000
+U_STAGE0_GEOM = (0, False, 120)     # (gap_hi, long_tail, target)
+
+
+def u_stage_v1(it: int) -> tuple[int, bool, int]:
+    """The frozen v1 staged-geometry table as a PURE FUNCTION of the
+    step index — the F3 REC-ramp mechanism (train.py's stage block), so
+    --resume-full needs no new stream state: the stage is recomputed
+    from `it` every loop iteration and an exact continuation lands on
+    the same stage by construction. long_tail is F3 convention: tail
+    only at the final stage. Endpoint == (GAP_HI, LONG_TAIL, U_TARGET),
+    i.e. the binding D3/D5 law."""
+    g0, lt0, t0 = U_STAGE0_GEOM
+    if it < U_STAGE0_END:
+        return g0, lt0, t0
+    if it < U_RAMP_END:
+        f = (it - U_STAGE0_END) / (U_RAMP_END - U_STAGE0_END)
+        return (round(g0 + (GAP_HI - g0) * f), lt0,
+                t0 + round((U_TARGET - t0) * f))
+    return GAP_HI, LONG_TAIL, U_TARGET
+
+
+# vg3 U3: derived row-length bound for STRICT-SUBSET multiprobe rows.
+# A multiprobe row is one make_u_episode row (asserted <= MAX_EP_TOKENS
+# by the generator) plus at most K-2 extra (probe, answer) pairs, each
+# at most U_PROBE_TOKENS_MAX + 1 tokens. Derived, not empirical (the
+# U-lever-first critic's repair): with max K = 4 the bound is
+# 460 + 2 * 10 = 480 <= 511, so `_aligned_batch`'s n - 1 <= T = 512
+# assert can never be reached. Measured max over 100k draws is in
+# results/p8/bench/u_plateau_readouts.txt.
+U_PROBE_TOKENS_MAX = 9        # "what is the word for K ? answer :"
+U_ROW_MAX = MAX_EP_TOKENS + (max(F3_K_WEIGHTS) - 2) * (
+    U_PROBE_TOKENS_MAX + 1)
 
 
 def _draw_val(rng: random.Random, key: str, pool: str,
@@ -198,14 +275,18 @@ def _interior_fill(rng: random.Random, n_slots: int, budget: int):
 def make_u_episode(rng: random.Random, K: int = 2, R: int = 1,
                    pool: str = "train", gap_hi: int = GAP_HI,
                    long_tail: bool = LONG_TAIL, straddle: bool = False,
-                   force_post: bool | None = None):
+                   force_post: bool | None = None,
+                   target: int = U_TARGET):
     """One U episode: key A bound then rebound R times, K-1 distractors
     bound once (untouched in-episode), ONE probe (R3). See module
     docstring D1-D7. force_post: True -> >=1 value write after the
     probed key's final binding (R2 decorrelation cell), False -> none,
     None -> natural interleave; realized count is metadata
     `post_writes` either way. Constraints: straddle requires
-    force_post=None (D7)."""
+    force_post=None (D7). `target` is D3's interior token budget and is
+    used ONLY in the budget line; it is a vg3 U1 TRAIN-lane knob
+    (default = U_TARGET = the frozen law), and every eval caller leaves
+    it at the default, so eval pools are byte-identical."""
     assert K >= 2 and 1 <= R <= 4
     assert not (straddle and force_post is not None), \
         "straddle cells use force_post=None (D7)"
@@ -275,7 +356,7 @@ def make_u_episode(rng: random.Random, K: int = 2, R: int = 1,
 
     n_fact = 7 * len(events)
     fin = _final_gap(rng, gap_hi, long_tail)
-    budget = U_TARGET - n_fact - len(fin) - len(probe) - 2
+    budget = target - n_fact - len(fin) - len(probe) - 2
     slots = _interior_fill(rng, len(events), max(budget, 0))
 
     toks: list[str] = []
@@ -308,7 +389,8 @@ def make_u_episode(rng: random.Random, K: int = 2, R: int = 1,
 
 
 def u_eval_episodes(seed: int, K: int, R: int, n: int,
-                    decor_frac: float = 0.5, straddle: bool = False,
+                    decor_frac: float = U_EVAL_DECOR,
+                    straddle: bool = False,
                     pool: str = "heldout"):
     """Eval cell (K, R): every pairing held out (R6). decor_frac of
     episodes force a post-final-binding write (R2, >=1/3 required;
@@ -325,15 +407,58 @@ def u_eval_episodes(seed: int, K: int, R: int, n: int,
     return out
 
 
-def u_train_row(rng: random.Random, straddle_frac: float = 0.15):
-    """Training U episode as an aligned (ids, mask) row (D6)."""
-    K = rng.choice(F3_K_WEIGHTS)
-    R = rng.randint(1, 4)
-    ep = make_u_episode(rng, K, R, pool="train",
-                        straddle=rng.random() < straddle_frac)
-    ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"])
+def u_train_row(rng: random.Random, straddle_frac: float = 0.15,
+                gap_hi: int = GAP_HI, long_tail: bool = LONG_TAIL,
+                target: int = U_TARGET,
+                fixed_cell: tuple[int, int] | None = None,
+                multiprobe: bool = False):
+    """Training U episode as an aligned (ids, mask) row (D6).
+
+    All keyword knobs are the vg3 U-ladder levers and every default is
+    the frozen law, so the default call consumes the identical rng
+    sequence and returns the identical row as the pre-vg3 code:
+
+      gap_hi/long_tail/target  U1 staged geometry (set_u_stage)
+      fixed_cell=(K, R)        U2 eval-law cell: the eval draw law
+                               (fixed K/R, no straddle, force_post coin
+                               at U_EVAL_DECOR) on pool="train"
+      multiprobe               U3 strict-subset multiprobe: probe 1 is
+                               the episode's own D2 probe (so the first
+                               slot matches eval exactly), then K-2 of
+                               the other K-1 keys in random order — one
+                               key is ALWAYS left unprobed, so the
+                               query-blind elimination readout is never
+                               determined.
+    """
+    if fixed_cell is None:
+        K = rng.choice(F3_K_WEIGHTS)
+        R = rng.randint(1, 4)
+        straddle = rng.random() < straddle_frac
+        force_post = None
+    else:                              # U2: the eval cell's own law
+        K, R = fixed_cell
+        straddle = False
+        force_post = True if rng.random() < U_EVAL_DECOR else None
+    ep = make_u_episode(rng, K, R, pool="train", gap_hi=gap_hi,
+                        long_tail=long_tail, straddle=straddle,
+                        force_post=force_post, target=target)
+    toks = ep["ctx"] + ep["probe"] + [ep["answer"]]
+    sup = [len(toks) - 1]              # supervised answer positions
+    if multiprobe:
+        answers = dict(ep["d_pairs"])
+        answers[ep["a_key"]] = ep["a_vals"][-1]
+        rest = [k for k in ep["keys"] if k != ep["probe_key"]]
+        rng.shuffle(rest)
+        for k in rest[:K - 2]:         # strict subset: >=1 key unprobed
+            toks.extend(probe_tokens(rng, k))
+            toks.append(answers[k])
+            sup.append(len(toks) - 1)
+    toks.append("<eos>")
+    ids = V31.enc(toks)
+    assert len(ids) <= U_ROW_MAX, f"U row too long: {len(ids)}"
     mask = [0] * len(ids)
-    mask[-2] = 1                       # single probe -> single answer
+    for i in sup:
+        mask[i] = 1                    # one supervised token per probe
     return ids, mask
 
 
@@ -546,10 +671,22 @@ class MixedStreamer(Streamer):
     absent from the configuration is never drawn and its count stays 0.
     Model vocab must be V31.size. --resume-full covers every
     configuration: train.py's stream_state saves align_queue + counts
-    alongside the packed buffers."""
+    alongside the packed buffers.
+
+    vg3 U ladder: the U train lane carries (u_gap_hi, u_long_tail,
+    u_target) staged geometry via set_u_stage(), plus the constructor
+    knobs u_cell (U2 eval-law cell) and u_multiprobe (U3 strict-subset
+    multiprobe). Defaults are the frozen law, so an unconfigured
+    streamer is byte-identical to the pre-vg3 one. The stage is NOT
+    checkpointed: train.py recomputes it from `it` every iteration
+    (u_stage_v1), exactly like the F3 REC ramp, so --resume-full is
+    stage-exact for free; u_cell/u_multiprobe are CRITICAL_ARGS and a
+    resume that changes them is refused by check_cfg."""
 
     def __init__(self, seed: int, straddle_frac: float = 0.15,
-                 mixture: str = "mix"):
+                 mixture: str = "mix",
+                 u_cell: tuple[int, int] | None = None,
+                 u_multiprobe: bool = False):
         assert mixture in MIX_FRACS, f"unknown mixture {mixture!r}"
         super().__init__(seed, recipe="f3")
         self.mixture = mixture
@@ -559,6 +696,30 @@ class MixedStreamer(Streamer):
         # named u_queue before Amendment 2, when U was its only user
         self.align_queue: list = []
         self.counts = {"rec": 0, "u": 0, "ff": 0, "lm": 0}
+        # vg3 U-ladder state on the U TRAIN lane; defaults = frozen law
+        self.u_gap_hi, self.u_long_tail = GAP_HI, LONG_TAIL
+        self.u_target = U_TARGET
+        self.u_cell = tuple(u_cell) if u_cell is not None else None
+        self.u_multiprobe = bool(u_multiprobe)
+        assert mixture != "mix" or (self.u_cell is None
+                                    and not self.u_multiprobe), \
+            "the frozen `mix` recipe refuses U-lane knobs: changing " \
+            "them changes the §4 production stream (golden hashes) " \
+            "and needs its own task_designs amendment"
+
+    def set_u_stage(self, gap_hi: int, long_tail: bool,
+                    target: int) -> None:
+        """vg3 U1 staged train geometry (the U analogue of set_stage's
+        REC ramp — D5 remains the ENDPOINT statement). Refused on the
+        frozen `mix` recipe: propagating the U curriculum into the
+        production mixture retires the mix golden hashes and is its own
+        amendment (remedy_proposals_draft.md §1)."""
+        assert self.mixture != "mix", \
+            "set_u_stage on the frozen `mix` recipe: propagation into " \
+            "the production mixture is a separate amendment (it " \
+            "retires the mix golden hashes)"
+        self.u_gap_hi, self.u_long_tail, self.u_target = (
+            gap_hi, long_tail, target)
 
     def _draw_episode(self):
         f_rec, f_u, f_ff, _ = self.fracs
@@ -569,8 +730,10 @@ class MixedStreamer(Streamer):
                                             self.long_tail)
         if r < f_rec + f_u:
             self.counts["u"] += 1
-            self.align_queue.append(u_train_row(self.rng,
-                                                self.straddle_frac))
+            self.align_queue.append(u_train_row(
+                self.rng, self.straddle_frac, gap_hi=self.u_gap_hi,
+                long_tail=self.u_long_tail, target=self.u_target,
+                fixed_cell=self.u_cell, multiprobe=self.u_multiprobe))
             return None
         if r < f_rec + f_u + f_ff:
             self.counts["ff"] += 1

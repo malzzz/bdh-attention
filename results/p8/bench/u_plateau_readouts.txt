@@ -1,0 +1,412 @@
+# U plateau readouts, staged geometry, and the vg3 U-ladder economics
+# 2026-08-16, CPU. Script: u_plateau_readouts.py (this dir), run from a
+# clean tree with PYTHONPATH=. — every number below is reproducible from
+# it, with the seeds and draw counts printed beside the number.
+#
+# This file is the committed source of truth for remedy_proposals_draft.md
+# §1 (the merged U diagnostic ladder: U-diagnosis-first's ladder + decision
+# matrix, U-lever-first's staged-geometry rung). Panel-round numbers have
+# NO standing until they appear here; where mine disagree with the panel's
+# or the critics', MINE are the record and the disagreement is listed in
+# "Discrepancies against the design panel" at the end.
+#
+# Trigger: results/p8/vg2_verdict.md — 96k closed the budget explanation
+# for U (the 48k value IS the asymptote), and Amendment 2 had already
+# closed density (aligned lane at 94% of its B=16 geometric ceiling —
+# 15.04 of 16.0 answers/step, PART E). Neither says what the control
+# LEARNED.
+PART A - the full closed-form readout family on the FROZEN eval cells
+
+  --- PRIMARY gate cell: seed 898, K=2 R=1, decor_frac 0.5, n=256 (the umix criterion cell)
+    readout            latest  retain   decor     (n = 129/127/83)
+    uniform-value       0.333   0.333   0.333
+    emit-latest         0.357   0.173   0.000
+    emit-first          0.000   0.394   0.000
+    emit-2nd-latest     0.643   0.433   1.000
+    chain-latest        1.000   0.000   1.000
+    recency-sampler     0.370   0.284   0.273
+    lookback-w1         0.357   0.173   0.000
+    lookback-w2         1.000   0.606   1.000
+    lookback-w3         1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+    keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+  --- load-sweep cells (eval-only; the primary cell's degeneracy check)
+
+  seed 899, K=2 R=2 (4 facts/episode)
+      readout            latest  retain   decor     (n = 136/120/86)
+      uniform-value       0.250   0.250   0.250
+      emit-latest         0.368   0.108   0.000
+      emit-first          0.000   0.275   0.000
+      emit-2nd-latest     0.632   0.350   1.000
+      chain-latest        1.000   0.000   1.000
+      recency-sampler     0.328   0.212   0.240
+      lookback-w1         0.368   0.108   0.000
+      lookback-w2         1.000   0.458   1.000
+      lookback-w3         1.000   0.725   1.000
+      keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+  seed 900, K=2 R=3 (5 facts/episode)
+      readout            latest  retain   decor     (n = 149/107/94)
+      uniform-value       0.200   0.200   0.200
+      emit-latest         0.369   0.093   0.000
+      emit-first          0.000   0.308   0.000
+      emit-2nd-latest     0.631   0.224   1.000
+      chain-latest        1.000   0.000   1.000
+      recency-sampler     0.300   0.164   0.219
+      lookback-w1         0.369   0.093   0.000
+      lookback-w2         1.000   0.318   1.000
+      lookback-w3         1.000   0.495   1.000
+      keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+  seed 901, K=2 R=4 (6 facts/episode)
+      readout            latest  retain   decor     (n = 123/133/77)
+      uniform-value       0.167   0.167   0.167
+      emit-latest         0.374   0.113   0.000
+      emit-first          0.000   0.173   0.000
+      emit-2nd-latest     0.626   0.180   1.000
+      chain-latest        1.000   0.000   1.000
+      recency-sampler     0.280   0.153   0.204
+      lookback-w1         0.374   0.113   0.000
+      lookback-w2         1.000   0.293   1.000
+      lookback-w3         1.000   0.504   1.000
+      keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+  seed 908, K=3 R=1 (4 facts/episode)
+      readout            latest  retain   decor     (n = 131/125/102)
+      uniform-value       0.250   0.250   0.250
+      emit-latest         0.221   0.120   0.000
+      emit-first          0.000   0.296   0.000
+      emit-2nd-latest     0.435   0.256   0.559
+      chain-latest        1.000   0.000   1.000
+      recency-sampler     0.266   0.207   0.205
+      lookback-w1         0.221   0.120   0.000
+      lookback-w2         0.656   0.376   0.559
+      lookback-w3         1.000   0.704   1.000
+      keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+  seed 918, K=4 R=1 (5 facts/episode)
+      readout            latest  retain   decor     (n = 152/104/119)
+      uniform-value       0.200   0.200   0.200
+      emit-latest         0.217   0.115   0.000
+      emit-first          0.000   0.279   0.000
+      emit-2nd-latest     0.414   0.192   0.529
+      chain-latest        1.000   0.000   1.000
+      recency-sampler     0.234   0.169   0.177
+      lookback-w1         0.217   0.115   0.000
+      lookback-w2         0.632   0.308   0.529
+      lookback-w3         0.842   0.481   0.798
+      keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+  --- straddle cells (T5; SH-U2 amended geometry)
+
+  seed 948, K=2 R=1, straddle, n=128
+      readout            latest  retain   decor     (n = 65/63/65)
+      uniform-value       0.333   0.333   0.333
+      emit-latest         0.000   0.000   0.000
+      emit-first          0.000   0.444   0.000
+      emit-2nd-latest     0.000   1.000   0.000
+      chain-latest        0.000   0.000   0.000
+      recency-sampler     0.273   0.273   0.273
+      lookback-w1         0.000   0.000   0.000
+      lookback-w2         0.000   1.000   0.000
+      lookback-w3         1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+      keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+  seed 951, K=2 R=4, straddle, n=128
+      readout            latest  retain   decor     (n = 59/69/59)
+      uniform-value       0.167   0.167   0.167
+      emit-latest         0.000   0.000   0.000
+      emit-first          0.000   0.493   0.000
+      emit-2nd-latest     0.000   1.000   0.000
+      chain-latest        1.000   0.000   1.000
+      recency-sampler     0.204   0.204   0.204
+      lookback-w1         0.000   0.000   0.000
+      lookback-w2         0.000   1.000   0.000
+      lookback-w3         1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+      keyed-oracle        1.000   1.000   1.000  <-- >= 0.9 on ALL THREE (criterion pass)
+
+PART B - the observed plateau, recomputed from the committed jsonls,
+    against PART A's envelope (L-inf over the three splits, primary cell)
+
+    run                 cap    n  latest  retain   decor  d:sampler  d:uniform  d:keyed
+    vg1_u_gpt_s1      48000   49   0.404   0.248   0.252      0.036      0.086    0.748
+    vg2_u_gpt_s0      96000   97   0.400   0.249   0.275      0.035      0.084    0.725
+    vg2_u_gpt_s1      96000   97   0.391   0.263   0.269      0.022      0.071    0.731
+    vg2_u_bdh_pilot   96000   97   0.385   0.263   0.258      0.021      0.075    0.742
+
+    d:keyed = the closest KEY-CONDITIONAL readout (lookback-w2/w3, keyed-oracle);
+    back half = it >= cap/2, so vg2's 96k rows are read over their 48k-96k half.
+
+PART C - staged U train geometry vs the REC-F3 stages the same control solves
+    (n=20000 draws/stage, seed=4242; U stages from data_tasks.u_stage_v1)
+
+    distribution                   p25   med   p75   mean  len med  len max
+    U stage-0 (gh0,noLT,t120)    11    24    51   33.8      116      120
+    U stage-4 (gh4,noLT,t210)    32    54    99   69.5      206      210
+    U stage-8 (gh8,LT,t300)    65   116   199  131.6      296      367
+    REC-f3 stage-0 (gh0,noLT)          11    14    21   16.3       32       39
+    REC-f3 stage-4 (gh4,noLT)          31    49    75   54.9      107      235
+    REC-f3 stage-8 (gh8,LT)          63   106   171  125.1      205      460
+    U eval pool (seed 898)             88   144   209  148.0      296      315
+
+    generator bound MAX_EP_TOKENS = 460 (asserted per episode); aligned-row bound in _aligned_batch is T = 512
+
+PART D - shortcut stage-invariance on TRAIN draws (the 'curriculum teaches the shortcut first' objection, measured)
+    (n=20000 draws/stage, seed=4242; latest/retain splits of the train law)
+
+    readout                    stage-0            stage-4            stage-8
+    (lat/ret/pooled)          gh0,t120           gh4,t210           gh8,t300
+    uniform-value    0.191/0.192/0.191  0.191/0.192/0.192  0.192/0.191/0.192
+    emit-latest      0.535/0.250/0.392  0.532/0.249/0.392  0.529/0.257/0.392
+    emit-first       0.000/0.223/0.112  0.000/0.223/0.111  0.000/0.220/0.111
+    emit-2nd-latest  0.307/0.227/0.267  0.305/0.226/0.266  0.305/0.218/0.261
+    chain-latest     0.953/0.026/0.488  0.952/0.025/0.493  0.950/0.026/0.485
+    recency-sampler  0.320/0.213/0.266  0.319/0.213/0.267  0.320/0.214/0.267
+    lookback-w1      0.535/0.250/0.392  0.532/0.249/0.392  0.529/0.257/0.392
+    lookback-w2      0.842/0.477/0.659  0.837/0.474/0.658  0.834/0.475/0.654
+    lookback-w3      0.981/0.638/0.809  0.978/0.637/0.809  0.980/0.647/0.813
+    keyed-oracle     1.000/1.000/1.000  1.000/1.000/1.000  1.000/1.000/1.000
+
+    max across-stage spread over the whole family: 0.011 (lookback-w3)
+
+PART E - measured supervision economics per diagnostic config
+    (real MixedStreamer, B=16 T=512, 600 steps/config, seed=7; 'rows/step' is also the EVAL-MATCHED first-probe rate )
+
+    config                            algn%  rows/step  answers/step  ans/row  LM tok/step
+    umix baseline (B=16)              94.0%      15.04         15.04     1.00        436.5
+    umix --u-cell 2,1                 94.0%      15.04         15.04     1.00        437.3
+    umix --u-multiprobe               94.0%      15.04         31.45     2.09        436.6
+    umix --u-curriculum @stage-0      94.0%      15.04         15.04     1.00        435.3
+    umix --u-curriculum @stage-4      94.2%      15.07         15.07     1.00        424.1
+    umix --u-curriculum @stage-8      94.0%      15.04         15.04     1.00        436.5
+    mix baseline (reference)          64.7%      10.35         10.35     1.00        587.9
+      ff: 5.25 rows/step, 5.25 answers/step  u: 5.09 rows/step, 5.09 answers/step
+    ffmix baseline (reference)        93.8%      15.01         15.01     1.00        446.2
+
+    reconciliation with ff_severing_survival.txt (umix 15.2 answers/step): that file replays Streamer._refill
+    directly and refills BEFORE checking the aligned queue, so it counts one extra aligned batch in
+    60 steps. This table drives MixedStreamer.batch(), which is what train.py calls: same geometry,
+    60 steps -> 14.93 answers/step; 600 steps -> converged 15.04. The 15.2
+    headline is ~1% high; every reading it supports (95% of the B=16 ceiling, no density
+    headroom) is unchanged.
+
+    multiprobe row bound: DERIVED U_ROW_MAX = MAX_EP_TOKENS 460 + (Kmax-2) x (U_PROBE_TOKENS_MAX 9 + 1) = 480  <= 511
+    measured max row over 100000 draws (seed 909): 384 tokens (= 383 aligned positions, T=512)
+    probes/row histogram: 1x30097, 2x29902, 3x40001  mean 2.099
+
+    elimination-shortcut ceiling (query-blind reader that knows the per-key latest values
+    and what it has already emitted, then guesses uniformly among the rest):
+      strict-subset (SHIPPED, K-1 probes)    slot1 0.350  slot2 0.405  slot3 0.500   overall 0.397
+      probe-ALL-K (the REJECTED spec)        slot1 0.350  slot2 0.585  slot3 0.714  slot4 1.000   overall 0.592
+
+PART F - eval-pool byte identity and the loss-normalization audit
+
+    U eval pools, sha256 over (ctx, probe, answer, probe_kind, post_writes) — Amendment-2 procedure
+      898 K2R1 n=256  29ba97eed01605807bea1fa65d9a3c668a18132a89e3654f6dbcb67e08378856  splits 129/127/83
+      899 K2R2 n=256  4d9f85be17c01e8e969a7bf242b0fdd26c947b560b03d1a3a007091bda1a5caa  splits 136/120/86
+      900 K2R3 n=256  8afae5f4349cf08f7ba435db2c656f833d2c522f6abdc129e5d76df059c4a3d7  splits 149/107/94
+      901 K2R4 n=256  f9f6450d9642184ab163629f53d2d3c2ae0f776d62ab9ffc3f0608b3de93d1f3  splits 123/133/77
+      908 K3R1 n=256  2b15d187f14dc527626feef7840c8e493172ac209caca1d67afe22b21f2f7765  splits 131/125/102
+      918 K4R1 n=256  e0759ca5dd4d7fa6381754184dda0de5f0e13037c855ba81bc58a40e00ad26af  splits 152/104/119
+      948 K2R1 n=128 straddle  2f6a873228853f64727a33a4c7014ed629e558db81515e7c72eca80dc6089232
+      951 K2R4 n=128 straddle  11caf652f4142a3b8d8f4f7287bd01fcb9af5d59dc52dc22c317429b321a721f
+
+    training streams, sha256 over 40 (B=8, T=512) batches — defaults, every U-ladder knob off
+      mix   seed 17  932b321bfdf8f4a129df0ccfb3cd132e02e601173c3cd52d42c2f546dd811ef0
+      mix   seed 23  791b8875a93edf99eb9cdbdc2bc44e9c331746e93adcb5d4418fc815143655b5
+      mix   seed 31  f41867a7ba123daf6cfcd9b87cf755fb4a34d2a707e8de5c7a3f2801cf8b2b32
+      umix  seed 17  1fcbe4471111530c346015b22eb38464a0e60aecd5f585ae25ffdecb32664ec0
+      umix  seed 23  2926e4871f0f2e2f9e7b193805e18b62ef5f8e066fb8a83969706d18fc4faec9
+      umix  seed 31  4a96873ce14ec19561849a530aeb243cd07091cd9ec9b4f2ab5b61fab0999d23
+      ffmix seed 17  c1077997d2384fea1020ecf55892c58fed82e4e2835eb47e1ca89439e3182f1a
+      ffmix seed 23  f6a8cde28740b4a9e8a716254654ef4cbd314c765d1b6724f6e3d8ed30654f23
+      ffmix seed 31  5664b4b917401d0877c57cf98053aeaf96871a4e56ed05f91c94771b82b505cb
+
+    loss normalization, p7/train.py:840
+      loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)
+      => the loss is the MEAN over supervised tokens, not a sum: an aligned U batch
+         carries a full-magnitude update over its B binding decisions regardless of how
+         many LM tokens the OTHER batches carry. Amendment 1's 'U answers are 3.31%
+         of supervised tokens in umix' is true but is NOT the operative currency;
+         the operative numbers are PART E's answers/step and the aligned-batch share.
+
+## Readings
+
+1. THE PLATEAU IS A KEY-BLIND VALUE GUESS, AND THE IDENTIFICATION IS A
+   CONSISTENCY STATEMENT, NOT A UNIQUENESS ONE.
+   All four committed U control runs sit inside the key-blind corner of
+   the family (PART B, L-inf over the three splits): 0.021-0.036 from
+   the recency-weighted value sampler, 0.071-0.086 from uniform-over-
+   values, and 0.725-0.748 from the NEAREST key-conditional readout.
+   The recency sampler (0.370/0.284/0.273) is the closest single family
+   member on all three splits simultaneously; uniform-over-values
+   (0.333^3) is second. The family is NOT closed under mixtures, so this
+   is "consistent with a key-blind value guess with a recency tilt",
+   not "identified as the recency sampler" (the U-lever-first critic's
+   repair, adopted). What survives either way: every readout that
+   actually READS the probe key and is not degenerate with a query-blind
+   one — lookback-w2, lookback-w3, keyed-oracle — scores 1.000 on
+   latest, so the nearest of them is L-inf 0.725-0.748 away from every
+   committed run. No partial keyed-retrieval circuit is present in any
+   of them. Note lookback-w1 is numerically IDENTICAL to emit-latest on
+   every plain cell (0.357/0.173/0.000 on the primary): a 1-fact keyed
+   window is not a keyed readout, it is emit-latest wearing a key.
+
+2. INSTRUMENT DEGENERACY (binding on every future U read).
+   keyed-lookback-w3 scores 1.000 / 1.000 / 1.000 on the FROZEN seed-898
+   primary cell — a full pass of the unchanged umix criterion
+   (gate_u_latest AND gate_u_retain AND gate_u_decor >= 0.9, twice;
+   p7/gates.py criterion_keys). The cause is structural, not a bug: at
+   K=2, R=1 every episode holds exactly 3 facts, so a bounded 3-fact
+   keyed window IS the complete Bayes solution of the cell. **The frozen
+   primary cell cannot distinguish a 3-fact-window circuit from keyed
+   selection.** Stated plainly, as the amendment requires: a primary-cell
+   pass certifies key-conditional retrieval WITH recency resolution over
+   a 3-fact window, and nothing about update semantics at load.
+   Consequence, pre-stated: any future U pass must have its checkpoint
+   re-scored on the load-sweep cells before the pass licenses anything.
+   The load sweep does discriminate — w3's min-split there is 0.725
+   (899), 0.495 (900), 0.504 (901), 0.704 (908), 0.481 (918), all below
+   the 0.9 bar, while keyed-oracle stays 1.000^3 on every cell.
+   NEW (not in the panel): BOTH straddle cells are w3-degenerate too
+   (948 and 951 score 1.000/1.000/1.000), so the straddle cells cannot
+   serve as the degeneracy check either — only the plain load sweep can.
+   The conjunction does kill the weaker windows: w2 is 1.000/0.606/1.000
+   on the primary cell (retain kills it) and chain-latest is
+   1.000/0.000/1.000 (the SH-U1 readout the mix conjunction was amended
+   for).
+
+3. THE STAGED GEOMETRY REACHES THE ONLY REGIME WITH AN ACQUISITION
+   PRECEDENT, AND THE CURRICULUM TEACHES NO SHORTCUT.
+   U trains today at median fact->probe distance 116 (train draws) /
+   144 (the frozen eval pool) — beyond the hardest stage of REC-F3
+   (median 106), the task this same control acquires routinely. The v1
+   table puts stage-0 at median 24, alongside REC-F3 stage-0's 14, and
+   converges to the FROZEN endpoint by 24000 (u_stage_v1's endpoint is
+   literally (GAP_HI, LONG_TAIL, U_TARGET), asserted in
+   test_tasks.test_u_stage_table), leaving the back 24k steps of a 48k
+   row on today's distribution.
+   The "curriculum teaches the shortcut first" objection is measured
+   dead over the WHOLE family, not just two members: the maximum
+   across-stage spread of any readout on any split is 0.011
+   (lookback-w3). Easy stages do not differentially reward emit-latest
+   (0.535->0.529 latest), chain-latest (0.953->0.950), the recency
+   sampler (0.320->0.320), emit-2nd-latest (0.307->0.305) or the
+   bounded keyed windows.
+
+4. SUPERVISION ECONOMICS ARE MEASURED, AND TWO OF THE LADDER'S THREE
+   LEVERS ARE ECONOMICALLY NEUTRAL BY CONSTRUCTION.
+   The aligned lane emits B rows x 1 first-probe answer, so it is
+   B-bound: umix delivers 15.04 answers/step at B=16 on 94.0% of steps,
+   and neither the eval-law cell (15.04) nor ANY curriculum stage
+   (15.04 / 15.07 / 15.04) moves it. Those two rungs are pure
+   distribution levers, which is what the ladder wants — one lever per
+   row.
+   Strict-subset multiprobe is the economics rung, and its honest price
+   at Mallory's B=16 is **2.09x total keyed decisions (31.45 vs 15.04
+   answers/step) at 1.00x EVAL-MATCHED supervision**: the first-probe
+   slot rate is unchanged at 15.04/step because it is still one per row.
+   The extra 16.4 answers/step are probes 2..K-1, whose context is
+   conditioned on earlier QA pairs and therefore does NOT match the
+   single-probe eval distribution. Both earlier prices are superseded:
+   the designer's "~190 answers/step, ~12x" (which assumed probing all
+   K keys at B=64) and the critic's re-price "~64/step at B=64, 4.2x".
+   Read the first-probe loss separately from the total.
+
+5. STRICT-SUBSET PROBING BLOCKS THE DETERMINISTIC ELIMINATION SOLUTION.
+   The rev_residue R3 objection to multi-probe is that probes 2..K are
+   answerable query-blind by set-difference over consumed values. It is
+   exact for the rejected probe-ALL-K spec: the final slot's ceiling is
+   1.000 (the reader emits the one candidate it has not used), family
+   overall 0.592. Probing K-1 of K keys leaves one key unprobed at every
+   step, and the same reader tops out at 0.500 on its best slot, 0.397
+   overall. This is a bound on the TRAIN rows only: the frozen eval
+   pools stay single-probe, so the criterion cell is untouched and the
+   gate numbers of a multiprobe row remain directly comparable to
+   vg1/vg2.
+   Probe 1 is the episode's own D2 probe verbatim — a multiprobe row is
+   a byte-PREFIX of the single-probe row drawn from the same rng, pinned
+   in test_tasks.test_u_ladder_rows — so the first slot's joint
+   distribution (ctx, probe, answer) equals the single-probe train law
+   exactly. The designer's spec ("probe ALL K keys in random order") was
+   internally inconsistent with its own claim that probe 1 matches eval;
+   this is the repair.
+
+6. ROW BOUND IS DERIVED, NOT EMPIRICAL.
+   U_ROW_MAX = MAX_EP_TOKENS (460, asserted per episode by the
+   generator) + (Kmax - 2) x (U_PROBE_TOKENS_MAX + 1) = 460 + 2 x 10 =
+   480 <= 511, so _aligned_batch's `n - 1 <= T` can never trip on a
+   multiprobe row. u_train_row asserts the derived bound directly. The
+   measured max over 100000 draws (seed 909) is 384 tokens — the bound
+   is not tight, which is the point: it holds for every draw, not for
+   the ones this seed happened to produce.
+
+7. LOSS NORMALIZATION: the operative currency is answers/step, not the
+   supervised-token share. p7/train.py computes
+   `loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)` — the MEAN
+   over supervised tokens — so an aligned U batch is a full-magnitude
+   update over its 16 binding decisions no matter how many LM tokens
+   other batches carry. Amendment 1's "U answers are 3.31% of supervised
+   tokens in umix" is true and is NOT the quantity that matters. The
+   line number moved from 748 to 840 in the commit that landed this file
+   (trainer docstring + the three vg3 flags); the script locates it by
+   pattern at run time rather than citing a fixed line.
+
+8. EVAL POOLS AND STREAMS ARE BYTE-IDENTICAL THROUGH THE WHOLE CHANGE.
+   All six plain U gate cells, both straddle cells, and the mix / umix /
+   ffmix training streams hash identically before and after the vg3
+   U-ladder landed (PART F; the same shas are pinned as regression
+   values in p7/test_tasks.py). Primary-cell splits stay 129/127/83.
+   The frozen `mix` recipe REFUSES every U-lane knob at both layers —
+   MixedStreamer asserts, and train.py's argparse errors — because
+   propagating the U curriculum into the production mixture would retire
+   the mix golden hashes and is its own amendment.
+
+## Discrepancies against the design panel (measured here, panel superseded)
+
+  quantity                          panel / critic      measured here
+  ------------------------------------------------------------------
+  U stage-4 median distance         52 (panel) /        54
+                                    56 (critic)
+  U stage-0 median distance         25                  24
+  U stage-8 (== today) median       119-120             116
+  U stage-8 mean distance           134-135             131.6
+  U stage-8 max ep_len              357 (panel) /       367
+                                    369 (critic)
+  REC-f3 stage-8 median             108                 106
+  emit-latest on train draws,       0.517 / 0.231       0.535 / 0.250
+    stage-0 (latest/retain)
+  recency-sampler, stage-0          0.309 / 0.214       0.320 / 0.213
+  chain-latest on train draws       0.489 (pooled)      0.488 pooled
+                                                        (0.953 latest /
+                                                         0.026 retain)
+  umix answers/step, B=16           15.2                15.04 converged
+                                                        (14.93 at the
+                                                        reference's
+                                                        60-step count)
+  mix U answers/step                5.4                 5.09
+  share of umix steps that are      "~95%"              94.0%
+    pure-U aligned batches
+  multiprobe density at B=16        n/a (designer       2.09x total,
+                                    12x at B=64;        1.00x
+                                    critic 4.2x)        eval-matched
+  train.py loss line                748                 840 (after this
+                                                        commit)
+
+  Everything else reproduces exactly: the whole primary-cell readout
+  panel (uniform 0.333^3; emit-latest 0.357/0.173/0.000; emit-first
+  0.000/0.394/0.000; emit-2nd-latest 0.643/0.433/1.000; chain-latest
+  1.000/0.000/1.000; recency-sampler 0.370/0.284/0.273; lookback-w2
+  1.000/0.606/1.000; lookback-w3 1.000/1.000/1.000), the splits
+  129/127/83, the vg2 back-half means to three decimals
+  (0.400/0.249/0.275, 0.391/0.263/0.269, 0.385/0.263/0.258), the eval
+  pool geometry (median distance 144, mean 148, ep_len median 296) and
+  the REC-f3 stage-0/stage-4 medians (14 / 49).
+
+  The stage-table drifts are all seed/n effects, exactly as the critic
+  diagnosed — which is why every stage number here carries its seed
+  (4242) and draw count (20000) and comes out of a committed script.
+  The economics drifts are methodological: this file drives
+  MixedStreamer.batch(), the call train.py actually makes, while
+  ff_severing_survival.py replays Streamer._refill and refills before
+  checking the aligned queue.

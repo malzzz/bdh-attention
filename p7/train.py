@@ -97,6 +97,26 @@ P8 additions (P8_DESIGN):
     exactly as for --erase arms (O12: the obligations ledger names
     delta AND gated). CFG_COMPAT_DEFAULTS extended: pre-K2 checkpoints
     are gated=False models.
+  - vg3 U diagnostic ladder (remedy_proposals_draft.md §1; measured
+    economics + shortcut ceilings in results/p8/bench/
+    u_plateau_readouts.{py,txt}): three default-OFF flags on the U
+    TRAIN lane of --recipe umix, one lever per row —
+    --u-curriculum v1 (staged train geometry, data_tasks.u_stage_v1:
+    (0,False,120) to it<6000, linear ramp to 24000, then the FROZEN
+    (8,True,300) endpoint; the stage is a pure function of `it` and is
+    recomputed every iteration exactly like the F3 REC ramp, so
+    --resume-full is stage-exact with no new stream state, and the
+    realized (gap_hi, long_tail, target) rides every gate record and
+    the run header as u_stage), --u-cell K,R (train under the eval
+    cell's own draw law on the train pool), --u-multiprobe (strict-
+    subset multiprobe: probe 1 == the D2 probe, K-2 of the other K-1
+    keys after it, so the elimination readout is never determined).
+    All three are CRITICAL_ARGS (they change the stream); the `k in pa`
+    guard in check_cfg keeps pre-vg3 full checkpoints resumable. The
+    frozen `mix` recipe refuses all three (propagation is its own
+    amendment: it would retire the mix golden hashes). gates.py,
+    criterion_keys and every eval pool are UNTOUCHED, so gate numbers
+    stay directly comparable to vg1/vg2.
   - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
     amendments): CRITICAL_ARGS extended with the stopping/eval
     instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
@@ -131,7 +151,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from p7.data import V, Streamer
 from p7.data_bytes import (DATA_DIR as BYTES_DIR, VOCAB_SIZE as BYTES_VOCAB,
                            ByteStreamer)
-from p7.data_tasks import MIX_FRACS, V31, MixedStreamer, ParStreamer
+from p7.data_tasks import (MIX_FRACS, U_RAMP_END, U_STAGE0_END, V31,
+                           MixedStreamer, ParStreamer, u_stage_v1)
 from p7.gates import (FF_GATE_R, U_GATE_DECOR, U_GATE_K, U_GATE_R,
                       Criterion, GateRunner, criterion_keys, par_gate_ks)
 from p7.modeling import BDH, BDHConfig, ERASE_TOL, GATE_REBASE_MAX
@@ -190,6 +211,7 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "n_layer_gpt", "n_embd", "trunc", "cap", "batch", "accum",
                  "block", "lr", "lr_horizon", "k_hi", "recipe", "seed_data", "data",
                  "par_k_hi", "par_unary",
+                 "u_cell", "u_multiprobe", "u_curriculum",
                  "gate_n", "gate_every", "gate_fp32",
                  "val_windows", "val_batch")
 
@@ -312,6 +334,28 @@ def main():
     ap.add_argument("--par-unary", action="store_true",
                     help="PAR unary-reference-stream variant (T22's "
                          "designed rescue arm)")
+    ap.add_argument("--u-cell", default=None, metavar="K,R",
+                    help="vg3 U2: train the U lane under the EVAL "
+                         "cell's own draw law (K and R fixed, no "
+                         "straddle, force_post coin 0.5) from the "
+                         "train pool — the D6 train/eval distribution "
+                         "gap as a one-lever oracle. --recipe umix "
+                         "only")
+    ap.add_argument("--u-multiprobe", action="store_true",
+                    help="vg3 U3: strict-subset multiprobe U train "
+                         "rows — probe 1 is the episode's own D2 probe "
+                         "(first slot matches eval exactly), then K-2 "
+                         "of the remaining K-1 keys, so one key is "
+                         "always unprobed and the query-blind "
+                         "elimination readout is never determined "
+                         "(rev_residue R3). Eval stays single-probe. "
+                         "--recipe umix only")
+    ap.add_argument("--u-curriculum", choices=["v1"], default=None,
+                    help="vg3 U1: staged U train geometry "
+                         "(data_tasks.u_stage_v1 — (0,False,120) to "
+                         "6k, linear ramp to 24k, then the frozen "
+                         "(8,True,300) endpoint). Eval pools and gate "
+                         "cells unchanged. --recipe umix only")
     ap.add_argument("--bytes-dir", default=BYTES_DIR,
                     help="corpus dir for --data bytes (p8ops/prep_corpus.py)")
     ap.add_argument("--val-windows", type=int, default=1024,
@@ -398,6 +442,38 @@ def main():
     if par_mode and (args.recipe != "f1" or args.k_hi != 4):
         print("WARNING: --recipe/--k-hi are inert with --data par "
               "(ParStreamer has no curriculum)", flush=True)
+    # vg3 U-ladder guards (remedy_proposals_draft.md §1). The knobs
+    # touch the U TRAIN lane only and are scoped to the family-pure U
+    # validity recipe: on `mix` they would change the frozen §4
+    # production stream (its own amendment), and everywhere else they
+    # are inert — refused rather than silently no-op, the --gated-bias
+    # precedent.
+    u_cell = None
+    u_lane = (args.u_cell, args.u_multiprobe, args.u_curriculum)
+    if any(u_lane) and args.recipe != "umix":
+        ap.error("--u-cell/--u-multiprobe/--u-curriculum require "
+                 "--recipe umix (the vg3 U ladder is the family-pure U "
+                 "instrument; the frozen `mix` recipe refuses them — "
+                 "propagating a U-lane change into the production "
+                 "mixture retires the mix golden hashes and is its own "
+                 "task_designs amendment)")
+    if args.u_cell and args.u_curriculum:
+        ap.error("--u-cell with --u-curriculum: the vg3 ladder is one "
+                 "lever per row (u_diag_evaldist and u_diag_curr are "
+                 "separate rows) — the composition is not "
+                 "pre-registered")
+    if args.u_cell:
+        try:
+            K, R = (int(v) for v in args.u_cell.split(","))
+        except ValueError:
+            ap.error(f"--u-cell wants K,R (got {args.u_cell!r})")
+        if not 2 <= K <= 4 or not 1 <= R <= 4:
+            # upper bound is the D6 train law's own range (F3_K_WEIGHTS
+            # = {2,3,4}); it is also what keeps a --u-cell x
+            # --u-multiprobe row inside the derived U_ROW_MAX bound
+            ap.error(f"--u-cell K,R out of the D6 range: 2 <= K <= 4 "
+                     f"and 1 <= R <= 4 (got {K},{R})")
+        u_cell = (K, R)
     # K1 erase-arm guards (O12): delta arms never run eager — an eager
     # fallback doubles their footprint mid-queue, so compile failure is
     # promoted from a print to a fatal error via --require-compile
@@ -457,6 +533,9 @@ def main():
              "gate_families": list(fams), "cap": args.cap,
              "erase": args.erase, "gated": int(args.gated),
              "require_compile": int(args.require_compile),
+             "u_cell": list(u_cell) if u_cell else None,
+             "u_multiprobe": int(args.u_multiprobe),
+             "u_curriculum": args.u_curriculum,
              "seed_init": args.seed_init, "seed_data": args.seed_data,
              "stream": ("ByteStreamer" if bytes_mode else "ParStreamer"
                         if par_mode else f"MixedStreamer:{args.recipe}"
@@ -531,10 +610,19 @@ def main():
                     "gate_n": args.gate_n, "gate_every": args.gate_every,
                     "gate_dtype": "fp32" if args.gate_fp32 else "bf16",
                     "seed_base": 777, "cells": cells}
+    # vg3 U1: the frozen stage table, stamped into the header from the
+    # shipped schedule function itself (the run header is written before
+    # --resume-full restores `it`, so the header carries the TABLE and
+    # every gate record carries the realized (gap_hi, long_tail, target))
+    u_stage_cfg = None if not args.u_curriculum else {
+        "table": args.u_curriculum, "start": list(u_stage_v1(0)),
+        "endpoint": list(u_stage_v1(U_RAMP_END)),
+        "breaks": [U_STAGE0_END, U_RAMP_END]}
     header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
               "seed": args.seed, "seed_init": args.seed_init,
               "seed_data": args.seed_data, "params": n_params,
               "vocab": cfg_d["vocab_size"], "git": git,
+              "u_stage": u_stage_cfg,
               "torch": torch.__version__,
               "cuda": torch.version.cuda, "driver": driver, "gpu": gpu,
               "criterion": crit_cfg, "args": vars(args)}
@@ -570,7 +658,9 @@ def main():
         stream = ParStreamer(args.seed_data + 1, k_hi=args.par_k_hi,
                              unary_ref=args.par_unary)
     elif mix_mode:
-        stream = MixedStreamer(args.seed_data + 1, mixture=args.recipe)
+        stream = MixedStreamer(args.seed_data + 1, mixture=args.recipe,
+                               u_cell=u_cell,
+                               u_multiprobe=args.u_multiprobe)
     else:
         stream = Streamer(args.seed_data + 1, k_hi=args.k_hi,
                           trunc=args.trunc, recipe=args.recipe)
@@ -736,6 +826,11 @@ def main():
                 stream.set_stage(round(8 * (it - 2000) / 8000), False)
             else:
                 stream.set_stage(8, True)
+        # vg3 U1: staged U train geometry, same mechanism — a pure
+        # function of `it`, recomputed every iteration, so --resume-full
+        # lands on the right stage with no new stream state
+        if args.u_curriculum == "v1":
+            stream.set_u_stage(*u_stage_v1(it))
         for g in opt.param_groups:
             g["lr"] = get_lr(it)
         opt.zero_grad()
@@ -776,6 +871,8 @@ def main():
                     rec.update(gate.gate_par(args.par_k_hi, n=args.gate_n,
                                              batch=gb,
                                              unary_ref=args.par_unary))
+                if args.u_curriculum:   # realized vg3 U1 train geometry
+                    rec["u_stage"] = list(u_stage_v1(it))
                 rec["lr"] = get_lr(it)
                 rec["dt"] = round(elapsed0 + time.time() - t0, 1)
             # G2' host-side invariant reads (kernel_b1.md / kernel_b3.md

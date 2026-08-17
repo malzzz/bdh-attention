@@ -18,13 +18,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 
 from p7.data import V, EOS, Streamer, held_out, lm_episode
-from p7.data_tasks import (P8_TOKENS, V31, MIX_FRACS, MIX_REC, MIX_U,
-                           MIX_FF, MIX_LM, PAR_BODY, PAR_BAND,
+from p7.data_tasks import (P8_TOKENS, V31, GAP_HI, LONG_TAIL, MIX_FRACS,
+                           MIX_REC, MIX_U, MIX_FF, MIX_LM, PAR_BODY,
+                           PAR_BAND, U_RAMP_END, U_ROW_MAX, U_STAGE0_END,
+                           U_STAGE0_GEOM, U_TARGET,
                            MixedStreamer, ParStreamer,
                            ff_eval_episodes, ff_train_row,
                            make_ff_episode, make_par_episode,
                            make_u_episode, par_eval_episodes, par_row,
-                           u_eval_episodes, u_train_row)
+                           u_eval_episodes, u_stage_v1, u_train_row)
 
 # sha256 over 40 (B=8, T=512) cpu batches (x, y, m), recorded by
 # scratchpad/golden_stream.py on the PRE-refactor p7/data.py at commit
@@ -45,6 +47,33 @@ GOLDEN_F3_SEED1 = "8d39f754004d98ef5e5e734f595798ca90ce4dec38897f2ea4a2f8a8324fa
 # must be treated as a regression, not regenerated.
 GOLDEN_MIX_SEED17 = "932b321bfdf8f4a129df0ccfb3cd132e02e601173c3cd52d42c2f546dd811ef0"
 GOLDEN_MIX_SEED23 = "791b8875a93edf99eb9cdbdc2bc44e9c331746e93adcb5d4418fc815143655b5"
+
+# Same, over 40 family-pure MixedStreamer batches. Recorded on the
+# PRE-vg3 tree (commit 0f14deb) and re-verified byte-identical after the
+# vg3 U-ladder knobs landed: with every knob at its default the U train
+# lane consumes the identical rng sequence. These are the drift tripwire
+# for the family-pure validity instrument (there was no umix/ffmix
+# golden before vg3 — umix tests were structural only).
+GOLDEN_UMIX_SEED31 = "4a96873ce14ec19561849a530aeb243cd07091cd9ec9b4f2ab5b61fab0999d23"
+GOLDEN_FFMIX_SEED31 = "5664b4b917401d0877c57cf98053aeaf96871a4e56ed05f91c94771b82b505cb"
+
+# sha256 over the U EVAL pools' (ctx, probe, answer, probe_kind,
+# post_writes) — the Amendment-2 byte-identity procedure, pinned in the
+# suite because make_u_episode is shared by the eval path (u_eval_
+# episodes) and every vg3 knob passes through it. Six plain gate cells
+# (seed = 777 + 100 + 10K + R) + the two committed straddle cells.
+U_POOL_SHAS = {
+    (898, 2, 1): "29ba97eed01605807bea1fa65d9a3c668a18132a89e3654f6dbcb67e08378856",
+    (899, 2, 2): "4d9f85be17c01e8e969a7bf242b0fdd26c947b560b03d1a3a007091bda1a5caa",
+    (900, 2, 3): "8afae5f4349cf08f7ba435db2c656f833d2c522f6abdc129e5d76df059c4a3d7",
+    (901, 2, 4): "f9f6450d9642184ab163629f53d2d3c2ae0f776d62ab9ffc3f0608b3de93d1f3",
+    (908, 3, 1): "2b15d187f14dc527626feef7840c8e493172ac209caca1d67afe22b21f2f7765",
+    (918, 4, 1): "e0759ca5dd4d7fa6381754184dda0de5f0e13037c855ba81bc58a40e00ad26af",
+}
+U_STRADDLE_SHAS = {
+    (948, 2, 1): "2f6a873228853f64727a33a4c7014ed629e558db81515e7c72eca80dc6089232",
+    (951, 2, 4): "11caf652f4142a3b8d8f4f7287bd01fcb9af5d59dc52dc22c317429b321a721f",
+}
 
 
 def _u_pairings(ep):
@@ -412,6 +441,13 @@ def test_family_pure_mixtures():
         assert _stream_sha(MixedStreamer(seed)) == want, \
             f"mix stream changed (seed {seed}) — see the golden-hash " \
             "supersession note; drift is a regression"
+    # family-pure goldens (vg3): the U-ladder knobs are default-off and
+    # must leave the validity instrument's own stream bit-for-bit
+    for mixture, want in (("umix", GOLDEN_UMIX_SEED31),
+                          ("ffmix", GOLDEN_FFMIX_SEED31)):
+        assert _stream_sha(MixedStreamer(31, mixture=mixture)) == want, \
+            f"{mixture} stream changed (seed 31) — the vg3 U-ladder " \
+            "defaults are supposed to be rng-neutral"
     raised = False
     try:                       # fail closed, like criterion_keys (PR1)
         MixedStreamer(0, mixture="nosuch")
@@ -453,6 +489,200 @@ def test_family_pure_mixtures():
         print(f"{mixture} OK: {tot} draws -> {fam} {fr[fam]:.3f} / lm "
               f"{fr['lm']:.3f}; {aligned} aligned / {packed} packed "
               f"batches, {sup} supervised tokens")
+
+
+def _u_pool_sha(eps):
+    import hashlib
+    h = hashlib.sha256()
+    for e in eps:
+        h.update(repr([e["ctx"], e["probe"], e["answer"],
+                       e["probe_kind"], e["post_writes"]]).encode())
+    return h.hexdigest()
+
+
+def test_u_eval_pool_bytes():
+    """Amendment-2 byte-identity procedure, pinned as a regression:
+    make_u_episode is shared by u_eval_episodes, so ANY train-lane
+    parameterization (the vg3 U ladder's target/fixed_cell/multiprobe)
+    must leave every eval pool bit-for-bit unchanged. Splits on the
+    primary cell stay 129/127/83."""
+    for (seed, K, R), want in U_POOL_SHAS.items():
+        eps = u_eval_episodes(seed, K, R, 256)
+        assert _u_pool_sha(eps) == want, \
+            f"U eval pool changed at seed {seed} (K={K} R={R})"
+    for (seed, K, R), want in U_STRADDLE_SHAS.items():
+        assert _u_pool_sha(u_eval_episodes(seed, K, R, 128,
+                                           straddle=True)) == want, \
+            f"U straddle pool changed at seed {seed}"
+    eps = u_eval_episodes(898, 2, 1, 256)
+    splits = (sum(e["probe_kind"] == "latest" for e in eps),
+              sum(e["probe_kind"] == "retain" for e in eps),
+              sum(e["probe_kind"] == "latest" and e["post_writes"] >= 1
+                  for e in eps))
+    assert splits == (129, 127, 83), f"primary-cell splits {splits}"
+    print(f"U eval pools byte-identical: {len(U_POOL_SHAS)} plain + "
+          f"{len(U_STRADDLE_SHAS)} straddle cells, primary splits "
+          f"{splits[0]}/{splits[1]}/{splits[2]}")
+
+
+def test_u_stage_table():
+    """vg3 U1: the frozen v1 staged-geometry table. It is a PURE
+    function of `it` (no stream state -> --resume-full is stage-exact
+    by the F3 mechanism), monotone, and lands on the BINDING D3/D5
+    endpoint at U_RAMP_END and forever after."""
+    assert u_stage_v1(0) == U_STAGE0_GEOM == (0, False, 120)
+    assert u_stage_v1(U_STAGE0_END - 1) == U_STAGE0_GEOM
+    end = (GAP_HI, LONG_TAIL, U_TARGET)
+    for it in (U_RAMP_END, U_RAMP_END + 1, 48000, 96000):
+        assert u_stage_v1(it) == end, f"endpoint drift at it={it}"
+    assert u_stage_v1(U_STAGE0_END) == (0, False, 120)
+    prev = u_stage_v1(0)
+    for it in range(0, U_RAMP_END + 1, 25):
+        g, lt, t = u_stage_v1(it)
+        assert g >= prev[0] and t >= prev[2], f"ramp not monotone at {it}"
+        assert 0 <= g <= GAP_HI and 120 <= t <= U_TARGET
+        assert lt is (it >= U_RAMP_END)   # F3 convention: tail last
+        prev = (g, lt, t)
+    mid = u_stage_v1((U_STAGE0_END + U_RAMP_END) // 2)
+    assert mid == (4, False, 210), f"mid stage {mid}"
+    print(f"U stage table OK: v1 {u_stage_v1(0)} -> {mid} @15000 -> "
+          f"{end} @{U_RAMP_END} (pure function of it, monotone)")
+
+
+def test_u_ladder_rows():
+    """vg3 U2/U3 train-row laws: the eval-law cell and STRICT-SUBSET
+    multiprobe. Pins the three properties the critics made mandatory —
+    probe 1's distribution equals the single-probe train law exactly
+    (byte-prefix identity under a shared rng), at least one key is
+    never probed (the elimination readout is never determined), and the
+    row bound is the DERIVED one, not an empirical max."""
+    # U2: the eval cell's own law, on the train pool
+    Ks, Rs, strad, decor = set(), set(), 0, 0
+    rng = random.Random(7)
+    for _ in range(400):
+        ep = make_u_episode(rng, 2, 1, pool="train",
+                            force_post=True if rng.random() < 0.5
+                            else None)
+        Ks.add(ep["K"]), Rs.add(ep["R"])
+        strad += ep["straddle"]
+        decor += ep["post_writes"] >= 1
+        assert not any(held_out(k, v) for k, v in _u_pairings(ep)), \
+            "U2 cell row carries a held-out pairing (R6)"
+    assert Ks == {2} and Rs == {1} and strad == 0
+    assert decor / 400 >= 1 / 3, f"U2 decor frac {decor / 400} < 1/3 (R2)"
+    # U3: first-probe identity — multiprobe only APPENDS, so the row is
+    # a byte-prefix of the single-probe row drawn from the same rng
+    n_probes, unprobed, longest = [], [], 0
+    for seed in range(300):
+        a, _ = u_train_row(random.Random(seed))
+        b, mb = u_train_row(random.Random(seed), multiprobe=True)
+        assert b[:len(a) - 1] == a[:-1], \
+            "multiprobe changed probe 1 (first slot must match eval)"
+        assert b[-1] == a[-1] == V31.stoi["<eos>"]
+        # every supervised position is an answer token, never pad/eos
+        toks = [V31.itos[i] for i in b]
+        sup = [i for i, m in enumerate(mb) if m]
+        assert sup and all(toks[i] in V31.nonces for i in sup), \
+            "supervised token is not a value nonce"
+        assert all(mb[i] == 0 for i in range(len(mb)) if i not in sup)
+        # probed key = the token after the LAST "for" before the answer
+        probed = {toks[max(j for j in range(i) if toks[j] == "for") + 1]
+                  for i in sup}
+        ep_keys = {k for k, _v, _p in _parse_facts(toks)}
+        assert len(probed) == len(sup), "a key was probed twice"
+        assert probed < ep_keys, "multiprobe probed every key"
+        n_probes.append(len(sup))
+        unprobed.append(len(ep_keys) - len(probed))
+        longest = max(longest, len(b))
+        assert len(b) <= U_ROW_MAX <= 511, f"row {len(b)} > {U_ROW_MAX}"
+    assert max(n_probes) == 3 and min(n_probes) == 1, \
+        f"probe counts {sorted(set(n_probes))} != K-1 over K in 2..4"
+    assert set(unprobed) == {1}, \
+        f"unprobed-key counts {sorted(set(unprobed))} != exactly 1"
+    print(f"U ladder rows OK: U2 cell law fixed (K2 R1, decor "
+          f"{decor / 400:.2f}); U3 probes/row {sorted(set(n_probes))}, "
+          f"first slot byte-identical to single-probe, max row "
+          f"{longest} <= {U_ROW_MAX}")
+
+
+def _u_stream_state(s):
+    """train.py's stream_state for a MixedStreamer, verbatim."""
+    return {"rng": s.rng.getstate(), "buf_ids": list(s.buf_ids),
+            "buf_mask": list(s.buf_mask), "buf_dist": list(s.buf_dist),
+            "gap_hi": s.gap_hi, "long_tail": s.long_tail,
+            "align_queue": [(list(i), list(m)) for i, m in s.align_queue],
+            "counts": dict(s.counts)}
+
+
+def test_u_curriculum_resume_exact():
+    """vg3 U1 resume exactness ACROSS a stage boundary: because the
+    stage is recomputed from `it` (never checkpointed), restoring
+    train.py's stream_state and re-applying u_stage_v1(it) reproduces
+    the uninterrupted stream bit-for-bit — the F3 mechanism, tested
+    where it matters (the it=6000 stage-0 exit)."""
+    B, T, it0, step = 8, 512, U_STAGE0_END - 400, 200
+
+    def sched(k):
+        """Compressed step->it map: 40 batches sweep 5600..13400, so the
+        stage changes many times (incl. the stage-0 exit) inside a
+        40-batch test instead of every 100th step of a real run."""
+        return it0 + k * step
+
+    def run(s, lo, hi, out):
+        for k in range(lo, hi):
+            s.set_u_stage(*u_stage_v1(sched(k)))
+            x, y, m = s.batch(B, T, "cpu")
+            out.append((x.numpy().tobytes(), y.numpy().tobytes(),
+                        m.numpy().tobytes()))
+    a, b = [], []
+    sa = MixedStreamer(5, mixture="umix")
+    run(sa, 0, 40, a)
+    sb = MixedStreamer(5, mixture="umix")
+    run(sb, 0, 20, b)
+    st = _u_stream_state(sb)
+    sc = MixedStreamer(5, mixture="umix")
+    sc.rng.setstate(st["rng"])
+    sc.buf_ids, sc.buf_mask = list(st["buf_ids"]), list(st["buf_mask"])
+    sc.buf_dist = list(st["buf_dist"])
+    sc.set_stage(st["gap_hi"], st["long_tail"])
+    sc.align_queue = [(list(i), list(m)) for i, m in st["align_queue"]]
+    sc.counts = dict(st["counts"])
+    run(sc, 20, 40, b)
+    assert a == b, "u-curriculum resume is not stream-exact"
+    stages = {u_stage_v1(sched(k)) for k in range(40)}
+    assert len(stages) > 3 and u_stage_v1(sched(0)) == U_STAGE0_GEOM, \
+        f"test swept too few stages: {sorted(stages)}"
+    print(f"U curriculum resume OK: 40 batches over it "
+          f"{sched(0)}..{sched(39)} ({len(stages)} distinct stages, "
+          f"incl. the it={U_STAGE0_END} exit); restore at +20 "
+          "reproduces the stream exactly")
+
+
+def test_u_mix_refuses_ladder():
+    """The frozen `mix` recipe refuses every U-lane knob: propagation
+    into the production mixture retires the mix golden hashes and is
+    its own amendment."""
+    for kw in ({"u_cell": (2, 1)}, {"u_multiprobe": True}):
+        raised = False
+        try:
+            MixedStreamer(0, mixture="mix", **kw)
+        except AssertionError:
+            raised = True
+        assert raised, f"mix accepted {kw}"
+        MixedStreamer(0, mixture="umix", **kw)     # allowed
+    raised = False
+    try:
+        MixedStreamer(0, mixture="mix").set_u_stage(0, False, 120)
+    except AssertionError:
+        raised = True
+    assert raised, "mix accepted set_u_stage"
+    s = MixedStreamer(0, mixture="umix")
+    assert (s.u_gap_hi, s.u_long_tail, s.u_target) == \
+        (GAP_HI, LONG_TAIL, U_TARGET), "default u-stage is not the law"
+    s.set_u_stage(*u_stage_v1(0))
+    assert (s.u_gap_hi, s.u_long_tail, s.u_target) == U_STAGE0_GEOM
+    print("mix refuses U-lane knobs (u_cell / u_multiprobe / "
+          "set_u_stage); umix accepts, defaults = frozen law")
 
 
 def test_par_streamer():
@@ -521,6 +751,11 @@ if __name__ == "__main__":
     test_mixture()
     test_ff_aligned_lane()
     test_family_pure_mixtures()
+    test_u_eval_pool_bytes()
+    test_u_stage_table()
+    test_u_ladder_rows()
+    test_u_curriculum_resume_exact()
+    test_u_mix_refuses_ladder()
     test_par_streamer()
     test_train_smoke()
     print("ALL TASK TESTS PASS")
