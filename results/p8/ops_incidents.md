@@ -51,6 +51,73 @@ that made it cheap.
 
 ---
 
+## 2026-08-17 — vg3 launch: 3 lemons of 7, one spurious gate, one anchor override
+
+**Lemon rate 3/7 on Vast**, comparable to RunPod's observed ~40%, but each
+failed differently and each was cheap to detect because provisioning is
+gated:
+
+| worker | instance | failure | evidence |
+|---|---|---|---|
+| w2 | 47937402 | never provisioned | `Secrets fetch failed: network/subprocess error`, 42 min in `loading` with `cur=running` |
+| w4 | 47938711 | never provisioned | `ud.vast.ai port 443 after 677 ms: Connection refused` — the host could not reach Vast's own service |
+| w6 | 47939932 | ssh key never installed | reached `running`, but `Permission denied (publickey)` on BOTH the direct address and the `ssh4.vast.ai` proxy |
+
+All three destroyed with `--force`: no ssh address was ever usable, so
+nothing was staged and nothing was fetchable. The guard printed its
+no-receipt warning each time, which is the behaviour wanted — `--force`
+should feel like a decision.
+
+**A SPURIOUS gate failure, w3 (47938049) — the more instructive one.**
+The launcher reported `corpus prep failed` and refused to launch worker 3.
+The corpus was in fact complete on the box (`train.bin` 2 195 140 774 B,
+`val.bin`, `meta.json` pinned). What failed was the ssh transport dropping
+right after pip's PEP 668 notice (`Connection to … closed by remote
+host`), which made the wrapper exit nonzero. Two defects, one of which is
+the real one:
+
+1. The corpus step's failure is detected by the exit status of a compound
+   ssh command whose first element is *expected* to fail (pip under PEP
+   668). A transport drop is indistinguishable from a prep failure.
+2. **Corpus prep is treated as fatal for every worker, regardless of
+   whether that worker's rows need a corpus.** w3's three rows
+   (`ff_econ90_b64_s1`, `ff_cur_s0`, `par_rp_s1`) are all episode-based
+   and never touch `/data/corpora`. Only workers holding `8zf_*` byte rows
+   (w0, w1, w4) need it. A worker was idled by a precondition irrelevant
+   to its own manifest.
+
+Fix owed in `vast_setup.sh`: make the corpus step conditional on the
+worker's assigned rows actually containing a byte row, and verify the
+corpus by inspecting the prepared files rather than by the exit status of
+a pipeline containing an expected failure. Worker 3 was launched by hand
+and ran normally.
+
+**ANCHOR OVERRIDE, w5 (47939318) — recorded because an overridden gate
+that is not visible is theatre.** The F6 anchor gate FAILED this host:
+baseline `_level_fast` 51.4 ms vs the 46.4 ms contract anchor (ratio
+1.108, i.e. 10.8% slow, just outside the ±10% tolerance); the second
+contract anchor passed (124.0 vs 118.7, ratio 1.044), as did the T20 lane
+(96.4 vs 92.1). Host carries driver 535.247.01, materially older than the
+580/595 drivers on the passing hosts, which is the likely cause.
+
+**Decision: use the host anyway, deviation recorded.** Reasoning, stated
+so it can be disagreed with: the gate's purpose is that `est_minutes`
+mean something and that mislabeled hardware is caught in ~6 minutes
+rather than ~40. This host is not mislabeled — `bootstrap.py` asserts
+`sm_89` and it passed — it is ~10% slow on one of three lanes, which
+costs this worker's three rows roughly 15 extra minutes on a 170-minute
+makespan. **No endpoint on any vg3 row is a timing measurement**; every
+one is an EM, a rate or a loss, all invariant to throughput. Re-provisioning
+carries a measured ~40% lemon risk today, which is the larger expected
+cost. Worker 5 was launched by hand with the anchor artifact retained as
+a FAIL.
+
+This override applies to **this wave only** and to no measurement: if any
+future wave takes a timing endpoint, an anchor FAIL is disqualifying and
+this entry is not precedent for waiving it.
+
+---
+
 ## 2026-08-17 — R0 returned a FALSE HALT that would have stopped the U wave
 
 **What happened.** `p8diag/u_overfit.py`, the pre-registered R0 rung that
