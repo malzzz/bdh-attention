@@ -140,6 +140,8 @@
     font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;
   }
   td.k{color:var(--ink-2);white-space:nowrap}
+  .ci{display:block;font-size:11.5px;color:var(--ink-3);margin-top:3px;
+      font-weight:400}
   .hi{color:var(--accent);font-weight:600}
   .zero{color:var(--fail);font-weight:600}
   caption{caption-side:bottom;text-align:left;padding:10px 16px 12px;
@@ -222,7 +224,8 @@
   <p class="standfirst">A controlled replication of the BDH paper's signature
   claim. Given the same search budget, the paper's own selectivity statistic
   has no discriminating power at all: it nominates thousands of "concept
-  synapses" that a label shuffle reproduces and a null erases. That
+  synapses" that a label shuffle reproduces in substantial part and a null
+  erases. That
   dissociation is the headline the reading order designated before any
   measurement existed, and it leads here for that reason.</p>
   <div class="meta">
@@ -310,8 +313,8 @@ verdict, no judgement call at the end.</p>
 <div class="scroll">
 <table>
   <caption>verdict.json · reading_order. The z-standardised lane was an
-  unregistered addition of my own; its null runs to 10⁶, so it carries no
-  weight and is reported void rather than quietly dropped.</caption>
+  unregistered addition of my own; its null runs to 10⁶–10⁷, so it carries
+  no weight and is reported void rather than quietly dropped.</caption>
   <thead><tr><th>Lane</th><th class="num">Row</th><th>Verdict</th></tr></thead>
   <tbody>
     <tr><td><strong>π_ctx over the full declared budget</strong> — as pre-registered</td>
@@ -362,7 +365,11 @@ the primary claim's sign.</p>
 </div>
 
 <div class="col">
-<p>Among i1's 5 800 level-1 "concept synapses" the method reports 301 for
+<p>Levels 1–3 are where the shuffle bites: it reproduces <strong>18–25%</strong>
+of i1's yield there and <strong>20%</strong> of i2's at levels 1 and 3 — the
+one exception being i2 at level 2, where the shuffle yields 62 of 8 248
+(0.75%) — and the method offers no way to tell which units are which.
+Among i1's 5 800 level-1 "concept synapses" the method reports 301 for
 specific bound keys and 267 for specific bound values; at level 2, 576 and
 490. Top-1 raw purity for the twenty frozen binding concepts reaches
 <strong>1.000</strong> at levels 1–3 on both checkpoints. Then the controlled
@@ -388,8 +395,8 @@ third needed re-scoping.</p>
 checkpoints' yield genuinely exceeds the untrained arm's, which produces
 0–512 such units and almost all of them positional. Training does create
 real high-purity structure. It is role, token and position structure — and
-the sets of ≤ 512 addresses it nominates do not carry the binding's read
-mass that a same-size oracle would have found.</p>
+ablating the ≤ 512-address sets it nominates moves the answer by 0.000,
+below even the few-percent effect a same-size oracle achieves.</p>
 </div>
 
 <h2>Reachability — the major unregistered finding</h2>
@@ -420,27 +427,49 @@ referenced to the unablated model.</p>
     <th class="num">i1 · captured</th><th class="num">i1 · Δ ÷ ceiling</th><th class="num">i1 · flip</th>
     <th class="num">i2 · captured</th><th class="num">i2 · Δ ÷ ceiling</th><th class="num">i2 · flip</th></tr></thead>
   <tbody>
-    <tr><td class="k">1</td><td class="num">0.023</td><td class="num">+0.003</td><td class="num">0.000</td>
-        <td class="num">0.023</td><td class="num">−0.002</td><td class="num">0.000</td></tr>
-    <tr><td class="k">16</td><td class="num">0.109</td><td class="num">+0.034</td><td class="num">0.001</td>
-        <td class="num">0.087</td><td class="num">+0.000</td><td class="num">0.000</td></tr>
+    <tr><td class="k">1</td><td class="num">0.023</td>
+        <td class="num">+0.003<span class="ci">[+0.000, +0.007]</span></td><td class="num">0.000</td>
+        <td class="num">0.023</td>
+        <td class="num">−0.002<span class="ci">[−0.005, +0.000]</span></td><td class="num">0.000</td></tr>
+    <tr><td class="k">4</td><td class="num">0.052</td>
+        <td class="num">+0.003<span class="ci">[−0.003, +0.008]</span></td><td class="num">0.000</td>
+        <td class="num">0.046</td>
+        <td class="num">−0.004<span class="ci">[−0.009, −0.001]</span></td><td class="num">0.000</td></tr>
+    <tr><td class="k">16</td><td class="num">0.109</td>
+        <td class="num">+0.034<span class="ci">[+0.022, +0.049]</span></td><td class="num">0.001</td>
+        <td class="num">0.087</td>
+        <td class="num">+0.000<span class="ci">[−0.007, +0.006]</span></td><td class="num">0.000</td></tr>
     <tr><td class="k"><strong>32</strong> — the bar's size</td>
-        <td class="num">0.151</td><td class="num zero">+0.048</td><td class="num zero">0.005</td>
-        <td class="num">0.117</td><td class="num zero">+0.004</td><td class="num zero">0.000</td></tr>
-    <tr><td class="k">128</td><td class="num">0.267</td><td class="num">+0.087</td><td class="num">0.027</td>
-        <td class="num">0.212</td><td class="num">+0.016</td><td class="num">0.001</td></tr>
+        <td class="num">0.151</td>
+        <td class="num zero">+0.048<span class="ci">[+0.032, +0.070]</span></td><td class="num zero">0.005</td>
+        <td class="num">0.117</td>
+        <td class="num zero">+0.004<span class="ci">[−0.006, +0.013]</span></td><td class="num zero">0.000</td></tr>
+    <tr><td class="k">128</td><td class="num">0.267</td>
+        <td class="num">+0.087<span class="ci">[+0.065, +0.110]</span></td><td class="num">0.027</td>
+        <td class="num">0.212</td>
+        <td class="num">+0.016<span class="ci">[+0.004, +0.027]</span></td><td class="num">0.001</td></tr>
     <tr><td class="k"><strong>512</strong> — the sweep's end</td>
-        <td class="num">0.453</td><td class="num zero">+0.148</td><td class="num">0.130</td>
-        <td class="num">0.399</td><td class="num zero">+0.056</td><td class="num">0.023</td></tr>
-    <tr><td class="k">2 048</td><td class="num">0.744</td><td class="num">+0.181</td><td class="num">0.356</td>
-        <td class="num">0.756</td><td class="num">+0.137</td><td class="num">0.170</td></tr>
-    <tr><td class="k">8 192</td><td class="num">0.982</td><td class="num">+0.317</td><td class="num">0.523</td>
-        <td class="num">0.991</td><td class="num hi">+0.530</td><td class="num">0.388</td></tr>
-    <tr><td class="k">16 384</td><td class="num">1.000</td><td class="num hi">+0.765</td><td class="num">0.547</td>
-        <td class="num">1.000</td><td class="num">+0.680</td><td class="num">0.408</td></tr>
+        <td class="num">0.453</td>
+        <td class="num zero">+0.148<span class="ci">[+0.130, +0.167]</span></td><td class="num">0.130</td>
+        <td class="num">0.399</td>
+        <td class="num zero">+0.056<span class="ci">[+0.041, +0.073]</span></td><td class="num">0.023</td></tr>
+    <tr><td class="k">2 048</td><td class="num">0.744</td>
+        <td class="num">+0.181<span class="ci">[+0.156, +0.206]</span></td><td class="num">0.356</td>
+        <td class="num">0.756</td>
+        <td class="num">+0.137<span class="ci">[+0.112, +0.164]</span></td><td class="num">0.170</td></tr>
+    <tr><td class="k">8 192</td><td class="num">0.982</td>
+        <td class="num">+0.317<span class="ci">[+0.268, +0.371]</span></td><td class="num">0.523</td>
+        <td class="num">0.991</td>
+        <td class="num hi">+0.530<span class="ci">[+0.486, +0.575]</span></td><td class="num">0.388</td></tr>
+    <tr><td class="k">16 384</td><td class="num">1.000</td>
+        <td class="num hi">+0.765<span class="ci">[+0.693, +0.839]</span></td><td class="num">0.547</td>
+        <td class="num">1.000</td>
+        <td class="num">+0.680<span class="ci">[+0.626, +0.733]</span></td><td class="num">0.408</td></tr>
     <tr><td class="k">32 768 — the whole level</td>
-        <td class="num">1.000</td><td class="num">+0.817</td><td class="num">0.549</td>
-        <td class="num">1.000</td><td class="num">+0.692</td><td class="num">0.409</td></tr>
+        <td class="num">1.000</td>
+        <td class="num">+0.817<span class="ci">[+0.746, +0.890]</span></td><td class="num">0.549</td>
+        <td class="num">1.000</td>
+        <td class="num">+0.692<span class="ci">[+0.637, +0.747]</span></td><td class="num">0.409</td></tr>
   </tbody>
 </table>
 </div>
@@ -462,7 +491,10 @@ summary of the removed set:</p>
   16 384-address set captures <strong>0.504</strong> and moves +0.0055;
   the oracle's 512-address set captures 0.453 and moves +0.1484.</li>
   <li><em>Removed share of the level's total read</em> — a read-optimal set
-  removes 66.5% / 74.4% of it at m = 512 for ΔEM of exactly 0.000.</li>
+  removes 66.5% / 74.4% of it at m = 512 for ΔEM of <strong>−0.0005 /
+  −0.0015</strong>: the ablation very slightly <em>raises</em> accuracy.
+  Quoted signed rather than as "0.000" because the sign is real and the
+  direction is conservative against the finding.</li>
   <li><em>Set size</em> — three sets of 16 384 addresses each on i1 move
   +0.7651, +0.0055 and −0.0014.</li>
 </ul>
@@ -607,7 +639,18 @@ measured on the same episodes.</p>
 
 <div class="col">
 <p>So on that arm the oracle's top-m is demonstrably <em>not</em> the best
-m-set. On the two subjects the same construction does not beat it, and at
+m-set. Stated exactly, because the arithmetic matters: on the control arm
+the padded set is <strong>episode-identical to the oracle's own top
+2 048</strong> — the 6 144 padding addresses are completely inert, and
+<code>randbig.json</code> shows <code>orc_m2048</code> and
+<code>pad_m8192</code> agreeing on every field to full precision. What is
+exhibited is therefore the top-2 048 effect <em>preserved</em> at size
+8 192, not a distinct set that finds more of the binding. That is still a
+genuine counter-example to the supremum framing — a same-size set beating
+the oracle's same-size set is exactly what "not a supremum" means, and it
+is only possible because the curve is non-monotone — but it is not
+evidence that some cleverer set locates the binding better.
+On the two subjects the same construction does not beat it, and at
 m ≤ 512 — where the blocker statement lives — their curves are monotone
 and no counter-example is known. Every "unreachable" sentence in this
 report is therefore a bound over <strong>independently ranked</strong>
@@ -626,7 +669,8 @@ from 0.961 to <strong>0.660</strong> (i1) and 0.941 to
 <strong>0.623</strong> (i2); a fact-oracle set's Δ has a CI excluding zero
 from m = 16 (i1) and m = 128 (i2); and in the <em>already committed</em>
 per-episode files the m = 32 ablation perturbs the mean gold logit at the
-10⁻⁶–10⁻³ level while deleting the fact's writes moves it by 6–8 nats.
+10⁻⁶–10⁻³ level while deleting the fact's writes moves it by 6–8 nats on
+the subjects (3 on the control arm).
 Three CPU self-tests now enforce this permanently.</p>
 </div>
 
@@ -725,7 +769,9 @@ a role concept.</p>
 at all: the single most KEY-selective eligible address reaches π_ctx of only
 0.065–0.392 on i1 and 0.054–0.528 on i2, below even the family-restricted
 threshold. The causal leg was run on those sets anyway, so the strongest
-available candidate got a fair test.</p>
+available candidate got a fair test — accurate about the <em>procedure</em>
+and misleading about the <em>prospects</em>, since a positive had no route
+at this level even before the set-size problem (note 7).</p>
 <p>The untrained-model arm clears the same bar — 181 candidate units
 spanning 9 concepts, at its own identically-constructed threshold. That is
 what puts the refined lane on row 5 rather than row 4 or 6.</p>
@@ -858,8 +904,9 @@ fixed in advance — <code>M = 2N = 8192</code>, <code>k = 16</code>. It
 reconstructs well (fraction of variance unexplained 0.010–0.029 per head,
 against 0.212–0.235 for the untrained control), and its features clear the
 selectivity bar. So do the untrained model's features, which fires the SAE's
-own trivial-readout control: a dictionary with M &gt; N always finds sparse
-directions; the question was whether they are concept directions.</p>
+own trivial-readout control: an M = 2N dictionary finds sparse directions
+whether or not there is anything to find; the question was whether they are
+concept directions.</p>
 <p><strong>Ablating the 32 most concept-selective SAE features at ℓ* costs
 0.000</strong> — identical to 32 random features, on both checkpoints, on
 30 episodes per concept × 20 concepts. The change of basis finds nothing
@@ -940,8 +987,10 @@ raw-norm F3 checkpoints in this lineage, two initializations at
 pre-registered reading order, registered claim first:</p>
 <p><strong>1 · Registered (row 3).</strong> At a declared budget of
 2.07 × 10⁸ tests the paper's uncontrolled method reports 5 324–14 275
-"concept synapses" per level, a fifth of that yield at levels 1–3 is
-reproduced by a single label shuffle through the identical method, the
+"concept synapses" per level — 18–25% of that yield at levels 1–3 is
+reproduced by a single label shuffle through the identical method on i1,
+and 20% at levels 1 and 3 on i2, the exception being i2 at level 2 where
+the shuffle yields 62 of 8 248 (0.75%) — the
 max-statistic threshold at FWER 0.05 is 1.0 so none survives, and every
 unit that clears the eligible-lane bar is a token or role detector — zero
 for bound keys, zero for bound values, zero for the probed fact.</p>
@@ -958,7 +1007,11 @@ synapse addresses <em>selected for concept purity</em> on a held-out
 discovery split carry no measurable part of a binding — ablation costs
 0.000 of a 0.370–0.460 ceiling, transplant redirects at a 95% upper bound
 of 0.002 — at set sizes where the reachable maximum was itself a few
-percent of that ceiling.</p>
+percent of that ceiling. The purity search therefore also fell short of
+that reachable maximum at every m at which the maximum is itself
+distinguishable from zero (m ≥ 16 on i1, m ≥ 128 on i2), which is the part
+of the negative that is about the search rather than about the
+endpoint.</p>
 <p><strong>4 · What the oracle lane licenses in its own right</strong>, and
 the strongest form of the negative available: at ℓ* = 5 on these two
 checkpoints, <strong>no set of ≤ 512 addresses obtained by ranking
@@ -998,13 +1051,22 @@ is not answered here.</p>
   <code>python p8e2/analyze.py</code>. The correction-pass lanes:
   <code>p8e2/run_power.py power|n3reg|randbig|padset</code> and
   <code>randsets</code>, then <code>python p8e2/analyze_power.py</code> and
-  <code>python p8e2/analyze_rand.py</code>. The unreachable bars are
+  <code>python p8e2/analyze_rand.py</code> — which is deliberately separate
+  because it must not rewrite <code>power_curve.json</code>. A reproducer
+  that calls the stage functions directly must set
+  <code>torch.backends.cuda.matmul.allow_tf32 = True</code>:
+  <code>run_power.py</code> sets it inside <code>main()</code>, so it is
+  invisible to anyone who imports the stages or re-implements the driver.
+  The unreachable bars are
   recorded in the pre-registration's append-only Amendment A1; Amendment A2
   carries the upper-bound-estimate caveat into A1's own text, withdraws its
   mechanism clause and corrects its tolerance claim on the control arm.</p>
-  <p>Instrument self-tests 40/40 including the level-0 theorem, exact
-  equivalence of the surgical probe read with the model's own forward, and
-  the positive control for the row-zeroing intervention.
+  <p>Instrument self-tests 68/68 including the level-0 theorem, exact
+  equivalence of the surgical probe read with the model's own forward, the
+  positive control for the row-zeroing intervention, and the correction
+  pass's own lanes — the independence of the random-address stream from the
+  episode stream, the padded set's construction, and the aggregator's
+  refusal to rewrite <code>power_curve.json</code>.
   <code>p7/test_harness.py</code> passed before each commit; nothing in
   <code>p8e2/</code> is imported by the trainer, so it is a courtesy check
   here rather than a gate. <code>verdict.json</code> is deliberately

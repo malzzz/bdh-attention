@@ -601,7 +601,11 @@ correction 1); `randbig_{arm}_c{0..19}.json`, `padset_{arm}_c{0..19}.json`,
 `p8e2/run_power.py power|randbig|padset`, `p8e2/analyze_power.py`,
 `p8e2/analyze_rand.py`. Tests:
 `p8e2/test_8e2.py::test_row_ops_positive_control`,
-`::test_probe_read_capture`, `::test_power_shares`.
+`::test_probe_read_capture`, `::test_power_shares`; and, for the P3/P4
+lanes and their aggregator, `::test_randbig_lane`, `::test_padset_lane`,
+`::test_stage_episode_streams`, `::test_analyze_rand_aggregate`,
+`::test_analyze_rand_leaves_power_curve` (added 2026-08-17: the correction
+pass's own instrument code had shipped untested).
 
 **These lanes are not pre-registered and score no pre-registered
 clause.** Each ran on **exactly the episodes the causal leg ran on** — it
@@ -1319,12 +1323,15 @@ answered here.
    acquired checkpoints it could not have changed the verdict.
 6. **The rendered report** (`results/p8/8e2_report.html`) carried the
    withdrawn headline and has been regenerated against this corrected
-   record — twice. Correction 2 also fixed a misquotation in it: the
-   report rendered the sentence deleted from old §6 as *"the instrument
-   had ample power and used it"*, adding a word that was never in
-   `b8e09a1` (*"**The instrument had power and used it.**"*). The record's
-   §0 quoted it correctly throughout. Both versions are published at the
-   same artifact URL.
+   record — twice, plus a third sync pass on 2026-08-17 that carried
+   `d91bcd6`'s five fixes into it (§11's shuffle-yield figures, the three
+   double-rounded CI endpoints, the signed read-oracle ΔEM, the s0 padset
+   degeneracy and the TF32 repro flag). Correction 2 also fixed a
+   misquotation in it: the report rendered the sentence deleted from old
+   §6 as *"the instrument had ample power and used it"*, adding a word
+   that was never in `b8e09a1` (*"**The instrument had power and used
+   it.**"*). The record's §0 quoted it correctly throughout. Every version
+   is published at the same artifact URL.
 
 ---
 
@@ -1348,7 +1355,7 @@ answered here.
 | **`results/p8/8e2/randbig.json`** | **§6A.4 + §6A.5 aggregate: random-vs-oracle Δ/Ceiling at matched size with concept-clustered CIs, the band table, the per-episode `noop` identity against the committed causal leg, and the `P4_oracle_is_not_a_supremum` block** |
 | `results/p8/8e2/sae_{i1,i2,untr}.json`, `sae_causal_{i1,i2}.json` | C2 WriteSAE and its N6 controls (n = 30 episodes/concept) |
 | `results/p8/8e2/verdict.json` | thresholds, M1–M8, gates, mechanical reading-order verdict. **Disclosure**: this file is unchanged since `b8e09a1` and still records `gates.V1_query_blind_arm.pass = true` with a note mentioning only co-residency — i.e. it carries the V-1 inference §3.1 withdraws, unmarked. It was deliberately **not** edited: it is the mechanical output of the pre-registered scoring, and rewriting it after the fact would be retro-fitting. A tool that reads `verdict.json` alone will therefore miss §3.1; anything quoting the V-1 gate must read §3.1 with it |
-| `results/p8/8e2/harness.log`, **`harness_correction.log`**, **`harness_correction2.log`** | `p7/test_harness.py` run before each commit (prereg §15); both correction-pass runs end `ALL HARNESS TESTS PASS`. They exercise another wave's in-flight `p7/` edits, not this track's: nothing under `p8e2/` is on the trainer's import path (`grep -rn p8e2 p7/*.py` is empty), so the harness is a courtesy check here, not a gate. The gate that does bind this track is `p8e2/test_8e2.py` (40/40). |
+| `results/p8/8e2/harness.log`, **`harness_correction.log`**, **`harness_correction2.log`** | `p7/test_harness.py` run before each commit (prereg §15); both correction-pass runs end `ALL HARNESS TESTS PASS`. They exercise another wave's in-flight `p7/` edits, not this track's: nothing under `p8e2/` is on the trainer's import path (`grep -rn p8e2 p7/*.py` is empty), so the harness is a courtesy check here, not a gate. The gate that does bind this track is `p8e2/test_8e2.py` (68/68 as of 2026-08-17; 40/40 when the correction-2 lanes were committed untested) |
 | `p8e2/` | the instrument: `corpora.py`, `monosem.py`, `causal.py`, **`power.py`**, `writesae.py`, drivers (**`run_power.py`**, with the `randbig` and `padset` stages), `analyze.py`, **`analyze_power.py`**, **`analyze_rand.py`**, and the two self-test suites |
 | `results/p8/8e2_report.html` | rendered report, published at <https://claude.ai/code/artifact/e7edd368-d5a0-491c-965c-6c5bab73e3ed> |
 
@@ -1368,8 +1375,16 @@ stages or re-implements the driver. Without it the ledger identity still
 passes with a wide margin, so the omission does not silently corrupt a
 run; it is recorded because "every number ships with what is needed to
 re-take it" includes the flags.
-Instrument self-tests: `p8e2/test_8e2.py` (**40** checks, incl. the
+Instrument self-tests: `p8e2/test_8e2.py` (**68** checks, incl. the
 level-0 theorem, exact equivalence of the surgical probe read with
-`BDH.forward`, and the P1 positive control for `with_rows('zero')`) and
-`p8e2/test_pipeline.py` (end-to-end on a tiny CPU model). Both must end
-`PASS`.
+`BDH.forward`, the P1 positive control for `with_rows('zero')`, and — added
+2026-08-17, after the correction-2 lanes were found to have shipped with no
+coverage — the P3/P4 stages driven end to end on a tiny CPU model: that the
+random address sets replay `np.random.default_rng(RAND_SEED + ci)` and
+leave the episode stream bit-identical to a lane that draws no addresses,
+that the random and oracle sets at each m are the same size and are scored
+on the same episode state, that the padded set is the oracle's top-`PAD_HEAD`
+padded from beyond its own top-`PAD_M` without duplicates, and that
+`analyze_rand.py` pools episodes rather than concept means, bootstraps by
+concept, and does not write `power_curve.json`) and `p8e2/test_pipeline.py`
+(end-to-end on a tiny CPU model). Both must end `PASS`.
