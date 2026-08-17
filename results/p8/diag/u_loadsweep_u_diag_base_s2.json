@@ -1,0 +1,108 @@
+{
+ "tool": "u_loadsweep",
+ "ckpt": "/data/repos/bdh-attention/results/p8/ckpt_u_diag_base_s2.pt",
+ "tag": "u_diag_base_s2",
+ "step": 48000,
+ "n": 256,
+ "gate_dtype": "bf16",
+ "margin": 0.1,
+ "cells": [
+  {
+   "seed": 898,
+   "K": 2,
+   "R": 1,
+   "counts": [
+    129,
+    127,
+    83
+   ],
+   "gate_u_latest": 0.37209302325581395,
+   "gate_u_retain": 0.3228346456692913,
+   "gate_u_decor": 0.20481927710843373,
+   "kb_retain": 1.0,
+   "w3_retain": 1.0,
+   "class": "primary"
+  },
+  {
+   "seed": 899,
+   "K": 2,
+   "R": 2,
+   "counts": [
+    136,
+    120,
+    86
+   ],
+   "gate_u_latest": 0.3897058823529412,
+   "gate_u_retain": 0.20833333333333334,
+   "gate_u_decor": 0.26744186046511625,
+   "kb_retain": 1.0,
+   "w3_retain": 0.725,
+   "class": "DEGEN"
+  },
+  {
+   "seed": 900,
+   "K": 2,
+   "R": 3,
+   "counts": [
+    149,
+    107,
+    94
+   ],
+   "gate_u_latest": 0.3959731543624161,
+   "gate_u_retain": 0.16822429906542055,
+   "gate_u_decor": 0.2872340425531915,
+   "kb_retain": 1.0,
+   "w3_retain": 0.4953271028037383,
+   "class": "DEGEN"
+  },
+  {
+   "seed": 901,
+   "K": 2,
+   "R": 4,
+   "counts": [
+    123,
+    133,
+    77
+   ],
+   "gate_u_latest": 0.4146341463414634,
+   "gate_u_retain": 0.14285714285714285,
+   "gate_u_decor": 0.3116883116883117,
+   "kb_retain": 1.0,
+   "w3_retain": 0.5037593984962406,
+   "class": "DEGEN"
+  },
+  {
+   "seed": 908,
+   "K": 3,
+   "R": 1,
+   "counts": [
+    131,
+    125,
+    102
+   ],
+   "gate_u_latest": 0.25190839694656486,
+   "gate_u_retain": 0.184,
+   "gate_u_decor": 0.18627450980392157,
+   "kb_retain": 0.592,
+   "w3_retain": 0.704,
+   "class": "L0"
+  },
+  {
+   "seed": 918,
+   "K": 4,
+   "R": 1,
+   "counts": [
+    152,
+    104,
+    119
+   ],
+   "gate_u_latest": 0.21710526315789475,
+   "gate_u_retain": 0.17307692307692307,
+   "gate_u_decor": 0.15126050420168066,
+   "kb_retain": 0.4423076923076923,
+   "w3_retain": 0.4807692307692308,
+   "class": "L0"
+  }
+ ],
+ "class": "L0"
+}

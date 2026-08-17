@@ -5156,3 +5156,58 @@ The state is ENTERED by the outcome above and CITABLE only after both:
   rate. Any such wave reports the rate at §8's standard.
 - This state is available to U and FF on the same terms; it is a property
   of the H1 rule, not of PAR.
+
+---
+
+## Amendment 3 rider (2026-08-17) — §A3C instrument seams, filed by the coordinator
+
+Four properties of `p8diag/u_decompose.py`, self-reported by its author
+and verified by the coordinator, that bind how any U basin decomposition
+may be read. Filed as a rider because §A3C.3(c) scopes the tool but does
+not describe its limits.
+
+1. **The primary cell's degeneracy is stronger than equal triples.** At
+   K=2 R=1 an episode holds exactly 3 facts, so keyed-lookback-w3 and the
+   keyed oracle **emit the identical token on every episode** — not merely
+   equal (latest, retain, decor) triples. No statistic on that cell, in
+   this instrument or any other, separates a 3-fact-window circuit from
+   keyed selection. The tool therefore runs the load sweep by default and
+   never the primary cell alone.
+2. **The L-inf column has a noise floor of ~0.025 at n=256** — a literal
+   recency sampler lands that far from its own expectation. §A3.1's quoted
+   0.021–0.036 distances are inside that floor, so **neighbouring family
+   members must never be ranked**. The key-blind vs key-conditional gap
+   (~0.73) is orders clear of it and is unaffected.
+3. **Bimodality is not establishable from a single greedy pass.** With one
+   Bernoulli outcome per episode, "every episode solved with probability
+   p" and "a fraction p always solved" are indistinguishable on EM. What
+   ships instead is the P(gold) distribution, the per-episode taxonomy,
+   and `--dump` for a later repeat-seed analysis. No decomposition may
+   assert a solved subpopulation on EM alone.
+4. **Decision-freedom is only partly enforceable in code.** The tool has
+   no bar, no classifier, no verdict key and always exits 0 — but it
+   prints each cell's key-blind envelope and w3 ceiling (needed to locate
+   a checkpoint), from which a reader who knows §A3C.2's margin can
+   reconstruct the L0/L1/L2 decision by eye. §A3C.3(c)'s prohibition
+   binds the reading order, not the tool.
+
+## Amendment 3 result note (2026-08-17) — the ladder's load-sweep outcome
+
+Both re-scored U checkpoints classify **L0 (floor-flat)** on the two
+informative load-sweep cells, `p8diag/u_loadsweep.py`, records in
+`results/p8/diag/`:
+
+| row | primary cell (898) lat/ret/dec | 908 K3R1 | 918 K4R1 | class |
+|---|---|---|---|---|
+| `u_diag_base_s2` | 0.372 / 0.323 / 0.205 | 0.252 / 0.184 / 0.186 | 0.217 / 0.173 / 0.151 | **L0** |
+| `u_diag_evaldist_s0` | 0.411 / 0.417 / **0.590** | 0.305 / 0.304 / 0.363 | 0.197 / 0.202 / 0.244 | **L0** |
+
+This is the case §A3C.2 was written for. `u_diag_evaldist_s0`'s apparent
+movement — decor 0.590 on the primary cell against the replicate's
+0.205 — **does not survive the load sweep**: on the informative cells it
+is floor-flat. §A3.2 pre-classified this row's expected mode as L1-or-L0
+and as **NOT breadth evidence**; the measurement agrees, at L0.
+
+Per §A3C.2, L0 "does NOT fire, is NOT a null, licenses ONLY an instrument
+amendment — a load-inclusive criterion — never a task change, a mix
+freeze, or a U-column unlock." No U lever fired in vg3.
