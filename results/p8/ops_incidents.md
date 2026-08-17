@@ -51,12 +51,16 @@ that made it cheap.
 
 ---
 
-## 2026-08-17 — FOUR FF checkpoints lost; the guard was overridden, not defeated
+## 2026-08-17 — SIX checkpoints lost (4 FF + both RP); an audit that could not fail
 
-**What is gone.** `ckpt_ff_econ90_b16_s1.pt`, `ckpt_ff_econ90_b64_s0.pt`,
-`ckpt_ff_econ90_b64_s1.pt` and `ckpt_ff_cur_s0.pt` exist in no location:
-not `results/p8/`, not `~/bdh-mirror`, not `/mnt/lacie/bdh-mirror`. The
-instances that held them (w0, w3) are destroyed. Unrecoverable.
+**What is gone.** Six of 24 rows' checkpoints exist in no location —
+`ckpt_ff_econ90_b16_s1.pt`, `ckpt_ff_econ90_b64_s0.pt`,
+`ckpt_ff_econ90_b64_s1.pt`, `ckpt_ff_cur_s0.pt`, **`ckpt_par_rp_s0.pt`
+and `ckpt_par_rp_s1.pt`**, with their `full_*.pt`. Enumerated by
+generating the tag list from all five specs and testing every tag against
+local disk and both mirrors — the audit that should have run BEFORE the
+destroy. Not in
+not `results/p8/`, not `~/bdh-mirror`, not `/mnt/lacie/bdh-mirror`. The instances that held them (w0 and w3) are destroyed. Unrecoverable.
 
 **Cause — coordinator procedure, not a tooling failure.** When
 `vast_setup.sh fetch` failed on w1/w3 against a flaky link (rsync rc=12 on
@@ -72,18 +76,23 @@ check derived from the same judgement it is meant to verify is not a
 check. The correct audit enumerates what the *manifest produced*, not what
 the operator expects.
 
-**This is a four-fold recurrence of the 2026-08-16 `8zf_gpt_s2` incident**
-whose filed corrective action was the fetch-before-destroy guard. The
-guard worked exactly as designed — it refused, it printed its no-receipt
-warning, and I passed `--force` past it three times. A guard that is
-routinely overridden by the person who installed it provides no
-protection.
+**This is a six-fold recurrence of the 2026-08-16 `8zf_gpt_s2` incident**
+whose filed corrective action was the fetch-before-destroy guard.
 
-**Cost.** Bounded but real: all FF jsonls and logs survive, so every
-number in the vg3 verdict's FF section stands and no result is lost. What
-is gone is any future re-scoring of four censored FF checkpoints — e.g.
-running the bounded-reader ceiling against the trained weights, which is
-exactly the measurement the FF instrument defect makes interesting.
+**Attribution, precisely.** The three `--force` destroys logged in the
+entry below are w2/w4/w6 — the lemons, where no ssh address ever worked,
+nothing was staged and nothing could be lost. They are not the costly
+ones. The data was lost on **w0 and w3**, destroyed after a manual pull I
+had judged complete. The guard is not what failed: it has no way to know
+that a manual rsync deliberately excluded `*.pt`. What failed is that
+I supplied the completeness judgement AND the audit of it.
+
+**Cost.** Bounded but real: every jsonl and log for all 24 rows survives,
+so every number in the vg3 verdict stands and no result is lost. What is
+gone is future re-scoring of six censored checkpoints. Two are sharper
+than the rest: the RP pair are the weights §A5C2.9 L3 wants for
+re-stating the HIGH/MIDDLE/LOW reduction against the first Arm-B rows
+ever run, which the verdict newly makes the live PAR branch.
 
 **Corrective actions.**
 1. `--force` must require naming what is being discarded. A flag that

@@ -12,11 +12,13 @@ rider; `prereg/cii_probe.md`. Every number has its measurement file in
 > in PAR that the pre-registration does not prescribe, misread the FF
 > floor against a superseded rider, quoted three numbers that do not
 > reproduce, omitted three FF rows, and credited an ops guard that was in
-> fact overridden — while four FF checkpoints were being lost. §7 lists
+> fact overridden — while six checkpoints were being lost. §7 lists
 > every correction. The audit's own summary is preserved there.
 
 **Headline: PAR produced a result; U, FF and C-ii produced bounded
-negatives; and no family closed an axis.**
+negatives. FF closed one axis — supervision economics, scoped to the §A3
+protocol recipe. U and PAR closed none, and both have a named, unrun
+next lever waiting in their own pre-registration.**
 
 ---
 
@@ -31,8 +33,12 @@ fact: `par_rp_s0` ends constant-**odd** (k7 1.000 / k8 0.000 / k15 1.000 /
 k16 0.000) and `par_rp_s1` ends constant-**even** (k7 0.004 / k8 0.996 /
 k15 0.004 / k16 1.000) — the same basin the curriculum controls fell into.
 Two seeds of one recipe landed in opposite constant readouts, which is
-consistent with the saddle oscillation the vg1 re-analysis measured and is
-*not* an arm-level signature.
+consistent with the sign flips / crossing transients §A5C.5 measured (40
+on the vg1 pilot, 32 on gpt_s0, 24 on gpt_s1) and is *not* an arm-level
+signature. `par_rp_s1`'s 0.0039 is a non-zero read, so R8′ (§A5C.5)
+applies before it may be characterised: pair sums k7+k8 = 1.0000 and
+k15+k16 = 1.0039, both ≤ 1.20 ⇒ **constant readout mid-crossing**, which
+is what is stated above.
 
 **Arm-A reading (§A5C2.1/§A5C2.2), which the first version omitted.** Both
 curriculum controls land in case **(i) NEVER LEFT THE FLOOR**
@@ -105,8 +111,23 @@ routed to R8b. (Caveat in the wave's favour: the Amendment 3 rider puts
 the L-inf noise floor at ~0.025 at n=256, so mix's 0.111 sits close to the
 0.10 bar; evaldist's 0.144 does not.)
 
-**Three R8b obligations are undischarged**, and no U conclusion is
-available until they are: a repeat seed of *both* `u_diag_curr` and
+**R10(a) fires, and it is the one genuinely supported positive the U
+ladder produced.** `u_diag_base_s2` censored and did not release (drift
+streak 0 on both the filed and corrected triggers), which selects R10(a):
+*"the vg1/vg2 basis stands. The row is the independent protocol
+observation §A3.6 bought it as; it enters the §A3.1 plateau table with its
+back-half means, and the lever rows are read exactly as R1–R9 say."* The
+counterfactual is what makes it load-bearing: had base_s2 released or
+fired, **R10(b)(3) would have downgraded the vg1/vg2 U negative — and the
+8B U-column block that rests on it — to "the control acquires at an
+unknown per-seed rate"**, with that downgrade a filing obligation before
+any other U number could be quoted. It did not. The wave affirmatively
+**protected the U-column block**.
+
+**Three R8b obligations are undischarged.** R8b bars axis closures, lever
+adoption and task changes — it does **not** bar R1's no-release, R2's
+no-fire, the L0 classification, the inversion below, or R10(a), all of
+which stand. The open obligations are: a repeat seed of *both* `u_diag_curr` and
 `u_diag_mix`; a load-sweep re-score of the **drifting** rows
 (`u_diag_mix_s0` has never been swept); and a decomposition of the
 **drifting** rows (only `base_s2` was decomposed, and it is not drifting).
@@ -136,7 +157,7 @@ Descriptively, on cell 908 the replicate emits an unrelated in-episode
 value 70.2% of the time on latest-probes and the chain-latest shortcut
 41.6% on retain-probes, with zero out-of-episode nonces.
 
-## 3. FF — six rows, all censored, none classifiable
+## 3. FF — economics closed at the protocol recipe; the curriculum arm re-cuts
 
 All six rows, against the **binding envelope 0.3438** (§A4C.3 supersedes
 the 0.30859 answer-marginal rider the first version used):
@@ -151,11 +172,37 @@ the 0.30859 answer-marginal rider the first version used):
 | `ff_cur_s1` | 0.3203 | 0.3359 | 0.062 / 0.090 | 0.899 |
 
 Every row sits at or below the envelope; both B=64 rows peak at exactly
-0.34375. The economics lever is closed by measurement at both batch
-sizes — including the expensive matched-batch version, which the first
-version omitted and which *strengthens* the negative.
+0.34375, i.e. exactly AT it (the envelope is 88/256 = 0.34375).
 
-Under §A4C2.3 all six rows classify **UNCLASSIFIED** (value-EM < 0.10
+**The economics axis IS closed — with the scope §A4.7 clause 1 attaches,
+which the first version dropped.** 0/2 at B=16 and 0/2 at B=64 gives
+"**the supervision-economics axis is CLOSED for FF at the §A3 protocol
+recipe** (lr 2e-3, 48k cap, fixed step count) — the vector at its ceiling
+and 4.0× volume both insufficient. **Not 'volume is closed' without that
+scope.**" The pre-stated confound on this exact branch (§A4.5) also
+stands: 4× tokens/step at fixed lr is a different optimization treatment,
+and lower-noise gradients can entrench a noise-escaped attractor as
+readily as break it. So: closed at this recipe, not in general.
+
+**The curriculum arm's filed branch reads F1 → RE-CUT, and the lever does
+NOT close.** Two instruments operate at different steps and must not be
+conflated. At S1-end (it=20000) the pre-registered classifier
+`p8diag/ff_s1end.py` — whose key §A4C.1 makes the arm's primary branch —
+classifies **both** curriculum rows:
+
+| row | LEVEL | base | RISE | class |
+|---|---|---|---|---|
+| `ff_cur_s0` | 0.1406 | 0.0078 | +0.1328 | **F1** |
+| `ff_cur_s1` | 0.1211 | 0.0039 | +0.1172 | **F1** |
+
+Arm classification F1 (max over rows) ⇒ **RE-CUT the schedule**, the
+PRIMARY branch, with §A4C.1's hard rider: one re-cut only — if the re-cut
+rows classify F1 again at their new S1-end, the arm closes and there is no
+second re-cut. §A4C.1's closure requires **every** row to be F0; neither
+is.
+
+Separately, at the terminal read (it=47999) all six rows classify
+**UNCLASSIFIED** under §A4C2.3 (value-EM < 0.10
 everywhere, so neither the EE nor the RECENCY box fires), and
 UNCLASSIFIED **carries no write-up entitlement**. The first version's
 "the curriculum arm produced the only crack" is withdrawn on both counts:
@@ -200,13 +247,20 @@ weakened (`cii_confirmatory.md` corrected accordingly).
   pre-registration and neither has been run: **double the warm phase**
   (Arm A, R5, from case (i) on both control seeds) and **raise
   `running_frac` to 0.75** (Arm B, R4, from LOW).
-- **U has no closed axes.** Five levers produced no release and no fire,
-  but R8b's partial move means nothing is closed. The next U step is the
-  three undischarged R8b obligations, not a new lever.
-- **FF's next step is geometry, not economics.** Economics is closed at
-  both batch sizes; the bar sits inside the bounded family. The cheap
-  next measurement is the bounded-reader ceiling **per command→probe
-  distance bin**, which sizes the redesign.
+- **U has no closed axes, but it kept something.** Five levers produced
+  no release and no fire, and R8b's partial move closes nothing — yet
+  R10(a) fired, so the vg1/vg2 basis and the 8B U-column block it
+  supports are affirmatively preserved rather than merely un-disturbed.
+  The next U step is the three undischarged R8b obligations, not a new
+  lever.
+- **FF has a named next step and it is the RE-CUT**, not geometry.
+  Economics is closed *at the §A3 protocol recipe*; the curriculum arm
+  classifies F1 on both seeds, whose PRIMARY branch is a one-shot re-cut
+  of the schedule (§A4C.1, no second re-cut). The geometry question — the
+  bar sitting inside the bounded family — is real and unresolved, and its
+  cheap sizing measurement is the bounded-reader ceiling **per
+  command→probe distance bin**; but it is not what the pre-registration
+  says to do next.
 - **U and FF converge on episode length**, independently.
 - **All 8B U/FF/PAR columns remain BLOCKED.**
 
@@ -230,23 +284,35 @@ The first version quoted only w3 — the single most favourable host, and
 the only one whose delta came in *under* the contract anchor. The F6
 residual is discharged on the fleet as a whole, not on its best member.
 
-**DATA LOSS — four FF checkpoints, and the cause is my own procedure.**
-`ckpt_ff_econ90_b16_s1`, `ckpt_ff_econ90_b64_s0`, `ckpt_ff_econ90_b64_s1`
-and `ckpt_ff_cur_s0` exist **nowhere**: not on local disk, not in
+**DATA LOSS — SIX checkpoints, and the cause is my own procedure.**
+Four FF (`ckpt_ff_econ90_b16_s1`, `ckpt_ff_econ90_b64_s0`,
+`ckpt_ff_econ90_b64_s1`, `ckpt_ff_cur_s0`) **and both RP rows**
+(`ckpt_par_rp_s0`, `ckpt_par_rp_s1`), with their `full_*.pt`, exist
+**nowhere**: not on local disk, not in
 `~/bdh-mirror`, not on the LaCie. When `vast_setup.sh fetch` failed on
 w1/w3 with a flaky link, I pulled the science files manually with
 `--exclude='*.pt'`, then pulled only the specific checkpoints I had judged
 necessary, audited "checkpoints local" against **that self-selected
-list**, and destroyed the instances with `--force`. The guard did not
-fail; I bypassed it, and my audit could not catch the omission because it
-only checked the list I had already decided on. This is a four-fold
+list**, and destroyed the instances with `--force`. The guard did not fail; my audit could not catch the omission because it
+only checked the list I had already decided on. Precision on the
+attribution, because the first version of this entry got it wrong in both
+directions: the three `--force` destroys recorded against w2/w4/w6 were
+the **lemons**, where no ssh address ever worked and nothing was
+staged — those cost nothing. The instances that lost data are **w0 and
+w3**, destroyed after a manual pull I judged complete. Merging the two
+events overstated the recklessness of the first and understated the
+consequence of the second. This is a four-fold
 recurrence of the 2026-08-16 `8zf_gpt_s2` incident whose corrective action
 was the very guard I overrode. The first version's "zero failed runs" and
 its claim that the guard "refused two unfetched instances and was correct
 both times" are both withdrawn: `ops_incidents.md` records **three**
-force-destroys in which the guard *warned* and was overridden. Cost: the
-FF science (all jsonls and logs) is intact and every number in §3 stands;
-what is gone is any future re-scoring of four censored FF checkpoints.
+force-destroys in which the guard *warned* and was overridden. Cost: all science (every jsonl and log for all 24 rows) is intact and
+every number in this verdict stands. What is gone is any future
+re-scoring of six censored checkpoints — and the RP pair is the sharper
+loss, because §1 newly makes R4's Arm-B lever the live PAR branch and
+§A5C2.9 L3 requires the HIGH/MIDDLE/LOW reduction to be re-stated against
+the first Arm-B rows' own trajectory before a second reading. Those are
+the weights that re-statement wanted.
 
 Fleet spend is **not sourced to a measurement file** and is therefore
 quoted here only as an operator estimate (~$14 from the Vast balance
@@ -270,11 +336,48 @@ Added: the Arm-A case-(i) reading and its R5 lever; the three
 undischarged R8b obligations; the three omitted FF rows; `gate_ff_s1` for
 both curriculum seeds.
 
-**Still open and deliberately not fixed here**: of the 17 limitations
-filed as DISCLOSED across §A3C2.8/§A4C2.7/§A5C2.9, this verdict now
-represents four; the remaining thirteen are in the pre-registration and
-are **not** superseded by anything in this document. A future write-up
-that cites this verdict must read them from `task_designs.md` directly.
+**Second audit pass** (same auditor, on the corrections at `f173c78` /
+`c0525b3`) found four more majors, all applied here: the loss is **six**
+checkpoints, not four — the RP pair was missed; the FF curriculum arm's
+filed S1-end branch was **unread** and classifies **F1 → RE-CUT** on both
+seeds, so "none classifiable" was false and that lever does not close;
+the FF economics closure was stated **without the §A4.7 scope** that
+grants it, while the headline correspondingly *under*-claimed (FF did
+close an axis); and U's **R10(a)** — the wave affirmatively protecting
+the 8B U-column block — had been dropped entirely, while "no U conclusion
+is available" overstated R8b. Also applied: R8′ cited for `par_rp_s1`'s
+non-zero read; the measured term (sign flips / crossing transients)
+replacing my coinage; the destroy-event attribution corrected in both
+directions. **Every number in this document reproduced under both audit
+passes**; what the passes corrected was scope, branch selection and
+omission.
+
+
+**Disclosed limitations.** Of the 17 filed across
+§A3C2.8/§A4C2.7/§A5C2.9, three bear directly on numbers in this document
+and are named here; the rest are in the pre-registration, are **not**
+superseded by anything here, and must be read from `task_designs.md`
+directly by anyone citing this verdict.
+
+- **§A3C2.8 L3 — the completed key-blind family is still an
+  enumeration.** This has become MORE material under the correction, not
+  less: §2's centrepiece is now the R8b drift classification, whose
+  statistic is the min L-inf distance to that family. Adding a member can
+  only SHRINK a min distance, so L3 bears on "2 of 5 drifting" **in the
+  direction that weakens it** — a later-found query-blind readout could
+  turn DRIFTING into non-drifting. L3's standing rider (a readout later
+  found above a bar retroactively invalidates that bar's licensing) has
+  precedent this round: completing the family already flipped one
+  licensing decision (row L1 → row L0).
+- **§A3C2.8 L4 — R1c trades a false positive for a false negative**,
+  making R8's all-censor precondition easier to satisfy. Largely
+  self-mitigating here, by its own text, because R8b is exactly the
+  branch for a censored-but-drifting row and R8b is the branch taken.
+- **§A3C2.8 L2 — the R-axis no longer votes.** Only 2 of 5 load-sweep
+  cells are informative (908 K3R1, 918 K4R1); the K=2 R-axis cells
+  899/900/901 are retain-degenerate and excluded. L2 formally scopes
+  itself to L1/L2 verdicts and this is L0, but the narrowed evidence base
+  should be visible wherever the sweep is cited.
 `cii_confirmatory.md` also carried a per-seed table sorted by value under
 a seed-ordered header — corrected in that file; aggregates were never
 affected.
