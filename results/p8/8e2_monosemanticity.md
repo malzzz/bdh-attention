@@ -39,11 +39,12 @@ read:
 verification of the committed files and all re-measured here:
 
 1. **The M3 and M7 bars were not attainable at the pre-registered set
-   sizes by any selection procedure.** A *fact-oracle* — addresses ranked
-   by the share of the probed fact's own read contribution they carry,
-   which is the ordering a perfect discovery procedure would nominate (a
-   privileged-information upper-bound estimate, not a combinatorial
-   supremum — see the caveat in §6A.2) — reaches Δ/Ceiling of only
+   sizes by any procedure that ranks addresses independently.** A
+   *fact-oracle* — addresses ranked by the share of the probed fact's own
+   read contribution they carry, which is the ordering a perfect
+   *independent ranking* would nominate (a privileged-information
+   upper-bound estimate, not a combinatorial supremum — see §6A.2 and the
+   measured counter-example in §6A.5) — reaches Δ/Ceiling of only
    **0.048** (i1) and **0.004** (i2) at m = 32, and **0.148 / 0.056** at
    m = 512, against M3's bar of ≥ 0.50 with a CI lower bound above 0.25.
    It first reaches 0.50 at **m = 16 384** (i1) and **m = 8 192**
@@ -51,9 +52,12 @@ verification of the committed files and all re-measured here:
    produced against an unattainable bar does not license *"these
    addresses carry no part of the binding"*; it licenses *"at m ≤ 512
    this instrument cannot resolve the question, because the binding's
-   read mass is spread over far more than 512 addresses"*. That is the
-   corrected headline, and it is a measured statement about how a REC
-   binding is stored, not a retreat.
+   read mass is spread over far more than 512 addresses"*. That is a
+   measured statement about how a REC binding is stored, not a retreat.
+   Correction 1 made it the record's headline; **correction 2 puts it back
+   where the pre-registered reading order puts it** — §1.2, immediately
+   after the registered headline, labelled as the major unregistered
+   finding (§0.1 item 2).
 2. **The headline dropped the selection qualifier.** It is universally
    quantified over address sets of size ≤ 512; the battery tested only
    *purity-selected*, matched-random, shuffled-feature and paper-raw
@@ -171,8 +175,9 @@ headline**."* The C3 lane does report them (§7):
 > through the identical method, **one label shuffle reproduces 18–25 % of
 > that yield at ℓ = 1–3 on i1 and 20 % at ℓ = 1 and ℓ = 3 on i2**
 > (1 064–1 803 units; the exception is i2 at ℓ = 2, where the shuffle
-> yields 62), and the method offers no way to tell which. Under the max-statistic null at the declared budget of
-> **2.07 × 10⁸ tests** the FWER-0.05 threshold is **1.0** — *none* of them
+> yields 62), and the method offers no way to tell which. Under the
+> max-statistic null at the declared budget of **2.07 × 10⁸ tests** the
+> FWER-0.05 threshold is **1.0** — *none* of them
 > survives. Restricted to units that fire on ≥ 1 % of positions with
 > AUC ≥ 0.90, **every** survivor is a TOKEN or ROLE detector: at ℓ\* = 5,
 > 907 (i1) / 903 (i2) CMUs, **zero** on KEY, **zero** on VAL, **zero** on
