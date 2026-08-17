@@ -5041,3 +5041,118 @@ orientation), and the new
 `results/p8/bench/par_reading_order_check.{py,txt}`,
 `results/p8/bench/par_prelaunch_smoke.{py,txt}` and the three smoke
 jsonls.
+
+---
+
+## Amendment 6 (2026-08-17) — H1-form gains a third state: CONTROL-INVERTED CALIBRATION
+
+**Status: an AMENDMENT to the H1-form rule, not a relaxation of it.** Filed
+by the coordinator at Mallory's direction after the vg3 PAR wave produced
+an outcome the rule does not classify. Nothing below changes any
+criterion, any bar, any eval pool, or any reading already filed. It adds a
+named state for a case the rule's two existing states cannot express, and
+it is *more* restrictive than silence, because today an unclassified
+outcome is at the mercy of whoever writes it up.
+
+### A6.1 The outcome that forced it
+
+`par_curr_bdh_pilot` (BDH mult-32 raw, `--par-curriculum`) **met the
+pre-registered PAR criterion**: `gate_par >= 0.9` on consecutive reads
+from it=38000, invoking the existing early-stop rule, and the run
+terminated at it=40500 rather than at the 48000 cap. Final `gate_par`
+0.9531 (k7 1.000 / k8 1.000 / k15 1.000 / k16 0.953), max 0.9688.
+Both matched controls (`par_curr_s0`, `par_curr_s1`) finished at
+`gate_par` **0.0000** with the constant-even signature (k8 = k16 = 1.000,
+k7 = k15 = 0.000) — the readout §A5 was written to expose.
+
+Parameter counts, from the runs' own headers: pilot **6,588,928**;
+each control **9,762,816**. The pilot carries **32.5% FEWER parameters**
+than the models that failed. The capacity confound runs in the direction
+unfavourable to the pilot, so it cannot explain the result.
+
+### A6.2 Why H1 as filed cannot classify this
+
+H1-form ("no BDH conclusion of any kind is drawn from U/FF/PAR cells
+until a recipe iteration passes the control") is written around a real
+epistemic problem: **if the positive control cannot solve the instrument,
+a BDH failure is uninterpretable** — "BDH cannot" and "the task or gate is
+broken" are indistinguishable.
+
+That reasoning is sound and is preserved in full. But it is **asymmetric
+in the direction of the evidence**, and the asymmetry is what H1 does not
+express: an experimental arm that *passes* has directly demonstrated an
+executable solution under the same task, the same gate, the same scale
+and the same protocol. Task feasibility and criterion reachability are
+therefore established BY the pass itself; they are not borrowed from the
+control. What remains uncalibrated is strictly the **comparison against
+the designated positive control**.
+
+Treating this as plain BLOCKED discards information the rule was never
+designed to classify. Treating it as UNLOCKED would license a comparative
+claim the wave has not earned. Hence a third state.
+
+### A6.3 The state, defined
+
+> **CONTROL-INVERTED CALIBRATION.** The experimental arm satisfies the
+> pre-registered task criterion while the pre-registered positive control
+> fails it, at matched task, gate, protocol and scale.
+>
+> **This establishes**: (i) task feasibility at this scale; (ii) criterion
+> reachability — the gate can fire and does; (iii) that the control's
+> failure can no longer be attributed to task impossibility.
+>
+> **This does NOT license**: (a) the pre-registered comparative capability
+> claim; (b) any downstream cell or 8B column whose unlock condition is a
+> positive-control pass; (c) any rate statement, where the arm is n=1;
+> (d) any statement of the form "the control cannot do this".
+>
+> **The licensed sentence**, and the only one: *the failure can no longer
+> be attributed to task impossibility at this scale; under the tested
+> recipe — itself designed from a BDH observation — the matched
+> transformer controls reproducibly failed where the smaller BDH pilot
+> succeeded.* "Reproducibly" is used at this document's own §8 standard
+> (2/2 decides a control determination; 1/2 triggers a third seed).
+
+### A6.4 The provenance limit — the strongest objection, filed rather than left to be found
+
+The k-curriculum was **selected on evidence produced by the architecture
+it now favours**: Amendment 2 item 3 names it "leading candidate: a
+k-curriculum (train small k first — the F3 lesson), motivated by the BDH
+pilot's small-k counting signal (k7=0.977)". No comparably-tailored
+*control-favourable* recipe was ever designed or searched for.
+
+This does not touch A6.3(i)-(iii) — the pilot solved the task, and that
+fact is recipe-independent. It is precisely why (a) stays unlicensed: a
+recipe chosen from one architecture's partial signal is not a neutral
+instrument for comparing architectures. Any future write-up that omits
+this clause is misreporting the result.
+
+### A6.5 Hardening obligations before this state may be cited
+
+The state is ENTERED by the outcome above and CITABLE only after both:
+
+1. **Offline re-score of the retained checkpoint.** The pass rests on five
+   gate reads at n=256 with a visible mid-consolidation dip (0.4492 at
+   it=40000, recovering to 0.9531 at 40500). `ckpt_par_curr_bdh_pilot.pt`
+   and `full_par_curr_bdh_pilot.pt` are retained. Re-score on the frozen
+   PAR cells at larger n, and run the committed closed-form ceiling family
+   against the same pool. Citable only if counting survives at tighter CI
+   and no bounded readout approaches it. A re-score that fails to
+   reproduce supersedes the gate reading, not the other way round.
+2. **The n=1 statement is marked as such wherever it appears.** Existence,
+   never a rate. This document's own hardest lesson (wave-2 refuted all
+   four starred per-cell predictions) applies with full force to a single
+   pilot seed.
+
+### A6.6 What it changes downstream
+
+- The 8B PAR column stays **BLOCKED**. (b) is explicit.
+- The PAR family's next iteration re-targets: the open question is no
+  longer "is PAR learnable" (it is) but "what does the CONTROL need" —
+  a control-specific remedy, which is different work from the
+  task-unlearnability branch R4 contemplates.
+- Pre-registered as the cheapest next row and NOT yet run: 2-3 additional
+  BDH pilot seeds under the identical recipe, converting existence into a
+  rate. Any such wave reports the rate at §8's standard.
+- This state is available to U and FF on the same terms; it is a property
+  of the H1 rule, not of PAR.
