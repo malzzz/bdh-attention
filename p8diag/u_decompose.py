@@ -302,7 +302,13 @@ def decompose(eps, pred_tok: list, p_gold: list | None = None) -> dict:
     out["linf"] = {k: max(abs(a - b) for a, b in
                           zip(triple, out["readout_triple"][k]))
                    for k in READOUTS}
-    out["nearest"] = min(READOUTS, key=lambda k: out["linf"][k])
+    # Ties are real, not a formality: on a K=2 R=1 cell an episode holds
+    # exactly 3 facts, so lookback-w3 and keyed-oracle emit the SAME token
+    # on every episode — identical triples, identical L-inf. Breaking that
+    # by list order would label a perfectly keyed model "lookback-w3" on
+    # evidence that does not exist. Every readout at the minimum is named.
+    _lo = min(out["linf"].values())
+    out["nearest"] = [k for k in READOUTS if out["linf"][k] <= _lo + 1e-12]
     out["per_episode"] = per_ep
     return out
 
@@ -402,7 +408,9 @@ def print_cell(K: int, R: int, seed: int, d: dict, counts, facts,
         print(f"      {k:<18s}{ag}   "
               f"{rt[0]:6.3f}/{rt[1]:6.3f}/{rt[2]:6.3f}  "
               f"{d['linf'][k]:6.3f}"
-              + ("  <- nearest" if k == d["nearest"] else ""))
+              + ("  <- nearest" if k in d["nearest"] else "")
+              + ("  (tied)" if k in d["nearest"]
+                 and len(d["nearest"]) > 1 else ""))
     print(f"      key-blind envelope on retain {kb_env:.3f}; "
           f"keyed-lookback-w3 on retain {w3:.3f}  (context only — this "
           "tool applies no bar)")
@@ -505,6 +513,18 @@ def main():
           "circuit from keyed")
     print("#   selection (keyed-lookback-w3 is 1.000/1.000/1.000 there) "
           "— read the load sweep.")
+    print("#   Stronger than equal triples: at K=2 R=1 an episode holds "
+          "exactly 3 facts, so")
+    print("#   lookback-w3 and keyed-oracle emit the SAME TOKEN on every "
+          "episode — no statistic")
+    print("#   on that cell separates them, in this instrument or any "
+          "other.")
+    print("# L-inf noise floor at n=256 is ~0.025 (a literal recency "
+          "sampler lands that far")
+    print("#   from its own expectation), so neighbouring family members "
+          "must never be ranked;")
+    print("#   the key-blind vs key-conditional gap (~0.73) is orders "
+          "clear of it.")
     print("# 'nearest' readout is a CONSISTENCY statement, never an "
           "identification: the")
     print("#   family is not closed under mixtures (u_plateau_readouts."

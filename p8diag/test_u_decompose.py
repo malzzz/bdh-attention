@@ -109,8 +109,11 @@ def test_recovers_readouts():
                     f"{name} on K{K}R{R}/{s}: EM {sp['em']} != its own " \
                     f"score {sp['score'][name]}"
             assert d["linf"][name] < 1e-12
-            assert d["nearest"] == name or \
-                d["linf"][d["nearest"]] < 1e-12
+            # `nearest` is every readout at the minimum, not one picked by
+            # list order: on the primary cell lookback-w3 and keyed-oracle
+            # emit identical tokens, so both must be named.
+            assert name in d["nearest"]
+            assert all(d["linf"][k] < 1e-12 for k in d["nearest"])
         # keyed-oracle IS the task: EM 1.000 on all three splits, and
         # every emission lands in the split's gold category.
         d = decompose(eps, synthetic_tokens(eps, "keyed-oracle", 0))
