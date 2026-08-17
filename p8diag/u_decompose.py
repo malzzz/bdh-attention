@@ -231,6 +231,15 @@ def decompose(eps, pred_tok: list, p_gold: list | None = None) -> dict:
         tok = pred_tok[i]
         per_ep.append({
             "i": i, "split": e["probe_kind"],
+            # categories with at least one candidate token on THIS
+            # episode. A category with none can only score 0.000, which
+            # would read as a finding rather than as arithmetic: on a
+            # `retain` episode of a K=2 cell the only distractor IS the
+            # probed one, so "other in-episode value" has nothing to
+            # emit, and on a `latest` episode there is no probed
+            # distractor at all.
+            "reach": sorted(set(episode_labels(e).values())
+                            | {"out-of-episode-nonce", "non-nonce"}),
             "decor": int(e["probe_kind"] == "latest"
                          and e["post_writes"] >= 1),
             "facts": len(e["events"]), "post_writes": e["post_writes"],
@@ -252,6 +261,8 @@ def decompose(eps, pred_tok: list, p_gold: list | None = None) -> dict:
                "em": sum(per_ep[i]["hit"] for i in ii) / n,
                "cats": {c: sum(per_ep[i]["cat"] == c for i in ii) / n
                         for c in CATS},
+               "reach": {c: any(c in per_ep[i]["reach"] for i in ii)
+                         for c in CATS},
                "agree": {k: sum(per_ep[i]["agree"][k] for i in ii) / n
                          for k in READOUTS},
                "score": {k: sum(per_ep[i]["score"][k] for i in ii) / n
@@ -263,6 +274,9 @@ def decompose(eps, pred_tok: list, p_gold: list | None = None) -> dict:
              f"{rec['cats'][GOLD_CAT[s]]} != EM {rec['em']}")
         assert abs(sum(rec["cats"].values()) - 1.0) < 1e-9, \
             "the six categories do not partition the emissions"
+        for c in CATS:
+            assert rec["reach"][c] or rec["cats"][c] == 0.0, \
+                f"split {s}: emissions in unreachable category {c}"
         if p_gold is not None:
             pg = [per_ep[i]["p_gold"] for i in ii]
             hist = [0] * len(PG_NAMES)
@@ -366,10 +380,15 @@ def print_cell(K: int, R: int, seed: int, d: dict, counts, facts,
               "".join(_pct(sp[s]["p_gold_mean"]) + " " for s in SPLITS))
     print()
     print(f"      {'§A3C.3(c) category':<24s}{'latest':>6s} {'retain':>6s} "
-          f"{'decor':>6s}    (* = the gold category on that split)")
+          f"{'decor':>6s}")
+    print("        * = the gold category on that split;  - = the split "
+          "has no candidate")
+    print("        token for that category, so a 0 there would be "
+          "arithmetic, not a finding")
     for c in CATS:
         marks = "".join(
-            f"{sp[s]['cats'][c]:6.3f}{'*' if GOLD_CAT[s] == c else ' '}"
+            (f"{sp[s]['cats'][c]:6.3f}" if sp[s]["reach"][c]
+             else f"{'-':>6s}") + ("*" if GOLD_CAT[s] == c else " ")
             for s in SPLITS)
         print(f"      {CAT_LABEL[c]:<24s}{marks}")
     print()

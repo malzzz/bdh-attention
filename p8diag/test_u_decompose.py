@@ -129,6 +129,30 @@ def test_recovers_readouts():
           "1.000, L-inf 0.000, taxonomy as implied)")
 
 
+def test_structurally_impossible_categories_are_not_zeros():
+    """A category with no candidate token can only score 0.000, and a
+    0.000 printed beside real fractions reads as a finding. Two are
+    structural: there is no probed distractor on a `latest` episode at
+    all, and at K=2 the only distractor IS the probed one, so `retain`
+    has no 'other in-episode value' to emit. Those cells must be marked
+    unreachable, and the reachable ones must not be."""
+    for K, R in CELLS:
+        eps = cell_eps(K, R, 64)
+        d = decompose(eps, synthetic_tokens(eps, "keyed-oracle", 0))
+        for s in SPLITS:
+            r = d["splits"][s]["reach"]
+            assert r["latest-chain"] and r["superseded"]
+            assert r["out-of-episode-nonce"] and r["non-nonce"]
+            assert r["probed-distractor"] == (s == "retain"), (K, R, s)
+            assert r["other-in-episode"] == (K > 2 or s != "retain"), \
+                (K, R, s)
+            for c in CATS:
+                assert r[c] or d["splits"][s]["cats"][c] == 0.0
+    print("reachability OK: probed-distractor is marked unreachable on "
+          "latest/decor and other-in-episode on retain at K=2, so no "
+          "structural zero can be read as a measurement")
+
+
 def test_key_blind_signature_is_visible():
     """The three signatures §A3C.3(c) cares about are separable in the
     output. Measured here on the primary cell, not asserted in prose:
@@ -239,6 +263,7 @@ if __name__ == "__main__":
     test_taxonomy_partitions_the_vocabulary()
     test_readout_preds_match_committed_scores()
     test_recovers_readouts()
+    test_structurally_impossible_categories_are_not_zeros()
     test_key_blind_signature_is_visible()
     test_bimodal_population_is_visible_where_a_mean_hides_it()
     test_decision_free()
