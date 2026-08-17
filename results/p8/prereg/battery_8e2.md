@@ -698,3 +698,152 @@ comparison arms; the post-RoPE channel-pair activation lane.
   verified by CPU load; `gate_k4` attribution corrected; task family
   verified as REC-only; discovery/eval pairing split and the 20-concept
   list verified constructible and frozen.
+
+---
+
+## 18. Amendment A1 — the M3 and M7 set-size bars were UNREACHABLE at the pre-registered set sizes
+
+*(appended 2026-08-16, after the battery ran and after adversarial
+verification of the committed record. Append-only: nothing above this
+line is altered, and **the bars in §11 stand exactly as filed**. The
+battery was scored against them as filed; this amendment records that
+they were not attainable, so no future session re-uses them believing
+they were.)*
+
+### A1.1 What is recorded
+
+**§11's M3 (Δ_targeted / Ceiling_{ℓ\*} ≥ 0.50, bootstrap 95 % CI lower
+bound above 0.25) and M7 (flip ≥ 0.20 absolute AND ≥ 0.25 ×
+Transplant_{ℓ\*}) could
+not have been met at m ≤ 32, nor at any m on the §7.2 sweep
+{1, 4, 16, 32, 128, 512}, by ANY selection procedure** on either subject
+checkpoint, at ℓ\* = 5.
+
+§10 of this document calibrated every causal bar against the measured
+per-**level** ceiling — correctly, and for the right reason (rev_residue
+R9). It never calibrated them against the measured per-**address** write
+footprint. The O1 raw-128 census that would have shown the problem
+(x-density 0.119–0.184 over ctx-eligible positions, 0.205–0.440 at the
+probe) was in hand before the causal leg ran and was not used this way.
+That is the R9 error class one level down, and this amendment exists so
+the next battery does not repeat it.
+
+### A1.2 The evidence — measured, unregistered lane, committed
+
+`results/p8/8e2/power_curve.json`,
+`results/p8/8e2/power_{i1,i2,s0}_c{0..19}.json`; code `p8e2/power.py`,
+`p8e2/run_power.py power`, `p8e2/analyze_power.py`; self-tests
+`p8e2/test_8e2.py::test_row_ops_positive_control`,
+`::test_probe_read_capture`, `::test_power_shares`. The lane replays the
+causal leg's own RNG stream and its per-episode `noop` array is
+element-wise identical to the committed one (1 972/1 972 on i1,
+1 963/1 963 on i2), so the comparison is within-episode.
+
+Addresses at ℓ\* ranked by an **oracle** handed the probed fact's own
+writes — `score(h,n) = ‖ q_last[h,n] · dS_fact[h,n,:] ‖`, the share of
+the fact's own contribution to the level's state read that the address
+carries. Δ and Ceiling both referenced to `noop` (at m ≤ 512 the N3
+control and `noop` differ by ≤ 0.001). CIs are the §11 bootstrap,
+clustered by concept, n = 20.
+
+| m | i1: captured / **Δ÷Ceiling** / flip | i2: captured / **Δ÷Ceiling** / flip |
+|---|---|---|
+| **32** (the bar's size) | 0.151 / **+0.048** [+0.032, +0.070] / 0.005 | 0.117 / **+0.004** [−0.006, +0.013] / 0.000 |
+| 128 | 0.267 / +0.087 / 0.027 | 0.212 / +0.016 / 0.001 |
+| **512** (the sweep's end) | 0.453 / **+0.148** [+0.130, +0.167] / 0.130 | 0.399 / **+0.056** [+0.041, +0.073] / 0.023 |
+| 2 048 | 0.744 / +0.181 / 0.356 | 0.756 / +0.137 / 0.170 |
+| 8 192 | 0.982 / +0.317 / 0.523 | 0.991 / **+0.530** / 0.388 |
+| 16 384 | 1.000 / **+0.765** / 0.547 | 1.000 / +0.680 / 0.408 |
+| 32 768 (whole level) | 1.000 / +0.817 / 0.549 | 1.000 / +0.692 / 0.409 |
+
+Ceiling_{ℓ\*} 0.369 (i1) / 0.460 (i2); Transplant_{ℓ\*} 0.549 / 0.408;
+n = 1 972 / 1 963 episodes over the 20 frozen concepts.
+
+**The m an oracle needs to reach a fraction of the ceiling:**
+
+| fraction | m128_i1 | m128_i2 |
+|---|---|---|
+| 0.25 | 8 192 | 8 192 |
+| **0.50 — the M3 bar** | **16 384** | **8 192** |
+| 0.80 — the STRONG tier | 32 768 (the whole level) | **never** (max 0.692) |
+
+M7: the oracle donor-row transplant first reaches 0.20 absolute at
+m = 2 048 (i1) / 8 192 (i2) and 0.25 × Transplant at m = 2 048 on both.
+
+The probed fact's **entire** write contribution is only **5.7 %** (i1) /
+**9.8 %** (i2) of the ℓ\* state read (L2 norm of the summed read vector),
+which is the structural reason: the binding is not stored at a few
+addresses to be found.
+
+**Second defect in the M3 ratio, recorded here as well.** Its numerator
+(row zeroing, I1) and its denominator (whole-fact write subtraction) are
+**different operators**. Zeroing *every* row of ℓ\* reaches only 0.817
+(i1) / 0.692 (i2) of the ceiling — zeroing rows also deletes every other
+fact's writes at those addresses, and LayerNorm partly compensates a
+uniform loss of read mass. **The ratio therefore has no route to 1.0 at
+any m**, and the STRONG tier's 0.80 clause is unattainable on i2 at any
+set size.
+
+### A1.3 Two further corrections to this document's controls
+
+- **§9 N3 wording vs implementation.** §9 N3 reads *"the same rows
+  permuted across addresses within the same (ℓ, h)"*. The battery
+  implemented a permutation among the **m selected addresses** inside a
+  head, which at m = 1 is the identity (the committed `ctrl_m1` gold
+  logit is bit-identical to `noop` on all three arms). The as-registered
+  version (each selected row transposed with a row at a different address
+  of the same head, preserving the level's written mass and row-norm
+  multiset exactly) was implemented as
+  `p8e2/causal.py::with_row_swap` / `cross_addr_swap` and **re-run on the
+  same episodes** (`results/p8/8e2/n3reg.json`). **It changes no number**:
+  all Δ within ±0.0015 of the as-run control at every m, per-episode
+  agreement at m = 32 of 1 972/1 972 (i1), 1 963/1 963 (i2),
+  1 996/2 000 (s0). Future drafts should say which permutation they mean.
+- **§9 V-1 is non-discriminating as scored.** V-1 requires the query-blind
+  `bdh128d_f3_s0` to FAIL M3 and M7. It does — but so does every arm,
+  including both acquired subjects and (per A1.2) an oracle set at
+  m ≤ 512. A gate that everything fails cannot distinguish "the battery
+  measures selection-supporting structure" from "the battery measures
+  nothing", so *"V-1 passes, therefore the result stands"* is not a valid
+  inference. The discriminating contrast is behavioural and whole-fact:
+  K4 EM 0.985 / 0.945 vs 0.245, `query_blind_rate` 0.000 / 0.000 vs
+  0.980, whole-fact transplant at ℓ\* 0.549 / 0.408 vs 0.002. A future
+  V-1 must be scored on a condition the subjects **pass** and the control
+  **fails**.
+
+### A1.4 Binding instruction for any future battery reusing this design
+
+1. **Do not reuse §11's M3, M5 or M7 set-size bars as if they were
+   attainable.** They were not, at m ≤ 512, on these checkpoints at
+   ℓ\* = 5.
+2. **Measure the reachability curve before registering a set-size bar.**
+   The oracle m-curve of A1.2 is an eval-only lane over the same episodes
+   the causal leg already scores, needs no training and no extra corpus,
+   and was therefore available before the battery ran. Register the bar as
+   a fraction of the *measured oracle maximum at the chosen m*, or take m
+   from the curve. (No cost or duration figure is given here: §15 forbids
+   any timing, throughput or cost claim and that prohibition binds this
+   amendment too.)
+3. **State the operator of the ceiling.** If the numerator is row zeroing,
+   the ceiling must be the maximum over row sets, not whole-fact write
+   subtraction.
+4. **Check that the causal argmax and the selectivity argmax can
+   coincide** before registering the level rule. Here they did not: at
+   ℓ\* = 5 every CMU is ROLE or TOKEN and none is KEY or VAL, so a
+   positive C1 had no route at that level even before the set-size
+   problem.
+5. **Sparsity-match the N5 untrained arm** before reading INSTRUMENT
+   INFLATION from it (this run: x-density 0.500 vs the subjects'
+   0.119–0.184).
+
+### A1.5 What this amendment does NOT do
+
+It does not change any bar, threshold, reading-order row, control or
+scope clause of §1–§17; it rescores nothing; it converts no outcome. The
+registered verdict remains the one the reading order produced (row 3,
+NULL, in the pre-registered lane). The corrected result record is
+`results/p8/8e2_monosemanticity.md` §0, §1 and §6A.
+
+- 2026-08-16 — Amendment A1 appended (this section). The `b8e09a1`
+  commit headline, which is pushed history and cannot be rewritten, is
+  withdrawn in the result record's §0.

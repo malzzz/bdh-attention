@@ -6,20 +6,88 @@ rev_residue R4) · **Pre-registration**:
 instrument was written or run**. Every bar, reading-order row, control
 and ceiling quoted below is from that document, not from these results.
 
+**Status: CORRECTED 2026-08-16 after adversarial verification.** The
+first version of this record (`b8e09a1`, `3e73a0c`) over-claimed the
+causal leg. §0 states exactly what was wrong, what was re-measured, and
+what still stands. Everything added by the correction pass is an
+**unregistered lane** and is labelled as such wherever it appears; no
+pre-registered bar was moved, and no pre-registered clause was rescored.
+
 **Co-residency, recorded per the standing instruction**: a process from an
 unrelated repository (`qwen38-qua-moe`) and another wave's `cii_recall.py`
-shared this GPU during the run. **8E.2 therefore makes no timing,
-throughput or cost claim of any kind**, and none may be added by
-amendment. Every endpoint below is an EM, a rate, a purity or a CI — all
-co-residency-invariant.
+shared this GPU during the run, and other waves shared it during the
+correction pass. **8E.2 therefore makes no timing, throughput or cost
+claim of any kind**, and none may be added by amendment. Every endpoint
+below is an EM, a rate, a purity or a CI — all co-residency-invariant.
+
+---
+
+## 0. Correction notice — what `b8e09a1` claimed and why it was too strong
+
+`b8e09a1`'s subject line is pushed history and cannot be rewritten. It
+read:
+
+> *8E.2 closes NEGATIVE: ≤512 synapse addresses carry no measurable part
+> of a REC binding (delta 0.000 of a 0.37–0.46 ceiling; flip 0.000,
+> Wilson upper 0.002) on both acquired mult-128 raw checkpoints*
+
+**That headline is withdrawn.** Three defects, all found by adversarial
+verification of the committed files and all re-measured here:
+
+1. **The M3 and M7 bars were not attainable at the pre-registered set
+   sizes by any selection procedure.** A *fact-oracle* — addresses ranked
+   by the share of the probed fact's own read contribution they carry,
+   which is the ordering a perfect discovery procedure would nominate (a
+   privileged-information upper-bound estimate, not a combinatorial
+   supremum — see the caveat in §6A.2) — reaches Δ/Ceiling of only
+   **0.048** (i1) and **0.004** (i2) at m = 32, and **0.148 / 0.056** at
+   m = 512, against M3's bar of ≥ 0.50 with a CI lower bound above 0.25.
+   It first reaches 0.50 at **m = 16 384** (i1) and **m = 8 192**
+   (i2) — 256× to 512× the bar's registered set size (§6A). A negative
+   produced against an unattainable bar does not license *"these
+   addresses carry no part of the binding"*; it licenses *"at m ≤ 512
+   this instrument cannot resolve the question, because the binding's
+   read mass is spread over far more than 512 addresses"*. That is the
+   corrected headline, and it is a measured statement about how a REC
+   binding is stored, not a retreat.
+2. **The headline dropped the selection qualifier.** It is universally
+   quantified over address sets of size ≤ 512; the battery tested only
+   *purity-selected*, matched-random, shuffled-feature and paper-raw
+   sets. §11 of the first version kept the qualifier; the subject line
+   and §1 did not.
+3. **"The instrument had power and used it" (old §6) is deleted.** The
+   sentence was an inference from the *whole-fact* interventions
+   (`delfact_l`, `tp_full`) to the *row-zeroing* intervention that
+   produced every headline zero, and those are different operators on
+   different objects. The battery contained **no positive control** for
+   `p8e2/causal.py::with_rows` at all: its self-test checked only that
+   rows are cleared in `S`, never that clearing them reaches the readout.
+
+**What survives, and is unchanged.** The registered-lane M1 failure and
+the N4 degeneracy (§4); the family breakdown (§5); the C3
+uncontrolled-vs-controlled dissociation, whose discriminating legs are
+all discovery-side (§7); every committed number in §2, §4, §5, §6, §7.
+Re-running the causal conditions in the correction pass reproduced the
+committed `ctrl_m*` and `abl_m*` EMs **exactly** on all three arms, and
+reproduced `noop` and `abl_m32` **episode by episode**
+(1 972/1 972, 1 963/1 963, 2 000/2 000 —
+`n3reg.json:per_episode_reproduction_of_committed`).
+
+**What the correction pass added** (all unregistered, all with their own
+measurement files): the missing positive control and the reachability
+curve (§6A, `power_curve.json`, `power_{arm}_c{0..19}.json`); the N3
+control as pre-registered (§9, `n3reg.json`); the N2 matched-random sets
+written into the committed causal JSONs (§13); a corrected V-1 inference
+(§3.1); and four limitations that were not stated (§10.8–§10.11).
 
 ---
 
 ## 1. Verdict
 
-All three instrument-validity gates pass. The reading order (§12 of the
-prereg) is applied mechanically in `p8e2/analyze.py::reading_order`; the
-first matching row is the verdict.
+Two findings, in the order their evidence supports. The reading order
+(§12 of the prereg) is applied mechanically in
+`p8e2/analyze.py::reading_order`; the first matching row is the verdict
+of the *registered* claim.
 
 | lane | row | verdict |
 |---|---|---|
@@ -27,37 +95,73 @@ first matching row is the verdict.
 | π_ctx restricted to eligible units — unregistered refinement (§10) | 5 | **INSTRUMENT INFLATION** — the untrained model clears the same bar |
 | z-statistic — unregistered addition | — | **VOID** (its own null is numerically unbounded; §10) |
 
-**C1 fails, on both checkpoints, by a wide margin and in the same way.**
-The causal clauses do not depend on which lane sets the threshold, and
-they fail identically in all of them:
+### 1.1 Leading finding — a REC binding's read mass is distributed over ≫ 512 addresses at ℓ\*
 
-- **M3 (storage ablation) fails.** Δ_targeted / Ceiling_{ℓ\*} = **0.000**,
-  bootstrap 95% CI **[0.000, 0.000]** (bar: ≥ 0.50 with CI lower bound
-  > 0.25), against a *measured* Ceiling_{ℓ\*} of **0.370** (i1) and
-  **0.460** (i2).
-- **M7 (directed steering) fails.** Flip rate **0.000**, Wilson 95%
-  **[0.0000, 0.0019]** on n = 1 972 (i1) and **[0.0000, 0.0020]** on
-  n = 1 963 (i2) — bar: ≥ 0.20 absolute and ≥ 0.25 × Transplant_{ℓ\*},
-  against a measured Transplant_{ℓ\*} of **0.549** (i1) / **0.408** (i2).
+Measured, not inferred (§6A, unregistered lane):
+
+> On both acquired mult-128 raw-norm F3 checkpoints, at ℓ\* = 5, the
+> probed fact's entire write contribution is **5.7 % (i1) / 9.8 % (i2)**
+> of the level's state read at the probe, and it is spread so thinly that
+> the **best-case** address set — ranked by an oracle that is handed the
+> probed fact's own writes — needs **m ≈ 8 192–16 384 of the level's
+> 32 768 addresses** to remove half of what deleting the whole fact's
+> writes at that level removes. At the bar's registered size m = 32 the
+> oracle reaches **0.048** (i1) and **0.004** (i2) of that ceiling; at
+> m = 512 it reaches **0.148** and **0.056**.
+
+Consequences, stated plainly:
+
+- **M3 (Δ/Ceiling ≥ 0.50, CI lower > 0.25) and M7 (flip ≥ 0.20 and
+  ≥ 0.25 × Transplant) were unreachable at m ≤ 512 on these checkpoints
+  by any selection procedure.** They were calibrated in prereg §10
+  against the measured per-*level* ceiling but never against the measured
+  per-*address* write footprint — the same rev_residue R9 error class the
+  prereg set out to avoid, one level down.
+- The M3 ratio's numerator (row zeroing) and denominator (whole-fact
+  write subtraction) are **different operators**. Zeroing *every* row of
+  ℓ\* reaches only **0.817** (i1) / **0.692** (i2) of the ceiling,
+  because zeroing rows also deletes every other fact's writes at those
+  addresses and LayerNorm partly compensates a uniform loss of read mass.
+  The bar's ratio has no route to 1.0 at any m (§10.11).
+
+### 1.2 Subordinate finding — the purity search, correctly scoped
+
+**C1 fails, on both checkpoints, in the same way** — and the failure is
+now reported at the resolution the instrument actually has:
+
+- **M3 fails**: Δ_targeted / Ceiling_{ℓ\*} = **0.000**, bootstrap 95% CI
+  **[0.000, 0.000]**, against a *measured* Ceiling_{ℓ\*} of **0.370**
+  (i1) / **0.460** (i2). **Scope**: at m = 32 the reachable maximum was
+  0.048 / 0.004, so this failure discriminates only between "the
+  purity-selected set does nothing" and "it does at most a few percent of
+  the ceiling". It does **not** license a claim about what 32 addresses
+  can carry.
+- **M7 fails**: flip **0.000**, Wilson 95% **[0.0000, 0.0019]** on
+  n = 1 972 (i1) and **[0.0000, 0.0020]** on n = 1 963 (i2), against a
+  measured Transplant_{ℓ\*} of **0.549** / **0.408**. **Scope**: the
+  oracle flip at m = 32 is 0.005 / 0.000 — the endpoint's own floor.
 - **M5 (beats matched-random) fails**: gap 0.000, CI [−0.001, 0.000].
 - M4 and M6 pass **vacuously** — the intervention changes nothing
   anywhere, so it is trivially specific and the shuffled-feature null is
   trivially dead.
 - **M8** holds *for the negative*: both checkpoints agree exactly.
 
-The sharpest single statement the data supports:
+The sharpest single statement the data supports, with its scope attached:
 
 > Ablating the 32 most concept-selective synapse addresses at ℓ\* returns
 > the **identical answer on 1 972 / 1 972 episodes** (i1) and
-> **1 963 / 1 963** (i2) as the depth-preserving control. Not the same
-> rate — the same episode-by-episode outcome. At m = 512, 16× the bar's
-> set size, the agreement is 1 970/1 972 and 1 961/1 963.
+> **1 963 / 1 963** (i2) as the depth-preserving control — the same
+> episode-by-episode outcome, not merely the same rate; at m = 512 the
+> agreement is 1 970/1 972 and 1 961/1 963. At those set sizes a
+> fact-oracle moves EM by 0.018 / 0.002 (m = 32) and 0.055 / 0.026
+> (m = 512), so what this rules out is that the purity search found
+> anything *even at the few-percent scale the set size permits*.
 
 Reading-order row 3's own gloss ("the strongest negative available")
-needs the qualification in §10: in the pre-registered lane **nothing could
-have passed**, because the threshold itself came out degenerate. The
-substantive negative is the causal leg, which had ample power and used it
-(§7).
+needs the qualification in §10: in the pre-registered lane **nothing
+could have passed**, because the threshold itself came out degenerate.
+The causal leg is a real measurement of a real intervention (§6A.1 is its
+positive control) at a resolution §6A quantifies.
 
 ---
 
@@ -82,7 +186,8 @@ All four ran on **unmodified P7 code**. Each ships its own file.
 
 (V-1 column from the frozen `results/p7/battery_bdh128d_f3_s0.json`, read
 only.) The subjects do query-conditioned selection; the V-1 control does
-not. That contrast is what R4 said the battery had to wait for.
+not. That contrast is what R4 said the battery had to wait for — and, per
+§3.1, it is also the contrast the V-1 *gate* should have been reading.
 
 **Raw-128 activation census** (the number the prereg needed and the record
 did not have — the only mult-128 census on file was a *denom* checkpoint):
@@ -92,6 +197,12 @@ i2 `[0.201, 0.203, 0.206, 0.208, 0.229, 0.328]`; gate density i1
 than denom-128 (`bdh128d_f3_s0`: x 0.103–0.202). Measured over all
 ctx-eligible corpus positions rather than the probe's last token, the
 density is 0.119–0.184 (`disc_i1_l*.json:x_density_ctx`).
+
+**This census was in hand before the causal leg ran, and §10 did not use
+it.** At 0.12–0.44 density, 4 096 addresses per head and 8 heads, the
+number of addresses carrying any of the fact's write at ℓ\* is in the
+thousands; a 32-address bar was already implausible from this table
+alone. §6A measures it directly.
 
 ### O2 — surgery reference and the per-level ceiling · `surgery_m128_i{1,2}_k{2,4}.json`
 
@@ -123,17 +234,19 @@ different measurement (O2's K=4 profile), exactly as §5 O4 requires:
 | Ceiling_ℓ (pooled) | 0.055 | 0.285 | 0.350 | 0.245 | 0.445 | **0.490** |
 
 **ℓ\* = 5.** Every ℓ ≥ 1 clears the 0.10 in-scope floor, so reading-order
-row 2 ("no testable level") does not fire.
+row 2 ("no testable level") does not fire. See §10.10: the O4 rule and
+the selectivity search are **unaligned**, and ℓ\* = 5 is the level where
+the discovery lane found the *least* key-selective structure.
 
 ---
 
-## 3. Instrument-validity gates (§9) — all three pass
+## 3. Instrument-validity gates (§9)
 
-| gate | requirement | result |
-|---|---|---|
-| **V-1** capability linkage | the query-blind `bdh128d_f3_s0` **must fail** M3 and M7 | **passes**: M3 ratio 0.000, flip 0.000, on n = 2 000 (`causal_s0_c*.json`) |
-| **V-2** pipeline correctness | π_ctx for KEY at ℓ = 0 must sit at chance (1/62 = 0.0161) | **passes**: max over eligible units **0.0241**, median **0.01613**, vs a null p95 of 0.257 (i1) / 0.327 (i2); at chance on all four arms |
-| **V-3** exactness | ledger ≤ 1e-3; every surgical condition identity-gated per episode | **passes**: O3 above; per-episode gate drops **28/2 000** (i1), **37/2 000** (i2), **0/2 000** (s0) |
+| gate | requirement | result | discriminating? |
+|---|---|---|---|
+| **V-1** capability linkage | the query-blind `bdh128d_f3_s0` **must fail** M3 and M7 | **passes as scored**: M3 ratio 0.000, flip 0.000, on n = 2 000 (`causal_s0_c*.json`) | **NO — see §3.1** |
+| **V-2** pipeline correctness | π_ctx for KEY at ℓ = 0 must sit at chance (1/62 = 0.0161) | **passes**: max over eligible units **0.0241**, median **0.01613**, vs a null p95 of 0.257 (i1) / 0.327 (i2); at chance on all four arms | yes |
+| **V-3** exactness | ledger ≤ 1e-3; every surgical condition identity-gated per episode | **passes**: O3 above; per-episode gate drops **28/2 000** (i1), **37/2 000** (i2), **0/2 000** (s0) | yes |
 
 V-2 is the strongest available confirmation that the pipeline measures
 what it claims: at ℓ = 0, `x_sparse` is an exact function of the token id
@@ -141,6 +254,50 @@ what it claims: at ℓ = 0, `x_sparse` is an exact function of the token id
 so KEY purity must be at chance *as a theorem*. It came out at 0.01613 —
 1/62 to four figures — while **TOKEN purity at the same level is 1.000**.
 That is the token-identity ceiling, present exactly where §7.3 predicted.
+
+### 3.1 V-1 as scored is non-informative — and the contrast that does the work
+
+**Correction.** The first version of this record inferred *"All three
+instrument-validity gates pass, so the result stands."* **That inference
+does not follow.** V-1 requires the query-blind checkpoint to *fail* M3
+and M7. It fails them (0.000 / 0.000) — but so does **every arm**,
+including both acquired subjects, and (per §6A) so would an oracle
+address set at m ≤ 512 on the subjects. A battery in which no targeted
+intervention of that size moves anything passes V-1 **automatically**, so
+the gate as scored cannot distinguish *"the battery measures
+selection-supporting structure"* from *"the battery measures nothing"*.
+
+The discriminating contrasts exist in the data. They are behavioural and
+whole-fact, not m ≤ 32:
+
+| contrast | m128_i1 | m128_i2 | `bdh128d_f3_s0` |
+|---|---|---|---|
+| **K4 EM** (O1) | 0.985 | 0.945 | **0.245** |
+| **query_blind_rate** (O1) | 0.000 | 0.000 | **0.980** |
+| all4_track_rate (O1) | 0.850 | 0.780 | **0.000** |
+| noop EM on corpus E (§6) | 0.961 | 0.941 | **0.268** |
+| **whole-fact transplant at ℓ\*** (§6) | **0.549** | **0.408** | **0.002** |
+| Ceiling_{ℓ\*} (§6) | 0.370 | 0.460 | 0.268 |
+
+The subjects' answers are redirected by moving the probed fact's writes;
+the query-blind checkpoint's are not (0.002, i.e. chance for a specific
+nonce out of 400 is 0.0025). *That* is the capability linkage V-1 was
+written to certify, and it holds. A future battery should score V-1 on a
+condition the subjects **pass** and the control **fails**, not on one
+everything fails.
+
+A second, sharper contrast comes out of the correction pass and is
+reported because it cuts against the easy reading of §1.1 (§6A.3): on
+`bdh128d_f3_s0` the fact-oracle **does** reach the M3 bar at m = 512
+(Δ/Ceiling 0.622) and 0.910 at m = 2 048, while the acquired subjects
+reach 0.148 / 0.056 at the same m. The distributedness in §1.1 is
+therefore **not** a generic property of this architecture or of this
+instrument — it is a property of these acquired checkpoints, measured
+against a checkpoint where the same instrument resolves the question
+easily. **Confound, stated**: `bdh128d_f3_s0` differs from the subjects
+in norm (denom vs raw) *and* in acquisition, so this contrast shows the
+floor is not universal; it does not attribute the difference to
+acquisition.
 
 ---
 
@@ -201,12 +358,28 @@ single most KEY-selective eligible address at ℓ\*, over all 20 concepts,
 reaches π_ctx of only 0.065–0.392 (i1, median 0.145) and 0.054–0.528 (i2,
 median 0.161) — below even the family-restricted KEY threshold (0.257 /
 0.327), let alone the global one. The causal leg was nevertheless run on
-these sets, so the strongest available candidate got a fair test.
+these sets, so the strongest available candidate got a fair test — at the
+level the O4 rule picked, which is also the level with the weakest
+candidates (§10.10).
 
 **N5 (untrained arm)** clears the same bar: 181 CMUs at ℓ ≥ 1 spanning
 9 concepts, at its own identically-constructed threshold — which is why the
 eligible lane reads row 5, INSTRUMENT INFLATION, rather than row 4 or 6.
 Its CMUs are also exclusively ROLE and TOKEN.
+
+> **Caveat on the row-5 reading, stated where the reading is drawn.** The
+> N5 arm is **not sparsity-matched** to the subjects. Its x-density over
+> ctx-eligible positions is 0.500–0.501 at every level with 32 768/32 768
+> units eligible, against 0.119–0.184 and 18 490–21 209 eligible units on
+> i1 (`disc_untr_l*.json` vs `disc_i1_l*.json:x_density_ctx`). Its
+> eligible-lane null p95 is correspondingly lower (0.683 vs 0.793/0.854),
+> so "an untrained model clears the same bar" is a comparison at a
+> **~3× different operating point**, not at a matched one. The
+> INSTRUMENT INFLATION reading is therefore weaker than the first version
+> of this record implied: it says the *threshold construction* survives a
+> change of operating point badly, which is still a defect, but it is not
+> a like-for-like demonstration. A density-matched untrained arm is
+> follow-on work (§12).
 
 ---
 
@@ -216,7 +389,20 @@ Its CMUs are also exclusively ROLE and TOKEN.
 discovery corpus D by the `disc` predicate — 1 229 vs 1 260 pairings, zero
 shared), unit sets found on D, ~48 conditions per episode, every condition
 exact write algebra on a per-episode ledger.
-Files: `causal_{i1,i2,s0}_c{0..19}.json`.
+Files: `causal_{i1,i2,s0}_c{0..19}.json` (which now also carry the 20 N2
+matched-random unit sets per concept — §13).
+
+**N2 is now auditable from the committed files** (it was not before: only
+the scalar `matched_random_relaxed` shipped). Over all 400 stored draws
+per arm, against the m = 32 target set: per-head allocation matches
+**exactly 400/400** on both subjects; the norm-decile histogram matches
+exactly on 380/400 (i1) and 342/400 (i2) and the firing-rate-decile
+histogram on 382/400 and 346/400 — the mismatches are exactly the
+declared relaxation cases, where a (head, norm-decile, rate-decile) cell
+had too few eligible units and the draw fell back to the same head
+(`matched_random_relaxed`: 20 of 12 800 slots on i1, all in *shield*; 60
+on i2, in *wheel*, *cat*, *shield*; 0 on s0). No draw overlaps the target
+set on any arm.
 
 | condition | i1 (n = 1 972) | i2 (n = 1 963) | s0 / V-1 (n = 2 000) |
 |---|---|---|---|
@@ -235,7 +421,7 @@ Files: `causal_{i1,i2,s0}_c{0..19}.json`.
 | I4 activation clamp on the steered read | 0.000 | 0.000 | 0.000 |
 | donor-only baseline | 0.000 | 0.000 | 0.000 |
 
-### m-curve (§9 N11) — flat everywhere
+### m-curve (§9 N11) — flat everywhere it was measured
 
 | m | 1 | 4 | 16 | **32** | 128 | 512 |
 |---|---|---|---|---|---|---|
@@ -243,27 +429,184 @@ Files: `causal_{i1,i2,s0}_c{0..19}.json`.
 | Δ, i2 | 0.000 | 0.000 | 0.000 | **0.000** | +0.001 | 0.000 |
 | flip rate, both | 0.000 | 0.000 | 0.000 | **0.000** | 0.000 | 0.000 |
 
+The curve stops at m = 512 because the prereg's sweep does (§7.2). §6A
+continues it to the whole level with oracle sets, which is where it turns
+out to move.
+
 ### The bar, clause by clause
 
-| clause | bar | i1 | i2 | |
-|---|---|---|---|---|
-| M1 | ≥ 20 units, ≥ 5 concepts, ℓ ≥ 1 | 0 (registered lane) | 0 | **fail** |
-| M2 | π_ctx ≥ 0.50 × π_raw | 1.00 | 1.00 | pass as written; see §5 |
-| **M3** | Δ/Ceiling ≥ 0.50, CI lower > 0.25 | **0.000, CI [0.000, 0.000]** (Ceiling 0.370, CI [0.348, 0.392]) | **0.000, CI [0.000, 0.000]** (Ceiling 0.460, CI [0.437, 0.485]) | **fail** |
-| M4 | \|ΔEM\| ≤ 0.05, CI upper < 0.10 | 0.000, CI [0.000, 0.000] | 0.000 | pass (vacuously) |
-| **M5** | Δ_targeted − Δ_random ≥ 0.10 and > 95th pct of R = 20 | **−0.000**, random p95 = 0.001 | **0.000**, random p95 = 0.000 | **fail** |
-| M6 | Δ_shuffled ≤ 0.05 and 0 units above threshold | 0.002, CI [0.000, 0.003]; perm-0 max 0.688 < 0.793 | 0.000; perm-0 0.727 < 0.854 | pass |
-| **M7** | flip ≥ 0.20 and ≥ 0.25 × Transplant, CI excludes 0.05, donor-only ≤ 0.02 | **0.000**, Wilson [0.0000, 0.0019]; Transplant 0.549; donor-only 0.000 | **0.000**, Wilson [0.0000, 0.0020]; Transplant 0.408 | **fail** |
-| M8 | every clause on both checkpoints, no tuning | — | — | holds, for the negative |
-| STRONG | ratio ≥ 0.80, flip ≥ 0.50 × Transplant at m ≤ 8 | not reached | not reached | — |
+| clause | bar | i1 | i2 | | reachable at m ≤ 32? |
+|---|---|---|---|---|---|
+| M1 | ≥ 20 units, ≥ 5 concepts, ℓ ≥ 1 | 0 (registered lane) | 0 | **fail** | n/a (discovery-side) |
+| M2 | π_ctx ≥ 0.50 × π_raw | 1.00 | 1.00 | pass as written; see §5 | n/a |
+| **M3** | Δ/Ceiling ≥ 0.50, CI lower > 0.25 | **0.000, CI [0.000, 0.000]** (Ceiling 0.370, CI [0.348, 0.392]) | **0.000, CI [0.000, 0.000]** (Ceiling 0.460, CI [0.437, 0.485]) | **fail** | **NO** — oracle max 0.048 / 0.004 (§6A) |
+| M4 | \|ΔEM\| ≤ 0.05, CI upper < 0.10 | 0.000, CI [0.000, 0.000] | 0.000 | pass (vacuously) | vacuous |
+| **M5** | Δ_targeted − Δ_random ≥ 0.10 and > 95th pct of R = 20 | **−0.000**, random p95 = 0.001 | **0.000**, random p95 = 0.000 | **fail** | **NO** — needs Δ ≥ 0.10 EM, oracle gives 0.018 / 0.002 |
+| M6 | Δ_shuffled ≤ 0.05 and 0 units above threshold | 0.002, CI [0.000, 0.003]; perm-0 max 0.688 < 0.793 | 0.000; perm-0 0.727 < 0.854 | pass | vacuous |
+| **M7** | flip ≥ 0.20 and ≥ 0.25 × Transplant, CI excludes 0.05, donor-only ≤ 0.02 | **0.000**, Wilson [0.0000, 0.0019]; Transplant 0.549; donor-only 0.000 | **0.000**, Wilson [0.0000, 0.0020]; Transplant 0.408 | **fail** | **NO** — oracle flip 0.005 / 0.000 (§6A) |
+| M8 | every clause on both checkpoints, no tuning | — | — | holds, for the negative | — |
+| STRONG | ratio ≥ 0.80, flip ≥ 0.50 × Transplant at m ≤ 8 | not reached | not reached | — | **NO** at any m for i2 (max 0.692) |
 
-**The instrument had power and used it.** The same code, the same
-episodes, the same level, the same ledger: removing the fact's seven write
-tokens at ℓ\* costs 0.370–0.460 EM and substituting the donor's costs
-0.408–0.549 in flip rate. Removing the 32 (or 512) addresses the
-selectivity search nominates costs **nothing at all**. This is exactly the
-intervention the paper does not perform, and the answer is negative at
-n = 1 972 / 1 963 episodes with a CI that excludes 0.002.
+**What the causal leg does and does not establish.** It establishes that
+the sets the selectivity search nominates, and every control set of the
+same size, produce the *identical* answer on essentially every episode —
+a real measurement of a real intervention (§6A.1). It does **not**
+establish that ≤ 512 addresses cannot carry a binding, because at those
+sizes the endpoint's reachable maximum is 0.048 / 0.004 of the ceiling
+(§6A.2). The first version of this record said "the instrument had power
+and used it"; the correct statement is that the instrument had power
+**against whole-fact interventions**, which is where the 0.370–0.549
+numbers come from, and had almost none against 32-address interventions,
+which is where the zeros come from.
+
+---
+
+## 6A. Reachability and the positive control — UNREGISTERED lane, added by the correction pass
+
+Files: `power_{i1,i2,s0}_c{0..19}.json`, `power_curve.json`. Code:
+`p8e2/power.py`, `p8e2/run_power.py power`, `p8e2/analyze_power.py`.
+Tests: `p8e2/test_8e2.py::test_row_ops_positive_control`,
+`::test_probe_read_capture`, `::test_power_shares`.
+
+**This lane is not pre-registered and scores no pre-registered clause.**
+It ran on **exactly the episodes the causal leg ran on** — it replays the
+causal driver's own RNG stream, and its per-episode `noop` array is
+element-wise identical to the committed one (1 972/1 972 on i1,
+1 963/1 963 on i2), so every comparison below is within-episode.
+
+### 6A.1 P1 — the positive control the battery was missing
+
+Every headline zero in §6 (`abl_m*`, `tp_m*`, `rand*`, `shuf_abl`,
+`paper_abl`, `absent_abl`) comes from one function,
+`p8e2/causal.py::with_rows(mode='zero')`. The committed self-test
+(`test_row_ops`) checked only that it clears rows **in `S`**. Nothing in
+the committed evidence excluded a silently inert intervention. It is
+**not inert**:
+
+| check | i1 | i2 | s0 |
+|---|---|---|---|
+| EM with the whole level (32 768 addresses) zeroed | **0.961 → 0.660** | **0.941 → 0.623** | 0.268 → 0.245 |
+| smallest m on the grid at which a read-optimal set moves EM | 2 048 | 2 048 | 16 |
+| smallest m at which a fact-oracle set's Δ has a CI excluding 0 | **16** | **128** | 4 |
+| committed mean gold logit, m = 32 ablation − noop | **+3.0e-03** | −1.0e-05 | −1.6e-04 |
+| committed mean gold logit, m = 512 ablation − noop | −3.8e-03 | −5.0e-03 | −1.4e-03 |
+| committed mean gold logit, `delfact_l` − noop | **−8.12** | **−6.82** | **−3.05** |
+
+The last three rows are read off the **committed** `causal_*.json`
+`gold_logit` fields, i.e. they were already in the record: the m = 32
+ablation perturbs the gold logit at the 1e-5…1e-3 level and the whole-fact
+deletion moves it by 6–8 nats. The zeros in §6 are therefore real
+measurements of an intervention that is genuinely tiny, not a broken code
+path.
+
+Three CPU self-tests now enforce this permanently: the empty set is a
+bit-identical no-op; zeroing the whole level moves the logits materially;
+zeroing the single highest-read-mass address moves them by a strictly
+nonzero amount.
+
+### 6A.2 P2 — the reachability curve
+
+Addresses at ℓ\* are ranked by an **oracle** given the probed fact's own
+writes: `score(h,n) = ‖ q_last[h,n] · dS_fact[h,n,:] ‖`, the share of the
+fact's contribution to the level's state read that the address carries.
+Δ and Ceiling are both measured against `noop` (at m ≤ 512 the N3 control
+and `noop` differ by ≤ 0.001; `noop` is used so the reference stays fixed
+as m grows to the whole level, where a permutation control is no longer a
+small perturbation). CI = 10 000-resample bootstrap **clustered by
+concept** (n = 20), as prereg §11 requires for ratios.
+
+**m128_i1** — Ceiling 0.369, Transplant 0.549, n = 1 972. The probed
+fact's whole write contribution is **5.7 %** of the ℓ\* state read.
+
+| m | oracle captures | EM(abl) | **Δ/Ceiling** | 95 % CI | oracle flip |
+|---|---|---|---|---|---|
+| 1 | 0.023 | 0.960 | +0.003 | [+0.000, +0.008] | 0.000 |
+| 4 | 0.052 | 0.960 | +0.003 | [−0.003, +0.010] | 0.000 |
+| 16 | 0.109 | 0.949 | +0.034 | [+0.020, +0.049] | 0.001 |
+| **32** | 0.151 | 0.944 | **+0.048** | [+0.032, +0.070] | **0.005** |
+| 128 | 0.267 | 0.930 | +0.087 | [+0.068, +0.108] | 0.027 |
+| **512** | 0.453 | 0.907 | **+0.148** | [+0.130, +0.167] | **0.130** |
+| 2 048 | 0.744 | 0.895 | +0.181 | [+0.156, +0.206] | 0.356 |
+| 8 192 | 0.982 | 0.844 | +0.317 | [+0.268, +0.371] | 0.523 |
+| 16 384 | 1.000 | 0.679 | **+0.765** | [+0.693, +0.839] | 0.547 |
+| 32 768 (all) | 1.000 | 0.660 | +0.817 | [+0.746, +0.890] | 0.549 |
+
+**m128_i2** — Ceiling 0.460, Transplant 0.408, n = 1 963. The probed
+fact's whole write contribution is **9.8 %** of the ℓ\* state read.
+
+| m | oracle captures | EM(abl) | **Δ/Ceiling** | 95 % CI | oracle flip |
+|---|---|---|---|---|---|
+| 1 | 0.023 | 0.942 | −0.002 | [−0.008, +0.003] | 0.000 |
+| 4 | 0.046 | 0.943 | −0.004 | [−0.010, −0.001] | 0.000 |
+| 16 | 0.087 | 0.941 | +0.000 | [−0.007, +0.007] | 0.000 |
+| **32** | 0.117 | 0.939 | **+0.004** | [−0.006, +0.013] | **0.000** |
+| 128 | 0.212 | 0.934 | +0.016 | [+0.003, +0.030] | 0.001 |
+| **512** | 0.399 | 0.915 | **+0.056** | [+0.041, +0.073] | **0.023** |
+| 2 048 | 0.756 | 0.878 | +0.137 | [+0.112, +0.164] | 0.170 |
+| 8 192 | 0.991 | 0.697 | **+0.530** | [+0.486, +0.575] | 0.388 |
+| 16 384 | 1.000 | 0.629 | +0.680 | [+0.626, +0.733] | 0.408 |
+| 32 768 (all) | 1.000 | 0.623 | +0.692 | [+0.637, +0.747] | 0.409 |
+
+**The m an oracle needs to reach a given fraction of the ceiling** (the
+headline number this lane exists to produce):
+
+| fraction of Ceiling_{ℓ\*} | m128_i1 | m128_i2 |
+|---|---|---|
+| **0.25** | **8 192** | **8 192** |
+| **0.50** (the M3 bar) | **16 384** | **8 192** |
+| **0.80** | 32 768 (the whole level) | **never** — max 0.692 |
+
+For M7: an oracle donor-row transplant first reaches the 0.20 absolute
+bar at m = 2 048 (i1) / 8 192 (i2), and the 0.25 × Transplant bar at
+m = 2 048 on both.
+
+**The V-1 arm, `bdh128d_f3_s0`, for comparison** (Ceiling 0.268 from a
+noop of 0.268, n = 2 000; its probed fact is **24.5 %** of the ℓ\* state
+read — 2.5–4× the subjects' share):
+
+| m | 32 | 128 | **512** | 2 048 | 8 192 | 32 768 |
+|---|---|---|---|---|---|---|
+| oracle captures | 0.138 | 0.433 | 0.774 | 0.959 | 1.000 | 1.000 |
+| **Δ/Ceiling** | +0.077 | +0.232 | **+0.622** | **+0.910** | +0.228 | +0.082 |
+
+It reaches 0.25 and 0.50 of its ceiling at **m = 512** and 0.80 at
+m = 2 048 — the bar the subjects cannot reach below m = 8 192. (The ratio
+is non-monotone above m = 2 048 for the reason in §10.11: at large m the
+row-zeroing intervention converges on "zero the whole level", which
+LayerNorm partly renormalizes, while the ceiling's operator subtracts one
+fact's writes and changes the read's *direction*.) §3.1 draws the
+inference and states the norm/acquisition confound.
+
+A **read-mass oracle** (rank by `|q|·‖S[n,:]‖`, the most damaging
+ablation of the level's *total* read) is reported alongside in
+`power_curve.json`. It removes 66.5 % / 74.4 % of the level's state read
+at m = 512 with ΔEM = 0.000, and 91.8 % / 92.1 % at m = 2 048 with
+Δ/Ceiling of only 0.030 / 0.024. Removing read *mass* is not the same as
+removing the *binding*: LayerNorm renormalizes a uniform loss of scale,
+so what matters is the direction the fact's own writes contribute.
+
+**Caveat, carried with every number in this section.** These oracles are
+**privileged-information upper-bound estimates, not combinatorial
+suprema**. They use per-episode quantities no discovery procedure can see
+(the probed fact's own write set; the actual probe query at ℓ\*), and
+they rank addresses independently rather than searching subsets, so a
+cleverer *set* of the same size is not formally excluded. What is
+excluded is any procedure that ranks addresses by a statistic weaker than
+the truth — which is every procedure the battery ran, and every procedure
+the paper's evidence class describes.
+
+### 6A.3 What the curve does and does not say
+
+- It **does** say the M3/M7 bars were unattainable at m ≤ 512 on these
+  two checkpoints, so §1.2's negative is scoped to "the purity search
+  found nothing even at the few-percent scale the set size permits".
+- It **does not** rescue the purity search. At m = 32 the oracle moves
+  EM by 0.018 (i1) / 0.002 (i2) and the purity-selected set moves it by
+  exactly 0.000; at m = 512, 0.055 / 0.026 versus 0.000. The purity
+  search underperforms the reachable maximum at every m it was run at.
+- It **does not** generalise to other levels, other norms, other
+  families, or other set-selection rules (§11), and the s0 contrast in
+  §3.1 shows the floor is not a property of the architecture.
 
 ---
 
@@ -297,22 +640,30 @@ frozen KEY concepts hits **1.000** at levels 1–3 on both checkpoints.
    AUC ≥ 0.90, **every** survivor is a TOKEN or ROLE detector; the KEY and
    VAL winners do not survive.
 3. Ablating the paper's own top-32 by raw purity changes EM by
-   **0.000** on both checkpoints.
+   **0.000** on both checkpoints — *at a set size where the reachable
+   maximum is 0.048 / 0.004 of the ceiling (§6A)*. **This leg is
+   re-scoped by the correction pass**: it shows the paper's set is not
+   better than the battery's own, not that 32 addresses cannot matter.
 4. An **untrained** model at the same config through the same pipeline
-   also clears the eligible-lane bar (181 CMUs, 9 concepts).
+   also clears the eligible-lane bar (181 CMUs, 9 concepts) — at a ~3×
+   different sparsity operating point (§5 caveat).
 
-**That dissociation is the durable contribution of this track**, and the
-prereg required it be reported whatever C1's sign. The uncontrolled method
-says "thousands of concept synapses, including hundreds for specific
-bindings". The controlled method says: a chance-matched search finds as
-many; the survivors are surface-token and role detectors; and none of them
-carries the binding.
+**The dissociation survives the correction, and it is checked**: legs 1,
+2 and 4 are **discovery-side** and do not use the causal bar at all, so
+none of §6A's findings touches them; only leg 3 needed re-scoping. The
+uncontrolled method says "thousands of concept synapses, including
+hundreds for specific bindings". The controlled method says: a
+chance-matched search finds as many; the survivors are surface-token and
+role detectors; and ablating the sets it nominates moves the answer by
+0.000 EM, where a same-size oracle moves it by 0.018 (i1) / 0.002 (i2).
 
 One qualification, in the paper's favour and recorded: the trained
 checkpoints' paper-lane yield is genuinely larger than the untrained arm's
 (untr: 0/0/6/85/268/512 units ≥ 0.9, almost all POSITION). Training does
 create real high-purity structure. It is role, token and position
-structure, and at ≤ 512 addresses it is not the binding.
+structure — and ablating the ≤ 512-address sets it nominates moves the
+answer by 0.000, below even the few-percent effect a same-size oracle
+achieves (§6A.3).
 
 ---
 
@@ -333,12 +684,19 @@ Files: `sae_{i1,i2,untr}.json`, `sae_causal_{i1,i2}.json`.
   sparse directions whether or not there is anything to find.
 - **Causally: ablating the 32 most concept-selective SAE features at ℓ\*
   costs 0.000 EM** (i1 0.938 → 0.938; i2 0.932 → 0.932), identical to 32
-  random features. The change of basis finds nothing the native address
-  basis missed.
+  random features, on **n = 30 episodes per concept × 20 concepts = 600
+  episodes per checkpoint** (`--sae-nep 30`; the first version of this
+  record quoted the rates without their n). **Same scope limit as §6A**:
+  32 features of an 8 192-feature dictionary at k = 16 is a small
+  intervention, and no reachability curve was measured in the SAE basis —
+  so "the change of basis finds nothing the native address basis missed"
+  is licensed only as *at this set size*, and the SAE leg inherits §1.1's
+  limitation rather than escaping it.
 
-**C2 is negative.** The escalation clause (§7.4: "run in full only if the
-native leg fails M1 or M3") is triggered but was not exercised beyond the
-headline operating point — recorded as unrun work in §12.
+**C2 is negative at the registered operating point.** The escalation
+clause (§7.4: "run in full only if the native leg fails M1 or M3") is
+triggered but was not exercised beyond the headline operating point —
+recorded as unrun work in §12.
 
 ---
 
@@ -353,6 +711,45 @@ Stated as deviations, with direction of effect.
 | 7.4 | SAE on the full discovery corpus | 400 episodes, 3 000 Adam steps/head | tractability; FVU ≤ 0.029 shows it converged |
 | 8 | ~26 conditions/episode | ~48 (adds the m-curve at every m, the C3 paper-set ablation, and I4) | strictly more, not fewer |
 | 11 | one N4 threshold | the registered one **plus** two unregistered lanes (eligible-restricted, z-standardised), reported alongside and never in place of it | the registered threshold came out degenerate (§4); §10 |
+| **9 N3** | *"the same rows permuted across addresses within the same (ℓ, h)"* | **permutation among the m SELECTED addresses**, inside a head | **divergence, found by adversarial verification and re-run** — see below |
+
+**The N3 divergence, priced.** `causal.py::with_rows(mode='perm')`
+permutes the removed rows among *the m selected addresses* rather than
+across the head's whole address space. Consequences: at m = 1 the control
+is literally the identity (the committed `gold_logit` for `ctrl_m1` is
+**bit-identical** to `noop` on all three arms), and because the CMU rows
+carry so little of the probe's read the control is a near-no-op at every
+m — so the LayerNorm shock it was designed to absorb was never exercised
+by the control **as run**.
+
+The as-registered version was implemented
+(`causal.py::with_row_swap` / `cross_addr_swap`: each selected row is
+transposed with a row at a **different address of the same (ℓ, h)**,
+which permutes S's rows and preserves the level's written mass and
+row-norm multiset exactly, and is *not* the identity at m = 1) and
+**re-run on the same episodes** (`p8e2/run_power.py n3reg`,
+`n3reg.json`). **It changes nothing** — and the re-run also answers
+*why* the as-run control was a near-no-op: the LN shock at m ≤ 512 is
+itself negligible on these checkpoints, because the as-registered control
+**does** exercise it (it moves m real rows to foreign addresses at every
+m, including m = 1) and still moves nothing. The divergence is real and
+immaterial.
+
+| arm | m = 1 | 4 | 16 | **32** | 128 | 512 |
+|---|---|---|---|---|---|---|
+| Δ vs the control as run, i1 | 0.0000 | −0.0005 | 0.0000 | **0.0000** | +0.0005 | 0.0000 |
+| Δ vs the control **as registered**, i1 | 0.0000 | 0.0000 | −0.0005 | **0.0000** | 0.0000 | +0.0010 |
+| Δ vs the control as run, i2 | 0.0000 | 0.0000 | 0.0000 | **0.0000** | +0.0005 | 0.0000 |
+| Δ vs the control **as registered**, i2 | 0.0000 | 0.0000 | 0.0000 | **0.0000** | +0.0005 | −0.0015 |
+
+At m = 32 the two controls agree episode-by-episode on **1 972/1 972**
+(i1), **1 963/1 963** (i2) and **1 996/2 000** (s0). The same re-run
+reproduced the committed `ctrl_m*` and `abl_m*` EMs at every m on all
+three arms — and reproduced the committed `noop` and `abl_m32`
+**episode by episode**: 1 972/1 972, 1 963/1 963, 2 000/2 000
+(`n3reg.json:per_episode_reproduction_of_committed`). That is an
+independent bit-level reproduction of the committed causal leg's primary
+condition, run four hours later from the same code path.
 
 **Boundary cases the prereg leaves open, fixed here and recorded** (all in
 `p8e2/corpora.py`, all fixed before any model was run):
@@ -363,15 +760,14 @@ chance level 1/2. POSITION = absolute-position quartile; RECENCY = index of
 the most recently seen fact (0–3) — with gaps randomised these are not
 functions of one another. KEY at probe positions = the probed key; VAL is
 not assigned at probe positions (the value is not present there; assigning
-it would make VAL a synonym for "probe position"). The N3 control permutes
-the removed rows **within a head**, since a cross-head permutation would
-change each head's written mass.
+it would make VAL a synonym for "probe position").
 
 ---
 
 ## 10. Unregistered outcomes — named as such
 
 The prereg is silent on each of these. They are reported, not resolved.
+Items 8–11 were added by the correction pass.
 
 1. **The pre-registered max statistic is degenerate at the declared
    budget.** Its FWER-0.05 threshold is 1.0 in the median shuffle, so M1
@@ -415,18 +811,61 @@ The prereg is silent on each of these. They are reported, not resolved.
    causal corpus is E (held-out, `disc`-complement) while O2 uses
    `pool="any"`. Both are reported; the bar used the N3-referenced one, as
    registered.
+8. **The bars were calibrated against the per-level ceiling and never
+   against the per-address write footprint.** §6A is the missing
+   calibration. This is the single most consequential unregistered
+   outcome, and any future battery must measure the reachability curve
+   **before** setting a set-size bar, not after.
+9. **The N5 untrained arm is not sparsity-matched** (x-density 0.500 vs
+   0.119–0.184; all 32 768 units eligible vs 18 490–21 209), which is
+   stated in §5 where the row-5 INSTRUMENT INFLATION reading is drawn.
+10. **The O4 level rule and the selectivity search are structurally
+    unaligned.** O4 fixes ℓ\* = argmax_{ℓ≥1} Ceiling_ℓ, from a different
+    measurement — which is the right defence against level cherry-picking
+    and is exactly what the prereg intended. But nothing in the prereg
+    checks that the *causal* argmax and the *selectivity* argmax can
+    coincide, and here they do not: at ℓ\* = 5 all 907 (i1) / 903 (i2)
+    CMUs are ROLE or TOKEN, **zero are KEY or VAL**, and the most
+    KEY-selective address reaches π_ctx of 0.065–0.392 (i1) against a
+    KEY-family threshold of 0.257. A positive C1 had no route at ℓ\* = 5
+    even before the set-size problem of §6A. The record's original phrase
+    "the strongest available candidate got a fair test" is accurate about
+    the *procedure* and misleading about the *prospects*; a future design
+    should either report the causal leg at the selectivity argmax as a
+    declared second lane, or register a rule that requires both.
+11. **M3's ratio compares two different operators.** The numerator is row
+    zeroing; the denominator is whole-fact write subtraction. Zeroing
+    *every* row of ℓ\* reaches only 0.817 (i1) / 0.692 (i2) of the
+    ceiling, so the ratio has no route to 1.0 at any set size, and the
+    STRONG tier's 0.80 clause is unattainable on i2 at any m. A future
+    bar should either use a same-operator ceiling (the maximum over row
+    sets) or state the operator gap.
 
 ---
 
 ## 11. Scope — what n = 2 licenses, and what it does not
 
-Licensed, and stated with the mandatory tags: **on both acquired mult-128
-raw-norm F3 checkpoints in this lineage (2 initializations at ONE data
-seed, REC family only, ℓ\* = 5), sets of ≤ 512 synapse addresses selected
-for concept purity on a held-out discovery split carry no measurable part
-of a REC binding: ablation costs 0.000 of a 0.370–0.460 level ceiling and
-directed transplant redirects the answer at a rate whose 95 % upper bound
-is 0.002.**
+Licensed, and stated with the mandatory tags:
+
+> **On both acquired mult-128 raw-norm F3 checkpoints in this lineage (2
+> initializations at ONE data seed, REC family only, ℓ\* = 5): a REC
+> binding's read contribution at ℓ\* is distributed over far more than
+> 512 of the level's 32 768 addresses. An oracle handed the probed fact's
+> own writes needs m ≈ 8 192–16 384 addresses to remove half of what
+> deleting the whole fact's writes at that level removes, and reaches
+> only 0.048 / 0.004 of that ceiling at m = 32 and 0.148 / 0.056 at
+> m = 512.**
+>
+> **Subordinate to that, and scoped by it: sets of ≤ 512 synapse
+> addresses selected for concept purity on a held-out discovery split
+> carry no part of a REC binding that this endpoint can measure at those
+> set sizes — ablation costs 0.000 of a 0.370–0.460 level ceiling and
+> directed transplant redirects the answer at a rate whose 95 % upper
+> bound is 0.002, where the reachable maximum was itself 0.048 / 0.004
+> (m = 32) and 0.148 / 0.056 (m = 512) of that ceiling. The purity search
+> therefore also fell short of the reachable maximum at every m it was
+> run at, which is the part of the negative that is about the search
+> rather than about the endpoint.**
 
 **Not** licensed, restated from §13 of the prereg so it cannot be quietly
 assumed: any *rate* over checkpoints (n = 2 is not a denominator); any
@@ -438,32 +877,59 @@ for the **data seed** — both checkpoints share `seed_data = 0`, so
 data-stream-specific structure is *replicated, not controlled*; any speed,
 throughput or cost claim (§ header).
 
+**Also not licensed, added by the correction pass:**
+
+- **"≤ 512 synapse addresses carry no part of a REC binding"** — the
+  universally-quantified form. The battery tested purity-selected,
+  matched-random, shuffled-feature and paper-raw sets; §6A adds two
+  oracle rankings; none of that is a search over all 32-subsets.
+- **Any statement that the causal leg had power at m ≤ 512.** It did not
+  (§6A). Its power at the *whole-fact* interventions is 0.370–0.549 and
+  is what the Ceiling and Transplant rows report.
+- **Any generalisation of the distributedness finding beyond ℓ\* = 5 on
+  these two checkpoints.** Other levels were not measured for
+  reachability, and the s0 contrast (§3.1) shows the floor is not
+  architectural.
+
 A negative generalises no further than a positive would. What this rules
-out is the ≤ 512-address, single-level, REC-binding version of the
-concept-synapse claim on these two checkpoints — which is the version the
-paper's evidence class asserts.
+out is the ≤ 512-address, single-level, REC-binding, *purity-selected*
+version of the concept-synapse claim on these two checkpoints — which is
+the version the paper's evidence class asserts — **and it now also
+reports why a set of that size could not have carried it.**
 
 ---
 
 ## 12. Open issues (reported to the coordinator, not acted on)
 
 1. **P8_DESIGN §9 still has no budget line for 8E.2** (prereg §16.1). The
-   track is eval-only and consumed roughly one hour of serialized GPU;
-   an append-only §A amendment is the coordinator's call.
+   track is eval-only — no training, forwards only, on 2 checkpoints plus
+   2 control arms — and the correction pass added three more eval-only
+   lanes over the same episodes. An append-only §A amendment is the
+   coordinator's call. **No duration is quoted**: the GPU was shared
+   throughout and §15 forbids a timing or cost claim, which binds the
+   budget line too — the coordinator should price this track by its
+   condition counts, not by a wall clock this record cannot attribute.
 2. **`p7/battery.py` and `p7/surgery.py` needed no change** to run at
    mult-128 raw (prereg §16.5 asked this be reported either way). Both ran
    unmodified and produced sane numbers on raw and denom.
-3. **The M2 clause and the N4 statistic both need redrafting** before any
-   future monosemanticity battery reuses them — see §10.1 and §10.2. A
+3. **The M2 clause, the N4 statistic and the M3/M7 set-size bars all need
+   redrafting** before any future monosemanticity battery reuses them —
+   see §10.1, §10.2, §10.8, §10.11 and the prereg's Amendment A1. A
    density-matched eligibility criterion (§10.3) is a precondition for a
-   fair native-vs-SAE comparison.
+   fair native-vs-SAE comparison, and a **density-matched untrained arm**
+   (§10.9) is a precondition for reading INSTRUMENT INFLATION.
 4. **Unrun, declared**: the §7.4 full SAE escalation (all M, all k, all
    ℓ ≥ 1) is triggered by C1's failure but was run only at the registered
-   headline operating point. The post-RoPE channel-pair activation lane
-   (§6.1 secondary) was not needed and was not run.
+   headline operating point; no reachability curve exists in the SAE basis
+   (§8). The post-RoPE channel-pair activation lane (§6.1 secondary) was
+   not needed and was not run. The reachability curve was not measured at
+   ℓ ≠ 5, nor at the selectivity argmax (§10.10).
 5. **`m128_i0`** (the censored run) was available as the optional
    acquisition-linkage arm and was **not** run; with C1 failing on both
    acquired checkpoints it could not have changed the verdict.
+6. **The rendered report** (`results/p8/8e2_report.html`) carried the
+   withdrawn headline and has been regenerated against this corrected
+   record.
 
 ---
 
@@ -471,23 +937,30 @@ paper's evidence class asserts.
 
 | file | contents |
 |---|---|
-| `results/p8/prereg/battery_8e2.md` | the pre-registration (frozen, append-only) |
+| `results/p8/prereg/battery_8e2.md` | the pre-registration (frozen, append-only; **Amendment A1** records the unreachable bars) |
 | `results/p8/8e2/battery_m128_i{1,2}.json` | O1 behavioural reference + raw-128 census |
 | `results/p8/8e2/surgery_m128_i{1,2}_k{2,4}.json` | O2 surgery reference and level profile |
 | `results/p8/8e2/o3_exactness_{i1,i2,s0}.json` | O3 ledger exactness (V-3) |
 | `results/p8/8e2/o4_level.json` | O4 level registration (ℓ\* = 5) |
 | `results/p8/8e2/disc_{i1,i2,untr,s0}_l{0..5}.json` | per-level real maxima, the 200-draw N4 null, densities, C3 raw-purity counts |
 | `results/p8/8e2/disc_{arm}_l{lv}.npz` | per-unit purities, firing rates, AUCs, harvested unit sets (disk-only intermediates, not committed) |
-| `results/p8/8e2/causal_{i1,i2,s0}_c{0..19}.json` | per-episode EM for every condition, per concept, with the unit sets used |
-| `results/p8/8e2/sae_{i1,i2,untr}.json`, `sae_causal_{i1,i2}.json` | C2 WriteSAE and its N6 controls |
+| `results/p8/8e2/causal_{i1,i2,s0}_c{0..19}.json` | per-episode EM for every condition, per concept, with the unit sets used — **and, since the correction pass, the 20 N2 matched-random unit sets per concept** (`rand_sets`, regenerated from the run's own `random.Random(1000+ci)` stream and validated against the committed `matched_random_relaxed` scalar; `rand_sets_provenance` records this) |
+| **`results/p8/8e2/power_{i1,i2,s0}_c{0..19}.json`** | **§6A: per-episode EM and share statistics for the oracle reachability curve and the P1 positive control (unregistered)** |
+| **`results/p8/8e2/power_curve.json`** | **§6A aggregate: Δ/Ceiling vs m with concept-clustered CIs, the 0.25/0.50/0.80 crossings, the M7 reach, the positive-control block** |
+| **`results/p8/8e2/n3reg_{i1,i2,s0}_c{0..19}.json`, `n3reg.json`** | **§9: the N3 control as pre-registered, re-run on the same episodes** |
+| `results/p8/8e2/sae_{i1,i2,untr}.json`, `sae_causal_{i1,i2}.json` | C2 WriteSAE and its N6 controls (n = 30 episodes/concept) |
 | `results/p8/8e2/verdict.json` | thresholds, M1–M8, gates, mechanical reading-order verdict |
 | `results/p8/8e2/harness.log` | `p7/test_harness.py` run before commit (prereg §15) |
-| `p8e2/` | the instrument: `corpora.py`, `monosem.py`, `causal.py`, `writesae.py`, drivers, `analyze.py`, and the two self-test suites |
+| `p8e2/` | the instrument: `corpora.py`, `monosem.py`, `causal.py`, **`power.py`**, `writesae.py`, drivers (**`run_power.py`**), `analyze.py`, **`analyze_power.py`**, and the two self-test suites |
 | `results/p8/8e2_report.html` | rendered report, published at <https://claude.ai/code/artifact/e7edd368-d5a0-491c-965c-6c5bab73e3ed> |
 
 Reproduce: `bash p8e2/run_all.sh` (idempotent, one `flock` per command),
-then `python p8e2/analyze.py` and `python p8e2/summarize.py`.
-Instrument self-tests: `p8e2/test_8e2.py` (24 checks, incl. the level-0
-theorem and exact equivalence of the surgical probe read with
-`BDH.forward`) and `p8e2/test_pipeline.py` (end-to-end on a tiny CPU
-model). Both must end `PASS`.
+then `python p8e2/analyze.py` and `python p8e2/summarize.py`. The
+correction-pass lanes: `p8e2/run_power.py power|n3reg --arm {i1,i2,s0}`
+(GPU, one `flock` per invocation), `p8e2/run_power.py randsets` (CPU),
+then `python p8e2/analyze_power.py`.
+Instrument self-tests: `p8e2/test_8e2.py` (**40** checks, incl. the
+level-0 theorem, exact equivalence of the surgical probe read with
+`BDH.forward`, and the P1 positive control for `with_rows('zero')`) and
+`p8e2/test_pipeline.py` (end-to-end on a tiny CPU model). Both must end
+`PASS`.

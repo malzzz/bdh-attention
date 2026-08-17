@@ -61,3 +61,28 @@ gpu sae_untr.log sae --arm untr --batch 32 --nsae 400
 
 PYTHONPATH=. $PY p8e2/analyze.py > $O/analyze.log 2>&1
 echo "DONE-8E2 $(date -Is)"
+
+# ---------------------------------------------------------------------
+# 6. CORRECTION PASS (2026-08-16, added after adversarial verification).
+#    Unregistered lanes: they score no pre-registered clause.  See
+#    results/p8/8e2_monosemanticity.md §0 / §6A and the pre-registration's
+#    append-only Amendment A1.
+#      power   P1 positive control for causal.with_rows('zero')
+#              + P2 the oracle reachability curve, to the whole level
+#      n3reg   the N3 depth-preserving control AS PRE-REGISTERED
+#      randsets  N2 matched-random sets backfilled into the causal JSONs
+gpu2 () {   # gpu2 <logfile> <args...>
+  local lg=$1; shift
+  echo "-- $(date -Is) $*"
+  flock -w 7200 $LOCK -c "PYTHONPATH=. $PY p8e2/run_power.py $*" >> $O/$lg 2>&1
+  echo "   rc=$?"
+}
+for A in i1 i2 s0; do
+  gpu2 power_$A.log power --arm $A --c0 0  --c1 10 --nep 100
+  gpu2 power_$A.log power --arm $A --c0 10 --c1 20 --nep 100
+  gpu2 n3reg_$A.log n3reg --arm $A --c0 0  --c1 10 --nep 100
+  gpu2 n3reg_$A.log n3reg --arm $A --c0 10 --c1 20 --nep 100
+done
+PYTHONPATH=. $PY p8e2/run_power.py randsets --arms i1,i2,s0 | tee -a $O/randsets.log
+PYTHONPATH=. $PY p8e2/analyze_power.py > $O/analyze_power.log 2>&1
+echo "DONE-8E2-CORRECTION $(date -Is)"

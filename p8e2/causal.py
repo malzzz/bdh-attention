@@ -111,11 +111,18 @@ def with_write_edit(st, lv, dS_sub=None, dz_sub=None, dS_add=None,
 # --------------------------------------------------------- probe read
 @torch.no_grad()
 def probe_read(model, st, probe_ids, pos0, q_zero=None, q_level=None,
-               q_scale=None):
+               q_scale=None, capture_level=None):
     """Read the probe against `st` without persisting.  Reproduces
     model(x, state=st, write=False, pos0=pos0) exactly for T <= cfg.chunk
     (probes are <= 9 tokens), and additionally allows the READ query at
-    one level to be masked while the write keys stay intact (I2)."""
+    one level to be masked while the write keys stay intact (I2).
+
+    `capture_level=l` additionally returns the level-l READ QUERY of the
+    LAST probe token, q[h, n] (shape [H, N]) -- the vector that contracts
+    with S_l to produce the level's state read.  It is the ranking signal
+    the power lane (p8e2/power.py) needs; the arithmetic of the forward is
+    untouched, so `logits` is bit-identical with and without the capture
+    (asserted in test_8e2.py::test_probe_read_capture)."""
     cfg = model.config
     ids = torch.tensor([probe_ids], device=DEV)
     T = ids.shape[1]
@@ -126,6 +133,7 @@ def probe_read(model, st, probe_ids, pos0, q_zero=None, q_level=None,
     tri = ~torch.tril(torch.ones(T, T, device=DEV, dtype=torch.bool),
                       diagonal=-1)
     use_den = cfg.norm == "denom"
+    cap = None
     for lv in range(cfg.n_layer):
         x_latent = torch.einsum("btd,hdn->bhtn", x_seq, model.encoder)
         x_sparse = F.relu(x_latent)
@@ -142,6 +150,8 @@ def probe_read(model, st, probe_ids, pos0, q_zero=None, q_level=None,
         q = Q.to(torch.float32)
         k = QR.to(torch.float32)
         v = Vv.to(torch.float32)
+        if capture_level is not None and lv == capture_level:
+            cap = q[0, :, -1, :].clone()
         out = torch.matmul(q, st.S[lv])
         scores = torch.matmul(q, k.transpose(-1, -2)).masked_fill(tri, 0.0)
         out = out + torch.matmul(scores, v)
@@ -155,7 +165,8 @@ def probe_read(model, st, probe_ids, pos0, q_zero=None, q_level=None,
         y = model.ln(xy.transpose(1, 2)
                      .reshape(1, 1, T, cfg.n_head * model.N) @ model.decoder)
         x_seq = model.ln(x_seq + y.squeeze(1))
-    return model.lm_head(x_seq)[0, -1].float()
+    lg = model.lm_head(x_seq)[0, -1].float()
+    return lg if capture_level is None else (lg, cap)
 
 
 # ------------------------------------------------------ matched random
@@ -169,6 +180,53 @@ def within_head_perm(heads, seed):
         w = np.nonzero(heads == h)[0]
         src[w] = w[rng.permutation(len(w))]
     return src.tolist()
+
+
+def cross_addr_swap(heads, addrs, N, seed):
+    """N3 AS PRE-REGISTERED: destination addresses for the m selected rows,
+    drawn from the WHOLE address space of the same (level, head) rather
+    than from the selected set itself.  Returns dst addrs aligned with
+    `addrs`; sources and destinations are disjoint inside each head."""
+    rng = np.random.default_rng(seed)
+    heads = np.asarray(heads)
+    addrs = np.asarray(addrs)
+    dst = np.empty(len(heads), dtype=np.int64)
+    for h in np.unique(heads):
+        w = np.nonzero(heads == h)[0]
+        src = set(int(a) for a in addrs[w])
+        pool = np.array([a for a in range(N) if a not in src], dtype=np.int64)
+        if len(pool) < len(w):
+            raise ValueError("cross_addr_swap needs |head| > 2m")
+        dst[w] = rng.choice(pool, size=len(w), replace=False)
+    return dst.tolist()
+
+
+@torch.no_grad()
+def with_row_swap(st, lv, hh, nn, dh, dn, denom=False):
+    """N3 AS PRE-REGISTERED (§9 N3): each selected row is transposed with a
+    row at a DIFFERENT address of the same (level, head).  S's rows are
+    permuted, so the level's written mass and its row-norm multiset are
+    preserved exactly, and -- unlike the within-set permutation the
+    battery actually ran -- the control is not the identity at m = 1."""
+    out = shallow_copy(st)
+    S = st.S[lv].clone()
+    z = st.z[lv].clone() if (denom and st.z[lv] is not None) else None
+    hh = torch.as_tensor(hh, device=S.device, dtype=torch.long)
+    nn = torch.as_tensor(nn, device=S.device, dtype=torch.long)
+    dh = torch.as_tensor(dh, device=S.device, dtype=torch.long)
+    dn = torch.as_tensor(dn, device=S.device, dtype=torch.long)
+    a = st.S[lv][0, hh, nn, :].clone()
+    b = st.S[lv][0, dh, dn, :].clone()
+    S[0, hh, nn, :] = b
+    S[0, dh, dn, :] = a
+    if z is not None:
+        za = st.z[lv][0, hh, nn].clone()
+        zb = st.z[lv][0, dh, dn].clone()
+        z[0, hh, nn] = zb
+        z[0, dh, dn] = za
+    out.S[lv] = S
+    out.z[lv] = z if z is not None else st.z[lv]
+    return out
 
 
 def decile_bins(x):

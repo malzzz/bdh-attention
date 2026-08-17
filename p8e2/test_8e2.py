@@ -12,12 +12,13 @@ import sys
 import numpy as np
 import torch
 
-from p7.modeling import BDH, BDHConfig
+from p7.modeling import BDH, BDHConfig, rope as rope_fn
 from p7.ledger import run_with_ledger, ledger_identity_check
 from p7.data import V
 
 import p8e2.causal as CA
 import p8e2.monosem as MS
+import p8e2.power as PW
 from p8e2 import corpora as CO
 
 DEV = CA.DEV
@@ -97,6 +98,138 @@ def test_row_ops():
     dS, _ = CA.write_delta(led, 1, list(range(len(ctx))))
     e = float((st.S[1][0] - dS).abs().max()) / float(st.S[1].abs().max())
     check("write_delta(all) == S", e < 1e-4, f"rel {e:.2e}")
+
+
+def test_row_ops_positive_control():
+    """P1: `with_rows('zero')` must reach the READOUT, not just the state.
+
+    Every headline zero in this battery (abl_m*, tp_m*, rand*, shuf_abl,
+    paper_abl, absent_abl) comes from this one call, and the original
+    `test_row_ops` above only checks that the rows are cleared IN S.  A
+    silently inert intervention -- wrong level, a copy that never reaches
+    the probe read, a state object that is not the one scored -- would
+    have produced exactly the committed table of zeros.  Three checks:
+    the empty set is bit-identically a no-op; zeroing the whole level
+    moves the logits materially; and zeroing the single highest-read-mass
+    address moves the readout by a strictly nonzero amount."""
+    m = tiny("raw")
+    rng = random.Random(23)
+    ep = CO.build_episode(rng, 4, "eval")
+    ids = V.enc(ep["toks"])
+    ctx, probe = ids[:ep["ctx_len"]], ids[ep["ctx_len"]:]
+    _, _, led = run_with_ledger(m, torch.tensor([ctx], device=DEV))
+    st = CA.base_state(m, led, len(ctx))
+    lv = m.config.n_layer - 1
+    N, H = m.N, m.config.n_head
+    base, q = CA.probe_read(m, st, probe, len(ctx), capture_level=lv)
+
+    empty = CA.with_rows(st, lv, [], [], "zero")
+    d0 = float((CA.probe_read(m, empty, probe, len(ctx)) - base).abs().max())
+    check("with_rows('zero') on the empty set is a no-op", d0 == 0.0, d0)
+
+    allu = torch.arange(N * H, device=DEV)
+    whole = CA.with_rows(st, lv, allu // N, allu % N, "zero")
+    dall = float((CA.probe_read(m, whole, probe, len(ctx))
+                  - base).abs().max())
+    check("with_rows('zero') at the whole level moves the readout",
+          dall > 1e-3, f"max|dlogit| {dall:.3e}")
+
+    score = (q.abs() * st.S[lv][0].norm(dim=-1)).reshape(-1)
+    u1 = int(score.argmax())
+    one = CA.with_rows(st, lv, [u1 // N], [u1 % N], "zero")
+    d1 = float((CA.probe_read(m, one, probe, len(ctx)) - base).abs().max())
+    check("with_rows('zero') on the top read-mass address is not inert",
+          d1 > 0.0, f"max|dlogit| {d1:.3e}")
+
+
+def test_probe_read_capture():
+    """The power lane ranks addresses by the level's read query; check the
+    captured object is that query and that capturing changes nothing."""
+    m = tiny("raw")
+    rng = random.Random(29)
+    ep = CO.build_episode(rng, 4, "eval")
+    ids = V.enc(ep["toks"])
+    ctx, probe = ids[:ep["ctx_len"]], ids[ep["ctx_len"]:]
+    _, _, led = run_with_ledger(m, torch.tensor([ctx], device=DEV))
+    st = CA.base_state(m, led, len(ctx))
+    plain = CA.probe_read(m, st, probe, len(ctx))
+    lg, q = CA.probe_read(m, st, probe, len(ctx), capture_level=0)
+    check("capture leaves the logits bit-identical",
+          float((lg - plain).abs().max()) == 0.0)
+    check("captured query shape", tuple(q.shape) == (m.config.n_head, m.N))
+    # level 0's query is a closed form: RoPE(relu(LN(embed(tok)) @ enc))
+    t = torch.tensor([probe], device=DEV)
+    T = t.shape[1]
+    xs = m.ln(m.embed(t))
+    xsp = torch.relu(torch.einsum("btd,hdn->bhtn", xs, m.encoder))
+    ph = (torch.arange(len(ctx), len(ctx) + T, device=DEV).view(1, 1, -1, 1)
+          .to(m.freqs.dtype) * m.freqs)
+    ref = rope_fn(ph, xsp.to(torch.float32))[0, :, -1, :]
+    e = float((ref - q).abs().max())
+    check("captured query == the level-0 read query in closed form",
+          e < 1e-5, f"maxdiff {e:.2e}")
+
+
+def test_cross_addr_swap():
+    """N3 AS PRE-REGISTERED: rows permuted across addresses within the
+    (level, head).  Preserves the level's row-norm multiset exactly and,
+    unlike the within-set permutation the battery ran, is not the identity
+    at m = 1."""
+    m = tiny("raw")
+    rng = random.Random(31)
+    ep = CO.build_episode(rng, 4, "eval")
+    ids = V.enc(ep["toks"])
+    ctx = ids[:ep["ctx_len"]]
+    _, _, led = run_with_ledger(m, torch.tensor([ctx], device=DEV))
+    st = CA.base_state(m, led, len(ctx))
+    N = m.N
+    units = np.array([3, 7, N + 5, N + 9, 2 * N + 1])
+    hh, nn = units // N, units % N
+    dn = CA.cross_addr_swap(hh, nn, N, seed=5)
+    check("swap destinations avoid the source addresses",
+          all(int(a) != int(b) for a, b in zip(nn, dn)))
+    sw = CA.with_row_swap(st, 1, hh, nn, hh, dn)
+    a = torch.sort(st.S[1][0].norm(dim=-1).reshape(-1)).values
+    b = torch.sort(sw.S[1][0].norm(dim=-1).reshape(-1)).values
+    check("swap preserves the level's row-norm multiset",
+          float((a - b).abs().max()) < 1e-4)
+    check("swap preserves the level's total mass",
+          abs(float(sw.S[1].sum()) - float(st.S[1].sum())) < 1e-2)
+    # m = 1: the within-set permutation is the identity, the swap is not
+    p1 = CA.with_rows(st, 1, hh[:1], nn[:1], "perm", perm_idx=[0])
+    check("within-set perm at m=1 IS the identity (the committed control)",
+          float((p1.S[1] - st.S[1]).abs().max()) == 0.0)
+    d1 = CA.cross_addr_swap(hh[:1], nn[:1], N, seed=5)
+    s1 = CA.with_row_swap(st, 1, hh[:1], nn[:1], hh[:1], d1)
+    check("cross-address swap at m=1 is NOT the identity",
+          float((s1.S[1] - st.S[1]).abs().max()) > 0.0)
+
+
+def test_power_shares():
+    """The reachability lane's two share statistics: the whole address set
+    captures 1.0 of the fact's contribution and of the level's read, the
+    empty set captures 0."""
+    H, N, D = 2, 8, 4
+    g = torch.Generator().manual_seed(3)
+    q = torch.randn(H, N, generator=g).abs()
+    S = torch.randn(H, N, D, generator=g)
+    dS = torch.randn(H, N, D, generator=g)
+    contrib = PW.fact_contrib(q, dS)
+    allh = torch.arange(H).repeat_interleave(N)
+    alln = torch.arange(N).repeat(H)
+    check("captured_share(all) == 1",
+          abs(PW.captured_share(contrib, allh, alln) - 1.0) < 1e-5)
+    check("captured_share(empty) == 0",
+          PW.captured_share(contrib, torch.tensor([], dtype=torch.long),
+                            torch.tensor([], dtype=torch.long)) == 0.0)
+    check("removed_read_share(all) == 1",
+          abs(PW.removed_read_share(q, S, allh, alln) - 1.0) < 1e-5)
+    sc = PW.fact_oracle_scores(contrib)
+    check("fact oracle score == per-address contribution norm",
+          float((sc - contrib.norm(dim=-1).reshape(-1)).abs().max()) < 1e-6)
+    check("crossing returns the smallest m reaching the fraction",
+          PW.crossing([1, 4, 16], [0.0, 0.3, 0.9], 0.25) == 4
+          and PW.crossing([1, 4, 16], [0.0, 0.3, 0.9], 0.95) is None)
 
 
 def test_labels():
@@ -190,6 +323,10 @@ if __name__ == "__main__":
         test_probe_read(nm)
         test_ledger_state(nm)
     test_row_ops()
+    test_row_ops_positive_control()
+    test_probe_read_capture()
+    test_cross_addr_swap()
+    test_power_shares()
     test_level0_theorem()
     n_bad = sum(1 for _, o in OK if not o)
     print(f"\n{len(OK) - n_bad}/{len(OK)} passed")
