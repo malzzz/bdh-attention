@@ -49,9 +49,14 @@ PART B - the FULL closed-form readout family on the frozen cells
       window-x128         0.6914  0.4698  1.0000
       window-x192         0.8359  0.7181  1.0000
       window-x256         0.9375  0.8926  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x264         0.9609  0.9329  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x272         0.9766  0.9597  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x280         0.9844  0.9732  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x287         0.9922  0.9866  1.0000  <-- >= 0.9 (crosses the bar)
       window-x320         1.0000  1.0000  1.0000  <-- >= 0.9 (crosses the bar)
       keyed-oracle        1.0000  1.0000  1.0000
       bounded-context crossings: lookback w=4 (EM 0.9258) of a mean 6.1-command episode; window X=256 (EM 0.9375) of a mean 295-token episode
+      STRICTLY BOUNDED CEILING (never sees a whole episode: w <= 2, X <= 287): window-x287 = 0.9922  >= the 0.9 bar   <-- THE BAR IS INSIDE ITS OWN AUDITED BOUNDED FAMILY (§A4C2.1)
 
   --- seed 981, R=4, n=256 (value 162 / <unset> 94)
       readout                 EM   value   unset
@@ -82,9 +87,14 @@ PART B - the FULL closed-form readout family on the frozen cells
       window-x128         0.6289  0.4136  1.0000
       window-x192         0.7500  0.6049  1.0000
       window-x256         0.9062  0.8519  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x264         0.9141  0.8642  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x272         0.9453  0.9136  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x280         0.9766  0.9630  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x287         0.9883  0.9815  1.0000  <-- >= 0.9 (crosses the bar)
       window-x320         1.0000  1.0000  1.0000  <-- >= 0.9 (crosses the bar)
       keyed-oracle        1.0000  1.0000  1.0000
       bounded-context crossings: lookback w=6 (EM 0.9062) of a mean 7.9-command episode; window X=256 (EM 0.9062) of a mean 296-token episode
+      STRICTLY BOUNDED CEILING (never sees a whole episode: w <= 3, X <= 287): window-x287 = 0.9883  >= the 0.9 bar   <-- THE BAR IS INSIDE ITS OWN AUDITED BOUNDED FAMILY (§A4C2.1)
 
   --- seed 983, R=6, n=256 (value 177 / <unset> 79)  <- GATE CELL (criterion)
       readout                 EM   value   unset
@@ -115,9 +125,14 @@ PART B - the FULL closed-form readout family on the frozen cells
       window-x128         0.6328  0.4689  1.0000
       window-x192         0.7852  0.6893  1.0000
       window-x256         0.9141  0.8757  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x264         0.9258  0.8927  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x272         0.9375  0.9096  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x280         0.9492  0.9266  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x287         0.9727  0.9605  1.0000  <-- >= 0.9 (crosses the bar)
       window-x320         0.9961  0.9944  1.0000  <-- >= 0.9 (crosses the bar)
       keyed-oracle        1.0000  1.0000  1.0000
       bounded-context crossings: lookback w=8 (EM 0.9062) of a mean 11.8-command episode; window X=256 (EM 0.9141) of a mean 298-token episode
+      STRICTLY BOUNDED CEILING (never sees a whole episode: w <= 6, X <= 287): window-x287 = 0.9727  >= the 0.9 bar   <-- THE BAR IS INSIDE ITS OWN AUDITED BOUNDED FAMILY (§A4C2.1)
 
   --- seed 985, R=8, n=256 (value 171 / <unset> 85)
       readout                 EM   value   unset
@@ -148,9 +163,14 @@ PART B - the FULL closed-form readout family on the frozen cells
       window-x128         0.6133  0.4211  1.0000
       window-x192         0.7422  0.6140  1.0000
       window-x256         0.8906  0.8363  1.0000
+      window-x264         0.8984  0.8480  1.0000
+      window-x272         0.9219  0.8830  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x280         0.9375  0.9064  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x287         0.9531  0.9298  1.0000  <-- >= 0.9 (crosses the bar)
       window-x320         0.9883  0.9825  1.0000  <-- >= 0.9 (crosses the bar)
       keyed-oracle        1.0000  1.0000  1.0000
-      bounded-context crossings: lookback never within w <= 12 of a mean 15.9-command episode; window X=320 (EM 0.9883) of a mean 297-token episode
+      bounded-context crossings: lookback never within w <= 12 of a mean 15.9-command episode; window X=272 (EM 0.9219) of a mean 297-token episode
+      STRICTLY BOUNDED CEILING (never sees a whole episode: w <= 8, X <= 287): window-x287 = 0.9531  >= the 0.9 bar   <-- THE BAR IS INSIDE ITS OWN AUDITED BOUNDED FAMILY (§A4C2.1)
 
   --- seed 987, R=10, n=256 (value 161 / <unset> 95)
       readout                 EM   value   unset
@@ -181,9 +201,14 @@ PART B - the FULL closed-form readout family on the frozen cells
       window-x128         0.5820  0.3354  1.0000
       window-x192         0.7305  0.5714  1.0000
       window-x256         0.9023  0.8447  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x264         0.9258  0.8820  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x272         0.9336  0.8944  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x280         0.9531  0.9255  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x287         0.9609  0.9379  1.0000  <-- >= 0.9 (crosses the bar)
       window-x320         0.9961  0.9938  1.0000  <-- >= 0.9 (crosses the bar)
       keyed-oracle        1.0000  1.0000  1.0000
       bounded-context crossings: lookback never within w <= 12 of a mean 20.1-command episode; window X=256 (EM 0.9023) of a mean 299-token episode
+      STRICTLY BOUNDED CEILING (never sees a whole episode: w <= 12, X <= 287): window-x287 = 0.9609  >= the 0.9 bar   <-- THE BAR IS INSIDE ITS OWN AUDITED BOUNDED FAMILY (§A4C2.1)
 
   --- seed 989, R=12, n=256 (value 173 / <unset> 83)
       readout                 EM   value   unset
@@ -214,18 +239,23 @@ PART B - the FULL closed-form readout family on the frozen cells
       window-x128         0.5938  0.3988  1.0000
       window-x192         0.7227  0.5896  1.0000
       window-x256         0.8906  0.8382  1.0000
+      window-x264         0.9023  0.8555  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x272         0.9141  0.8728  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x280         0.9453  0.9191  1.0000  <-- >= 0.9 (crosses the bar)
+      window-x287         0.9727  0.9595  1.0000  <-- >= 0.9 (crosses the bar)
       window-x320         0.9844  0.9769  1.0000  <-- >= 0.9 (crosses the bar)
       keyed-oracle        1.0000  1.0000  1.0000
-      bounded-context crossings: lookback never within w <= 12 of a mean 23.8-command episode; window X=320 (EM 0.9844) of a mean 300-token episode
+      bounded-context crossings: lookback never within w <= 12 of a mean 23.8-command episode; window X=264 (EM 0.9023) of a mean 300-token episode
+      STRICTLY BOUNDED CEILING (never sees a whole episode: w <= 15, X <= 287): window-x287 = 0.9727  >= the 0.9 bar   <-- THE BAR IS INSIDE ITS OWN AUDITED BOUNDED FAMILY (§A4C2.1)
 
   --- bounded-context crossing summary over the six committed cells (the rider the §4.2 R-sweep must carry)
       cell            cmds/ep     w=3  first w >= 0.9  first X >= 0.9
       seed 980 R=3       6.1  0.8555             w=4           X=256
       seed 981 R=4       7.9  0.6953             w=6           X=256
       seed 983 R=6      11.8  0.6445             w=8           X=256
-      seed 985 R=8      15.9  0.5312          > w=12           X=320
+      seed 985 R=8      15.9  0.5312          > w=12           X=272
       seed 987 R=10     20.1  0.5312          > w=12           X=256
-      seed 989 R=12     23.8  0.4844          > w=12           X=320
+      seed 989 R=12     23.8  0.4844          > w=12           X=264
       NOTE, load-dependent and NEW: at the LOW-load cells the bounded reader crosses early (R=3: w=4 of 6.1 commands),
       because a short episode fits inside a small window. The CRITERION cell R=6 crosses only at w=8 of 11.8, and the beyond-
       training cells (R=10, 12) never cross within w <= 12. Consequence for the §4.2 R-sweep scoring (not for this wave's
@@ -309,18 +339,29 @@ PART D - the S1-end DECISION INSTRUMENT: the raw gate cannot read S1 success; th
       window-x128         0.3086
       window-x192         0.5312
       window-x256         0.7812
+      window-x264         0.8398
+      window-x272         0.8750
+      window-x280         0.9141  <-- >= 0.9
+      window-x287         0.9414  <-- >= 0.9
       window-x320         1.0000  <-- >= 0.9
       keyed-oracle        1.0000
     Ceilings, stated honestly: at flips_hi=1 the episode is only 6.0 commands (one per register), so any lookback with
     w >= 6 or window X >= 288 covers the WHOLE episode on some episode and IS the task; so are first/last-SET-probed
-    (a register has one command). Over the readouts that are STRICTLY bounded on every episode (lookback-w1, lookback-w2, lookback-w3, lookback-w4, lookback-w5, window-x64, window-x128, window-x192, window-x256),
-    the ceiling is lookback-w5 at 0.8203, and the query-blind envelope is last-written-any at 0.1797.
+    (a register has one command). Over the readouts that are STRICTLY bounded on every episode (lookback-w1, lookback-w2, lookback-w3, lookback-w4, lookback-w5, window-x64, window-x128, window-x192, window-x256, window-x264, window-x272, window-x280, window-x287),
+    the ceiling is window-x287 at 0.9414, and the query-blind envelope is last-written-any at 0.1797.
+    THE TWO BOUNDED FAMILIES SEPARATE, and only one of them is under the bar the pre-registration derived from it (§A4C2.1):
+      w-COMMAND lookback, strictly bounded at w <= 5:   ceiling lookback-w5 = 0.8203  -> this is what F1/F2 = 0.92 clears
+      POSITIONAL window, strictly bounded at X <= 287: ceiling window-x287 = 0.9414  -> ABOVE that bar, and its own ceiling+0.10 = 1.04 > 1.0
+    So the F1/F2 boundary is 'above every bounded w-command reader', NOT 'above every strictly bounded reader', and no bar
+    below 1.0000 on this cell separates a bounded window from unbounded keyed retrieval. The F0/F1 boundary is unaffected:
+    it is the query-blind separation, which this cell does make (0.1797 vs 1.0000).
     There is no GAP between them to put a bar in: with one command per register a w-command reader hits the probed
     register with probability w/6, so the family climbs continuously from 0.1797 to 1.0000. This cell therefore separates
     KEYED from QUERY-BLIND on a 0-to-1 scale; it cannot certify unbounded retrieval below 1.0. The cell carries no bar — it is a
     trajectory key — and its pre-registered use is the three bands of task_designs.md §A4C.1: F0 <= 0.28 (query-blind
-    envelope + 0.10) and not rising, F1 up to 0.92 (bounded ceiling + 0.10), F2 above it. The rule is implemented in
-    p8diag/ff_s1end.py, which re-derives both envelopes from these generators and asserts them before it classifies.
+    envelope + 0.10) and not rising, F1 up to 0.92 (the bounded w-COMMAND lookback
+    ceiling + 0.10 — NOT window-x287's 1.04, which is the §A4C2.1 disclosure), F2 above it. The rule is implemented in
+    p8diag/ff_s1end.py, which re-derives all three envelopes from these generators and asserts them before it classifies.
     The constant readout scores 0.0000 here BY CONSTRUCTION (no `<unset>` answer exists at flips_hi=1) and the
     task readout is 1.000, so 'is retrieval forming?' is read against a 0-to-1 scale instead of through the frozen cell,
     where the same competence lands 2 episodes above the floor. This is the FF-task-structure critic's mandated repair.

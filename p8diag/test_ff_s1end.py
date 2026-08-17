@@ -21,8 +21,8 @@ sys.path.insert(0, ROOT)
 
 from p7.data_tasks import FF_S1_END                           # noqa: E402
 from p8diag.ff_s1end import (BASE_IT, BOUND_PINNED, MARGIN,   # noqa: E402
-                             QB_PINNED, classify, envelopes,
-                             read_row)
+                             QB_PINNED, WINDOW_PINNED, classify,
+                             envelopes, read_row, terminal_signature)
 
 LO, HI = round(QB_PINNED + MARGIN, 2), round(BOUND_PINNED + MARGIN, 2)
 
@@ -30,12 +30,60 @@ LO, HI = round(QB_PINNED + MARGIN, 2), round(BOUND_PINNED + MARGIN, 2)
 def test_envelopes_match_the_committed_table():
     """The bars are DERIVED from the frozen generator, then asserted —
     ff_verifier_fixpass.txt PART B is the committed table."""
-    qb, bound = envelopes()
+    qb, bound, window = envelopes()
     assert qb == QB_PINNED, (qb, QB_PINNED)
     assert bound == BOUND_PINNED, (bound, BOUND_PINNED)
+    assert window == WINDOW_PINNED, (window, WINDOW_PINNED)
     assert (LO, HI) == (0.28, 0.92), (LO, HI)
-    print(f"envelopes OK: QB {qb:.7f} -> F0 bar {LO}, bounded ceiling "
-          f"{bound:.7f} -> F1/F2 bar {HI}")
+    print(f"envelopes OK: QB {qb:.7f} -> F0 bar {LO}, bounded lookback "
+          f"ceiling {bound:.7f} -> F1/F2 bar {HI}")
+
+
+def test_the_disclosed_window_ceiling_is_above_the_bar():
+    """§A4C2.1, pinned so it cannot be quietly forgotten: the F1/F2 bar
+    clears the w-COMMAND lookback family and does NOT clear the
+    positional-window family on the same cell. This test asserts the
+    DEFECT, not its absence — the disclosure is the shipped state, and a
+    later round that closes it has to delete this test on purpose."""
+    _, bound, window = envelopes()
+    assert bound < HI < window, (bound, HI, window)
+    assert round(window + MARGIN, 2) > 1.0, window
+    print(f"disclosure OK: lookback ceiling {bound:.4f} < bar {HI} < "
+          f"window ceiling {window:.4f}; window+m = "
+          f"{round(window + MARGIN, 2)} > 1.0, so no F2 band exists at "
+          f"the window family's ceiling + margin (§A4C2.1)")
+
+
+def test_terminal_signatures_are_an_exhaustive_partition():
+    """§A4C2.3: clause 7's two named signatures are boxes on
+    (value-EM, unset-EM) and everything else is UNCLASSIFIED, which
+    licenses nothing. Every pair on a fine grid gets exactly one label,
+    and the two verifier examples that were readable BOTH ways are now
+    readable neither way."""
+    seen, n = set(), 0
+    for i in range(0, 101):
+        for j in range(0, 101):
+            k = terminal_signature(i / 100, j / 100)
+            assert k in ("EE", "RECENCY", "UNCLASSIFIED"), k
+            seen.add(k)
+            n += 1
+    assert seen == {"EE", "RECENCY", "UNCLASSIFIED"}, seen
+    # the anchors of §A4.4's state table land where the clause says
+    assert terminal_signature(1.0000, 0.0000) == "EE"      # copy circuit
+    assert terminal_signature(0.4576, 0.0000) == "UNCLASSIFIED"  # S1 law
+    assert terminal_signature(0.1751, 0.5696) == "RECENCY"  # last-written
+    assert terminal_signature(0.0000, 1.0000) == "UNCLASSIFIED"  # basin
+    assert terminal_signature(1.0000, 1.0000) == "UNCLASSIFIED"  # oracle
+    # every bounded-window reader sits at unset-EM 1.0000 -> never EE
+    assert terminal_signature(0.8757, 1.0000) == "UNCLASSIFIED"  # x256
+    assert terminal_signature(0.8644, 1.0000) == "UNCLASSIFIED"  # w8
+    # the verifier's two "reader's choice" pairs
+    assert terminal_signature(0.70, 0.40) == "UNCLASSIFIED"
+    assert terminal_signature(0.80, 0.80) == "UNCLASSIFIED"
+    assert terminal_signature(None, None) == "UNCLASSIFIED"
+    print(f"terminal signatures OK: {n} (value, unset) points, exactly "
+          f"one label each, both named boxes reachable, and the five "
+          f"§A4.4 anchors land as filed")
 
 
 def test_bands_partition_the_plane():
@@ -101,13 +149,97 @@ def test_read_row_on_synthetic_logs():
             assert got == want, (tag, got, want)
         p = _row(os.path.join(d, "pass.jsonl"), "pass", 0.18, 0.18,
                  pass_at=8000)
-        assert read_row(p, FF_S1_END)["passed_before"]
-        # a pass AFTER S1-end is not the anomaly case
+        r = read_row(p, FF_S1_END)
+        # a pass that STARTS before S1-end also persists past it, so both
+        # flags are set; §A4C2.2 gives `passed_before` precedence (the
+        # anomaly re-score comes first, since the instrument is suspect)
+        assert r["passed_before"] and r["passed_after"], r
+        # a pass AFTER S1-end is not the anomaly case — but §A4C2.2 says
+        # it is not silently F0 either
         p = _row(os.path.join(d, "late.jsonl"), "late", 0.18, 0.18,
                  pass_at=30000)
-        assert not read_row(p, FF_S1_END)["passed_before"]
+        r = read_row(p, FF_S1_END)
+        assert not r["passed_before"] and r["passed_after"], r
+        assert classify(r["level"], r["rise"], LO, HI) == "F0", r
         print("read_row OK: 6 classification cases, early-max RISE, and "
-              "the pre-S1-end criterion pass flagged (late pass is not)")
+              "the pre-S1-end criterion pass flagged separately from "
+              "the post-S1-end one")
+
+
+def test_the_late_pass_cell_is_not_read_as_F0():
+    """§A4C2.2's major finding, on the shipped tool: a row that is F0 at
+    S1-end and fires the criterion at it=30000 was printed as
+    'ARM CLASSIFICATION: F0 -> the curriculum lever CLOSES' while
+    A4.7 clause 8 would certify the same row as the FF recipe. It must
+    now come out PASS-LATE, with the F0 band demoted to mechanism
+    evidence."""
+    import subprocess
+    with tempfile.TemporaryDirectory() as d:
+        p = _row(os.path.join(d, "latepass.jsonl"), "ff_cur_s0",
+                 0.18, 0.18, pass_at=30000)
+        out = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "p8diag", "ff_s1end.py"),
+             p], capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": ROOT})
+        assert out.returncode == 0, out.stderr
+        assert "ARM CLASSIFICATION" in out.stdout
+        arm = [x for x in out.stdout.splitlines()
+               if x.startswith("ARM CLASSIFICATION")][0]
+        assert "PASS-LATE" in arm, arm
+        assert "the curriculum lever CLOSES" not in out.stdout, out.stdout
+        assert "MECHANISM evidence only" in out.stdout
+        assert "VOIDED for this row" in out.stdout
+        print("late-pass OK: the F0-at-S1-end / criterion-at-30000 row "
+              "is PASS-LATE, not 'the lever closes'")
+
+
+def test_no_early_baseline_is_a_refusal_not_a_crash():
+    """§A4C2.4: a gate cadence with no record at or before it=4000
+    leaves RISE with no early maximum. The pre-stated behaviour is the
+    refusal, not `ValueError: max() iterable argument is empty`."""
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "cadence5k.jsonl")
+        with open(p, "w") as f:
+            f.write(json.dumps({"header": 1, "tag": "ff_cur_s0",
+                                "args": {"recipe": "ffcur"}}) + "\n")
+            for it in range(5000, 48001, 5000):
+                f.write(json.dumps({"it": it, "gate_ff": 0.31,
+                                    "gate_ff_value": 0.0,
+                                    "gate_ff_unset": 1.0,
+                                    "gate_ff_s1": 0.40}) + "\n")
+        try:
+            read_row(p, FF_S1_END)
+        except SystemExit as e:
+            assert "no gate_ff_s1 record at or before it=4000" in str(e), e
+            assert "re-run" in str(e), e
+            print("refusal OK: the cadence-differs case refuses on the "
+                  "RISE baseline instead of raising ValueError")
+            return
+        except ValueError as e:                        # pragma: no cover
+            raise AssertionError(f"regressed to an uncaught crash: {e}")
+    raise AssertionError("a row with no early baseline was accepted")
+
+
+def test_the_no_bar_pilot_is_excluded_from_the_arm_class():
+    """§A4C.1 excludes `vg3ff_cur_bdh_pilot` from the arm class; the
+    tool took the max over whatever it was given. A pilot at F2 beside
+    a gptrope row at F0 must leave the arm class F0."""
+    import subprocess
+    with tempfile.TemporaryDirectory() as d:
+        a = _row(os.path.join(d, "s0.jsonl"), "ff_cur_s0", 0.18, 0.18)
+        b = _row(os.path.join(d, "pil.jsonl"), "ff_cur_bdh_pilot",
+                 0.98, 0.20)
+        out = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "p8diag", "ff_s1end.py"),
+             a, b], capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": ROOT})
+        assert out.returncode == 0, out.stderr
+        arm = [x for x in out.stdout.splitlines()
+               if x.startswith("ARM CLASSIFICATION")][0]
+        assert "F0   [F0]" in arm, arm
+        assert "pilot, excluded: F2" in arm, arm
+        assert "EXCLUDED from the arm class" in out.stdout
+        print("pilot OK: an F2 bdh pilot does not raise an F0 arm class")
 
 
 def test_non_ffcur_row_is_refused():
@@ -131,7 +263,12 @@ def test_non_ffcur_row_is_refused():
 
 if __name__ == "__main__":
     test_envelopes_match_the_committed_table()
+    test_the_disclosed_window_ceiling_is_above_the_bar()
+    test_terminal_signatures_are_an_exhaustive_partition()
     test_bands_partition_the_plane()
     test_read_row_on_synthetic_logs()
+    test_the_late_pass_cell_is_not_read_as_F0()
+    test_no_early_baseline_is_a_refusal_not_a_crash()
+    test_the_no_bar_pilot_is_excluded_from_the_arm_class()
     test_non_ffcur_row_is_refused()
     print("ALL FF-S1END TESTS PASS")

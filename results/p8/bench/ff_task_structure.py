@@ -81,8 +81,32 @@ STAGE_SEED = 4242                 # PINNED (the panel's was unstated)
 # w=4, R=4 at w=6 (w=5 = 0.8438), R=6 at w=8 (w=7 = 0.8672), and
 # R=8/10/12 still never cross within w <= 12.
 LOOKBACK_W = tuple(range(1, 13))
-WINDOW_X = (64, 128, 192, 256, 320)
+# CORRECTED AGAIN (vg3 FF RE-verifier, blocker; task_designs.md
+# §A4C2.1): the previous grid was HAND-SET at stride 64 and stopped at
+# X=256, which is 31 tokens short of its own stated boundary — the
+# repair one level up derived bounded MEMBERSHIP from coverage but left
+# the grid that membership is drawn from hand-set, so the "strictly
+# bounded ceiling" it printed was the ceiling of the grid, not of the
+# family. Every FF pool pads to FF_TARGET, so min(len(ctx)+len(probe))
+# is 288 on all eleven scored cells and X=287 is the LAST strictly
+# bounded window (whole-episode coverage 0/256; X=288 already covers
+# 3-11 episodes). The grid now reaches it, and `boundary_x()` below
+# asserts per pool that it did.
+WINDOW_X = (64, 128, 192, 256, 264, 272, 280, 287, 320)
 BAR = 0.9                         # the criterion bar (gate_ff twice)
+
+
+def boundary_x(eps):
+    """The last strictly bounded positional window on this pool:
+    min input - 1. Asserts that WINDOW_X actually reaches it, so a pool
+    whose episodes are shorter than the grid assumes fails loudly
+    instead of silently under-reporting its own bounded ceiling."""
+    b = min(len(e["ctx"]) + len(e["probe"]) for e in eps) - 1
+    assert b in WINDOW_X, (
+        f"WINDOW_X stops short of this pool's bounded boundary X={b}: "
+        f"the printed 'strictly bounded ceiling' would be the grid's, "
+        f"not the family's (§A4C2.1).")
+    return b
 
 
 def seed_of(R):
@@ -351,6 +375,22 @@ def part_b():
         print(f"      bounded-context crossings: lookback {fw} of a mean "
               f"{ncmd:.1f}-command episode; window {fx} of a mean "
               f"{nl:.0f}-token episode")
+        # §A4C2.1 (the RE-verifier's blocker): the crossings above were
+        # printed and disclosed, but nothing ever compared the CRITERION
+        # BAR against the strictly bounded family on the criterion's own
+        # cell. This line makes that comparison unavoidable in the
+        # committed record.
+        bx = boundary_x(eps)
+        ncmd_min = min(len(e["events"]) for e in eps)
+        sb = ([f"lookback-w{w}" for w in LOOKBACK_W if w < ncmd_min]
+              + [f"window-x{X}" for X in WINDOW_X if X <= bx])
+        sbest = max(sb, key=lambda k: tab[k][0])
+        rel = ">=" if tab[sbest][0] >= BAR else "<"
+        print(f"      STRICTLY BOUNDED CEILING (never sees a whole "
+              f"episode: w <= {ncmd_min - 1}, X <= {bx}): {sbest} = "
+              f"{tab[sbest][0]:.4f}  {rel} the {BAR} bar"
+              + ("   <-- THE BAR IS INSIDE ITS OWN AUDITED BOUNDED "
+                 "FAMILY (§A4C2.1)" if tab[sbest][0] >= BAR else ""))
         print()
     print(f"  --- bounded-context crossing summary over the six "
           f"committed cells (the rider the §4.2 R-sweep must carry)")
@@ -528,9 +568,13 @@ def part_d():
     # readout is bounded only if it never sees a whole episode.
     ncmd_min = min(len(e["events"]) for e in s1)
     ntok_min = min(len(e["ctx"]) + len(e["probe"]) for e in s1)
-    bounded = ([f"lookback-w{w}" for w in LOOKBACK_W if w < ncmd_min]
-               + [f"window-x{X}" for X in WINDOW_X if X < ntok_min])
+    bx = boundary_x(s1)
+    lb_bounded = [f"lookback-w{w}" for w in LOOKBACK_W if w < ncmd_min]
+    wx_bounded = [f"window-x{X}" for X in WINDOW_X if X < ntok_min]
+    bounded = lb_bounded + wx_bounded
     best = max(bounded, key=lambda k: tab1[k][0])
+    lbest = max(lb_bounded, key=lambda k: tab1[k][0])
+    wbest = max(wx_bounded, key=lambda k: tab1[k][0])
     qbest = max(QUERY_BLIND, key=lambda k: tab1[k][0])
     print(f"    Ceilings, stated honestly: at flips_hi=1 the episode is "
           f"only {ncmd1:.1f} commands (one per register), so any "
@@ -541,6 +585,21 @@ def part_d():
           f"on every episode ({', '.join(bounded)}),\n    the ceiling "
           f"is {best} at {tab1[best][0]:.4f}, and the query-blind "
           f"envelope is {qbest} at {tab1[qbest][0]:.4f}.")
+    print(f"    THE TWO BOUNDED FAMILIES SEPARATE, and only one of them "
+          f"is under the bar the pre-registration derived from it "
+          f"(§A4C2.1):\n      w-COMMAND lookback, strictly bounded at "
+          f"w <= {ncmd_min - 1}:   ceiling {lbest} = "
+          f"{tab1[lbest][0]:.4f}  -> this is what F1/F2 = "
+          f"{tab1[lbest][0] + 0.10:.2f} clears\n      POSITIONAL "
+          f"window, strictly bounded at X <= {bx}: ceiling {wbest} = "
+          f"{tab1[wbest][0]:.4f}  -> ABOVE that bar, and its own "
+          f"ceiling+0.10 = {tab1[wbest][0] + 0.10:.2f} > 1.0\n    So "
+          f"the F1/F2 boundary is 'above every bounded w-command "
+          f"reader', NOT 'above every strictly bounded reader', and no "
+          f"bar\n    below 1.0000 on this cell separates a bounded "
+          f"window from unbounded keyed retrieval. The F0/F1 boundary "
+          f"is unaffected:\n    it is the query-blind separation, which "
+          f"this cell does make ({tab1[qbest][0]:.4f} vs 1.0000).")
     print(f"    There is no GAP between them to put a bar in: with one "
           f"command per register a w-command reader hits the probed\n"
           f"    register with probability w/{ncmd_min}, so the family "
@@ -551,11 +610,14 @@ def part_d():
           f"trajectory key — and its pre-registered use is the three "
           f"bands of task_designs.md §A4C.1: F0 <= "
           f"{tab1[qbest][0] + 0.10:.2f} (query-blind\n    envelope + "
-          f"0.10) and not rising, F1 up to {tab1[best][0] + 0.10:.2f} "
-          f"(bounded ceiling + 0.10), F2 above it. The rule is "
-          f"implemented in\n    p8diag/ff_s1end.py, which re-derives "
-          f"both envelopes from these generators and asserts them "
-          f"before it classifies.")
+          f"0.10) and not rising, F1 up to "
+          f"{tab1[lbest][0] + 0.10:.2f} (the bounded w-COMMAND "
+          f"lookback\n    ceiling + 0.10 — NOT {best}'s "
+          f"{tab1[best][0] + 0.10:.2f}, which is the §A4C2.1 "
+          f"disclosure), F2 above it. The rule is implemented in\n    "
+          f"p8diag/ff_s1end.py, which re-derives all three envelopes "
+          f"from these generators and asserts them before it "
+          f"classifies.")
     print(f"    The constant readout scores {tab1['constant-unset'][0]:.4f} "
           f"here BY CONSTRUCTION (no `<unset>` answer exists at "
           f"flips_hi=1) and the\n    task readout is 1.000, so 'is "
