@@ -1,0 +1,138 @@
+{
+ "sha": {
+  "cii_name_pool.jsonl": "fcaf7171905e19571c1142a751e17e39e30d27a15d96ba40be65e96f04bf7ecb",
+  "cii_cal_pool.jsonl": "337fbcdd0f4d228d7387d532f42f0c2f3313bfd68601c44e56fb3357ac067ce2"
+ },
+ "n_name": 3930,
+ "n_cal": 1024,
+ "ceilings": {
+  "forced-choice: emit-more-recent-of-pair": {
+   "plain": 0.5,
+   "first_adj": 0.5,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "forced-choice: emit-less-recent-of-pair": {
+   "plain": 0.5,
+   "first_adj": 0.5,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "forced-choice: emit-more-frequent-of-pair (coin on tie)": {
+   "plain": 0.5,
+   "first_adj": 0.5,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "forced-choice: frequency-then-recency": {
+   "plain": 0.5,
+   "first_adj": 0.5,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "forced-choice: emit-first-introduced-of-pair": {
+   "plain": 0.555470737913486,
+   "first_adj": 0.5,
+   "prior_adj": 0.553760614294815,
+   "cell24": 0.5
+  },
+  "forced-choice: emit-corpus-prior (globally commoner name)": {
+   "plain": 0.5312977099236641,
+   "first_adj": 0.4996793716306163,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "generative-EM: copy-nearest-name (any name)": {
+   "plain": 0.48498727735368957,
+   "first_adj": 0.4857911461231248,
+   "prior_adj": 0.4853103021028128,
+   "cell24": 0.4859625848929446
+  },
+  "generative-EM: emit-most-frequent-name-in-episode (any name)": {
+   "plain": 0.5412213740458015,
+   "first_adj": 0.49346961125016814,
+   "prior_adj": 0.5373539949827255,
+   "cell24": 0.4930346962256974
+  },
+  "generative-EM: emit-global-constant 'Tim'": {
+   "plain": 0.2595419847328244,
+   "first_adj": 0.2308061077239455,
+   "prior_adj": 0.2331858737594833,
+   "cell24": 0.20426675109217507
+  },
+  "forced-choice: local-exclusion at 8 bytes": {
+   "plain": 0.5,
+   "first_adj": 0.5,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "forced-choice: local-exclusion at 16 bytes": {
+   "plain": 0.5,
+   "first_adj": 0.5,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "forced-choice: local-exclusion at 32 bytes": {
+   "plain": 0.5,
+   "first_adj": 0.5,
+   "prior_adj": 0.5,
+   "cell24": 0.5
+  },
+  "forced-choice: local-exclusion at 48 bytes": {
+   "plain": 0.4871501272264631,
+   "first_adj": 0.4973478603710894,
+   "prior_adj": 0.4884299441930804,
+   "cell24": 0.4997414416519322
+  },
+  "forced-choice: local-exclusion at 64 bytes": {
+   "plain": 0.5,
+   "first_adj": 0.5105322764965784,
+   "prior_adj": 0.5021557958647581,
+   "cell24": 0.5087109415835497
+  },
+  "forced-choice: local-exclusion at 96 bytes": {
+   "plain": 0.5272264631043257,
+   "first_adj": 0.5225654377668849,
+   "prior_adj": 0.5294128874540684,
+   "cell24": 0.5141312224085662
+  },
+  "forced-choice: local-exclusion at 128 bytes": {
+   "plain": 0.5241730279898219,
+   "first_adj": 0.5180495713835884,
+   "prior_adj": 0.5268655806249704,
+   "cell24": 0.5277684156220049
+  }
+ },
+ "gpool": [
+  [
+   "pool sha256 reproduce (\u00a74.3)",
+   true,
+   "all match"
+  ],
+  [
+   "one episode per document",
+   true,
+   "3930/3930"
+  ],
+  [
+   "every scored sequence <= 512 bytes / G-H5 prefix identity",
+   true,
+   "3930/3930"
+  ],
+  [
+   "the four construction-exact readouts == 0.5000",
+   true,
+   "0.5000 0.5000 0.5000 0.5000"
+  ],
+  [
+   "no enumerated forced-choice readout > 0.56",
+   true,
+   "max 0.5555 (forced-choice: emit-first-introduced-of-pair)"
+  ]
+ ],
+ "gpool_pass": true,
+ "max_fc_readout": 0.555470737913486,
+ "max_seq_bytes": 485,
+ "max_cal_seq_bytes": 484,
+ "elapsed_s": 5.043972015380859
+}

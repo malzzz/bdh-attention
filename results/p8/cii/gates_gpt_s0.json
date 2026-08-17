@@ -1,0 +1,8 @@
+{
+ "GH2_max_abs_score_diff": 7.987022399902344e-06,
+ "GH2_max_abs_logit_diff": 3.0517578125e-05,
+ "GH3_max_abs_logit_diff": null,
+ "GH2_pass": true,
+ "GH3_pass": true,
+ "tag": "gpt_s0"
+}

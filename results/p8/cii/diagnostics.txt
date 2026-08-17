@@ -1,0 +1,39 @@
+=== load bins (§4.5), arm means, raw ===
+  bin0 (32, 96) n=  635  BDH 0.8357  control 0.8307  d +0.0050
+  bin1 (96, 160) n=  595  BDH 0.8840  control 0.8571  d +0.0269
+  bin2 (160, 256) n=  946  BDH 0.8502  control 0.8330  d +0.0173
+  bin3 (256, 481) n= 1754  BDH 0.9187  control 0.9008  d +0.0179
+=== FIRST / PRIOR strata (§7.4e) ===
+  first=0 n= 2183  BDH 0.9563  control 0.9430  d +0.0134
+  first=1 n= 1747  BDH 0.7926  control 0.7710  d +0.0216
+  prior=0 n= 2088  BDH 0.9186  control 0.8994  d +0.0192
+  prior=1 n= 1842  BDH 0.8438  control 0.8293  d +0.0146
+=== UNREGISTERED: direction of the load axis ===
+  corr(gap_first, slot)     = 0.640
+  corr(gap_first, gap_last) = 0.369
+  bin0 pooled-over-5-ckpt acc 0.8337  median slot 269
+  bin1 pooled-over-5-ckpt acc 0.8733  median slot 292
+  bin2 pooled-over-5-ckpt acc 0.8433  median slot 280
+  bin3 pooled-over-5-ckpt acc 0.9115  median slot 398
+  by gap_last quartile (last mention -> probe):
+    [32,54] n= 972 acc 0.8872
+    [54,84] n= 968 acc 0.8603
+    [84,135] n= 994 acc 0.8793
+    [135,476] n= 996 acc 0.8799
+  by intervening other-name mentions n_mid:
+    n_mid=0 n=1906 pooled 0.8400  BDH 0.8459 control 0.8311
+    n_mid=1 n=1367 pooled 0.9108  BDH 0.9176 control 0.9005
+    n_mid>=2 n= 657 pooled 0.9126  BDH 0.9219 control 0.8988
+=== agreement / answerability proxy (no oracle -- §6.4) ===
+  all 5 checkpoints wrong: 231 (0.0588)   all right: 3109 (0.7911)
+=== McNemar, every cross-arm pairing ===
+  bdh_s0 vs gpt_s0: BDH-only 165  control-only 100  chi2 15.46  p 8.44e-05
+  bdh_s0 vs gpt_s1: BDH-only 197  control-only 143  chi2 8.26  p 4.05e-03
+  bdh_s1 vs gpt_s0: BDH-only 177  control-only 120  chi2 10.56  p 1.16e-03
+  bdh_s1 vs gpt_s1: BDH-only 170  control-only 124  chi2 6.89  p 8.68e-03
+  bdh_s2 vs gpt_s0: BDH-only 187  control-only 92  chi2 31.67  p 1.83e-08
+  bdh_s2 vs gpt_s1: BDH-only 193  control-only 109  chi2 22.81  p 1.79e-06
+=== EM secondary (§3.3; barred from the claim by §6.3/O8) ===
+  BDH 0.7147  control 0.7023  d +0.0124
+=== UNREGISTERED instrument check: bdh_s0_randinit BAcc 0.4789  CAL 0.3945 ===
+=== UNREGISTERED instrument check: gpt_s0_randinit BAcc 0.5051  CAL 0.5723 ===

@@ -1,0 +1,8 @@
+{
+ "GH2_max_abs_score_diff": 4.76837158203125e-06,
+ "GH2_max_abs_logit_diff": 2.288818359375e-05,
+ "GH3_max_abs_logit_diff": 1.1444091796875e-05,
+ "GH2_pass": true,
+ "GH3_pass": true,
+ "tag": "bdh_s0"
+}
