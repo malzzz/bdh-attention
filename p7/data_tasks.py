@@ -193,6 +193,58 @@ mix/umix/ffmix stay byte-identical and no golden hash retires:
   a new distribution and carry their own SH-audit obligation; nothing
   in this module has an explicit_reset knob.
 
+vg3 PAR HEAD-TO-HEAD (remedy_proposals_draft.md §3, both arms bought by
+decision 2026-08-17; measurements in
+results/p8/bench/par_curriculum_shortcuts.{py,txt} and
+results/p8/bench/par_rp_shortcuts.{py,txt}). PAR's diagnosis is shortcut
+adoption plus attractor RECAPTURE (the vg1 bdh pilot counted at
+pair-min{7,8} 0.949-0.973 for six consecutive gates and was recaptured
+in the final 500 steps), and the two arms attack it from opposite ends.
+Both are TRAIN-lane changes only: every PAR eval pool is byte-identical
+(shas in test_tasks.py::test_par_eval_pool_bytes), gate cells, seeds and
+the gate_par criterion are untouched, and at the default flags the PAR
+stream is bit-exact (goldens in test_tasks.py).
+
+  PAR1. k-CURRICULUM (`make_par_episode(k_lo=)` + `ParStreamer.
+        set_k_window` + `par_stage_v1`, driven by train.py
+        --par-curriculum): the train draw window is k ~ U{2..5} to
+        6000, ramps its top to k_hi by 18000, then IS the frozen D9 law
+        U{0..k_hi} for the last 30k of a 48k cap. k_lo = 2 is the
+        anti-presence mechanism: on a naive U{0..1} warm stage the
+        marker-presence readout scores 1.000 ON TRAIN (0.667 on
+        U{0..2}), while with every episode carrying markers presence
+        degenerates to a constant. The warm window holds two even and
+        two odd values, so both constant readouts sit at exactly 0.500
+        there. The design's "warm-stage family max 0.50 + noise" is
+        FALSE and is not what this ships on: on the FULL audited family
+        the warm max is the bounded-suffix-window counter at w=288 of
+        the 384-token body — MEASURED 0.5930 in its parity form and
+        0.6583 in its fitted-count form (par_curriculum_shortcuts.txt
+        PART B; the critic's recomputation was 0.589). It is
+        quasi-counting, and it cannot reach the criterion — clearing
+        0.9 at {15,16} needs k resolved to +-1, i.e. the whole body,
+        and the family's measured max at the criterion cells is 0.5117
+        — but a warm-taught bounded counter is a real transient basin
+        and is now a named failure signature ({3,4} passing while
+        {15,16} sticks near 0.6).
+  PAR2. RUNNING-PARITY (`make_par_running_episode` + `ParStreamer(
+        running_frac=)`, driven by train.py --par-running-frac): a
+        fraction of train draws carry the probe at a RANDOM position p
+        with a prefix count c drawn parity-fair, so the answer is a
+        fair coin at every supervised position and the constant refuge
+        is 0.500 by construction. The LAW IS THE CRITIQUE'S REPAIRED
+        ONE, not the designer's (whose own audit it failed at
+        presence 0.556 / trailing-window-64 0.572): p ~ U{112..383};
+        prefix-scaled band (last marker ~ U{p-96, p-1}, the other c-1
+        uniform below it — D9's decorrelation carried into the running
+        half); c|even ~ U{2,4..16}, c|odd ~ U{1,3..15}. Terminal-law
+        exposure HALVES at running_frac 0.5 (12 -> 6 terminal
+        answers/step at B=16, total answers/step unchanged) — the
+        intended bet, stated as a known cost.
+        Both arms are one lever per row: train.py refuses
+        --par-curriculum with --par-running-frac, and refuses
+        --par-unary with a running fraction (its own distribution).
+
 New checkpoints only; V3.1 mixture arms are never scored against P7
 numbers (R24)."""
 
@@ -653,9 +705,42 @@ PAR_BODY = 384          # D9: fixed body length, all PAR episodes
 PAR_BAND = 96           # last-marker band width (content positions)
 PAR_EVAL_K_MAX = 64
 
+# vg3 PAR1: the v1 k-curriculum schedule (default OFF; --par-curriculum).
+# Warm to 6000 on k ~ U{2..5}, ramp the top to k_hi by 18000, then the
+# FROZEN D9 law U{0..k_hi} for the last 30k of a 48k cap — the F3
+# presentation-order lever (P7: a deterministic step-driven distance ramp
+# released the query-blind basin for BOTH architectures) transplanted onto
+# the k axis. The constants live at module level so the harness/stream
+# tests can sweep `it` ACROSS a phase boundary (the k-curriculum critic's
+# repair: a 10-step trainer test never crosses a hardcoded 6000).
+PAR_WARM_END, PAR_RAMP_END = 6000, 18000
+PAR_WARM_LO, PAR_WARM_HI = 2, 5     # warm window: 2 even + 2 odd values
+# in-window diagnostic cells logged by --par-curriculum runs (already
+# pre-registered §4.3 battery curve cells; seeds 777+300+k = 1080/1081)
+PAR_DIAG_KS = (3, 4)
+
+
+def par_stage_v1(it: int, k_hi: int = 16) -> tuple[int, int]:
+    """The frozen v1 k-window table as a PURE FUNCTION of the step index
+    — the F3 REC-ramp mechanism (train.py's stage block), so
+    --resume-full needs no new stream state: the window is recomputed
+    from `it` every loop iteration and an exact continuation lands on the
+    same window by construction. Endpoint == (0, k_hi), i.e. the binding
+    D9 train law, so the run ENDS trained on the pre-registered
+    distribution and "trained range <= k_hi" keeps its meaning."""
+    lo = min(PAR_WARM_LO, k_hi)
+    warm_hi = min(PAR_WARM_HI, k_hi)
+    if it < PAR_WARM_END:
+        return lo, warm_hi
+    if it < PAR_RAMP_END:
+        f = (it - PAR_WARM_END) / (PAR_RAMP_END - PAR_WARM_END)
+        return lo, warm_hi + round((k_hi - warm_hi) * f)
+    return 0, k_hi
+
 
 def make_par_episode(rng: random.Random, k: int | None = None,
-                     k_hi: int = 16, unary_ref: bool = False):
+                     k_hi: int = 16, unary_ref: bool = False,
+                     k_lo: int = 0):
     """One parity episode: exactly k "<mark>" tokens overwrite filler in
     a fixed-length body; answer = parity of k. Geometry (R15/D9): the
     LAST marker's content position ~ uniform over the fixed band
@@ -663,10 +748,18 @@ def make_par_episode(rng: random.Random, k: int | None = None,
     it; body length constant, so k is decorrelated from both length and
     last-marker position by construction (self-tested). unary_ref
     (T22): every content token is followed by a "<ref>" tick (body
-    length unchanged, content halved)."""
+    length unchanged, content halved).
+
+    vg3 PAR1: `k_lo` is the ONE staged parameter of the k-curriculum
+    (par_stage_v1 / ParStreamer.set_k_window) and applies to the DRAW
+    path only — the explicit-k eval path (par_eval_episodes) never
+    reaches it. Its default 0 consumes the identical rng sequence
+    (`rng.randint(0, k_hi)` verbatim), so every existing draw and every
+    eval pool is byte-identical."""
     Lc = PAR_BODY // 2 if unary_ref else PAR_BODY
+    assert 0 <= k_lo <= k_hi, f"bad k window ({k_lo}, {k_hi})"
     if k is None:
-        k = rng.randint(0, k_hi)
+        k = rng.randint(k_lo, k_hi)
     assert 0 <= k <= PAR_EVAL_K_MAX <= Lc - PAR_BAND + 1
     content: list[str] = []
     while len(content) < Lc:
@@ -696,18 +789,101 @@ def make_par_episode(rng: random.Random, k: int | None = None,
 
 def par_eval_episodes(seed: int, k: int, n: int,
                       unary_ref: bool = False):
-    """Eval cell at exact count k (sweep k<=64; curve criterion M11)."""
+    """Eval cell at exact count k (sweep k<=64; curve criterion M11).
+    The k-curriculum's k_lo knob cannot reach this path (k is explicit),
+    so every committed cell stays byte-identical — sha-pinned in
+    test_tasks.py::test_par_eval_pool_bytes."""
     rng = random.Random(seed)
     return [make_par_episode(rng, k=k, unary_ref=unary_ref)
             for _ in range(n)]
 
 
 def par_row(rng: random.Random, k_hi: int = 16,
-            unary_ref: bool = False):
-    ep = make_par_episode(rng, k_hi=k_hi, unary_ref=unary_ref)
+            unary_ref: bool = False, k_lo: int = 0):
+    ep = make_par_episode(rng, k_hi=k_hi, unary_ref=unary_ref, k_lo=k_lo)
     ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"])
     mask = [0] * len(ids)
     mask[-2] = 1
+    return ids, mask
+
+
+# vg3 PAR2 (running-parity), the CRITIQUE'S REPAIRED LAW. The designer's
+# original (p ~ U{32..383}, c|even ~ U{0,2..16}, no band on the running
+# half) failed its OWN pre-launch audit at marker-presence 0.556
+# (P(c=0) = 1/18) and trailing-window-64 parity 0.572 (for p <= 64 a
+# 64-token window holds the WHOLE prefix, so its parity IS the answer).
+# The repair: p_min 112 puts every prefix out of reach of a <=96-token
+# window, the prefix-scaled band decorrelates the last-marker position
+# from c exactly as D9's fixed band does for the terminal law, and the
+# c-supports start at 1/2 so presence is dead. Measured family table +
+# the launch verdict: results/p8/bench/par_rp_shortcuts.txt.
+PAR_RUN_P_LO, PAR_RUN_P_HI = 112, 383       # probe insertion position
+PAR_RUN_C_EVEN = tuple(range(2, 17, 2))     # 2,4,...,16
+PAR_RUN_C_ODD = tuple(range(1, 16, 2))      # 1,3,...,15
+
+
+def make_par_running_episode(rng: random.Random):
+    """One RUNNING-parity episode (vg3 PAR2, TRAIN LANE ONLY — the D9
+    terminal law and every eval cell are untouched).
+
+    The probe sits at a random content position p ~ U{112..383} and the
+    answer is the parity of the marker count c in the prefix BEFORE it,
+    with c drawn parity-fair (fair coin, then c|even ~ U{2,4..16},
+    c|odd ~ U{1,3..15}), so:
+      - the constant readout scores exactly 0.500 (no constant refuge),
+      - marker-presence is dead (c >= 1 always),
+      - c is independent of p BY CONSTRUCTION (p_min 112 > c_max 16, so
+        the prefix never binds the count), hence no positional refuge,
+      - the last marker rides a PREFIX-SCALED band ~ U{p-96, p-1} with
+        the other c-1 markers uniform below it — D9's R15 decorrelation
+        carried into the running half.
+    Total row length is exactly 390 tokens, identical to the terminal
+    episode's ep_len, and exactly ONE token is supervised (the answer,
+    at index p+4). `ctx`/`probe` hold the model's input up to the answer
+    position; `tail` is the marker-free filler that restores the length
+    and is invisible at the answer position under strict causality —
+    which is why the gate_par_run pool can encode ctx+probe alone on the
+    shared fast-lane template and still read the training surface."""
+    Lc = PAR_BODY
+    p = rng.randint(PAR_RUN_P_LO, PAR_RUN_P_HI)
+    c = rng.choice(PAR_RUN_C_EVEN if rng.random() < 0.5
+                   else PAR_RUN_C_ODD)
+    content: list[str] = []
+    while len(content) < Lc:
+        content.extend(_tok(rng.choice(FILLER)))
+    content = content[:Lc]
+    last = rng.randint(p - PAR_BAND, p - 1)
+    assert c - 1 <= last, "running prefix too short for the count"
+    pos = rng.sample(range(last), c - 1) + [last]
+    for i in pos:
+        content[i] = "<mark>"
+    probe = ["parity", "?", "answer", ":"]
+    answer = "even" if c % 2 == 0 else "odd"
+    return {
+        "ctx": content[:p], "probe": probe, "answer": answer,
+        "tail": content[p:], "p": p, "c": c, "k": c,
+        "last_mark_pos": last, "unary_ref": False,
+        "ep_len": Lc + len(probe) + 2,
+    }
+
+
+def par_running_eval_episodes(seed: int, n: int):
+    """The gate_par_run diagnostic pool (p7/gates.py, seed 1177): n
+    running episodes at a frozen seed, logged every gate and NEVER a
+    criterion term."""
+    rng = random.Random(seed)
+    return [make_par_running_episode(rng) for _ in range(n)]
+
+
+def par_running_row(rng: random.Random):
+    """Running-parity episode as an aligned (ids, mask) row: one
+    supervised token at the mid-row answer index p+4, marker-free filler
+    after it, total length 390 (== the terminal row's)."""
+    ep = make_par_running_episode(rng)
+    ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"]]
+                  + ep["tail"] + ["<eos>"])
+    mask = [0] * len(ids)
+    mask[len(ep["ctx"]) + len(ep["probe"])] = 1
     return ids, mask
 
 
@@ -898,25 +1074,72 @@ class MixedStreamer(Streamer):
 
 class ParStreamer:
     """PAR run family (separate stream, P8_DESIGN §4): episode-aligned
-    rows only — PAR .75 / LM .25 (D10). No curriculum (set_stage is a
-    trainer-compat no-op). Model vocab must be V31.size."""
+    rows only — PAR .75 / LM .25 (D10). EVERY row is aligned, including
+    the LM filler rows: there is no packed lane in this stream (so there
+    is no packed-LM survival number for it — the k-curriculum critic's
+    repair of a measurement that named a lane which does not exist), and
+    every drawn supervised token reaches the loss (survival 1.000,
+    measured in results/p8/bench/par_curriculum_shortcuts.txt PART D).
+    Model vocab must be V31.size.
+
+    Curriculum (vg3 PAR1): `set_stage` remains a REC-side no-op for
+    trainer compatibility, but PAR now has a curriculum of its own on
+    the k axis — `set_k_window(lo, hi)` (par_stage_v1, driven by
+    train.py --par-curriculum). Like the F3/U/FF ramps the window is a
+    pure function of `it`, recomputed every iteration and never
+    checkpointed, so --resume-full is window-exact with no
+    checkpoint-format change (ParStreamer state stays rng-only).
+
+    Running-parity (vg3 PAR2): `running_frac` routes that fraction of
+    PAR draws to the running law (make_par_running_episode); the rest
+    are the frozen D9 terminal law verbatim. The default 0.0 draws NO
+    extra rng value (the branch short-circuits), so the default stream
+    is bit-exact — pinned by GOLDEN_PAR_SEED31 in test_tasks.py.
+    running_frac and the k-curriculum are one lever per row (train.py
+    refuses the composition), and running_frac with unary_ref is refused
+    here as well as in argparse (the T22 rescue arm is its own
+    distribution)."""
 
     def __init__(self, seed: int, k_hi: int = 16,
-                 unary_ref: bool = False, par_frac: float = 0.75):
+                 unary_ref: bool = False, par_frac: float = 0.75,
+                 running_frac: float = 0.0):
+        assert 0.0 <= running_frac <= 1.0, \
+            f"running_frac out of range: {running_frac}"
+        assert not (unary_ref and running_frac > 0.0), \
+            "--par-unary x running_frac: the unary-reference stream is " \
+            "its own (T22) distribution and the running law is not " \
+            "defined on it — refused rather than silently mixed"
         self.rng = random.Random(seed)
         self.k_hi = k_hi
+        self.k_lo = 0
         self.unary_ref = unary_ref
         self.par_frac = par_frac
+        self.running_frac = running_frac
 
     def set_stage(self, gap_hi: int, long_tail: bool) -> None:
         pass
+
+    def set_k_window(self, lo: int, hi: int) -> None:
+        """vg3 PAR1 staged train draw window (the PAR analogue of
+        set_u_stage / set_ff_stage). Idempotent; train.py calls it every
+        iteration with par_stage_v1(it, k_hi), so --resume-full lands on
+        the right window with no new stream state. The eval path never
+        sees it (k is explicit there)."""
+        assert 0 <= lo <= hi, f"bad k window ({lo}, {hi})"
+        self.k_lo, self.k_hi = lo, hi
 
     def batch(self, B: int, T: int, device: str):
         rows = []
         for _ in range(B):
             if self.rng.random() < self.par_frac:
-                rows.append(par_row(self.rng, self.k_hi,
-                                    self.unary_ref))
+                # the running coin is drawn ONLY when the lever is on,
+                # so running_frac=0.0 consumes the identical rng stream
+                if self.running_frac > 0.0 and \
+                        self.rng.random() < self.running_frac:
+                    rows.append(par_running_row(self.rng))
+                else:
+                    rows.append(par_row(self.rng, self.k_hi,
+                                        self.unary_ref, k_lo=self.k_lo))
             else:
                 rows.append(lm_episode(self.rng))
         return _aligned_batch(rows, T, device)

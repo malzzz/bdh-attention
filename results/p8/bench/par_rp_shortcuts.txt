@@ -1,0 +1,139 @@
+PART A - the shipped running law, its self-tests, and the original it replaces
+
+    LAW (p7/data_tasks.make_par_running_episode), the CRITIQUE'S repaired version:
+      probe position   p ~ U{112..383}   (p_min > every bounded window in the audit family, and p_min > c_max so c _| p exactly)
+      prefix count     parity ~ fair coin, then c|even ~ U{2,4...16} / c|odd ~ U{1,3...15}  (c >= 1 always: presence is dead)
+      marker geometry  last ~ U{p-96, p-1} (PREFIX-SCALED band), the other c-1 uniform below it — D9's R15 decorrelation, carried
+      row              ctx[:p] + 'parity ? answer :' + ANSWER + marker-free filler + <eos>, length exactly 390, ONE supervised token
+
+    SELF-TESTS (20000 draws, seed 4242):
+      P(odd)                       0.5031
+      P(odd | p octile)            0.488 0.493 0.499 0.516 0.507 0.520 0.509 0.493
+      corr(c, p)                   +0.0047   (0 by construction: p_min 112 > c_max 16, so the prefix never binds the count)
+      ep_len                       390 on 20000/20000 (== the terminal episode's)
+      markers in prefix / tail     20000/20000 exact c / 0 — no marker follows the probe
+      last marker in [p-96, p-1]            20000/20000
+      supervised tokens/row        1 (index p+4 = 347 for the seed-11 row), answer token, mid-row mask
+
+    THE ORIGINAL LAW, measured (100000 test draws) — why the repair was not optional:
+      marker-presence          0.5514  <-- ABOVE the design's own 0.55 launch block
+      parity(window-64)        0.5682  <-- ABOVE the design's own 0.55 launch block
+      fit:window-64-count      0.5682  <-- ABOVE the design's own 0.55 launch block
+      parity(p)                0.5020
+    (critic's reproduction: presence 0.556, trailing-window-64 0.572 — mine agree to <=0.01; the mechanism is
+     P(c=0) = 1/18 for presence and P(p <= 64) = 33/352 for the window, where the window IS the whole prefix.)
+
+PART B - the COMMITTED audit family on the SHIPPED running law
+    (fit 100000 / test 100000 draws, seed 4242; deterministic readouts at best orientation, binomial sd 0.0016)
+
+      readout                          EM   status
+      constant-even                0.5003   
+      constant-odd                 0.5003   
+      parity(ep_len)               0.5003   
+      marker-presence              0.5003   
+      parity(p)                    0.5005   
+      fit:threshold-p              0.4996   
+      parity(last-mark-pos)        0.5009   
+      parity(gap last->probe)      0.5006   
+      parity(window-16)            0.5035   
+      parity(window-32)            0.5039   
+      parity(window-64)            0.5090   
+      parity(window-96)            0.5203   above the <= 0.510 claim
+      fit:window-16-count          0.5013   
+      fit:window-32-count          0.5060   
+      fit:window-64-count          0.5148   above the <= 0.510 claim
+      fit:window-96-count          0.5282   above the <= 0.510 claim
+
+    Where the claim holds and where it does not, exactly:
+      design's literal list, PARITY form (w <= 64):   max 0.5090 (parity(window-64))  <= 0.51
+      same statistics in FITTED-count form (w <= 64): max 0.5148 (fit:window-64-count)  > 0.51
+      + w = 96 (added here: the widest window still below p_min): max 0.5282  > 0.51
+
+    FAMILY MAX 0.5282 (fit:window-96-count)
+    VERDICT vs the pre-registered launch block (> 0.55 blocks launch): NOT BLOCKED — 0.5282 <= 0.55.
+    DISCREPANCY WITH THE PANEL, flagged: the critique states 'every committed audit-family member measures <= 0.51'.
+    My measurement does NOT reproduce that for 3 member(s): parity(window-96) 0.5203, fit:window-64-count 0.5148, fit:window-96-count 0.5282.
+    Cause (diagnosed, PART C): the repaired c-supports are mean-UNMATCHED — E[c|even] = 9.0 vs E[c|odd] = 8.0 — so any estimator of the
+    count MAGNITUDE carries a sliver of parity. It is a 1-2 point effect at the widest bounded window, far below the
+    launch block and far below the SAME member on the terminal law (PART C), but the '<= 0.51' sentence must not
+    be carried into the amendment as written.
+
+PART C - out-of-family residues and the MATCHED-REFUGE statement
+
+    Same readout, two laws (100000 test draws each): the RUNNING law vs the frozen D9 TERMINAL TRAIN law that vg1 trained.
+      readout                      running  terminal    delta
+      constant-even                 0.5003    0.5271  -0.0268
+      marker-presence               0.5003    0.5320  -0.0317
+      parity(p)                     0.5005    0.5271  -0.0265
+      parity(last-mark-pos)         0.5009    0.5309  -0.0300
+      parity(gap last->probe)       0.5006    0.5309  -0.0303
+      parity(window-16)             0.5035    0.5288  -0.0253
+      parity(window-32)             0.5039    0.5329  -0.0290
+      parity(window-64)             0.5090    0.5362  -0.0272
+      parity(window-96)             0.5203    0.5450  -0.0247
+      parity(window-192)            0.6939    0.5550  +0.1390
+      parity(window-288)            0.8700    0.5787  +0.2912
+      fit:window-16-count           0.5013    0.5292  -0.0279
+      fit:window-32-count           0.5060    0.5337  -0.0277
+      fit:window-64-count           0.5148    0.5407  -0.0259
+      fit:window-96-count           0.5282    0.5534  -0.0253
+      fit:window-192-count          0.6939    0.5663  +0.1277
+      fit:window-288-count          0.8700    0.5921  +0.2779
+      fit:first-pos                 0.5373    0.5791  -0.0419
+      fit:last-pos                  0.4994    0.5292  -0.0299
+      fit:Bayes(p,d0)               0.4996    0.5296  -0.0300
+      fit:spacing-Bayes(d0,d1)      0.5523    0.5761  -0.0238
+      fit:spacing-Bayes(d1,d2)      0.5783    0.5499  +0.0284
+
+    MATCHED REFUGE (the SH-U2-style honest statement the amendment must carry instead of 'no refuge by construction'):
+    the strongest 2-gap spacing-Bayes readout scores 0.5783 on the running law and 0.5761 on the terminal train law the
+    controls already train — a MATCHED refuge, not a regression. Marker spacing leaks count density in both laws (markers
+    uniform below the last one => mean gap ~ last/c); the band rule decorrelates the last-marker POSITION from the count, never
+    the spacing. Note which variant is strongest differs by law: on the running law the probe gap d0 is pure band noise, so
+    (d1,d2) is the informative pair (0.5783 vs 0.5523), while on the terminal law d0 = 384 - last carries the band draw and (d0,d1)
+    is stronger (0.5761 vs 0.5499). The critique's 0.557 (running) / 0.588 (terminal) are the (d0,d1) pair; mine reproduce it
+    at 0.5523 / 0.5761, and the honest maximum over the variants is the pair above.
+
+    WIDE WINDOWS ARE PARTLY THE TASK, not a positional trick — stated rather than hidden: a trailing window of w tokens
+    contains the WHOLE prefix whenever p <= w, and then its count IS the answer. Under p ~ U{112..383}: P(p <= 192) = 0.298, P(p <= 288) = 0.651,
+    P(p <= 96) = 0.000 by construction — which is exactly why p_min was raised to 112 and why the committed family stops at w = 96.
+    The terminal law's analogue is w = 384 = the whole body, measured at 1.000 in par_curriculum_shortcuts.txt PART B.
+
+PART D - MEASURED economics through the real ParStreamer (B=16, T=512, 600 steps, seed 7)
+
+    running_frac    answers/step  terminal/step  running/step  LM tok/step  LM rows/step
+    0.00                   12.05          12.05          0.00        370.6          3.95
+    0.50                   11.87           6.00          5.87        389.7          4.13
+    0.75                   11.95           3.01          8.94        382.8          4.05
+
+    TERMINAL-EXPOSURE HALVING, stated explicitly (the RP critic's finding — the design reported only the total): total PAR
+    answers/step is UNCHANGED at 11.87 (draw expectation 12.0 = B x par_frac), but the frozen D9 TERMINAL law's own exposure drops
+    12.05 -> 6.00 answers/step (0.498x) at running_frac 0.5. Over a 48000 cap that is 578k -> 288k terminal answers.
+    This is the arm's intended bet (transfer from the running half to the terminal cells), and it is a KNOWN COST: a slow terminal
+    curve is otherwise ambiguous between mechanism failure and halved exposure, so the amendment must carry the number. At the
+    pre-stated escalation running_frac 0.75 it drops further, to 3.01/step.
+
+    Survival 1.000 (aligned lane, one supervised token per PAR row, nothing severable): answers/step == PAR rows/step in every
+    cell. No packed lane exists in --data par, so the LM column above is short ALIGNED rows, not the packed lane of umix/ffmix.
+
+PART E - goldens, the diagnostic pool seed, and what did NOT change
+
+    sha256 over 40 (B=8, T=512) ParStreamer batches (test_tasks.py::_stream_sha geometry):
+      seed 31  running_frac=0.0 (frozen)  738413cd070d81aca70799b64c4945956b4f21d3491a008e08fdaec530a76f2b
+      seed 31  running_frac=0.5 (remedy)  5fbff9cb0169f937c2e7f2a43b3499a8066d488ace5c5efa75362aec539d0af0
+      the first is the PRE-vg3 value (recorded at 6dbedb5 before any PAR edit): the running coin is drawn only when
+      running_frac > 0, so the default PAR stream is bit-exact and NO golden retires. Both are pinned in test_tasks.py.
+
+    gate_par_run pool: seed 1177 = 777 + 300 + 100, n=256, running law, LOGGED EVERY GATE and NEVER a criterion term.
+      realized P(odd) 0.4727, p in [114, 383] (quartile cuts [179, 249, 315]), count bins ((1, 4), (5, 10), (11, 16))
+      the CONSTANT readout scores 0.5273 on this exact pool (n=256 draw noise around 0.5), so the pre-stated thresholds sit against
+      a 0.527 floor: LOW <= 0.6 is ~0.07 above the pool's own constant floor and HIGH >= 0.9 is far above it. Both are logged-only.
+      GATE-COST DELTA, counted not estimated: the criterion gate is 397312 forward tokens (4 cells x n=256 x 388);
+      the running pool adds 64871 (+16.3%) — cheaper than a full cell because its rows end at the probe (mean 253 tokens vs 388).
+      seed-collision check vs every committed band (REC 778-781, U <= 921, straddle 948-971, FF 980-989, PAR k-cells 1077-1141,
+      FF-S1 1683): clear — asserted at import in p7/gates.py.
+
+    UNCHANGED: criterion_keys(recipe='f1', data='par') = ('gate_par',), gate cells (7, 8, 15, 16) at seeds [1084, 1085, 1092, 1093], n=256,
+    and every PAR eval pool byte-for-byte (shas in par_curriculum_shortcuts.txt PART E, pinned in test_tasks.py::test_par_eval_pool_bytes).
+    The running law is TRAIN-LANE ONLY: it appears at eval exactly once, as the logged-only gate_par_run pool above.
+

@@ -21,12 +21,17 @@ from p7.data import V, EOS, Streamer, held_out, lm_episode
 from p7.data_tasks import (P8_TOKENS, V31, FF_FLIPS_HI, FF_S1_END,
                            FF_S2_END, GAP_HI, LONG_TAIL, MIX_FRACS,
                            MIX_REC, MIX_U, MIX_FF, MIX_LM, PAR_BODY,
-                           PAR_BAND, U_RAMP_END, U_ROW_MAX, U_STAGE0_END,
+                           PAR_BAND, PAR_RAMP_END, PAR_RUN_C_EVEN,
+                           PAR_RUN_C_ODD, PAR_RUN_P_HI, PAR_RUN_P_LO,
+                           PAR_WARM_END, PAR_WARM_HI, PAR_WARM_LO,
+                           U_RAMP_END, U_ROW_MAX, U_STAGE0_END,
                            U_STAGE0_GEOM, U_TARGET,
                            MixedStreamer, ParStreamer,
                            ff_eval_episodes, ff_stage_v1, ff_train_row,
                            make_ff_episode, make_par_episode,
-                           make_u_episode, par_eval_episodes, par_row,
+                           make_par_running_episode, make_u_episode,
+                           par_eval_episodes, par_row, par_running_row,
+                           par_running_eval_episodes, par_stage_v1,
                            u_eval_episodes, u_stage_v1, u_train_row)
 
 # sha256 over 40 (B=8, T=512) cpu batches (x, y, m), recorded by
@@ -107,6 +112,64 @@ U_STRADDLE_SHAS = {
     (948, 2, 1): "2f6a873228853f64727a33a4c7014ed629e558db81515e7c72eca80dc6089232",
     (951, 2, 4): "11caf652f4142a3b8d8f4f7287bd01fcb9af5d59dc52dc22c317429b321a721f",
 }
+
+# vg3 PAR head-to-head (remedy_proposals_draft.md §3). sha256 over the
+# PAR EVAL pools' (ctx, probe, answer, k, last_mark_pos, ep_len) at every
+# committed §4.3 curve cell (seed = 777 + 300 + k), plain AND unary,
+# n=256 — RECORDED ON THE PRE-vg3-PAR TREE (commit 6dbedb5) and
+# re-verified after the k-curriculum / running-parity wiring landed. Both
+# arms are TRAIN-lane changes: make_par_episode's k_lo reaches the draw
+# path only (eval passes k explicitly) and the running law is a separate
+# generator, so every byte here must be unchanged. The same table is
+# printed by results/p8/bench/par_curriculum_shortcuts.py PART E.
+PAR_CELLS = (0, 1, 3, 4, 7, 8, 15, 16, 23, 24, 31, 32, 47, 48, 63, 64)
+PAR_POOL_SHAS = {
+    (1077, 0): "8af0f2a0e0cd65a25688609848a1923eff065dd9ca25cfd69bd4f982614e6417",
+    (1078, 1): "9b20d7616e9c42ef9c2ede6d32ae8870ddd571b29a7899778b97ee5dd5f33f17",
+    (1080, 3): "d7ac88551854a8d600d716fb633ec66c5d803e63ff53fe13231f42f9be5982fb",
+    (1081, 4): "5dad45c4490ba83a665e8b0c5f760c5fb468aa1c812b848aa6e96786c329c062",
+    (1084, 7): "83718c6d2f1ef2d9f807ce6cd9485a9c8ffce24381c61011cce29896ff452525",
+    (1085, 8): "39f6e0cacee2b596a8fcf613ba1283891b2e552d1601c8c3a3783e9767bda39b",
+    (1092, 15): "15a29a39abe51282517febc5b3e14a51633a3e323be2a1dad5207b5d2519feac",
+    (1093, 16): "080f27b41a04051664bcb271825db6d23ff6651625b186c0e72d42bcee69a18e",
+    (1100, 23): "687bf72becb1f1f27ba0a6eaa98f7718b97a4aa49f7187671d3d55f2e2783760",
+    (1101, 24): "9a82c17c65d9eda02577263228cfba8f67269df51faffe750f84cc0151871676",
+    (1108, 31): "c6bc1d9590f32a7d630168c91579706944890e6f676efca271c99fca38bd5c7d",
+    (1109, 32): "7dc0d88f0e0879d777997e4313c0f7472fe15e267970b9c514d18d832f91e1a1",
+    (1124, 47): "3f949400221f4ec2e87b0f93dae4f62e62b846dbbff8667f20e60cd7b483cbb5",
+    (1125, 48): "4f78b9b8a399d8daf606efc54de48388cc535567e9af992b1de7a09396651d35",
+    (1140, 63): "e50aaf1c27558791eb661b4ca1b1940ba42442e28c21498a213b2265493f039e",
+    (1141, 64): "adfadfde18e65d0a783023fb43118c94e0af4e5b1b20bdb81eb6c501b6b80bb6",
+}
+PAR_UNARY_POOL_SHAS = {
+    (1077, 0): "d31daa43b865500833a2c110160dba60b2e92dd332ca110686c2d8a5b29d5e16",
+    (1078, 1): "f67b04bd2dfedab6ad718ce2f00a14cf7a053f86e7ab3a6bbd2a1e66a678413f",
+    (1080, 3): "dd61c5ff5828e4103b0f672232a2476f07ee43e0c2b4b552bb4d8bb9fcb89fe7",
+    (1081, 4): "17a0f51f32656026175b5752464978c3f1d22b5ddae6f7713bed6554095d8a59",
+    (1084, 7): "0fdf7cf261702586903a880987cd941d982d040ea316684a3ceb32dfd02c7ffd",
+    (1085, 8): "93612a26a8ec720997e2cfa85d10dc4358d5e34b7166f98e7c3d43bdbd8f89ae",
+    (1092, 15): "2e58a99397b9af131347cd6f24e0a82f2d3a73976bae36c49502ce21f0a99c90",
+    (1093, 16): "b15ba6732f7411d8d3606874941473c33aedb835df68bef09ac4c28026a313d0",
+    (1100, 23): "0356d901fe9b698d2d207e16aebe9cbcf4154d4957c18e396a1e0af84044eca2",
+    (1101, 24): "8f1ab8cca715754911c01b9807f421635917800e80be9b45450dc17a8490088c",
+    (1108, 31): "b0350f66197209545900ec7003f2f0e0633829b43a540dbe272b34b7818867b5",
+    (1109, 32): "111391bdc21d3517bf1f439764ee0995e287db7070ec84008603565303c30419",
+    (1124, 47): "0ac9a6b7a50bd992de98b619f55a0e9e4777b7ead02251e94cf607022f594fdc",
+    (1125, 48): "97a1acdd4b4fbbc595ef0bdbc062aec51b2b18f78c7c106f238d951ce78b0c56",
+    (1140, 63): "99063226b1aad690ecd75ce2e773ee2c41eab8b37eb52b222407e73bfcf257cf",
+    (1141, 64): "f0893bff0c9b893fad1db012cf195eef427ab4eeb643bb5a79b9dae83ec3af20",
+}
+
+# sha256 over 40 (B=8, T=512) ParStreamer batches, the _stream_sha
+# geometry. NO PAR stream golden existed before vg3 (test_par_streamer
+# was statistical only), so these are ADDED, never retired — the first
+# two are RECORDED ON THE PRE-vg3-PAR TREE (6dbedb5) and re-asserted
+# here: k_lo defaults to 0 and the running coin is only drawn when
+# running_frac > 0, so the default PAR stream is bit-exact through both
+# arms. The third is the vg3 PAR2 remedy configuration's own golden.
+GOLDEN_PAR_SEED31 = "738413cd070d81aca70799b64c4945956b4f21d3491a008e08fdaec530a76f2b"
+GOLDEN_PAR_UNARY_SEED31 = "b3b3963c7186fb0d92fa869624b00dd56afb6b4235880d6dcd86fc1e6e4e80fb"
+GOLDEN_PAR_RUN50_SEED31 = "5fbff9cb0169f937c2e7f2a43b3499a8066d488ace5c5efa75362aec539d0af0"
 
 
 def _u_pairings(ep):
@@ -956,6 +1019,270 @@ def test_ff_mix_refuses_stage():
           "flips_hi < 1 refused")
 
 
+def _par_pool_sha(eps):
+    import hashlib
+    h = hashlib.sha256()
+    for e in eps:
+        h.update(repr([e["ctx"], e["probe"], e["answer"], e["k"],
+                       e["last_mark_pos"], e["ep_len"]]).encode())
+    return h.hexdigest()
+
+
+def test_par_eval_pool_bytes():
+    """vg3 PAR byte-identity (Amendment-2 procedure): BOTH arms are
+    train-lane changes, so every committed §4.3 curve cell — plain and
+    unary — must be bit-for-bit what vg1/vg2 scored. make_par_episode's
+    k_lo cannot reach the eval path (k is explicit there) and the
+    running law is a separate generator on its own seed."""
+    for table, unary in ((PAR_POOL_SHAS, False),
+                         (PAR_UNARY_POOL_SHAS, True)):
+        for (seed, k), want in table.items():
+            eps = par_eval_episodes(seed, k, 256, unary_ref=unary)
+            assert _par_pool_sha(eps) == want, \
+                f"PAR eval pool changed at seed {seed} (k={k}, " \
+                f"unary={unary})"
+            assert all(e["k"] == k and e["ep_len"] == 390 for e in eps)
+        assert {k for _s, k in table} == set(PAR_CELLS)
+    # the gate cells are a subset of the committed curve cells, and the
+    # criterion reads them unchanged
+    from p7.gates import PAR_SEED_OFF, par_gate_ks
+    for k in par_gate_ks(16):
+        assert (777 + PAR_SEED_OFF + k, k) in PAR_POOL_SHAS
+    print(f"PAR eval pools byte-identical: {len(PAR_POOL_SHAS)} plain + "
+          f"{len(PAR_UNARY_POOL_SHAS)} unary cells (k={PAR_CELLS[0]}.."
+          f"{PAR_CELLS[-1]}, n=256), gate cells {par_gate_ks(16)} "
+          "unchanged")
+
+
+def test_par_stage_table():
+    """vg3 PAR1: the frozen v1 k-window table. A PURE function of `it`
+    (no stream state -> --resume-full is window-exact by the F3
+    mechanism), and it lands on the BINDING D9 law at PAR_RAMP_END and
+    forever after, leaving 30k of a 48k cap there."""
+    assert par_stage_v1(0) == (PAR_WARM_LO, PAR_WARM_HI) == (2, 5)
+    assert par_stage_v1(PAR_WARM_END - 1) == (2, 5)
+    # the ramp is continuous at the warm exit (hi = 5 + round(11 f), f=0)
+    # and the top starts moving one rounding step later
+    assert par_stage_v1(PAR_WARM_END) == (2, 5)
+    assert par_stage_v1(PAR_WARM_END + 1000) == (2, 6)
+    assert par_stage_v1(PAR_RAMP_END - 1) == (2, 16)
+    for it in (PAR_RAMP_END, PAR_RAMP_END + 1, 48000, 96000):
+        assert par_stage_v1(it) == (0, 16), f"endpoint drift at {it}"
+    prev = (2, 5)
+    for it in range(0, PAR_RAMP_END + 2000, 25):
+        lo, hi = par_stage_v1(it)
+        assert 0 <= lo <= hi <= 16 and hi >= prev[1] and lo <= prev[0], \
+            f"window not monotone at {it}: {(lo, hi)}"
+        prev = (lo, hi)
+    # the warm window holds two even and two odd values, so BOTH
+    # constant readouts are pinned at exactly 0.5 on-train
+    warm = range(PAR_WARM_LO, PAR_WARM_HI + 1)
+    assert sum(k % 2 for k in warm) * 2 == len(list(warm)) == 4
+    # k_lo = 2 kills marker-presence on-train: every warm episode has
+    # markers (presence scores 1.000 on a naive U{0..1} warm stage)
+    assert PAR_WARM_LO >= 2
+    assert 48000 - PAR_RAMP_END == 30000, "the frozen-law tail is not 30k"
+    # a smaller trained range degrades gracefully (no window inversion)
+    assert par_stage_v1(0, k_hi=4) == (2, 4) and \
+        par_stage_v1(PAR_RAMP_END, k_hi=4) == (0, 4)
+    print(f"PAR stage table OK: v1 U{{2..5}} to {PAR_WARM_END}, ramp to "
+          f"U{{2..16}} at {PAR_RAMP_END}, then the binding D9 law "
+          f"U{{0..16}} for the last 30k of a 48k cap")
+
+
+def test_par_curriculum_rows():
+    """vg3 PAR1 train-row law: k_lo touches the DRAW path only, the
+    default is byte-identical, and inside every window the R15
+    decorrelation and the fixed length survive."""
+    for seed in range(200):        # default == the frozen draw law
+        a, ma = par_row(random.Random(seed))
+        b, mb = par_row(random.Random(seed), k_lo=0)
+        assert a == b and ma == mb, "k_lo default is not the D9 draw law"
+    for lo, hi in ((2, 5), (2, 10), (0, 16)):
+        rng = random.Random(7)
+        ks, lasts = [], []
+        for _ in range(2000):
+            ep = make_par_episode(rng, k_hi=hi, k_lo=lo)
+            assert lo <= ep["k"] <= hi, "draw left the window"
+            assert len(ep["ctx"]) == PAR_BODY and ep["ep_len"] == 390
+            assert ep["ctx"].count("<mark>") == ep["k"]
+            if ep["k"] > 0:
+                assert PAR_BODY - PAR_BAND <= ep["last_mark_pos"] < PAR_BODY
+                ks.append(ep["k"])
+                lasts.append(ep["last_mark_pos"])
+        r = _corr(ks, lasts)
+        assert abs(r) < 0.1, f"corr(k, last_pos) = {r:.3f} on U{{{lo}..{hi}}}"
+        print(f"  window U{{{lo}..{hi}}}: 2000 eps, corr(k, last_pos) = "
+              f"{r:+.3f}, ep_len 390 fixed")
+    s = ParStreamer(5)
+    assert (s.k_lo, s.k_hi) == (0, 16), "default window is not the law"
+    s.set_k_window(*par_stage_v1(0))
+    s.set_k_window(*par_stage_v1(0))                   # idempotent
+    assert (s.k_lo, s.k_hi) == (2, 5)
+    eo = (V31.stoi["even"], V31.stoi["odd"])
+    seen = set()
+    for _ in range(40):
+        x, y, m = s.batch(16, 512, "cpu")
+        for b in range(16):
+            if int(m[b].sum()) == 1:
+                j = int(m[b].argmax())
+                assert int(y[b, j]) in eo
+                seen.add(int(x[b, :j + 1].eq(V31.stoi["<mark>"]).sum()))
+    assert seen <= {2, 3, 4, 5} and len(seen) == 4, \
+        f"warm-window rows carried marker counts {sorted(seen)}"
+    bad = False
+    try:
+        ParStreamer(5).set_k_window(5, 2)
+    except AssertionError:
+        bad = True
+    assert bad, "set_k_window accepted an inverted window"
+    print(f"PAR curriculum rows OK: default byte-identical, warm rows "
+          f"carry k in {sorted(seen)}, inverted window refused")
+
+
+def _par_stream_state(s):
+    """train.py's stream_state for a ParStreamer, verbatim (rng only —
+    the window is recomputed from `it`, never checkpointed)."""
+    return {"rng": s.rng.getstate()}
+
+
+def test_par_curriculum_resume_exact():
+    """vg3 PAR1 resume exactness ACROSS phase boundaries: the window is
+    recomputed from `it` (never checkpointed), so restoring train.py's
+    stream_state and re-applying par_stage_v1(it) reproduces the
+    uninterrupted stream bit-for-bit. The k-curriculum critic's repair —
+    the schedule constants are module-level, so this test can sweep `it`
+    over BOTH the warm exit (6000) and the ramp exit (18000) instead of
+    living inside phase A like a 10-step trainer test."""
+    B, T, it0, step = 8, 512, PAR_WARM_END - 400, 400
+
+    def sched(k):
+        """Compressed step->it map: 40 batches sweep 5600..21200, so both
+        phase transitions fall inside the test."""
+        return it0 + k * step
+
+    def run(s, lo, hi, out):
+        for k in range(lo, hi):
+            s.set_k_window(*par_stage_v1(sched(k)))
+            x, y, m = s.batch(B, T, "cpu")
+            out.append((x.numpy().tobytes(), y.numpy().tobytes(),
+                        m.numpy().tobytes()))
+    a, b = [], []
+    run(ParStreamer(5), 0, 40, a)
+    sb = ParStreamer(5)
+    run(sb, 0, 20, b)
+    st = _par_stream_state(sb)
+    sc = ParStreamer(5)
+    sc.rng.setstate(st["rng"])
+    run(sc, 20, 40, b)
+    assert a == b, "par-curriculum resume is not stream-exact"
+    windows = {par_stage_v1(sched(k)) for k in range(40)}
+    assert (2, 5) in windows and (0, 16) in windows and len(windows) > 5, \
+        f"test swept too few windows: {sorted(windows)}"
+    print(f"PAR curriculum resume OK: 40 batches over it {sched(0)}.."
+          f"{sched(39)} ({len(windows)} distinct windows, incl. the "
+          f"it={PAR_WARM_END} warm exit AND the it={PAR_RAMP_END} ramp "
+          "exit); restore at +20 reproduces the stream exactly")
+
+
+def test_par_running_law():
+    """vg3 PAR2 running-parity law (the CRITIQUE'S repaired one). The
+    self-tests the amendment binds: fixed length 390, exactly one
+    supervised token at the mid-row answer index, all c markers in the
+    prefix and none after the probe, the prefix-scaled band, parity
+    balance per p-octile, and corr(c, p) = 0 by construction."""
+    rng = random.Random(3)
+    ps, cs, odd = [], [], []
+    for _ in range(4000):
+        ep = make_par_running_episode(rng)
+        p, c = ep["p"], ep["c"]
+        assert PAR_RUN_P_LO <= p <= PAR_RUN_P_HI, "p out of range"
+        assert c in (PAR_RUN_C_EVEN if c % 2 == 0 else PAR_RUN_C_ODD)
+        assert len(ep["ctx"]) == p and len(ep["ctx"]) + len(ep["tail"]) \
+            == PAR_BODY, "running body length changed"
+        assert ep["ep_len"] == 390, "running ep_len != the terminal 390"
+        assert ep["ctx"].count("<mark>") == c, "prefix marker count != c"
+        assert ep["tail"].count("<mark>") == 0, "a marker follows the probe"
+        assert p - PAR_BAND <= ep["last_mark_pos"] <= p - 1, \
+            "prefix-scaled band broken"
+        assert ep["answer"] == ("even" if c % 2 == 0 else "odd")
+        ps.append(p)
+        cs.append(c)
+        odd.append(c % 2)
+    r = _corr(ps, cs)
+    assert abs(r) < 0.05, f"corr(c, p) = {r:.3f} (must be 0 by design)"
+    frac = sum(odd) / len(odd)
+    assert 0.47 < frac < 0.53, f"P(odd) = {frac}"
+    oct_hits = [[] for _ in range(8)]
+    span = PAR_RUN_P_HI - PAR_RUN_P_LO + 1
+    for p, o in zip(ps, odd):
+        oct_hits[min(7, (p - PAR_RUN_P_LO) * 8 // span)].append(o)
+    for i, v in enumerate(oct_hits):
+        po = sum(v) / len(v)
+        assert 0.42 <= po <= 0.58, f"octile {i} P(odd) = {po:.3f}"
+    # presence is dead (c >= 1 always) and both constants sit at ~0.5
+    assert min(cs) >= 1 and max(cs) <= 16
+    ids, mask = par_running_row(random.Random(11))
+    ep = make_par_running_episode(random.Random(11))
+    assert len(ids) == 390 and sum(mask) == 1
+    assert mask[ep["p"] + 4] == 1, "supervised token is not the answer"
+    assert ids[ep["p"] + 4] in (V31.stoi["even"], V31.stoi["odd"])
+    assert ids[-1] == V31.stoi["<eos>"]
+    # the gate pool encodes ctx+probe only: under strict causality the
+    # marker-free tail cannot change the logits at the answer position
+    pool = par_running_eval_episodes(1177, 256)
+    assert len({(tuple(e["ctx"]), e["c"]) for e in pool}) == 256
+    print(f"PAR running law OK: 4000 eps, P(odd) {frac:.3f}, corr(c,p) "
+          f"{r:+.3f}, p in [{min(ps)},{max(ps)}], c in [{min(cs)},"
+          f"{max(cs)}], ep_len 390, 1 supervised token at p+4")
+
+
+def test_par_streams():
+    """vg3 PAR stream goldens. The DEFAULT PAR stream is bit-exact
+    through both arms (k_lo defaults to 0 and the running coin is drawn
+    only when running_frac > 0 — no golden retires, two are added on the
+    pre-vg3 values), and the remedy configuration gets its own."""
+    assert _stream_sha(ParStreamer(31)) == GOLDEN_PAR_SEED31, \
+        "the default PAR stream changed (seed 31) — the vg3 PAR arms " \
+        "are supposed to be rng-neutral at their defaults"
+    assert _stream_sha(ParStreamer(31, unary_ref=True)) == \
+        GOLDEN_PAR_UNARY_SEED31, "the unary PAR stream changed (seed 31)"
+    assert _stream_sha(ParStreamer(31, running_frac=0.5)) == \
+        GOLDEN_PAR_RUN50_SEED31, "the running_frac=0.5 stream changed"
+    assert _stream_sha(ParStreamer(31, running_frac=0.0)) == \
+        GOLDEN_PAR_SEED31, "running_frac=0.0 is not the frozen stream"
+    # one lever per row, enforced at the library level too
+    bad = False
+    try:
+        ParStreamer(0, unary_ref=True, running_frac=0.5)
+    except AssertionError:
+        bad = True
+    assert bad, "ParStreamer accepted unary_ref x running_frac"
+    # realized composition at the remedy value: PAR .75 (half terminal,
+    # half running) / LM .25 — the terminal-exposure halving, executable
+    s = ParStreamer(31, running_frac=0.5)
+    term = run = lm = 0
+    for _ in range(60):
+        x, y, m = s.batch(16, 512, "cpu")
+        for b in range(16):
+            if int(m[b].sum()) != 1:
+                lm += 1
+            elif int(m[b].argmax()) == 387:      # terminal answer index
+                # (ids index 388 = the 390-token row's answer; the batch
+                # is shifted by one, and a running answer lands at
+                # p + 3 <= 386, so 387 identifies the terminal law)
+                term += 1
+            else:
+                run += 1
+    tot = term + run + lm
+    print(f"PAR streams OK: default + unary goldens preserved, "
+          f"running_frac=0.5 golden added; realized rows "
+          f"terminal {term / tot:.3f} / running {run / tot:.3f} / "
+          f"lm {lm / tot:.3f}")
+    assert abs(term / tot - 0.375) < 0.03 and abs(run / tot - 0.375) < 0.03
+    assert abs(lm / tot - 0.25) < 0.03
+
+
 def test_par_streamer():
     s = ParStreamer(19)
     par_rows = lm_rows = 0
@@ -1033,6 +1360,12 @@ if __name__ == "__main__":
     test_ff_recipes()
     test_ff_curriculum_resume_exact()
     test_ff_mix_refuses_stage()
+    test_par_eval_pool_bytes()
+    test_par_stage_table()
+    test_par_curriculum_rows()
+    test_par_curriculum_resume_exact()
+    test_par_running_law()
+    test_par_streams()
     test_par_streamer()
     test_train_smoke()
     print("ALL TASK TESTS PASS")

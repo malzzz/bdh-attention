@@ -52,6 +52,19 @@ parities always present, so a parity-constant readout scores min EM = 0),
 gate_par = min over them (M11's criterion restricted to the trained
 range, T22).
 
+vg3 PAR head-to-head (remedy_proposals_draft.md §3): the criterion is
+UNCHANGED in both arms — same cells, same seeds, same
+criterion_keys(data="par") == ("gate_par",) — and each arm adds one
+logged-only instrument. The k-curriculum arm logs the in-window pair
+gate_par_k3/gate_par_k4 (train.py, from the EXISTING preds_par cache and
+its already-pre-registered §4.3 cells 1080/1081 — no new pool, no
+gates.py cell), the earliest curriculum-working signal, readable while
+{7,8}/{15,16} are still out of window. The running-parity arm logs
+gate_par_run (below): a NEW pool at seed 1177 on the running train
+surface, MANDATORY whenever running_frac > 0 because the arm's whole
+pre-stated reading order (HIGH >= 0.9 vs LOW <= 0.6) depends on it, and
+never a criterion term.
+
 Criterion (P8_DESIGN §2.8/O3): the stopping rule is a pre-registered
 CONJUNCTION over the families present in the run's mixture — encoded in
 criterion_keys() and the Criterion tracker; train.py logs the config in
@@ -65,7 +78,7 @@ import torch
 
 from p7.data import V, eval_episodes
 from p7.data_tasks import (V31, ff_eval_episodes, par_eval_episodes,
-                           u_eval_episodes)
+                           par_running_eval_episodes, u_eval_episodes)
 
 PAD_T = 512
 
@@ -79,6 +92,28 @@ U_SEED_OFF, FF_SEED_OFF, PAR_SEED_OFF = 100, 200, 300
 # against gate_ff.
 FF_S1_SEED_OFF = 900
 assert FF_S1_SEED_OFF > PAR_SEED_OFF + 64 + 12, "S1 cell seed collision"
+# vg3 PAR2: the running-parity DIAGNOSTIC pool (gate_par_run). One fixed
+# seed, 777 + 300 + 100 = 1177, above the PAR k-cell max (777+300+64 =
+# 1141) and clear of every other committed band (REC 778-781, plain U
+# <= 921, straddle 948-971, FF 980-989, FF-S1 1683). MANDATORY on every
+# running_frac > 0 row (the RP critic's repair: the whole pre-stated
+# reading order depends on it) and NEVER a criterion term.
+PAR_RUN_SEED_OFF = 100
+PAR_RUN_SEED = 777 + PAR_SEED_OFF + PAR_RUN_SEED_OFF          # 1177
+_COMMITTED_SEED_BANDS = (
+    (778, 781),      # REC   777 + K
+    (898, 921),      # U     777 + 100 + 10K + R (plain cells)
+    (948, 971),      # U     straddle cells
+    (980, 989),      # FF    777 + 200 + R
+    (1077, 1141),    # PAR   777 + 300 + k, k <= 64
+    (1683, 1683),    # FF S1-surface diagnostic
+)
+assert not any(lo <= PAR_RUN_SEED <= hi
+               for lo, hi in _COMMITTED_SEED_BANDS), \
+    f"gate_par_run seed {PAR_RUN_SEED} collides with a committed pool"
+# the running pool's split reporting (RP critic's repair: the failure
+# signatures need (p, c) metadata cached with the pool)
+PAR_RUN_C_BINS = ((1, 4), (5, 10), (11, 16))
 # frozen gate cells (gate_families.md)
 U_GATE_K, U_GATE_R, U_GATE_DECOR = 2, 1, 0.5     # R5 primary cell
 FF_GATE_R = 6                                    # hardest trained load (D8)
@@ -399,6 +434,67 @@ class GateRunner:
                 par_eval_episodes(seed + PAR_SEED_OFF + k, k, n,
                                   unary_ref=unary_ref), self.device),
             batch)
+
+    @torch.no_grad()
+    def _par_run_cell(self, n: int, seed: int, batch: int):
+        """(pred, gold, split_masks, split_counts, labels) for the vg3
+        RUNNING-parity diagnostic pool. Splits come from the pool's own
+        cached (p, c) metadata: p-QUARTILES (the probe-position-splitting
+        failure signature) and effective-count BINS (the count-resolution
+        signature). The pool encodes ctx+probe only — under strict
+        causality the marker-free tail after the answer cannot change the
+        logits at the answer position, so this reads exactly the training
+        surface."""
+        def build():
+            eps = par_running_eval_episodes(seed + PAR_SEED_OFF
+                                            + PAR_RUN_SEED_OFF, n)
+            x, last, gold = _family_tensors(eps, self.device)
+            ps = sorted(e["p"] for e in eps)
+            cuts = [ps[int(q * len(ps)) - 1] for q in (0.25, 0.5, 0.75)]
+            rows, labels = [], []
+            lo = None
+            for i, hi in enumerate(cuts + [None]):
+                rows.append(torch.tensor(
+                    [(lo is None or e["p"] > lo)
+                     and (hi is None or e["p"] <= hi) for e in eps]))
+                labels.append(f"p{i + 1}")
+                lo = hi
+            for clo, chi in PAR_RUN_C_BINS:
+                rows.append(torch.tensor([clo <= e["c"] <= chi
+                                          for e in eps]))
+                labels.append(f"c{clo}_{chi}")
+            m = torch.stack(rows)
+            counts = [max(int(r.sum()), 1) for r in m]
+            return x, last, gold, m.to(self.device), counts, labels
+        return self._run_cached(("parrun", n, seed), build, batch)
+
+    def preds_par_run(self, n: int = 64, seed: int = 777,
+                      batch: int = 64):
+        """(pred, gold) for the running-parity diagnostic pool."""
+        return self._par_run_cell(n, seed, batch)[:2]
+
+    def gate_par_run(self, n: int = 64, seed: int = 777,
+                     batch: int = 64) -> dict:
+        """LOGGED, NEVER GATING (criterion_keys never returns it, and a
+        high gate_par_run with a low gate_par is never partial validity):
+        the vg3 PAR2 running-parity surface at its own frozen seed
+        (1177), with the p-quartile and effective-count splits its
+        pre-stated failure signatures need. Thresholds pre-stated in the
+        amendment: HIGH >= 0.9 (running parity acquired -> a 0/2 terminal
+        verdict reads as a count-resolution ceiling, next branch k_hi
+        16 -> 8), LOW <= 0.6 (never escaped the constant saddle -> next
+        branch raises running_frac or hands the family to the
+        k-curriculum), middle zone -> the raise-running_frac branch.
+        Single host sync."""
+        pred, gold, masks, counts, labels = self._par_run_cell(
+            n, seed, batch)
+        hits = pred == gold
+        tot = torch.stack([hits.sum()]
+                          + [(hits & m).sum() for m in masks]).tolist()
+        out = {"gate_par_run": tot[0] / max(pred.numel(), 1)}
+        for lab, s, c in zip(labels, tot[1:], counts):
+            out[f"gate_par_run_{lab}"] = s / c
+        return out
 
     def gate_par(self, k_hi: int, n: int = 64, seed: int = 777,
                  batch: int = 64, unary_ref: bool = False) -> dict:

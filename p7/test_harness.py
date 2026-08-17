@@ -986,6 +986,131 @@ def test_full_resume():
           "tag-reuse guard, finished-run refusal, pre-kernel cfg compat)")
 
 
+def test_par_arm_flags():
+    """vg3 PAR head-to-head, trainer side (CPU subprocess). Pins the two
+    repairs the k-curriculum critic required and the RP critic's
+    mandatory instrument:
+
+    (a) the REAL check_cfg comparison catches a flipped --par-curriculum
+        on resume (the design claimed CRITICAL_ARGS already did; it does
+        — but only for checkpoints that HAVE the key), and
+    (b) a checkpoint that PREDATES the flag (no 'par_curriculum' in its
+        saved args — check_cfg's `k in pa` guard is blind to it) is
+        REFUSED outright when the flag is on, and still resumes when it
+        is off. This is the hazard the design mis-stated as covered.
+    (c) --par-running-frac > 0 logs gate_par_run (mandatory, never a
+        criterion term) with its (p, c) splits, and the composition
+        guards refuse the un-pre-registered arms.
+
+    The stream-level test that crosses a schedule phase boundary is
+    test_tasks.py::test_par_curriculum_resume_exact (a 10-step trainer
+    run cannot reach it=6000)."""
+    import json, subprocess, tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = tempfile.mkdtemp(prefix="p8_par_arms_")
+    env = dict(os.environ, PYTHONPATH=root, OMP_NUM_THREADS="1",
+               MKL_NUM_THREADS="1")
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--mult", "4", "--nh", "4", "--n-embd", "64",
+            "--n-layer-bdh", "2", "--batch", "2", "--block", "512",
+            "--data", "par", "--device", "cpu", "--no-compile",
+            "--gate-n", "8", "--outdir", out]
+
+    def run(extra, expect=None):
+        r = subprocess.run(base + extra, env=env, capture_output=True,
+                           text=True)
+        txt = r.stdout + r.stderr
+        if expect is None:
+            assert r.returncode == 0, txt
+        else:
+            assert r.returncode != 0 and expect in txt, \
+                f"missing refusal {expect!r}:\n{txt[-800:]}"
+        return txt
+
+    cur = ["--par-curriculum", "--cap", "10", "--ckpt-every", "5",
+           "--gate-every", "1000", "--seed", "5"]
+    run(cur + ["--tag", "parA"])
+    full = os.path.join(out, "full_parA.pt")
+    run(cur + ["--tag", "parB", "--resume-full", full])
+    a = torch.load(os.path.join(out, "ckpt_parA.pt"), map_location="cpu",
+                   weights_only=False)
+    b = torch.load(os.path.join(out, "ckpt_parB.pt"), map_location="cpu",
+                   weights_only=False)
+    f5 = torch.load(full, map_location="cpu", weights_only=False)
+    assert a["step"] == b["step"] == 10 and f5["it"] == 5
+    assert set(f5["stream"]) == {"rng"}, \
+        "ParStreamer state is no longer rng-only (the curriculum must " \
+        "stay a pure function of `it` — no checkpoint-format change)"
+    dmax = max((a["model"][k].float() - b["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    dmov = max((a["model"][k].float() - f5["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    assert dmov > 1e-6, "vacuous: no training after the full save"
+    assert dmax <= 1e-6, "par-curriculum resume diverged"
+    # (a) the real CRITICAL_ARGS comparison
+    run(cur[1:] + ["--no-par-curriculum", "--tag", "parC",
+                   "--resume-full", full], expect="args.par_curriculum")
+    # (b) a checkpoint that predates the flag: refused with it, fine
+    #     without it (the `k in pa` blind spot, closed)
+    old = dict(f5)
+    old["args"] = {k: v for k, v in f5["args"].items()
+                   if k not in ("par_curriculum", "par_running_frac")}
+    pre = os.path.join(out, "full_prefla.pt")
+    torch.save(old, pre)
+    run(cur + ["--tag", "parD", "--resume-full", pre],
+        expect="PREDATES the flag")
+    run(["--par-running-frac", "0.5", "--cap", "10", "--gate-every",
+         "1000", "--seed", "5", "--tag", "parE", "--resume-full", pre],
+        expect="PREDATES the flag")
+    run(["--cap", "10", "--gate-every", "1000", "--seed", "5",
+         "--tag", "parF", "--resume-full", pre])
+    # (c) gate_par_run is mandatory on a running row, and never gates
+    rows = [json.loads(ln) for ln in
+            run(["--par-running-frac", "0.5", "--cap", "2",
+                 "--gate-every", "1", "--seed", "5", "--tag", "parG"]
+                ).splitlines() if ln.startswith("{")]
+    hdr = rows[0]
+    assert hdr["criterion"]["keys"] == ["gate_par"], \
+        "the PAR criterion changed"
+    assert hdr["criterion"]["cells"]["par"]["run_seed"] == 1177
+    assert hdr["par_stage"] is None and hdr["args"]["par_running_frac"] \
+        == 0.5
+    gates = [r for r in rows if "it" in r]
+    assert gates, "no gate records"
+    for g in gates:
+        keys = {k for k in g if k.startswith("gate_par_run")}
+        assert "gate_par_run" in keys and len(keys) == 8, sorted(keys)
+        assert "gate_par" in g and "par_stage" not in g
+    # the curriculum run stamps the schedule and the realized window
+    rows = [json.loads(ln) for ln in
+            run(["--par-curriculum", "--cap", "2", "--gate-every", "1",
+                 "--seed", "5", "--tag", "parH"]).splitlines()
+            if ln.startswith("{")]
+    hdr = rows[0]
+    assert hdr["par_stage"]["breaks"] == [6000, 18000]
+    assert hdr["par_stage"]["endpoint"] == [0, 16]
+    for g in [r for r in rows if "it" in r]:
+        assert g["par_stage"] == [2, 5], g.get("par_stage")
+        assert {"gate_par_k3", "gate_par_k4"} <= set(g), sorted(g)
+        assert not any(k.startswith("gate_par_run") for k in g)
+    # composition / scope guards (no silently inert flag)
+    run(["--par-curriculum", "--par-running-frac", "0.5", "--cap", "1",
+         "--tag", "parX"], expect="HEAD-TO-HEAD")
+    run(["--par-unary", "--par-running-frac", "0.5", "--cap", "1",
+         "--tag", "parX"], expect="unary-reference stream")
+    run(["--par-running-frac", "1.5", "--cap", "1", "--tag", "parX"],
+        expect="out of range")
+    r = subprocess.run(
+        [sys.executable, os.path.join(root, "p7", "train.py"), "--model",
+         "bdh", "--par-curriculum", "--parse-only", "--tag", "parX"],
+        env=env, capture_output=True, text=True)
+    assert r.returncode != 0 and "require --data par" in r.stderr
+    print(f"PAR arm flags OK: curriculum resume exact (diff {dmax:.1e}, "
+          f"moved {dmov:.1e}), flipped flag refused by CRITICAL_ARGS, "
+          "pre-flag checkpoint refused with the flag / accepted without, "
+          "gate_par_run mandatory + never gating, 4 composition guards")
+
+
 if __name__ == "__main__":
     test_data()
     test_loss_mask_severing()
@@ -1015,4 +1140,5 @@ if __name__ == "__main__":
     test_gated_rebase_observable()
     test_gated_flags()
     test_full_resume()
+    test_par_arm_flags()
     print("ALL HARNESS TESTS PASS")

@@ -25,7 +25,12 @@ state; CPU subprocess, the trainer-side half of package T2); (8) the
 family-pure validity recipes on real runs — vocab 581 (task_designs.md
 §3 R24 pin), the §5 logged-key set (umix logs the gate_u family only,
 ffmix gate_ff only, no REC keys), the §5 criterion conjunction in the
-run header, and exact --resume-full for the umix configuration.
+run header, and exact --resume-full for the umix configuration;
+(9) the vg3 PAR2 running-parity diagnostic gate_par_run — its frozen
+seed-1177 pool, its p-quartile and effective-count splits recomputed
+from the pool's own metadata, and the standing rule that neither PAR
+arm's diagnostic can ever enter a criterion (a 1.000 gate_par_run with
+gate_par 0.0 must not fire the stopping rule).
 """
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -33,9 +38,10 @@ import torch
 from p7.data import V, eval_episodes
 from p7.data_tasks import (FF_FLIPS_HI, FF_S1_END, FF_S2_END, V31,
                            ff_eval_episodes, ff_stage_v1,
-                           par_eval_episodes, u_eval_episodes)
+                           par_eval_episodes, par_running_eval_episodes,
+                           u_eval_episodes)
 from p7.gates import (FF_GATE_R, FF_S1_SEED_OFF, FF_SEED_OFF, PAD_T,
-                      PAR_SEED_OFF,
+                      PAR_RUN_C_BINS, PAR_RUN_SEED, PAR_SEED_OFF,
                       U_GATE_DECOR, U_GATE_K, U_GATE_R, U_SEED_OFF,
                       Criterion, GateRunner, clean_gate_ref, criterion_keys,
                       family_gate_ref, par_gate_ks)
@@ -231,8 +237,20 @@ def test_criterion():
     # resume-carried consec: one more passing gate fires immediately
     out = feed(("gate_k4",), [{"gate_k4": 0.95}], consec=1)
     assert out == [0 + 2000]
+    # vg3 PAR: neither arm's diagnostic can ever gate. gate_par_run at
+    # 1.000 with gate_par at 0 is the pre-stated count-resolution
+    # signature, NOT partial validity — the rule must not fire on it.
+    seq = [{"gate_par": 0.0, "gate_par_run": 1.0, "gate_par_k3": 1.0,
+            "gate_par_k4": 1.0} for _ in range(4)]
+    assert feed(criterion_keys("f1", "par"), seq) == [None] * 4
+    for r in ("f1", "f3", "mix", "umix", "ffmix", "ffcur"):
+        for d in ("episodes", "par"):
+            assert not any(k.startswith("gate_par_run")
+                           or k in ("gate_par_k3", "gate_par_k4")
+                           for k in criterion_keys(r, d)), \
+                "a vg3 PAR diagnostic key entered a criterion"
     print("criterion OK: conjunction, streak reset, par curve, "
-          "resume-carried consec")
+          "resume-carried consec, vg3 PAR diagnostics never gate")
 
 
 def test_ff_answer_type_audit():
@@ -287,6 +305,62 @@ def test_ff_answer_type_audit():
           f"{aud['gate_ff_unset']:.4f}; frozen cell composition "
           f"{comp[0]} value / {comp[1]} <unset> (floor "
           f"{comp[1] / 256:.5f})")
+
+
+def test_par_run_gate():
+    """CPU: the vg3 PAR2 running-parity diagnostic (gate_par_run).
+    Asserts (a) the pool is the frozen seed-1177 running-law pool and
+    nothing else moved, (b) the p-quartile and effective-count splits
+    are the EMs on the pool's own (p, c) metadata, recomputed here from
+    the episodes, (c) the splits reconstruct the overall EM, and (d) the
+    key set is exactly the eight logged keys the trainer writes."""
+    torch.manual_seed(7)
+    m = BDH(BDHConfig(n_layer=2, n_embd=32, n_head=4,
+                      mlp_internal_dim_multiplier=4,
+                      vocab_size=V31.size)).eval()
+    r = GateRunner(m, True, device="cpu", fp32=True, compile=False)
+    n = 64
+    g = r.gate_par_run(n=n, batch=32)
+    assert set(g) == {"gate_par_run"} | {f"gate_par_run_p{i}"
+                                         for i in (1, 2, 3, 4)} | \
+        {f"gate_par_run_c{lo}_{hi}" for lo, hi in PAR_RUN_C_BINS}, \
+        sorted(g)
+    pred, gold = (t.tolist() for t in r.preds_par_run(n=n, batch=32))
+    eps = par_running_eval_episodes(PAR_RUN_SEED, n)
+    assert len(eps) == n and all(e["ep_len"] == 390 for e in eps)
+    em = sum(p == q for p, q in zip(pred, gold)) / n
+    assert abs(em - g["gate_par_run"]) < 1e-12
+    ps = sorted(e["p"] for e in eps)
+    cuts = [ps[int(q * n) - 1] for q in (0.25, 0.5, 0.75)] + [None]
+    lo = None
+    for i, hi in enumerate(cuts):
+        idx = [j for j, e in enumerate(eps)
+               if (lo is None or e["p"] > lo) and (hi is None
+                                                   or e["p"] <= hi)]
+        want = sum(pred[j] == gold[j] for j in idx) / max(len(idx), 1)
+        assert abs(g[f"gate_par_run_p{i + 1}"] - want) < 1e-9, \
+            f"p-quartile {i + 1} split wrong"
+        lo = hi
+    tot = 0
+    for clo, chi in PAR_RUN_C_BINS:
+        idx = [j for j, e in enumerate(eps) if clo <= e["c"] <= chi]
+        want = sum(pred[j] == gold[j] for j in idx) / max(len(idx), 1)
+        assert abs(g[f"gate_par_run_c{clo}_{chi}"] - want) < 1e-9, \
+            f"count bin {(clo, chi)} split wrong"
+        tot += sum(pred[j] == gold[j] for j in idx)
+    assert tot == sum(p == q for p, q in zip(pred, gold)), \
+        "the count bins do not partition the pool"
+    # the running pool is its own distribution on its own seed: it must
+    # not collide with, or equal, any committed PAR cell
+    for k in par_gate_ks(16):
+        assert PAR_RUN_SEED != 777 + PAR_SEED_OFF + k
+        assert [e["ctx"] for e in eps[:8]] != \
+            [e["ctx"] for e in par_eval_episodes(777 + PAR_SEED_OFF + k,
+                                                 k, 8)]
+    odd = sum(e["c"] % 2 for e in eps) / n
+    print(f"gate_par_run OK: seed {PAR_RUN_SEED} pool, EM {em:.4f}, 4 "
+          f"p-quartile + 3 count-bin splits reconstruct it; pool "
+          f"P(odd) {odd:.3f} (constant floor {max(odd, 1 - odd):.3f})")
 
 
 def _tiny(is_bdh):
@@ -549,6 +623,7 @@ if __name__ == "__main__":
     test_family_semantics()
     test_criterion()
     test_ff_answer_type_audit()
+    test_par_run_gate()
     test_fp32_equality()
     test_family_fp32_equality()
     test_speed_smoke()

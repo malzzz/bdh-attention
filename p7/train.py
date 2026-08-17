@@ -143,6 +143,35 @@ P8 additions (P8_DESIGN):
     gating, never compared numerically to gate_ff. The explicit-erase
     (EE) surface is NOT implemented (deferred to iteration 4 by
     decision, 2026-08-17).
+  - vg3 PAR head-to-head (remedy_proposals_draft.md §3; measured
+    shortcut tables and economics in results/p8/bench/
+    par_curriculum_shortcuts.{py,txt} and par_rp_shortcuts.{py,txt}):
+    two default-OFF flags on the PAR TRAIN lane, one lever per row (the
+    composition is refused). --par-curriculum runs the k-window ramp
+    (data_tasks.par_stage_v1: k ~ U{2..5} to it<6000, top ramping to
+    --par-k-hi by 18000, then the FROZEN D9 law U{0..k_hi} for the last
+    30k of a 48k cap) — a pure function of `it` recomputed every
+    iteration exactly like the F3 REC ramp, so --resume-full is
+    window-exact with no new stream state; the realized window rides
+    every gate record and the schedule rides the run header as
+    par_stage, and the in-window diagnostic cells gate_par_k3/k4 are
+    logged from the EXISTING preds_par cache (already-pre-registered
+    §4.3 cells, seeds 1080/1081). --par-running-frac F routes fraction
+    F of PAR draws to the running-parity law (probe at a random position
+    p ~ U{112..383}, parity-fair prefix count, prefix-scaled band — the
+    CRITIQUE'S repaired law), which makes the constant refuge 0.500 by
+    construction; it MANDATES the gate_par_run diagnostic pool (seed
+    1177, logged with p-quartile and effective-count splits, never
+    gating) and halves terminal-law exposure (12 -> 6 terminal
+    answers/step at B=16, total unchanged) — the intended bet, stated
+    as a known cost. Refused with --par-unary (its own distribution).
+    The criterion, the gate cells and every eval pool are UNTOUCHED in
+    both arms, so gate_par stays directly comparable to vg1/vg2. Both
+    flags are CRITICAL_ARGS, and — because check_cfg's `k in pa` guard
+    is BLIND to a key a pre-change checkpoint never saved (the
+    k-curriculum design claimed the opposite; its critic showed the
+    claim false) — POST_HOC_CRITICAL refuses outright any --resume-full
+    whose saved args predate the flag while the flag is set.
   - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
     amendments): CRITICAL_ARGS extended with the stopping/eval
     instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
@@ -177,11 +206,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from p7.data import V, Streamer
 from p7.data_bytes import (DATA_DIR as BYTES_DIR, VOCAB_SIZE as BYTES_VOCAB,
                            ByteStreamer)
-from p7.data_tasks import (FF_S1_END, FF_S2_END, MIX_FRACS, U_RAMP_END,
+from p7.data_tasks import (FF_S1_END, FF_S2_END, MIX_FRACS, PAR_DIAG_KS,
+                           PAR_RAMP_END, PAR_WARM_END, U_RAMP_END,
                            U_STAGE0_END, V31, MixedStreamer, ParStreamer,
-                           ff_stage_v1, u_stage_v1)
-from p7.gates import (FF_GATE_R, U_GATE_DECOR, U_GATE_K, U_GATE_R,
-                      Criterion, GateRunner, criterion_keys, par_gate_ks)
+                           ff_stage_v1, par_stage_v1, u_stage_v1)
+from p7.gates import (FF_GATE_R, PAR_RUN_SEED, U_GATE_DECOR, U_GATE_K,
+                      U_GATE_R, Criterion, GateRunner, criterion_keys,
+                      par_gate_ks)
 from p7.modeling import BDH, BDHConfig, ERASE_TOL, GATE_REBASE_MAX
 
 sys.path.insert(0, os.path.join(
@@ -242,9 +273,21 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "n_layer_gpt", "n_embd", "trunc", "cap", "batch", "accum",
                  "block", "lr", "lr_horizon", "k_hi", "recipe", "seed_data", "data",
                  "par_k_hi", "par_unary",
+                 "par_curriculum", "par_running_frac",
                  "u_cell", "u_multiprobe", "u_curriculum",
                  "gate_n", "gate_every", "gate_fp32",
                  "val_windows", "val_batch")
+
+# CRITICAL_ARGS added AFTER checkpoints already existed, with the value
+# the old checkpoints were trained under. check_cfg compares a critical
+# key only `if k in pa`, so a checkpoint whose saved args predate the
+# flag is INVISIBLE to that comparison — resuming it with the flag on
+# would train a different distribution under the same tag, silently.
+# (The vg3 PAR k-curriculum design claimed the CRITICAL_ARGS assert
+# catches this; its critic showed the claim is false. This is the fix,
+# on the align_queue refusal precedent: refuse, unconditionally, rather
+# than downgrade to a --allow-cfg-change warning.)
+POST_HOC_CRITICAL = {"par_curriculum": False, "par_running_frac": 0.0}
 
 
 # BDHConfig fields added after checkpoints already existed, with the
@@ -275,6 +318,21 @@ def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
                   f"current={getattr(args, k, None)!r}"
                   for k in CRITICAL_ARGS
                   if k in pa and pa.get(k) != getattr(args, k, None)]
+        # the `k in pa` guard above cannot see a key the checkpoint never
+        # saved: a pre-flag checkpoint resumed WITH the flag would change
+        # the training distribution silently. Not downgradeable.
+        for k, dflt in POST_HOC_CRITICAL.items():
+            cur = getattr(args, k, dflt)
+            if k not in pa and cur != dflt:
+                raise SystemExit(
+                    f"--resume-full with --{k.replace('_', '-')}="
+                    f"{cur!r}: this checkpoint's saved args have no "
+                    f"{k!r} key, i.e. it PREDATES the flag and was "
+                    "trained on the frozen PAR law. check_cfg cannot "
+                    "see the difference (it compares saved keys only), "
+                    "so continuing would train a different distribution "
+                    "under the same tag. Start a fresh run "
+                    "(--allow-cfg-change does not cover this).")
     if diffs:
         msg = "resume cfg mismatch:\n  " + "\n  ".join(diffs)
         if not args.allow_cfg_change:
@@ -372,6 +430,26 @@ def main():
     ap.add_argument("--par-unary", action="store_true",
                     help="PAR unary-reference-stream variant (T22's "
                          "designed rescue arm)")
+    ap.add_argument("--par-curriculum",
+                    action=argparse.BooleanOptionalAction, default=False,
+                    help="vg3 PAR1: staged PAR train k-window "
+                         "(data_tasks.par_stage_v1 — k ~ U{2..5} to "
+                         "6000, top ramping to --par-k-hi by 18000, "
+                         "then the FROZEN D9 law U{0..k_hi}). Eval "
+                         "pools, gate cells and the gate_par criterion "
+                         "unchanged; logs the in-window diagnostic pair "
+                         "gate_par_k3/k4. --data par only")
+    ap.add_argument("--par-running-frac", type=float, default=0.0,
+                    help="vg3 PAR2: fraction of PAR train draws carrying "
+                         "the RUNNING-parity law (probe at a random "
+                         "position, parity-fair prefix count, "
+                         "prefix-scaled band — the constant refuge is "
+                         "0.500 by construction). 0.5 is the remedy "
+                         "value: PAR-terminal .375 / PAR-running .375 / "
+                         "LM .25, and terminal-law exposure halves "
+                         "(12 -> 6 answers/step at B=16). Mandates the "
+                         "gate_par_run diagnostic. --data par only, "
+                         "refused with --par-unary or --par-curriculum")
     ap.add_argument("--u-cell", default=None, metavar="K,R",
                     help="vg3 U2: train the U lane under the EVAL "
                          "cell's own draw law (K and R fixed, no "
@@ -478,8 +556,31 @@ def main():
         print(f"WARNING: --k-hi is inert with --recipe {args.recipe} (F3 "
               "K weights fixed inside MixedStreamer)", flush=True)
     if par_mode and (args.recipe != "f1" or args.k_hi != 4):
-        print("WARNING: --recipe/--k-hi are inert with --data par "
-              "(ParStreamer has no curriculum)", flush=True)
+        print("WARNING: --recipe/--k-hi are inert with --data par (the "
+              "REC F3 curriculum does not apply to ParStreamer; PAR's "
+              "own train-lane levers are --par-curriculum and "
+              "--par-running-frac)", flush=True)
+    # vg3 PAR guards (remedy_proposals_draft.md §3). Both levers are PAR
+    # train-lane only and are refused rather than left silently inert
+    # (the --gated-bias precedent); the head-to-head is TWO arms, one
+    # lever per row, so their composition is refused too.
+    if (args.par_curriculum or args.par_running_frac) and not par_mode:
+        ap.error("--par-curriculum/--par-running-frac require --data par "
+                 "(the vg3 PAR arms are train-lane levers on "
+                 "ParStreamer; they are inert everywhere else)")
+    if not 0.0 <= args.par_running_frac <= 1.0:
+        ap.error(f"--par-running-frac out of range: "
+                 f"{args.par_running_frac} (want 0.0 <= f <= 1.0)")
+    if args.par_running_frac > 0.0 and args.par_unary:
+        ap.error("--par-unary with --par-running-frac > 0: the "
+                 "unary-reference stream is T22's own distribution and "
+                 "the running law is not defined on it — the "
+                 "composition is not pre-registered")
+    if args.par_curriculum and args.par_running_frac > 0.0:
+        ap.error("--par-curriculum with --par-running-frac > 0: the vg3 "
+                 "PAR wave is a HEAD-TO-HEAD of two arms, one lever per "
+                 "row (remedy_proposals_draft.md §3) — the composition "
+                 "is not pre-registered")
     # vg3 U-ladder guards (remedy_proposals_draft.md §1). The knobs
     # touch the U TRAIN lane only and are scoped to the family-pure U
     # validity recipe: on `mix` they would change the frozen §4
@@ -576,6 +677,10 @@ def main():
              "u_curriculum": args.u_curriculum,
              "ff_stage_breaks": ([FF_S1_END, FF_S2_END]
                                  if args.recipe == "ffcur" else None),
+             "par_curriculum": int(args.par_curriculum),
+             "par_stage_breaks": ([PAR_WARM_END, PAR_RAMP_END]
+                                  if args.par_curriculum else None),
+             "par_running_frac": args.par_running_frac,
              "seed_init": args.seed_init, "seed_data": args.seed_data,
              "stream": ("ByteStreamer" if bytes_mode else "ParStreamer"
                         if par_mode else f"MixedStreamer:{args.recipe}"
@@ -646,6 +751,11 @@ def main():
         if "par" in fams:
             cells["par"] = {"ks": list(par_gate_ks(args.par_k_hi)),
                             "unary": bool(args.par_unary)}
+            # vg3: logged-only diagnostics, never criterion terms
+            if args.par_curriculum:
+                cells["par"]["diag_ks"] = list(PAR_DIAG_KS)
+            if args.par_running_frac > 0.0:
+                cells["par"]["run_seed"] = PAR_RUN_SEED
         crit_cfg = {**crit.config(), "cap": args.cap,
                     "gate_n": args.gate_n, "gate_every": args.gate_every,
                     "gate_dtype": "fp32" if args.gate_fp32 else "bf16",
@@ -664,11 +774,18 @@ def main():
         "table": "v1", "start": ff_stage_v1(0),
         "endpoint": ff_stage_v1(FF_S2_END),
         "breaks": [FF_S1_END, FF_S2_END]}
+    # vg3 PAR1: same convention for the k-window ramp — the header
+    # carries the TABLE, every gate record the realized (k_lo, k_hi)
+    par_stage_cfg = None if not args.par_curriculum else {
+        "table": "v1", "start": list(par_stage_v1(0, args.par_k_hi)),
+        "endpoint": list(par_stage_v1(PAR_RAMP_END, args.par_k_hi)),
+        "breaks": [PAR_WARM_END, PAR_RAMP_END]}
     header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
               "seed": args.seed, "seed_init": args.seed_init,
               "seed_data": args.seed_data, "params": n_params,
               "vocab": cfg_d["vocab_size"], "git": git,
               "u_stage": u_stage_cfg, "ff_stage": ff_stage_cfg,
+              "par_stage": par_stage_cfg,
               "torch": torch.__version__,
               "cuda": torch.version.cuda, "driver": driver, "gpu": gpu,
               "criterion": crit_cfg, "args": vars(args)}
@@ -702,7 +819,8 @@ def main():
         stream = ByteStreamer(args.seed_data + 1, data_dir=args.bytes_dir)
     elif par_mode:
         stream = ParStreamer(args.seed_data + 1, k_hi=args.par_k_hi,
-                             unary_ref=args.par_unary)
+                             unary_ref=args.par_unary,
+                             running_frac=args.par_running_frac)
     elif mix_mode:
         stream = MixedStreamer(args.seed_data + 1, mixture=args.recipe,
                                u_cell=u_cell,
@@ -883,6 +1001,12 @@ def main():
         # new stream state and no checkpoint-format change
         if args.recipe == "ffcur":
             stream.set_ff_stage(ff_stage_v1(it))
+        # vg3 PAR1: staged PAR draw window on --par-curriculum, same
+        # mechanism — pure function of `it`, recomputed every iteration,
+        # idempotent, so --resume-full lands on the right window with no
+        # new stream state and no checkpoint-format change
+        if par_mode and args.par_curriculum:
+            stream.set_k_window(*par_stage_v1(it, args.par_k_hi))
         for g in opt.param_groups:
             g["lr"] = get_lr(it)
         opt.zero_grad()
@@ -934,10 +1058,35 @@ def main():
                     rec.update(gate.gate_par(args.par_k_hi, n=args.gate_n,
                                              batch=gb,
                                              unary_ref=args.par_unary))
+                    if args.par_curriculum:
+                        # vg3 PAR1 in-window diagnostic pair: the
+                        # earliest curriculum-working signal, readable
+                        # during warm while {7,8}/{15,16} are still out
+                        # of window. Logged, NEVER gating; reuses the
+                        # existing preds_par cache and its frozen §4.3
+                        # cells, and never calls gate.gate_par(4) (that
+                        # would overwrite the criterion key gate_par).
+                        for k in PAR_DIAG_KS:
+                            key = f"gate_par_k{k}"
+                            if key in rec:
+                                continue      # already a criterion cell
+                            p, gold = gate.preds_par(
+                                k, n=args.gate_n, batch=gb,
+                                unary_ref=args.par_unary)
+                            rec[key] = (p == gold).float().mean().item()
+                    if args.par_running_frac > 0.0:
+                        # vg3 PAR2: MANDATORY on every running row (the
+                        # arm's pre-stated reading order depends on it),
+                        # logged, never a criterion term
+                        rec.update(gate.gate_par_run(n=args.gate_n,
+                                                     batch=gb))
                 if args.u_curriculum:   # realized vg3 U1 train geometry
                     rec["u_stage"] = list(u_stage_v1(it))
                 if args.recipe == "ffcur":   # realized vg3 FF2 depth
                     rec["ff_stage"] = ff_stage_v1(it)
+                if par_mode and args.par_curriculum:   # realized window
+                    rec["par_stage"] = list(par_stage_v1(it,
+                                                         args.par_k_hi))
                 rec["lr"] = get_lr(it)
                 rec["dt"] = round(elapsed0 + time.time() - t0, 1)
             # G2' host-side invariant reads (kernel_b1.md / kernel_b3.md
