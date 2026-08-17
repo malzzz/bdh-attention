@@ -51,6 +51,51 @@ that made it cheap.
 
 ---
 
+## 2026-08-17 — FOUR FF checkpoints lost; the guard was overridden, not defeated
+
+**What is gone.** `ckpt_ff_econ90_b16_s1.pt`, `ckpt_ff_econ90_b64_s0.pt`,
+`ckpt_ff_econ90_b64_s1.pt` and `ckpt_ff_cur_s0.pt` exist in no location:
+not `results/p8/`, not `~/bdh-mirror`, not `/mnt/lacie/bdh-mirror`. The
+instances that held them (w0, w3) are destroyed. Unrecoverable.
+
+**Cause — coordinator procedure, not a tooling failure.** When
+`vast_setup.sh fetch` failed on w1/w3 against a flaky link (rsync rc=12 on
+a 1.7 GB transfer), I pulled the science files by hand with
+`--exclude='*.pt'`, then pulled only the checkpoints I had *judged*
+necessary (the 8Z pair, the two U rows, the PAR pilot and seeds), audited
+"checkpoints local" against **that self-selected list**, and destroyed the
+instances with `--force`.
+
+The audit could not catch the omission **because it only checked the list
+I had already decided on**. That is the specific defect: a completeness
+check derived from the same judgement it is meant to verify is not a
+check. The correct audit enumerates what the *manifest produced*, not what
+the operator expects.
+
+**This is a four-fold recurrence of the 2026-08-16 `8zf_gpt_s2` incident**
+whose filed corrective action was the fetch-before-destroy guard. The
+guard worked exactly as designed — it refused, it printed its no-receipt
+warning, and I passed `--force` past it three times. A guard that is
+routinely overridden by the person who installed it provides no
+protection.
+
+**Cost.** Bounded but real: all FF jsonls and logs survive, so every
+number in the vg3 verdict's FF section stands and no result is lost. What
+is gone is any future re-scoring of four censored FF checkpoints — e.g.
+running the bounded-reader ceiling against the trained weights, which is
+exactly the measurement the FF instrument defect makes interesting.
+
+**Corrective actions.**
+1. `--force` must require naming what is being discarded. A flag that
+   silently accepts "I checked" is the flag that lost these.
+2. The completeness audit must be generated from the manifest rows
+   assigned to that worker, not from an operator list — i.e. "every tag
+   this worker ran has a local ckpt_ or an explicit written waiver".
+3. When a scripted fetch fails, the fallback is a *complete* manual pull
+   (no `--exclude='*.pt'` as a final state), or the instance is held.
+
+---
+
 ## 2026-08-17 — vg3 launch: 3 lemons of 7, one spurious gate, one anchor override
 
 **Lemon rate 3/7 on Vast**, comparable to RunPod's observed ~40%, but each

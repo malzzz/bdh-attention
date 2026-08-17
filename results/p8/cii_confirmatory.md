@@ -1,7 +1,9 @@
 # C-ii confirmatory 5v5 — natural-distractor recall on the 8Z byte arms
 
-**Reading: O5 — "no separation at the pre-registered bar", tier
-resolved-but-sub-bar.** Same branch as the pilot, on 10 checkpoints
+**Reading: O5 — "no separation at the pre-registered bar". NO TIER
+applies.** §8 conditions the "resolved-but-sub-bar" tier on (c) holding
+while (a) fails; at 5v5 **(c) fails**, so the tier is *retired*, not
+weakened. (The pilot record's tier stands for the pilot's own n.) Same branch as the pilot, on 10 checkpoints
 instead of 5. C-ii axis-1 is **NOT met**.
 
 Pre-registration: `results/p8/prereg/cii_probe.md`, frozen before any
@@ -18,10 +20,10 @@ new checkpoints in `SUBJECTS`.
 
 ## 1. Result
 
-| arm | seeds | BAcc per seed | mean | sd |
+| arm | seeds (in order) | BAcc per seed | mean | sd |
 |---|---|---|---|---|
-| BDH | 0,1,2,3,4 | 0.8796 / 0.8817 / 0.8858 / 0.8865 / 0.8893 | **0.8846** | 0.00347 |
-| gptrope | 0,1,2b,3,4 | 0.8651 / 0.8679 / 0.8679 / 0.8710 / 0.8746 | **0.8693** | 0.00321 |
+| BDH | s0 / s1 / s2 / s3 / s4 | 0.8817 / 0.8796 / 0.8893 / 0.8858 / 0.8865 | **0.8846** | 0.00347 |
+| gptrope | s0 / s1 / s2b / s3 / s4 | 0.8651 / 0.8679 / 0.8710 / 0.8746 / 0.8679 | **0.8693** | 0.00321 |
 
 **Δ = +0.0153** (pilot: +0.0170). Trivial-readout floor 0.5555; both arms
 sit ~0.31 above it, so the instrument discriminates.
@@ -46,9 +48,9 @@ then gives 1/C(10,5) = 0.004"), against the pilot's structural p-floor of
 
 §7.4 requires all six. Three fail, so **C-ii axis-1 is not met** and no
 capability claim follows. Under §8 this is O5, and because (c) now fails
-where it held at 3v2, the tier statement is *weaker* on that clause than
-the pilot's — worth stating plainly rather than leading with the
-separation result.
+where it held at 3v2, **no tier is defined for this outcome** — §8 grants
+"resolved-but-sub-bar" only when (c) holds. Stated plainly rather than
+leading with the separation result.
 
 ## 3. What the extra seeds actually changed
 
