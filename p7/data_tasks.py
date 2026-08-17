@@ -146,6 +146,53 @@ eval-pool shas in test_tasks.py):
       probe slot is committed in u_plateau_readouts.txt. Training rows
       only; the eval pools stay single-probe.
 
+vg3 FF COMBINED WAVE (remedy_proposals_draft.md §2, FF-mixture-economics
++ FF-task-structure with explicit-erase DEFERRED to iteration 4;
+measurements in results/p8/bench/ff_mixture_economics.{py,txt} and
+results/p8/bench/ff_task_structure.{py,txt}). Two new recipe NAMES, no
+generator law change and no draw-law change on any existing recipe — so
+mix/umix/ffmix stay byte-identical and no golden hash retires:
+
+  FF1. `ffmix90` = FF .90 / LM .10 (MIX_FRACS row only). The economics
+       lever named by the vg1/vg2 remedy list, run at its own name so
+       the vg2 ffmix rows stay reproducible. MEASURED effect (the
+       panel's "+4% answers/step" is the small half): the aligned-step
+       share moves 0.939 -> 0.978 and FF answers/step 15.03 -> 15.65,
+       but the SURVIVING LM gradient mass drops 2.78x (442 -> 159
+       tokens/step at B=16, 2-seed mean) and the LM-step cadence
+       stretches 1-in-16 to 1-in-46 — the vector lever is an
+       LM-interference lever, not a density lever. LM is never 0 in ANY
+       row: `Streamer._refill` (p7/data.py) loops
+       `while len(buf_ids) < need` and `continue`s
+       on a None draw, so a mixture whose every draw routes to the
+       aligned queue never fills the packed buffer and hangs forever —
+       LM > 0 is mechanically required by the streamer, not just by the
+       language prior (measured, ff_mixture_economics.txt PART D).
+  FF2. `ffcur` = the flips_hi CURRICULUM recipe: the ffmix vector
+       verbatim (FF .75 / LM .25 — density and LM share held fixed so
+       the task-structure lever is isolated) plus a train-time staged
+       command depth, `ff_stage_v1(it)` + `MixedStreamer.set_ff_stage`.
+       S1 (flips_hi=1) makes P(`<unset>`) = 0 BY CONSTRUCTION (the
+       first command per register is always SET), so the constant-
+       answer basin — the answer marginal's 79/256 = 0.30859 mass point
+       on `<unset>`, bit-exact the vg1/vg2 FF plateau — does not exist
+       while the key-conditional retrieval circuit forms. S3 IS the
+       binding D8 law byte-for-byte. Stage cuts 20000/28000 are the
+       CRITIC's calibration, not the designer's 10k/16k: at the
+       measured 15.03 answers/step, 20k of S1 buys ~300k supervised
+       answers against the umix first-movement precedent of ~286k
+       (0.054@19k), where 10k would have bought only ~150k. The stage
+       is a PURE FUNCTION of `it` (the F3 REC-ramp mechanism), so
+       --resume-full is stage-exact with no new stream state.
+       Eval pools, gate cells and the D8 draw laws are UNTOUCHED, so
+       gate numbers stay comparable to vg1/vg2 (pool shas in
+       test_tasks.py::test_ff_eval_pool_bytes).
+
+  NOT implemented (deferred to iteration 4 by decision, 2026-08-17):
+  the explicit-erase (EE) surface `"<reset> k <unset> ."`. EE pools are
+  a new distribution and carry their own SH-audit obligation; nothing
+  in this module has an explicit_reset knob.
+
 New checkpoints only; V3.1 mixture arms are never scored against P7
 numbers (R24)."""
 
@@ -215,6 +262,35 @@ def u_stage_v1(it: int) -> tuple[int, bool, int]:
         return (round(g0 + (GAP_HI - g0) * f), lt0,
                 t0 + round((U_TARGET - t0) * f))
     return GAP_HI, LONG_TAIL, U_TARGET
+
+
+# vg3 FF2: the flips_hi curriculum (default OFF — only --recipe ffcur
+# drives it). FF_FLIPS_HI is the BINDING D8 law (per-register command
+# count ~ U{1..flips_hi}); S1/S2 are strictly easier train-time laws and
+# the schedule ENDS on the binding law with 20k steps left at it.
+# Cut provenance (the FF-task-structure critic's repair, measured):
+# ffcur delivers 15.03 aligned answers/step at B=16 (2-seed mean)
+# (results/p8/bench/ff_mixture_economics.txt PART A), so S1-end at
+# 20000 buys ~300k supervised answers — above the umix first-movement
+# precedent (~286k = 19k x 15.04, gate_u_latest 0.054@19k, Amendment 2);
+# the designer's 10k/16k would have bought ~150k, i.e. an S1-end read
+# taken before the only comparable trajectory had moved at all.
+FF_FLIPS_HI = 3
+FF_S1_END, FF_S2_END = 20000, 28000
+
+
+def ff_stage_v1(it: int) -> int:
+    """The frozen v1 FF command-depth schedule as a PURE FUNCTION of the
+    step index — the F3 REC-ramp mechanism (train.py's stage block), so
+    --resume-full needs no new stream state: the stage is recomputed
+    from `it` every loop iteration and an exact continuation lands on
+    the same stage by construction. Endpoint == FF_FLIPS_HI, i.e. the
+    binding D8 law; monotone; idempotent."""
+    if it < FF_S1_END:
+        return 1
+    if it < FF_S2_END:
+        return 2
+    return FF_FLIPS_HI
 
 
 # vg3 U3: derived row-length bound for STRICT-SUBSET multiprobe rows.
@@ -466,7 +542,7 @@ def u_train_row(rng: random.Random, straddle_frac: float = 0.15,
 
 def make_ff_episode(rng: random.Random, R: int = 3, pool: str = "train",
                     gap_hi: int = GAP_HI, long_tail: bool = LONG_TAIL,
-                    flips_hi: int = 3):
+                    flips_hi: int = FF_FLIPS_HI):
     """One multi-flip-flop episode: R registers, interleaved
     "<set> k v ." / "<reset> k ." commands (first per register is SET),
     ONE probe uniform over registers; answer = current value or
@@ -525,13 +601,32 @@ def make_ff_episode(rng: random.Random, R: int = 3, pool: str = "train",
     }
 
 
-def ff_eval_episodes(seed: int, R: int, n: int, pool: str = "heldout"):
+def ff_eval_episodes(seed: int, R: int, n: int, pool: str = "heldout",
+                     flips_hi: int = FF_FLIPS_HI):
+    """FF eval cell. `flips_hi` defaults to the binding D8 law, so every
+    frozen cell (seeds 980-989) is byte-identical — the vg3 knob exists
+    only for the ffcur S1-SURFACE DIAGNOSTIC cell (gates.gate_ff_s1),
+    which is a NEW pool at its own seed band, logged and never gating:
+    on an S1-law pool no answer is `<unset>`, so the constant readout
+    scores 0.000 there and 'is retrieval forming?' is read at its own
+    1.000 ceiling instead of through the frozen cell, where first-SET
+    generalization (0.31641) sits 2 episodes from the floor (0.30859)."""
     rng = random.Random(seed)
-    return [make_ff_episode(rng, R, pool=pool) for _ in range(n)]
+    return [make_ff_episode(rng, R, pool=pool, flips_hi=flips_hi)
+            for _ in range(n)]
 
 
-def ff_train_row(rng: random.Random):
+def ff_train_row(rng: random.Random, flips_hi: int = FF_FLIPS_HI):
     """Training FF episode as an aligned (ids, mask) row.
+
+    vg3 FF2: `flips_hi` is the ONE staged parameter of the ffcur
+    curriculum (MixedStreamer.set_ff_stage / ff_stage_v1). Its default
+    is the binding D8 law, so the default call consumes the identical
+    rng sequence and returns the identical row as the pre-vg3 code —
+    the R draw below is unchanged at every stage, only command DEPTH
+    moves. At flips_hi=1 every register gets exactly one command and it
+    is a SET, so P(`<unset>`) = 0 by construction: the constant-answer
+    basin does not exist while the retrieval circuit forms.
 
     LANE CHANGE (task_designs.md Amendment 2, pending): FF trained on the
     PACKED lane through the task-validity gates and its single terminal
@@ -544,7 +639,8 @@ def ff_train_row(rng: random.Random):
     length/distance bias). The generator itself is UNCHANGED — this is a
     batching-lane change only, so every FF eval pool and gate cell is
     byte-identical to the pre-change ones."""
-    ep = make_ff_episode(rng, rng.randint(3, 6), pool="train")
+    ep = make_ff_episode(rng, rng.randint(3, 6), pool="train",
+                         flips_hi=flips_hi)
     ids = V31.enc(ep["ctx"] + ep["probe"] + [ep["answer"], "<eos>"])
     mask = [0] * len(ids)
     mask[-2] = 1
@@ -626,14 +722,33 @@ assert abs(MIX_REC + MIX_U + MIX_FF + MIX_LM - 1.0) < 1e-12
 # Used ONLY by the §8 task-validity gates. The `mix` row's thresholds
 # are dyadic and unchanged, so the mix stream stays byte-identical
 # through this generalization (golden hashes in test_tasks.py).
+# vg3 FF adds two rows and edits none (remedy_proposals_draft.md §2):
+#   ffmix90  the mixture-economics lever, FF .90 / LM .10
+#   ffcur    the task-structure lever, ffmix's vector VERBATIM (density
+#            and LM share held fixed) + the staged flips_hi train law
+# Both are new NAMES, so every existing stream — incl. the frozen §4
+# `mix` and the vg2 `ffmix` rows — stays byte-identical and no golden
+# hash retires.
 FAMILY_PURE = 0.75
 MIX_FRACS: dict[str, tuple[float, float, float, float]] = {
-    "mix":   (MIX_REC, MIX_U, MIX_FF, MIX_LM),
-    "umix":  (0.0, FAMILY_PURE, 0.0, 1.0 - FAMILY_PURE),
-    "ffmix": (0.0, 0.0, FAMILY_PURE, 1.0 - FAMILY_PURE),
+    "mix":     (MIX_REC, MIX_U, MIX_FF, MIX_LM),
+    "umix":    (0.0, FAMILY_PURE, 0.0, 1.0 - FAMILY_PURE),
+    "ffmix":   (0.0, 0.0, FAMILY_PURE, 1.0 - FAMILY_PURE),
+    "ffmix90": (0.0, 0.0, 0.90, 0.10),
+    "ffcur":   (0.0, 0.0, FAMILY_PURE, 1.0 - FAMILY_PURE),
 }
 assert all(abs(sum(f) - 1.0) < 1e-12 for f in MIX_FRACS.values()), \
     "a MIX_FRACS row does not sum to 1"
+# Hang guard (measured, ff_mixture_economics.txt PART D): with LM = 0
+# every _draw_episode of a family-pure mixture routes to the aligned
+# queue and returns None, and Streamer._refill loops forever waiting
+# for a packed buffer that can never fill. LM > 0 is a mechanical
+# requirement of the streamer, not a preference — a future row with
+# LM = 0 would hang the trainer at step 0 with no error.
+assert all(f[3] > 0.0 for f in MIX_FRACS.values()), \
+    "a MIX_FRACS row has LM fraction 0: Streamer._refill would hang " \
+    "forever (every draw routes to the aligned queue, the packed " \
+    "buffer never fills) — see results/p8/bench/ff_mixture_economics.py"
 
 
 def _aligned_batch(rows, T: int, device: str):
@@ -661,6 +776,9 @@ class MixedStreamer(Streamer):
                       numbers — every 8B arm)
       mixture="umix"  U .75 / LM .25   (family-pure, §3/§8 validity)
       mixture="ffmix" FF .75 / LM .25  (family-pure, §3/§8 validity)
+      mixture="ffmix90"  FF .90 / LM .10 (vg3 FF1 economics lever)
+      mixture="ffcur"    FF .75 / LM .25, ffmix's vector verbatim, +
+                      the staged flips_hi train law (vg3 FF2)
 
     Per-EPISODE draw (D11); REC/LM ride the packed window stream (O2
     severing mask, set_stage curriculum on REC only — D5); U and FF
@@ -681,7 +799,15 @@ class MixedStreamer(Streamer):
     checkpointed: train.py recomputes it from `it` every iteration
     (u_stage_v1), exactly like the F3 REC ramp, so --resume-full is
     stage-exact for free; u_cell/u_multiprobe are CRITICAL_ARGS and a
-    resume that changes them is refused by check_cfg."""
+    resume that changes them is refused by check_cfg.
+
+    vg3 FF ladder: the FF train lane carries ff_flips_hi via
+    set_ff_stage() (ff_stage_v1). Same mechanism, same guarantees — the
+    default is the binding D8 law FF_FLIPS_HI, so an unconfigured
+    streamer (incl. every ffmix/ffmix90 run) is byte-identical to the
+    pre-vg3 one, and the stage is recomputed from `it` rather than
+    checkpointed. `recipe` is already in CRITICAL_ARGS, so a resume
+    that swaps ffmix <-> ffcur is refused."""
 
     def __init__(self, seed: int, straddle_frac: float = 0.15,
                  mixture: str = "mix",
@@ -696,6 +822,9 @@ class MixedStreamer(Streamer):
         # named u_queue before Amendment 2, when U was its only user
         self.align_queue: list = []
         self.counts = {"rec": 0, "u": 0, "ff": 0, "lm": 0}
+        # vg3 FF-ladder state on the FF TRAIN lane; default = the
+        # binding D8 command-depth law (set by train.py for ffcur only)
+        self.ff_flips_hi = FF_FLIPS_HI
         # vg3 U-ladder state on the U TRAIN lane; defaults = frozen law
         self.u_gap_hi, self.u_long_tail = GAP_HI, LONG_TAIL
         self.u_target = U_TARGET
@@ -721,6 +850,22 @@ class MixedStreamer(Streamer):
         self.u_gap_hi, self.u_long_tail, self.u_target = (
             gap_hi, long_tail, target)
 
+    def set_ff_stage(self, flips_hi: int) -> None:
+        """vg3 FF2 staged command depth (the FF analogue of set_stage's
+        REC ramp and of set_u_stage — D8 remains the ENDPOINT
+        statement). Idempotent; train.py calls it every iteration with
+        ff_stage_v1(it), so --resume-full is stage-exact with no new
+        stream state. Refused on the frozen `mix` recipe: propagating
+        the FF curriculum into the production mixture retires the mix
+        golden hashes and is its own amendment
+        (remedy_proposals_draft.md §2)."""
+        assert self.mixture != "mix", \
+            "set_ff_stage on the frozen `mix` recipe: propagation into " \
+            "the production mixture is a separate amendment (it " \
+            "retires the mix golden hashes)"
+        assert flips_hi >= 1, f"flips_hi must be >= 1 (got {flips_hi})"
+        self.ff_flips_hi = flips_hi
+
     def _draw_episode(self):
         f_rec, f_u, f_ff, _ = self.fracs
         r = self.rng.random()
@@ -737,7 +882,8 @@ class MixedStreamer(Streamer):
             return None
         if r < f_rec + f_u + f_ff:
             self.counts["ff"] += 1
-            self.align_queue.append(ff_train_row(self.rng))
+            self.align_queue.append(
+                ff_train_row(self.rng, flips_hi=self.ff_flips_hi))
             return None
         self.counts["lm"] += 1
         return lm_episode(self.rng)

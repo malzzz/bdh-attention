@@ -31,9 +31,11 @@ import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 from p7.data import V, eval_episodes
-from p7.data_tasks import (V31, ff_eval_episodes, par_eval_episodes,
-                           u_eval_episodes)
-from p7.gates import (FF_GATE_R, FF_SEED_OFF, PAD_T, PAR_SEED_OFF,
+from p7.data_tasks import (FF_FLIPS_HI, FF_S1_END, FF_S2_END, V31,
+                           ff_eval_episodes, ff_stage_v1,
+                           par_eval_episodes, u_eval_episodes)
+from p7.gates import (FF_GATE_R, FF_S1_SEED_OFF, FF_SEED_OFF, PAD_T,
+                      PAR_SEED_OFF,
                       U_GATE_DECOR, U_GATE_K, U_GATE_R, U_SEED_OFF,
                       Criterion, GateRunner, clean_gate_ref, criterion_keys,
                       family_gate_ref, par_gate_ks)
@@ -135,6 +137,7 @@ def test_speed_smoke():
 
 U_SEED = 777 + U_SEED_OFF + 10 * U_GATE_K + U_GATE_R    # 898
 FF_SEED = 777 + FF_SEED_OFF + FF_GATE_R                 # 983
+FF_S1_SEED = 777 + FF_S1_SEED_OFF + FF_GATE_R           # 1683 (vg3)
 
 
 def test_family_semantics():
@@ -180,6 +183,10 @@ def test_criterion():
     assert criterion_keys("umix", "episodes") == (
         "gate_u_latest", "gate_u_retain", "gate_u_decor")
     assert criterion_keys("ffmix", "episodes") == ("gate_ff",)
+    # vg3 FF wave: new recipe NAMES on the unchanged gate cell — same
+    # criterion, same bar, so their gate_ff is comparable to vg1/vg2's
+    assert criterion_keys("ffmix90", "episodes") == ("gate_ff",)
+    assert criterion_keys("ffcur", "episodes") == ("gate_ff",)
     assert criterion_keys("f1", "par") == ("gate_par",)
     try:                       # PR1: unknown recipes fail closed
         criterion_keys("nosuch", "episodes")
@@ -226,6 +233,60 @@ def test_criterion():
     assert out == [0 + 2000]
     print("criterion OK: conjunction, streak reset, par curve, "
           "resume-carried consec")
+
+
+def test_ff_answer_type_audit():
+    """CPU: the vg3 FF answer-type audit split (task_designs.md §4.2,
+    no separate bar). Asserts (a) gate_ff is UNCHANGED by the split —
+    same pool, same predictions, so vg1/vg2 numbers stay comparable;
+    (b) gate_ff_value / gate_ff_unset are the EMs on the realized
+    answer-type partition, recomputed here from episode metadata; (c)
+    the partition is the pre-registered one (177 value / 79 <unset> at
+    the frozen gate cell) and the two splits reconstruct gate_ff
+    exactly. This is the ffcur S1-end decision instrument: the raw gate
+    cannot separate first-SET generalization (0.31641) from the
+    constant floor (0.30859)."""
+    torch.manual_seed(7)
+    m = BDH(BDHConfig(n_layer=2, n_embd=32, n_head=4,
+                      mlp_internal_dim_multiplier=4,
+                      vocab_size=V31.size)).eval()
+    r = GateRunner(m, True, device="cpu", fp32=True, compile=False)
+    n = 64
+    aud = r.gate_ff_audit(n=n, batch=32)
+    assert abs(r.gate_ff(n=n, batch=32) - aud["gate_ff"]) < 1e-12, \
+        "the audit lane moved gate_ff"
+    pred, gold = (t.tolist() for t in r.preds_ff(n=n, batch=32))
+    eps = ff_eval_episodes(FF_SEED, FF_GATE_R, n)
+    for key, cond in (("gate_ff_value", lambda e: e["answer"] != "<unset>"),
+                      ("gate_ff_unset", lambda e: e["answer"] == "<unset>")):
+        idx = [i for i, e in enumerate(eps) if cond(e)]
+        em = sum(pred[i] == gold[i] for i in idx) / max(len(idx), 1)
+        assert abs(aud[key] - em) < 1e-9, f"{key} split wrong"
+    nv = sum(e["answer"] != "<unset>" for e in eps)
+    tot = (aud["gate_ff_value"] * nv + aud["gate_ff_unset"] * (n - nv)) / n
+    assert abs(tot - aud["gate_ff"]) < 1e-9, "splits do not reconstruct EM"
+    full = ff_eval_episodes(FF_SEED, FF_GATE_R, 256)
+    comp = (sum(e["answer"] != "<unset>" for e in full),
+            sum(e["answer"] == "<unset>" for e in full))
+    assert comp == (177, 79), f"gate-cell answer composition {comp}"
+    # the ffcur S1-surface diagnostic cell: its own seed band, its own
+    # distribution, and a 0.000 constant-readout floor (no `<unset>`
+    # answer exists), so S1 mastery reads at its own 1.000 ceiling
+    s1 = ff_eval_episodes(FF_S1_SEED, FF_GATE_R, 256, flips_hi=1)
+    assert FF_S1_SEED != FF_SEED and s1 != full, "S1 cell is not new"
+    assert not any(e["answer"] == "<unset>" for e in s1), \
+        "an S1-surface episode carries the constant answer"
+    assert all(len(e["events"]) == e["R"] for e in s1), \
+        "S1-surface episode has more than one command per register"
+    assert abs(r.gate_ff_s1(n=n, batch=32) - r.gate_ff_s1(n=n, batch=32)) \
+        < 1e-12
+    assert ff_eval_episodes(FF_SEED, FF_GATE_R, 256, flips_hi=FF_FLIPS_HI) \
+        == full, "the flips_hi default is not the frozen eval law"
+    print(f"FF answer-type audit OK: gate_ff {aud['gate_ff']:.4f} = "
+          f"value {aud['gate_ff_value']:.4f} / unset "
+          f"{aud['gate_ff_unset']:.4f}; frozen cell composition "
+          f"{comp[0]} value / {comp[1]} <unset> (floor "
+          f"{comp[1] / 256:.5f})")
 
 
 def _tiny(is_bdh):
@@ -356,8 +417,12 @@ def test_family_pure_runs():
         return [json.loads(ln) for ln in r.stdout.splitlines()
                 if ln.startswith("{")]
 
+    # every FF-family recipe logs the criterion key plus the vg3 §4.2
+    # answer-type audit split (logged, never gating)
+    ff_keys = {"gate_ff", "gate_ff_value", "gate_ff_unset"}
     want = {"umix": {"gate_u_latest", "gate_u_retain", "gate_u_decor"},
-            "ffmix": {"gate_ff"}}
+            "ffmix": ff_keys, "ffmix90": ff_keys,
+            "ffcur": ff_keys | {"gate_ff_s1"}}
     for recipe, keys in want.items():
         rows = run(["--recipe", recipe, "--cap", "2", "--gate-every", "1",
                     "--gate-n", "16", "--seed", "3", "--tag", f"fp_{recipe}"])
@@ -376,6 +441,18 @@ def test_family_pure_runs():
             assert got == keys, \
                 f"{recipe} logged {sorted(got)}, expected {sorted(keys)}"
             assert all(0.0 <= g[k] <= 1.0 for k in got), "EM out of range"
+        # vg3 FF2: the ffcur schedule rides the header, the realized
+        # stage rides every gate record — and no other recipe carries it
+        if recipe == "ffcur":
+            assert hdr["ff_stage"] == {
+                "table": "v1", "start": 1, "endpoint": FF_FLIPS_HI,
+                "breaks": [FF_S1_END, FF_S2_END]}, hdr["ff_stage"]
+            assert all(g["ff_stage"] == ff_stage_v1(g["it"])
+                       for g in gates), "realized ff_stage not logged"
+        else:
+            assert hdr.get("ff_stage") is None, \
+                f"{recipe} stamped an ff_stage schedule it does not run"
+            assert not any("ff_stage" in g for g in gates)
         st = torch.load(os.path.join(out, f"full_fp_{recipe}.pt"),
                         map_location="cpu",
                         weights_only=False)["stream"]
@@ -413,6 +490,41 @@ def test_family_pure_runs():
           f"moved {dmov:.1e}; align rows "
           f"{len(f5['stream']['align_queue'])}, counts {f5['stream']['counts']})")
 
+    # vg3 FF2: the ffcur stage block must not break exact resume (the
+    # stage is recomputed from `it`, never checkpointed — the F3
+    # mechanism; the stream-level test that CROSSES a stage boundary is
+    # test_tasks.py::test_ff_curriculum_resume_exact), and a resume that
+    # swaps ffcur <-> ffmix must be refused (`recipe` is CRITICAL_ARGS,
+    # and the two train different distributions under the same vector).
+    cbase = ["--recipe", "ffcur", "--cap", "10", "--ckpt-every", "5",
+             "--gate-every", "1000", "--gate-n", "16", "--seed", "9"]
+    run(cbase + ["--tag", "ffcurA"])
+    run(cbase + ["--tag", "ffcurB", "--resume-full",
+                 os.path.join(out, "full_ffcurA.pt")])
+    a = torch.load(os.path.join(out, "ckpt_ffcurA.pt"), map_location="cpu",
+                   weights_only=False)
+    b = torch.load(os.path.join(out, "ckpt_ffcurB.pt"), map_location="cpu",
+                   weights_only=False)
+    fc = torch.load(os.path.join(out, "full_ffcurA.pt"), map_location="cpu",
+                    weights_only=False)
+    dmax = max((a["model"][k].float() - b["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    dmov = max((a["model"][k].float() - fc["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    assert dmov > 1e-6, "vacuous: no training after the full save"
+    assert dmax <= 1e-6, "ffcur resume diverged from uninterrupted run"
+    r = subprocess.run(base + ["--recipe", "ffmix", "--cap", "10",
+                               "--gate-every", "1000", "--gate-n", "16",
+                               "--seed", "9", "--tag", "ffcurX",
+                               "--resume-full",
+                               os.path.join(out, "full_ffcurA.pt")],
+                       env=env, capture_output=True, text=True)
+    txt = r.stdout + r.stderr
+    assert r.returncode != 0 and "args.recipe" in txt, \
+        "a ffcur checkpoint resumed as ffmix:\n" + txt
+    print(f"ffcur full resume OK: exact continuation (diff {dmax:.1e}; "
+          f"moved {dmov:.1e}); ffcur->ffmix resume refused")
+
     # Amendment 2 fail-closed: a checkpoint carrying the OLD u_queue key
     # was trained on the packed-FF distribution under the same --recipe
     # name, which check_cfg cannot see (the mixture changed, its label did
@@ -436,6 +548,7 @@ if __name__ == "__main__":
     test_episode_semantics()
     test_family_semantics()
     test_criterion()
+    test_ff_answer_type_audit()
     test_fp32_equality()
     test_family_fp32_equality()
     test_speed_smoke()

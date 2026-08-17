@@ -117,6 +117,32 @@ P8 additions (P8_DESIGN):
     amendment: it would retire the mix golden hashes). gates.py,
     criterion_keys and every eval pool are UNTOUCHED, so gate numbers
     stay directly comparable to vg1/vg2.
+  - vg3 FF combined wave (remedy_proposals_draft.md §2; measured
+    economics and readout ceilings in results/p8/bench/
+    ff_mixture_economics.{py,txt} and ff_task_structure.{py,txt}): two
+    new --recipe names on the unchanged FF gate cell, no new flags and
+    no eval-pool change. --recipe ffmix90 (FF .90 / LM .10) is the
+    mixture-economics lever — pure MIX_FRACS wiring, measured to move
+    the SURVIVING LM gradient mass 2.78x (442 -> 159 tokens/step at
+    B=16, 2-seed mean) rather than the answers/step it was proposed for
+    (15.03 -> 15.65, +4%). --recipe ffcur is the task-structure lever:
+    ffmix's vector verbatim plus an it-driven staged command depth
+    (data_tasks.ff_stage_v1: flips_hi 1 to it<20000, 2 to it<28000,
+    then the BINDING D8 law 3 for the last 20k), a pure function of
+    `it` recomputed every iteration exactly like the F3 REC ramp, so
+    --resume-full is stage-exact with no new stream state and no
+    checkpoint-format change; the realized flips_hi rides every gate
+    record and the schedule rides the run header as ff_stage. Both
+    recipes log gate_ff (criterion, bar unchanged) plus the §4.2
+    answer-type audit split gate_ff_value / gate_ff_unset — the S1-end
+    decision instrument, because the raw gate cannot separate first-SET
+    generalization (0.31641) from the constant `<unset>` floor
+    (0.30859). ffcur additionally logs gate_ff_s1, the S1-SURFACE
+    diagnostic cell (flips_hi=1 on its own seed band 777+900+R; one
+    extra n=256 gate forward per gate read, ffcur only) — logged, never
+    gating, never compared numerically to gate_ff. The explicit-erase
+    (EE) surface is NOT implemented (deferred to iteration 4 by
+    decision, 2026-08-17).
   - referee fix pass (2026-08-16, results/p8/prereg/fleet_ops.md
     amendments): CRITICAL_ARGS extended with the stopping/eval
     instrument args (gate_n/gate_every/gate_fp32/val_windows/val_batch);
@@ -151,8 +177,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from p7.data import V, Streamer
 from p7.data_bytes import (DATA_DIR as BYTES_DIR, VOCAB_SIZE as BYTES_VOCAB,
                            ByteStreamer)
-from p7.data_tasks import (MIX_FRACS, U_RAMP_END, U_STAGE0_END, V31,
-                           MixedStreamer, ParStreamer, u_stage_v1)
+from p7.data_tasks import (FF_S1_END, FF_S2_END, MIX_FRACS, U_RAMP_END,
+                           U_STAGE0_END, V31, MixedStreamer, ParStreamer,
+                           ff_stage_v1, u_stage_v1)
 from p7.gates import (FF_GATE_R, U_GATE_DECOR, U_GATE_K, U_GATE_R,
                       Criterion, GateRunner, criterion_keys, par_gate_ks)
 from p7.modeling import BDH, BDHConfig, ERASE_TOL, GATE_REBASE_MAX
@@ -171,7 +198,11 @@ DEVICE = "cuda"
 # ("par",); bytes mode logs no gates at all.
 GATE_FAMILIES = {"f1": ("rec",), "f2": ("rec",), "f3": ("rec",),
                  "mix": ("rec", "u", "ff"),
-                 "umix": ("u",), "ffmix": ("ff",)}
+                 "umix": ("u",), "ffmix": ("ff",),
+                 "ffmix90": ("ff",), "ffcur": ("ff",)}
+assert set(GATE_FAMILIES) >= set(MIX_FRACS), \
+    "a MIX_FRACS recipe has no GATE_FAMILIES row (it would KeyError at " \
+    "run start — fail closed at import instead)"
 
 
 def model_vocab(args) -> int:
@@ -310,7 +341,8 @@ def main():
                     help="Streamer data seed (default: --seed)")
     ap.add_argument("--k-hi", type=int, default=4)
     ap.add_argument("--recipe",
-                    choices=["f1", "f2", "f3", "mix", "umix", "ffmix"],
+                    choices=["f1", "f2", "f3", "mix", "umix", "ffmix",
+                             "ffmix90", "ffcur"],
                     default="f1",
                     help="mix = P8 REC+U+FF+LM mixture (frozen draw "
                          "fractions .375/.1875/.1875/.25, P8_DESIGN §4; "
@@ -320,7 +352,13 @@ def main():
                          "task_designs.md §3 (U .75 / LM .25 and "
                          "FF .75 / LM .25), used by the §8 "
                          "task-validity gates: family gate keys only, "
-                         "family criterion conjunction, vocab V3.1")
+                         "family criterion conjunction, vocab V3.1. "
+                         "vg3 FF wave: ffmix90 = FF .90 / LM .10 (the "
+                         "mixture-economics lever, vector only); ffcur "
+                         "= ffmix's vector plus the staged flips_hi "
+                         "train law (ff_stage_v1: 1 / 2 / 3 at "
+                         "0 / 20k / 28k, ending on the binding D8 law). "
+                         "Both keep every FF eval pool byte-identical")
     ap.add_argument("--data", choices=["episodes", "bytes", "par"],
                     default="episodes",
                     help="bytes = 8Z natural-text mode (P8_DESIGN §3; "
@@ -429,11 +467,11 @@ def main():
                  "is its own run family: --data par; bytes has no episode "
                  "mixture)")
     if (mix_mode or par_mode) and args.trunc is not None:
-        ap.error("--trunc is inert with --recipe mix/umix/ffmix and "
+        ap.error(f"--trunc is inert with --recipe {args.recipe} and "
                  "--data par (aligned rows are untruncated) — refusing a "
                  "silently no-op flag")
     if (mix_mode or par_mode) and args.block < 512:
-        ap.error("--recipe mix/umix/ffmix and --data par need "
+        ap.error(f"--recipe {args.recipe} and --data par need "
                  "--block >= 512 (aligned episode rows are padded to the "
                  "full window)")
     if mix_mode and args.k_hi != 4:
@@ -536,6 +574,8 @@ def main():
              "u_cell": list(u_cell) if u_cell else None,
              "u_multiprobe": int(args.u_multiprobe),
              "u_curriculum": args.u_curriculum,
+             "ff_stage_breaks": ([FF_S1_END, FF_S2_END]
+                                 if args.recipe == "ffcur" else None),
              "seed_init": args.seed_init, "seed_data": args.seed_data,
              "stream": ("ByteStreamer" if bytes_mode else "ParStreamer"
                         if par_mode else f"MixedStreamer:{args.recipe}"
@@ -618,11 +658,17 @@ def main():
         "table": args.u_curriculum, "start": list(u_stage_v1(0)),
         "endpoint": list(u_stage_v1(U_RAMP_END)),
         "breaks": [U_STAGE0_END, U_RAMP_END]}
+    # vg3 FF2: same convention for the ffcur command-depth schedule —
+    # the header carries the TABLE, every gate record the realized stage
+    ff_stage_cfg = None if args.recipe != "ffcur" else {
+        "table": "v1", "start": ff_stage_v1(0),
+        "endpoint": ff_stage_v1(FF_S2_END),
+        "breaks": [FF_S1_END, FF_S2_END]}
     header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
               "seed": args.seed, "seed_init": args.seed_init,
               "seed_data": args.seed_data, "params": n_params,
               "vocab": cfg_d["vocab_size"], "git": git,
-              "u_stage": u_stage_cfg,
+              "u_stage": u_stage_cfg, "ff_stage": ff_stage_cfg,
               "torch": torch.__version__,
               "cuda": torch.version.cuda, "driver": driver, "gpu": gpu,
               "criterion": crit_cfg, "args": vars(args)}
@@ -831,6 +877,12 @@ def main():
         # lands on the right stage with no new stream state
         if args.u_curriculum == "v1":
             stream.set_u_stage(*u_stage_v1(it))
+        # vg3 FF2: staged FF command depth on --recipe ffcur, same
+        # mechanism — pure function of `it`, recomputed every iteration,
+        # idempotent, so --resume-full lands on the right stage with no
+        # new stream state and no checkpoint-format change
+        if args.recipe == "ffcur":
+            stream.set_ff_stage(ff_stage_v1(it))
         for g in opt.param_groups:
             g["lr"] = get_lr(it)
         opt.zero_grad()
@@ -866,13 +918,26 @@ def main():
                 if "u" in fams:
                     rec.update(gate.gate_u(n=args.gate_n, batch=gb))
                 if "ff" in fams:
-                    rec["gate_ff"] = gate.gate_ff(n=args.gate_n, batch=gb)
+                    # gate_ff + the §4.2 answer-type audit split
+                    # (gate_ff_value / gate_ff_unset): logged every gate,
+                    # never gating; gate_ff itself is bit-identical to
+                    # the pre-vg3 read (same pool, same predictions)
+                    rec.update(gate.gate_ff_audit(n=args.gate_n, batch=gb))
+                    if args.recipe == "ffcur":
+                        # the curriculum's own-surface S1 cell (its own
+                        # seed band and distribution): logged, never
+                        # gating, never compared against gate_ff — the
+                        # S1-end trajectory key at its own 1.0 ceiling
+                        rec["gate_ff_s1"] = gate.gate_ff_s1(
+                            n=args.gate_n, batch=gb)
                 if "par" in fams:
                     rec.update(gate.gate_par(args.par_k_hi, n=args.gate_n,
                                              batch=gb,
                                              unary_ref=args.par_unary))
                 if args.u_curriculum:   # realized vg3 U1 train geometry
                     rec["u_stage"] = list(u_stage_v1(it))
+                if args.recipe == "ffcur":   # realized vg3 FF2 depth
+                    rec["ff_stage"] = ff_stage_v1(it)
                 rec["lr"] = get_lr(it)
                 rec["dt"] = round(elapsed0 + time.time() - t0, 1)
             # G2' host-side invariant reads (kernel_b1.md / kernel_b3.md

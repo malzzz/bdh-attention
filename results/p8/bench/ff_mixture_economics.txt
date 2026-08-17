@@ -1,0 +1,97 @@
+PART A - measured supervision economics per (recipe, B, stream seed)
+    (real MixedStreamer.batch, T=512, 600 steps at B=16 / 300 at B=64, seeds 7 and 11)
+
+    recipe      B seed  algn% FF ans/step  LM drawn  LM surv  FF tok%  LM step  FF eps/48k
+    ffmix      16    7  93.8%       15.01     500.0    446.2     3.3% 1-in-16.2       0.72M
+    ffmix      16   11  94.0%       15.04     486.7    437.8     3.3% 1-in-16.7       0.72M
+    ffmix      64    7  94.0%       60.16    1946.1   1745.3     3.3% 1-in-16.7       2.89M
+    ffmix      64   11  94.0%       60.16    1946.1   1745.4     3.3% 1-in-16.7       2.89M
+
+    ffmix90    16    7  97.7%       15.63     189.3    171.8     8.3% 1-in-42.9       0.75M
+    ffmix90    16   11  98.0%       15.68     162.3    145.7     9.7% 1-in-50.0       0.75M
+    ffmix90    64    7  97.7%       62.51     756.8    680.6     8.4% 1-in-42.9       3.00M
+    ffmix90    64   11  98.0%       62.72     648.9    581.5     9.7% 1-in-50.0       3.01M
+
+    ffcur      16    7  93.8%       15.01     500.0    446.2     3.3% 1-in-16.2       0.72M
+    ffcur      16   11  94.0%       15.04     486.7    437.8     3.3% 1-in-16.7       0.72M
+    ffcur      64    7  94.0%       60.16    1946.1   1745.3     3.3% 1-in-16.7       2.89M
+    ffcur      64   11  94.0%       60.16    1946.1   1745.4     3.3% 1-in-16.7       2.89M
+
+    ceiling check: the aligned lane emits B rows x 1 answer, so B=16 caps at 16.0 and B=64 at 64.0 answers/step;
+    realized ffmix B=16 15.01 (94% of ceiling), ffmix90 B=16 15.63 (98%), ffmix90 B=64 62.51
+
+    reconciliation with ff_severing_survival.txt (ffmix 15.2 answers/step): that file replays Streamer._refill
+    directly and refills BEFORE checking the aligned queue, so it counts one extra aligned batch in 60 steps. This
+    table drives MixedStreamer.batch(), which is what train.py calls: 60 steps -> 14.93; 600 steps -> converged 15.01.
+    The 15.2 headline is ~1% high; every reading it supports (95% of the B=16 ceiling, no density headroom) is unchanged.
+
+PART B - ffcur stage economics: the task lever must be density-neutral (measured, never assumed)
+
+    stage                         algn% FF ans/step  ans/row  LM surv  FF eps/48k
+    S1 flips_hi=1 (it < 20000)    94.0%       15.04     1.00    435.8       0.72M
+    S2 flips_hi=2 (it < 28000)    94.0%       15.04     1.00    439.2       0.72M
+    S3 flips_hi=3 (D8 law)        93.8%       15.01     1.00    446.2       0.72M
+    unstaged (== S3 by default)   93.8%       15.01     1.00    446.2       0.72M
+
+    Stage-invariant to the third digit: D3's budget fill holds FF episode length constant across stages (295.9 /
+    296.2 / 296.5 tokens — ff_task_structure.txt PART C), FF rows never reach the packed buffer, and the draw
+    fractions are untouched. So ffcur changes the TASK and nothing about the supervision economics — which is
+    exactly what makes the ffmix90-vs-ffcur pair a clean two-lever design.
+
+PART C - what the .90/.10 vector really moves (means over the 2 stream seeds)
+
+    quantity                                ffmix    ffmix90    ratio
+    aligned-step share                     0.9392     0.9783    1.04x
+    FF answers/step (B=16)                  15.03      15.65    1.04x
+    LM tokens/step DRAWN                    493.4      175.8    0.36x
+    LM tokens/step SURVIVING                442.0      158.7    0.36x
+    FF share of supervised tokens          0.0329     0.0903    2.75x
+    LM-step cadence (1 in N)                 16.4       46.4    2.82x
+    FF episodes per 48k                    721280     751360    1.04x
+
+    READING (the FF-mixture-economics critic's repair, measured here): the design sold this lever as
+    '+4% answers/step' and called rows 1-2 near-certain re-censors on that arithmetic. The answers/step half is
+    real and small — the aligned lane is already at 94% of its B=16 geometric ceiling, so the vector cannot buy density. But the
+    lever's REAL effect is on the other side of the mixture: surviving LM gradient mass drops 2.78x (442 ->
+    159 tokens/step) and the LM-step cadence stretches 1-in-16 to 1-in-46. If the constant-<unset> basin is
+    maintained by periodic LM-step interference, ffmix90 moves that channel materially, so a B=16 PASS would CONFIRM
+    the interference channel rather than 'contradict the saturation arithmetic'. Pre-stated on BOTH branches, per the
+    critic: a 0/2 null at B=64 closes volume AT THE §A3 PROTOCOL RECIPE (lr 2e-3, 48k cap, fixed step count), not
+    volume per se — 4x tokens/step at fixed lr is a different optimization treatment, and lower-noise gradients can
+    entrench a noise-escaped attractor as easily as break it.
+
+    B=64 is the only knob with real headroom: 60.2 -> 62.6 answers/step and 3.01M FF episodes per 48k (4.0x the B=16 volume).
+    Its VRAM/it-s cost is NOT measured here (this file is CPU): the mandated 300-step B=64 GPU smoke incl. one save_full
+    under .gpu.lock is an ops obligation before any spec is manifested.
+
+PART D - the LM = 0 hang, measured (why every MIX_FRACS row keeps LM > 0)
+
+    p7/data.py Streamer._refill: `while len(self.buf_ids) < need: out = self._draw_episode(); if out is None: continue`
+    with fracs (0, 0, 1.0, 0.0) every draw routes to the aligned queue and returns None:
+      draws made 20000, packed buffer 0 tokens (need 8209), aligned queue 20000 rows, loop still spinning: True
+    -> the trainer would hang at step 0 with no error and no log line. LM > 0 is a MECHANICAL requirement of the
+    streamer, not just a language-prior preference; ffmix90's 0.10 is the smallest pre-registered value and it still
+    leaves ~1 LM step in 43 (PART A). p7/data_tasks.py asserts LM > 0 on every MIX_FRACS row at import.
+    realized LM fractions: mix 0.25, umix 0.25, ffmix 0.25, ffmix90 0.1, ffcur 0.25
+
+PART E - invariants: gate-cell floor, train answer-class split, golden stream hashes
+
+    gate cell (seed 983, R=6, n=256): <unset> 79/256 = 0.30859375  (unchanged by the vg3 wiring; the Amendment-1 rider)
+
+    train-stream answer-class split (n=20000 draws, seed=4242; the floor arithmetic's provenance under each recipe name)
+      ffmix / ffmix90 / ffcur@S3   P(<unset>) = 0.3302   (analytic 1/3)
+      ffcur@S2                     P(<unset>) = 0.2501
+      ffcur@S1                     P(<unset>) = 0.0000   (0 by construction)
+
+    golden stream hashes, sha256 over 40 (B=8, T=512) batches — NONE retired, two added
+      mix      seed 17  932b321bfdf8f4a129df0ccfb3cd132e02e601173c3cd52d42c2f546dd811ef0
+      mix      seed 23  791b8875a93edf99eb9cdbdc2bc44e9c331746e93adcb5d4418fc815143655b5
+      umix     seed 31  4a96873ce14ec19561849a530aeb243cd07091cd9ec9b4f2ab5b61fab0999d23
+      ffmix    seed 31  5664b4b917401d0877c57cf98053aeaf96871a4e56ed05f91c94771b82b505cb
+      ffmix90  seed 31  dc66602fb9ef771cb6ed56b6df1c0fac0c15e7dcc14ff3a4822d69587f4ac249
+      ffcur@S1 seed 31  fa8db1499150cbacc50876373c4fe66ad36cef3df8ae90b7f1f8f8ce41160985
+      ffcur@S2 seed 31  ca230dda6e8c1100c5e39f8c0a9fd4e5f12d6dd2c1dc44b226288052c59c9afc
+      ffcur@S3 seed 31  5664b4b917401d0877c57cf98053aeaf96871a4e56ed05f91c94771b82b505cb  == ffmix seed 31 (the vector-identity claim)
+
+    All five pre-existing hashes are re-asserted unchanged in p7/test_tasks.py; the new recipe names retire nothing.
+

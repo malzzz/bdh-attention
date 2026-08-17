@@ -38,7 +38,15 @@ decor_frac=0.5, split into gate_u_latest / gate_u_retain (rev_theory T4)
 plus gate_u_decor = the recency-decorrelated cell (latest-probe episodes
 with realized post_writes >= 1 — R2; "emit the most recent value" is wrong
 on every episode of that cell). FF = R=6, the hardest trained load (D8),
-logged every gate (not criterion-driving — gate_families.md). PAR = the
+logged every gate (not criterion-driving in `mix` — gate_families.md;
+it IS the criterion in the family-pure FF recipes), and from vg3 also
+reported split by ANSWER TYPE — gate_ff_value / gate_ff_unset, the
+task_designs.md §4.2 audit key (no separate bar), computed on the same
+episodes and pinned as the FF decision instrument (gate_ff_audit). The
+ffcur curriculum additionally logs gate_ff_s1 — the S1-SURFACE cell
+(flips_hi=1, seed band 777+900+R, own distribution, never gating and
+never compared numerically to gate_ff), so "is retrieval forming?" is
+read at its own 0-to-1 scale (ff_task_structure.txt PART D). PAR = the
 curve at train-k: adjacent-parity-pair cells of k_hi (par_gate_ks; both
 parities always present, so a parity-constant readout scores min EM = 0),
 gate_par = min over them (M11's criterion restricted to the trained
@@ -63,6 +71,14 @@ PAD_T = 512
 
 # family eval-seed offsets over the shared base 777 (REC uses base + K)
 U_SEED_OFF, FF_SEED_OFF, PAR_SEED_OFF = 100, 200, 300
+# vg3 FF2: the ffcur S1-SURFACE diagnostic cell (flips_hi=1) rides its
+# own seed band, deliberately far outside every committed family's range
+# (REC 778-781, U 898-951, FF 980-989, PAR 1077-1141) so no pool can
+# collide: 777 + 900 + R = 1683 at the R=6 gate load. Logged for ffcur
+# runs, never gating, own distribution — never compared numerically
+# against gate_ff.
+FF_S1_SEED_OFF = 900
+assert FF_S1_SEED_OFF > PAR_SEED_OFF + 64 + 12, "S1 cell seed collision"
 # frozen gate cells (gate_families.md)
 U_GATE_K, U_GATE_R, U_GATE_DECOR = 2, 1, 0.5     # R5 primary cell
 FF_GATE_R = 6                                    # hardest trained load (D8)
@@ -108,7 +124,19 @@ def criterion_keys(recipe: str, data: str) -> tuple[str, ...]:
         return ("gate_k4", "gate_u_latest", "gate_u_retain")
     if recipe == "umix":
         return ("gate_u_latest", "gate_u_retain", "gate_u_decor")
-    if recipe == "ffmix":
+    if recipe in ("ffmix", "ffmix90", "ffcur"):
+        # vg3 FF wave (remedy_proposals_draft.md §2): ffmix90 (mixture
+        # economics) and ffcur (flips_hi curriculum) are new RECIPE
+        # names on the unchanged FF gate cell — same bar, same
+        # criterion, same frozen pool, so their gate_ff numbers are
+        # directly comparable to vg1/vg2's. The answer-type audit keys
+        # (gate_ff_value / gate_ff_unset, gate_ff_audit below) are
+        # logged every gate and NEVER gate: task_designs.md §4.2 makes
+        # the value-vs-`<unset>` split an audit key with no separate
+        # bar, and it is the S1-end decision instrument for ffcur
+        # (the raw gate cannot separate first-SET generalization,
+        # 0.31641, from the constant floor, 0.30859 — two episodes at
+        # n=256, binomial sd ~0.029).
         return ("gate_ff",)
     if recipe in ("f1", "f2", "f3"):
         return ("gate_k4",)
@@ -286,19 +314,79 @@ class GateRunner:
                 "gate_u_decor": dec}
 
     @torch.no_grad()
+    def _ff_cell(self, n: int, seed: int, batch: int, R: int):
+        """(pred, gold, split_masks, split_counts) for the FF gate cell,
+        tensors cached, no host sync. Splits (task_designs.md §4.2, on
+        the realized answer token): value / `<unset>`. The pool, its
+        draws and its rng stream are UNCHANGED — the masks are computed
+        from the same episodes, so gate_ff is bit-identical to the
+        pre-vg3 lane."""
+        def build():
+            eps = ff_eval_episodes(seed + FF_SEED_OFF + R, R, n)
+            x, last, gold = _family_tensors(eps, self.device)
+            m = torch.stack([
+                torch.tensor([e["answer"] != "<unset>" for e in eps]),
+                torch.tensor([e["answer"] == "<unset>" for e in eps])])
+            counts = [max(int(r.sum()), 1) for r in m]
+            return x, last, gold, m.to(self.device), counts
+        return self._run_cached(("ff", n, seed, R), build, batch)
+
     def preds_ff(self, n: int = 64, seed: int = 777, batch: int = 64,
                  R: int = FF_GATE_R):
         """(pred, gold) for the FF gate cell (default R=6, the hardest
         trained register load — D8), no host sync."""
-        return self._run_cached(
-            ("ff", n, seed, R),
-            lambda: _family_tensors(
-                ff_eval_episodes(seed + FF_SEED_OFF + R, R, n),
-                self.device), batch)
+        return self._ff_cell(n, seed, batch, R)[:2]
 
     def gate_ff(self, n: int = 64, seed: int = 777, batch: int = 64,
                 R: int = FF_GATE_R) -> float:
         p, gold = self.preds_ff(n, seed, batch, R)
+        return (p == gold).float().mean().item()
+
+    def gate_ff_audit(self, n: int = 64, seed: int = 777, batch: int = 64,
+                      R: int = FF_GATE_R) -> dict:
+        """gate_ff plus the ANSWER-TYPE AUDIT SPLIT — the pre-registered
+        §4.2 audit key (value-EM vs `<unset>`-EM), logged every gate and
+        never gating. This is the vg3 FF decision instrument: the raw
+        gate is unreadable at the floor (a model that mastered the
+        flips_hi=1 S1 law and generalizes as first-SET scores 0.31641 on
+        the frozen cell against the 0.30859 constant floor — 2 episodes
+        at n=256), whereas the split separates the three states the
+        family can be in: constant-`<unset>` (unset-EM ~1, value-EM ~0),
+        stale-blind copy circuit (value-EM high, unset-EM ~0 — retrieval
+        formed, erase rule did not), and genuine competence (both high).
+        gate_ff itself is unchanged (same pool, same preds, one host
+        sync)."""
+        pred, gold, masks, counts = self._ff_cell(n, seed, batch, R)
+        hits = pred == gold
+        tot = torch.stack([hits.sum()] +
+                          [(hits & m).sum() for m in masks]).tolist()
+        em, val, uns = (tot[0] / max(pred.numel(), 1),
+                        tot[1] / counts[0], tot[2] / counts[1])
+        return {"gate_ff": em, "gate_ff_value": val, "gate_ff_unset": uns}
+
+    @torch.no_grad()
+    def preds_ff_s1(self, n: int = 64, seed: int = 777, batch: int = 64,
+                    R: int = FF_GATE_R):
+        """(pred, gold) for the vg3 ffcur S1-SURFACE diagnostic cell —
+        the same FF generator at the S1 command-depth law (flips_hi=1),
+        held-out pool, on its own seed band (777 + 900 + R). Its answer
+        marginal contains NO `<unset>`, so the constant readout scores
+        0.000 on it and S1 mastery reads at its own 1.000 ceiling."""
+        return self._run_cached(
+            ("ffs1", n, seed, R),
+            lambda: _family_tensors(
+                ff_eval_episodes(seed + FF_S1_SEED_OFF + R, R, n,
+                                 flips_hi=1), self.device), batch)
+
+    def gate_ff_s1(self, n: int = 64, seed: int = 777, batch: int = 64,
+                   R: int = FF_GATE_R) -> float:
+        """LOGGED, NEVER GATING (criterion_keys never returns it): the
+        ffcur curriculum's own-surface read. It is a different
+        distribution from the frozen gate cell and is never compared
+        numerically against gate_ff — its use is the S1-end trajectory
+        key (rising vs flat), the FF-task-structure critic's repair for
+        an S1-end diagnostic that the frozen cell cannot deliver."""
+        p, gold = self.preds_ff_s1(n, seed, batch, R)
         return (p == gold).float().mean().item()
 
     @torch.no_grad()

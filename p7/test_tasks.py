@@ -18,12 +18,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 
 from p7.data import V, EOS, Streamer, held_out, lm_episode
-from p7.data_tasks import (P8_TOKENS, V31, GAP_HI, LONG_TAIL, MIX_FRACS,
+from p7.data_tasks import (P8_TOKENS, V31, FF_FLIPS_HI, FF_S1_END,
+                           FF_S2_END, GAP_HI, LONG_TAIL, MIX_FRACS,
                            MIX_REC, MIX_U, MIX_FF, MIX_LM, PAR_BODY,
                            PAR_BAND, U_RAMP_END, U_ROW_MAX, U_STAGE0_END,
                            U_STAGE0_GEOM, U_TARGET,
                            MixedStreamer, ParStreamer,
-                           ff_eval_episodes, ff_train_row,
+                           ff_eval_episodes, ff_stage_v1, ff_train_row,
                            make_ff_episode, make_par_episode,
                            make_u_episode, par_eval_episodes, par_row,
                            u_eval_episodes, u_stage_v1, u_train_row)
@@ -56,6 +57,38 @@ GOLDEN_MIX_SEED23 = "791b8875a93edf99eb9cdbdc2bc44e9c331746e93adcb5d4418fc815143
 # golden before vg3 — umix tests were structural only).
 GOLDEN_UMIX_SEED31 = "4a96873ce14ec19561849a530aeb243cd07091cd9ec9b4f2ab5b61fab0999d23"
 GOLDEN_FFMIX_SEED31 = "5664b4b917401d0877c57cf98053aeaf96871a4e56ed05f91c94771b82b505cb"
+
+# vg3 FF wave (remedy_proposals_draft.md §2): NEW recipe names, so these
+# are ADDED goldens and nothing above is retired — the four hashes above
+# are re-asserted unchanged by test_family_pure_mixtures. ffcur at its
+# TERMINAL stage (flips_hi = FF_FLIPS_HI = the binding D8 law) is
+# byte-identical to ffmix at the same seed, which is the vector-identity
+# claim made executable; S1/S2 are the curriculum's own streams.
+GOLDEN_FFMIX90_SEED31 = "dc66602fb9ef771cb6ed56b6df1c0fac0c15e7dcc14ff3a4822d69587f4ac249"
+GOLDEN_FFCUR_S1_SEED31 = "fa8db1499150cbacc50876373c4fe66ad36cef3df8ae90b7f1f8f8ce41160985"
+GOLDEN_FFCUR_S2_SEED31 = "ca230dda6e8c1100c5e39f8c0a9fd4e5f12d6dd2c1dc44b226288052c59c9afc"
+
+# sha256 over the FF EVAL pools' (ctx, probe, answer, probe_key, R, dist,
+# ep_len) — the Amendment-2 byte-identity procedure applied to FF, since
+# make_ff_episode is shared by the eval path (ff_eval_episodes) and the
+# vg3 flips_hi knob passes through it. All ten R cells of the §4.2 sweep
+# formula seed = 777 + 200 + R; the six COMMITTED cells (task_designs.md
+# §4.2: R in {3,4,6,8,10,12} -> 980/981/983/985/987/989) are a subset.
+# Recorded on the pre-vg3-FF tree (commit d2994a0) and re-verified after
+# the wiring landed.
+FF_POOL_SHAS = {
+    (980, 3): "0f34baf382ea69c461caf1e689422d0041660dd2efe1c31203888f8b97c0eb92",
+    (981, 4): "36da03f34290e7a03d3e5ddaf4eaa2ab33ec411eb50ede483b7ba9716977582d",
+    (982, 5): "776c8edf041814021a35c2bf64b603f0e2ff7212eb9b5ed371729f8c63bf9a80",
+    (983, 6): "d7488b55de0c00d6965523aa843bdf20a7c6264d15a56fbff2f7762870fe7b5b",
+    (984, 7): "d34aa44c9cf656e8786ed0bca433a60c319d726c8e90371fa4249d5e5136bbc1",
+    (985, 8): "b12dbe9329faf4abfe9ec8e02f79ed00dce8e63fa24a7cc012723015f112b122",
+    (986, 9): "22b7dad0c4609d3b88a087c641a1de527689eef7fb5eca723e46bfb58cb3571e",
+    (987, 10): "72b0947e51de9cb548d9deb7b1cd825b3574f33da1457925ba0fe996d62e6791",
+    (988, 11): "ed1e833cd1d98b92422fb5154a9da5f67cbcca9a2b629f26d32685343d216c6c",
+    (989, 12): "4285d774a0ae49ccd795aa2dad90f47ae99c5e0ac00eed6e9e2a31b8d713d9a2",
+}
+FF_COMMITTED_CELLS = (980, 981, 983, 985, 987, 989)
 
 # sha256 over the U EVAL pools' (ctx, probe, answer, probe_kind,
 # post_writes) — the Amendment-2 byte-identity procedure, pinned in the
@@ -685,6 +718,244 @@ def test_u_mix_refuses_ladder():
           "set_u_stage); umix accepts, defaults = frozen law")
 
 
+def _ff_pool_sha(eps):
+    import hashlib
+    h = hashlib.sha256()
+    for e in eps:
+        h.update(repr([e["ctx"], e["probe"], e["answer"], e["probe_key"],
+                       e["R"], e["dist"], e["ep_len"]]).encode())
+    return h.hexdigest()
+
+
+def test_ff_eval_pool_bytes():
+    """vg3 FF byte-identity: make_ff_episode is shared by
+    ff_eval_episodes, so the flips_hi curriculum knob (train lane only)
+    must leave EVERY frozen FF eval pool bit-for-bit unchanged — the
+    0.30859 floor rider, the gate cell and the whole R-sweep carry over.
+    Also pins the gate cell's answer-type composition, which is the
+    denominator of the vg3 audit split."""
+    for (seed, R), want in FF_POOL_SHAS.items():
+        assert _ff_pool_sha(ff_eval_episodes(seed, R, 256)) == want, \
+            f"FF eval pool changed at seed {seed} (R={R})"
+    assert all(s in {k[0] for k in FF_POOL_SHAS}
+               for s in FF_COMMITTED_CELLS)
+    eps = ff_eval_episodes(983, 6, 256)
+    unset = sum(e["answer"] == "<unset>" for e in eps)
+    assert unset == 79, f"gate-cell <unset> share {unset}/256 != 79/256"
+    # the copy route's ceiling: <unset> is NEVER a context token, so a
+    # pure copy/induction circuit cannot emit it (the FF mechanism)
+    assert not any("<unset>" in e["ctx"] for e in eps), \
+        "<unset> appeared in an episode body — the context-absence fact " \
+        "the vg3 FF diagnosis rests on is broken"
+    in_ctx = sum(e["answer"] in e["ctx"] for e in eps)
+    assert in_ctx == 256 - unset == 177, f"answer-in-ctx {in_ctx}"
+    # the eval generator's vg3 flips_hi knob defaults to the binding D8
+    # law, so every frozen cell above is drawn identically; the ONLY
+    # consumer of a non-default value is the ffcur S1-surface diagnostic
+    # cell (gates.gate_ff_s1), a NEW pool on its own seed band whose
+    # constant-readout floor is 0.000 by construction
+    assert ff_eval_episodes(983, 6, 256, flips_hi=FF_FLIPS_HI) == eps
+    s1 = ff_eval_episodes(1683, 6, 256, flips_hi=1)
+    assert not any(e["answer"] == "<unset>" for e in s1), \
+        "an S1-surface eval episode carries the constant answer"
+    assert all(e["answer"] in e["ctx"] for e in s1), \
+        "an S1-surface answer is not copyable from context"
+    assert all(len(e["events"]) == e["R"] for e in s1)
+    print(f"FF eval pools byte-identical: {len(FF_POOL_SHAS)} cells "
+          f"(R=3..12, six committed); gate cell {unset}/256 = "
+          f"{unset / 256:.5f} <unset>, answer-in-ctx {in_ctx}/256; "
+          f"S1-surface cell 0/256 <unset> (floor 0.000)")
+
+
+def test_ff_stage_table():
+    """vg3 FF2: the frozen v1 command-depth table. A PURE function of
+    `it` (no stream state -> --resume-full is stage-exact by the F3
+    mechanism), monotone, idempotent, and it lands on the BINDING D8
+    law at FF_S2_END and forever after."""
+    assert ff_stage_v1(0) == 1 and ff_stage_v1(FF_S1_END - 1) == 1
+    assert ff_stage_v1(FF_S1_END) == 2 and ff_stage_v1(FF_S2_END - 1) == 2
+    for it in (FF_S2_END, FF_S2_END + 1, 48000, 96000):
+        assert ff_stage_v1(it) == FF_FLIPS_HI, f"endpoint drift at {it}"
+    prev = 0
+    for it in range(0, FF_S2_END + 2000, 25):
+        s = ff_stage_v1(it)
+        assert s >= prev and 1 <= s <= FF_FLIPS_HI, f"not monotone at {it}"
+        prev = s
+    # the endpoint leaves the pre-registered tail at the binding law
+    assert 48000 - FF_S2_END == 20000, "S3 tail is not 20k of the 48k cap"
+    print(f"FF stage table OK: v1 1 -> 2 @{FF_S1_END} -> {FF_FLIPS_HI} "
+          f"@{FF_S2_END} (binding D8 law for the last 20k of a 48k cap)")
+
+
+def test_ff_curriculum_rows():
+    """vg3 FF2 train-row law. S1 (flips_hi=1) is the whole mechanism:
+    the first command per register is always SET, so P(`<unset>`) = 0
+    BY CONSTRUCTION and the constant-answer basin does not exist while
+    the retrieval circuit forms. S3 == the binding D8 law, byte-for-byte
+    identical to today's ff_train_row."""
+    for seed in range(200):        # S3 == the frozen default, exactly
+        a, ma = ff_train_row(random.Random(seed))
+        b, mb = ff_train_row(random.Random(seed), flips_hi=FF_FLIPS_HI)
+        assert a == b and ma == mb, "flips_hi default is not the D8 law"
+    stats = {}
+    for flips_hi in (1, 2, FF_FLIPS_HI):
+        rng = random.Random(11)
+        unset = cmds = n = 0
+        lens = []
+        for _ in range(2000):
+            ep = make_ff_episode(rng, rng.randint(3, 6), pool="train",
+                                 flips_hi=flips_hi)
+            unset += ep["answer"] == "<unset>"
+            cmds += len(ep["events"])
+            n += 1
+            lens.append(ep["ep_len"])
+            assert ep["ep_len"] <= 512
+            per_reg = {k: sum(1 for c in ep["events"] if c[1] == k)
+                       for k in ep["keys"]}
+            assert max(per_reg.values()) <= flips_hi, \
+                "a register exceeded the stage's command depth"
+            if flips_hi == 1:
+                assert set(per_reg.values()) == {1}
+                assert all(c[0] == "set" for c in ep["events"]), \
+                    "S1 emitted a RESET (the <unset> class must not exist)"
+        stats[flips_hi] = (unset / n, sum(lens) / n)
+    assert stats[1][0] == 0.0, \
+        f"S1 P(<unset>) = {stats[1][0]} != 0 — the S1 law is broken"
+    assert 0.20 < stats[2][0] < 0.30 and 0.30 < stats[3][0] < 0.37
+    # D3 budget-fill holds episode length stage-invariant, so the
+    # aligned-lane economics are identical at every stage (measured in
+    # results/p8/bench/ff_mixture_economics.txt PART B)
+    assert max(abs(stats[i][1] - stats[3][1]) for i in (1, 2)) < 2.0, \
+        f"stage lengths drift: {[stats[i][1] for i in (1, 2, 3)]}"
+    # the streamer routes the stage into the train lane and nowhere else
+    s = MixedStreamer(5, mixture="ffcur")
+    assert s.ff_flips_hi == FF_FLIPS_HI, "default stage is not the law"
+    s.set_ff_stage(1)
+    s.set_ff_stage(1)                                  # idempotent
+    assert s.ff_flips_hi == 1
+    unset_rows = 0
+    for _ in range(40):
+        x, y, m = s.batch(16, 512, "cpu")
+        if bool(torch.all(m.sum(1) == 1)):
+            for b in range(16):
+                j = int(m[b].argmax())
+                unset_rows += int(y[b, j]) == V31.stoi["<unset>"]
+    assert unset_rows == 0, \
+        f"{unset_rows} <unset> answers reached the loss at stage S1"
+    print(f"FF curriculum rows OK: P(<unset>) "
+          f"{stats[1][0]:.4f}/{stats[2][0]:.4f}/{stats[3][0]:.4f} at "
+          f"S1/S2/S3, ep_len {stats[1][1]:.1f}/{stats[2][1]:.1f}/"
+          f"{stats[3][1]:.1f} (stage-invariant), S3 == the frozen law")
+
+
+def test_ff_recipes():
+    """vg3 FF wiring: two ADDED MIX_FRACS rows, zero edits to existing
+    ones. ffcur's vector is ffmix's verbatim (density and LM share held
+    fixed to isolate the task lever), so at the terminal stage its
+    stream is byte-identical to ffmix's; ffmix90 is the .90/.10
+    economics row. Plus the LM > 0 hang guard: with LM = 0 every draw
+    routes to the aligned queue and Streamer._refill loops forever
+    (measured in results/p8/bench/ff_mixture_economics.txt PART D)."""
+    assert MIX_FRACS["ffmix90"] == (0.0, 0.0, 0.90, 0.10)
+    assert MIX_FRACS["ffcur"] == MIX_FRACS["ffmix"] == (0.0, 0.0, 0.75,
+                                                        0.25)
+    for name, fr in MIX_FRACS.items():
+        assert fr[3] > 0.0, f"{name} has LM fraction 0 (streamer hang)"
+    assert _stream_sha(MixedStreamer(31, mixture="ffmix90")) == \
+        GOLDEN_FFMIX90_SEED31, "ffmix90 stream changed (seed 31)"
+    for stage, want in ((1, GOLDEN_FFCUR_S1_SEED31),
+                        (2, GOLDEN_FFCUR_S2_SEED31),
+                        (FF_FLIPS_HI, GOLDEN_FFMIX_SEED31)):
+        s = MixedStreamer(31, mixture="ffcur")
+        s.set_ff_stage(stage)
+        got = _stream_sha(s)
+        assert got == want, f"ffcur stream changed at flips_hi={stage}"
+    assert _stream_sha(MixedStreamer(31, mixture="ffcur")) == \
+        GOLDEN_FFMIX_SEED31, \
+        "unstaged ffcur != ffmix — the vector-identity claim is false"
+    B, T = 16, 512
+    for mixture, want_ff in (("ffmix90", 0.90), ("ffcur", 0.75)):
+        s = MixedStreamer(31, mixture=mixture)
+        aligned = packed = 0
+        for _ in range(80):
+            x, y, m = s.batch(B, T, "cpu")
+            if bool(torch.all(m.sum(1) == 1)):
+                aligned += 1
+            else:
+                packed += 1
+        tot = sum(s.counts.values())
+        fr = {k: v / tot for k, v in s.counts.items()}
+        assert s.counts["rec"] == s.counts["u"] == 0, \
+            f"{mixture} drew a non-FF family"
+        assert abs(fr["ff"] - want_ff) < 0.03, f"{mixture} ff {fr['ff']}"
+        assert aligned > 0 and packed > 0, \
+            f"{mixture} must emit both aligned FF and packed LM batches"
+        print(f"{mixture} OK: {tot} draws -> ff {fr['ff']:.3f} / lm "
+              f"{fr['lm']:.3f}; {aligned} aligned / {packed} packed")
+
+
+def test_ff_curriculum_resume_exact():
+    """vg3 FF2 resume exactness ACROSS a stage boundary: because the
+    stage is recomputed from `it` (never checkpointed), restoring
+    train.py's stream_state and re-applying ff_stage_v1(it) reproduces
+    the uninterrupted stream bit-for-bit — the F3 mechanism, tested
+    where it matters (the it=20000 S1 exit)."""
+    B, T, it0, step = 8, 512, FF_S1_END - 400, 200
+
+    def sched(k):
+        """Compressed step->it map: 40 batches sweep 19600..27400, so
+        the S1->S2 transition falls inside the test."""
+        return it0 + k * step
+
+    def run(s, lo, hi, out):
+        for k in range(lo, hi):
+            s.set_ff_stage(ff_stage_v1(sched(k)))
+            x, y, m = s.batch(B, T, "cpu")
+            out.append((x.numpy().tobytes(), y.numpy().tobytes(),
+                        m.numpy().tobytes()))
+    a, b = [], []
+    run(MixedStreamer(5, mixture="ffcur"), 0, 40, a)
+    sb = MixedStreamer(5, mixture="ffcur")
+    run(sb, 0, 20, b)
+    st = _u_stream_state(sb)
+    sc = MixedStreamer(5, mixture="ffcur")
+    sc.rng.setstate(st["rng"])
+    sc.buf_ids, sc.buf_mask = list(st["buf_ids"]), list(st["buf_mask"])
+    sc.buf_dist = list(st["buf_dist"])
+    sc.set_stage(st["gap_hi"], st["long_tail"])
+    sc.align_queue = [(list(i), list(m)) for i, m in st["align_queue"]]
+    sc.counts = dict(st["counts"])
+    run(sc, 20, 40, b)
+    assert a == b, "ff-curriculum resume is not stream-exact"
+    stages = {ff_stage_v1(sched(k)) for k in range(40)}
+    assert stages == {1, 2}, f"test swept stages {sorted(stages)}"
+    print(f"FF curriculum resume OK: 40 batches over it {sched(0)}.."
+          f"{sched(39)} (incl. the it={FF_S1_END} S1 exit); restore at "
+          "+20 reproduces the stream exactly")
+
+
+def test_ff_mix_refuses_stage():
+    """The frozen `mix` recipe refuses the FF curriculum for the same
+    reason it refuses the U ladder: propagation into the production
+    mixture retires the mix golden hashes and is its own amendment."""
+    raised = False
+    try:
+        MixedStreamer(0, mixture="mix").set_ff_stage(1)
+    except AssertionError:
+        raised = True
+    assert raised, "mix accepted set_ff_stage"
+    for mixture in ("ffmix", "ffmix90", "ffcur"):
+        MixedStreamer(0, mixture=mixture).set_ff_stage(1)   # allowed
+    bad = False
+    try:
+        MixedStreamer(0, mixture="ffcur").set_ff_stage(0)
+    except AssertionError:
+        bad = True
+    assert bad, "set_ff_stage accepted flips_hi=0"
+    print("mix refuses set_ff_stage; ffmix/ffmix90/ffcur accept, "
+          "flips_hi < 1 refused")
+
+
 def test_par_streamer():
     s = ParStreamer(19)
     par_rows = lm_rows = 0
@@ -756,6 +1027,12 @@ if __name__ == "__main__":
     test_u_ladder_rows()
     test_u_curriculum_resume_exact()
     test_u_mix_refuses_ladder()
+    test_ff_eval_pool_bytes()
+    test_ff_stage_table()
+    test_ff_curriculum_rows()
+    test_ff_recipes()
+    test_ff_curriculum_resume_exact()
+    test_ff_mix_refuses_stage()
     test_par_streamer()
     test_train_smoke()
     print("ALL TASK TESTS PASS")
