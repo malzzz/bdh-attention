@@ -51,6 +51,54 @@ that made it cheap.
 
 ---
 
+## 2026-08-17 — R0 returned a FALSE HALT that would have stopped the U wave
+
+**What happened.** `p8diag/u_overfit.py`, the pre-registered R0 rung that
+gates *all* U ladder spend (§A3.7 R0: "No other row is read until this
+rung is green"), returned **HALT** on its first execution: train-set EM
+0.0000 against a bar of 0.99. Under the filed reading that means "an
+optimization defect in the aligned single-token lane makes every lever
+reading uninterpretable" — a claim about the trainer, and grounds to
+cancel five cloud rows.
+
+**Why it was not believed.** The trajectory was arithmetically
+impossible: loss fell smoothly to **exactly 0.0** while EM stayed at
+**0.0**. A loss of zero at the supervised positions means the model
+assigns ~1.0 probability to the supervised target, so EM at that position
+must be 1.0. Both cannot describe the same slot.
+
+**The defect.** A U row ends `[..., answer, terminator]`. `to_tensors`
+supervised the answer correctly (x-position `L-3`, since `m[j] =
+mask[j+1]`), but set `last = L-2` and `gold = ids[-1]` — the slot that
+predicts the **terminator**, which carries no supervision at all. So the
+scorer graded a token the model was never trained on. Measured directly
+before any fix: masked positions equal to `last` on **0 of 512 rows**,
+while `y[last] == gold` on 512/512 (the scorer was internally consistent
+and consistently wrong).
+
+**Fix.** The scored slot is now DERIVED from the mask rather than assumed
+(`sup_j` = the single index with `mask[j+1]`, `gold = ids[sup_j+1]`),
+with two asserts that fail loudly rather than reporting an
+uninterpretable EM: the scored slot must be supervised, and gold must be
+the supervised target. Regression test:
+`p8diag/test_u_drift.py::test_r0_scores_the_supervised_slot`.
+
+**Outcome.** Re-run at the identical registered protocol (`registered:1`,
+`off_protocol: []`): **R0 = GREEN, train EM 1.0000**, loss 0.0. The
+control fits the aligned single-token lane perfectly; there is no
+optimization defect. The U ladder is cleared to launch.
+
+**Why this is the second off-by-one of the same class this session.** The
+C-ii probe's frozen §3.1 metric formula was also off by one at the span
+boundary (caught by its verifier; the implementation was right and the
+prose wrong). Both were found only because someone checked a scorer
+against the thing it scores. Standing lesson for any new gate
+instrument: **assert that the scored position is the supervised
+position** — it is one line, and it is the difference between a gate and
+a coin flip.
+
+---
+
 ## 2026-08-16 — checkpoint lost to teardown (8zf_gpt_s2)
 
 **What happened.** Run `8zf_gpt_s2` completed on a cloud pod

@@ -121,10 +121,37 @@ def test_r0_registration_covers_the_execution_path():
           "R0 off-protocol; cuda:1 still registers")
 
 
+def test_r0_scores_the_supervised_slot():
+    """The invariant whose absence returned a false R0 HALT.
+
+    A U row ends [..., answer, terminator]. The loss supervises the
+    answer (x-position L-3); the first `to_tensors` scored L-2, which
+    predicts the terminator and carries no supervision — so a model that
+    had fit the answer to loss 0.0 reported EM 0.0 and HALTed the ladder.
+    Both slots must be the same slot, and the gold token must be the
+    supervised target.
+    """
+    import torch
+    import p8diag.u_overfit as UO
+
+    rows = UO.build_rows(32, 100898)
+    x, y, m, last, gold = UO.to_tensors(rows, "cpu")
+    ar = torch.arange(len(rows))
+    assert bool(m[ar, last].all()), "scored slot is not supervised"
+    assert bool((y[ar, last] == gold).all()), "gold is not the target"
+    # and it is genuinely the answer, not the terminator: the answer is
+    # the second-to-last id of the row.
+    for b, (ids, _) in enumerate(rows):
+        assert int(gold[b]) == ids[-2], (b, int(gold[b]), ids[-2])
+    print(f"R0 scoring OK: scored slot == supervised slot on {len(rows)}/"
+          f"{len(rows)} rows, gold is the answer and not the terminator")
+
+
 if __name__ == "__main__":
     test_hull_is_the_mixture_frontier()
     test_r1_is_now_above_the_query_blind_frontier()
     test_fire_bar_is_not_exposed()
     test_r8b_reproduces_the_committed_controls()
     test_r0_registration_covers_the_execution_path()
+    test_r0_scores_the_supervised_slot()
     print("ALL U-DRIFT TESTS PASS")

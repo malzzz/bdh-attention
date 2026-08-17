@@ -110,8 +110,17 @@ def to_tensors(rows, device):
         x[b, :L - 1] = torch.tensor(ids[:-1])
         y[b, :L - 1] = torch.tensor(ids[1:])
         m[b, :L - 1] = torch.tensor(mask[1:], dtype=torch.float32)
-        last[b] = L - 2                      # position predicting the answer
-        gold[b] = ids[-1]
+        # The scored slot is DERIVED from the mask, never assumed: a U row
+        # ends [..., answer, terminator], so the supervised position is
+        # L-3 (predicting the answer), not L-2 (predicting the
+        # terminator). Reading `last = L-2, gold = ids[-1]` scored a slot
+        # the loss never touches, which made a perfectly-fit model
+        # (loss 0.0) report EM 0.0 and return a false R0 HALT.
+        sup_j = [j for j in range(L - 1) if mask[j + 1]]
+        assert len(sup_j) == 1, \
+            f"row {b}: expected exactly 1 supervised token, got {len(sup_j)}"
+        last[b] = sup_j[0]
+        gold[b] = ids[sup_j[0] + 1]
     return (x.to(device), y.to(device), m.to(device), last.to(device),
             gold.to(device))
 
@@ -198,6 +207,13 @@ def main():
     assert sup == len(rows), \
         f"answer-only supervision broken: {sup} supervised tokens over " \
         f"{len(rows)} rows"
+    # The invariant whose absence produced a false HALT: the slot the
+    # scorer reads must be the slot the loss supervises. Cheap, and it
+    # fails loudly rather than reporting an uninterpretable EM.
+    assert bool(m[torch.arange(len(rows)), last].all()), \
+        "scored position is not the supervised position"
+    assert bool((y[torch.arange(len(rows)), last] == gold).all()), \
+        "gold token is not the supervised target"
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
                             betas=(0.9, 0.95), weight_decay=0.1)
     cuda = args.device.startswith("cuda")
