@@ -1760,3 +1760,529 @@ on their trees.
 **Standing**: this ledger records process, not results. Nothing in the
 vg3 wave has run; the H1-form rule is untouched by all three amendments
 (§A3.10, §A4.11, §A5.10).
+
+---
+
+## Amendment 3 correction (2026-08-17) — vg3 U verifier fix pass
+## (machinery `b404a4c`; every number below re-measured by this
+## filing, scripts named inline)
+
+The vg3 U adversarial verifier returned **fix_required** with 10
+findings against Amendment 3. This filing reproduced **all ten** with
+its own measurements — none was disputed — and closes each one here or
+in the machinery commit. Nothing in the wave has run; no U row has
+launched.
+
+**Append-only discipline.** Amendment 3's filed text is not edited. Each
+subsection below names the clause it **supersedes** and the superseding
+text is the one that binds. Where a subsection only ADDS a branch, it
+says so, and the filed text stands unchanged beside it.
+
+**Why this is worth a fix pass rather than a launch.** Findings 2, 3 and
+5 are holes in the READING ORDER: an outcome the wave can produce with
+no pre-stated reading is exactly how a future session reinterprets a
+null in its own favour, and three of the six rows could produce one. The
+$4-scale cost of the wave is not the quantity being protected here.
+
+### §A3C.0 The ten findings and where each is closed
+
+| # | severity | finding (verifier's words, compressed) | closed in |
+|---|---|---|---|
+| 1 | major | U flags absent from `POST_HOC_CRITICAL`: a pre-vg3 checkpoint resumed WITH a U flag is silently accepted | §A3C.1 (machinery + harness test) |
+| 2 | major | no pre-stated reading for "fires on the primary cell, load-sweep re-score floor-flat" — the EXPECTED mode for `u_diag_evaldist_s0`; "floor-flat" carries no number | §A3C.2 (new branch + numeric bars) |
+| 3 | major | `u_diag_base_s2` has no pre-stated reading for ANY positive outcome | §A3C.3 (new rule R10) |
+| 4 | major | §A3.5's "2.09× at 1.00× eval-matched" omits the WEIGHT consequence of mean-over-supervised-tokens normalization | §A3C.4 (measurement + bounded null) |
+| 5 | major | R2b's remedy has no executable path in the shipped tree | §A3C.5 (`--crit-arm-it` shipped; R2b restated) |
+| 6 | minor | §A3.9's "~29% longer in supervised tokens" contradicts the family's own +110% | §A3C.6 |
+| 7 | minor | `--u-cell`×`--u-multiprobe` and `--u-curriculum`×`--u-multiprobe` silently accepted | §A3C.7 (both refuse) |
+| 8 | minor | `p8diag/u_overfit.py` does not exist and its knobs are unregistered | §A3C.8 (shipped + registered) |
+| 9 | minor | the mandatory load-sweep re-score has no committed script | §A3C.9 (`p8diag/u_loadsweep.py`) |
+| 10 | minor | R8's U-small audit does not explicitly bind the w-lookback ceiling family | §A3C.10 |
+
+**Reproduction record** (this filing's own scripts, not the verifier's):
+`check_cfg` probed directly on synthetic pre-/post-vg3 arg dicts; the
+guard matrix re-run through `p7/train.py --parse-only`; the readout
+family re-implemented from the episode dict and scored on all six plain
+cells; supervision economics re-measured through `MixedStreamer.batch`
+(B=16, T=512, 300 steps, seed 31) and over 20000 paired `u_train_row`
+draws (seeds 909000+i). Every finding reproduced. The three numeric
+findings' measurements are committed as
+`results/p8/bench/u_verifier_fixpass.{py,txt}` (CPU, deterministic,
+every seed and draw count printed beside its number) — panel-style
+"~29%" estimates have no standing against it, and neither would mine.
+
+### §A3C.1 (finding 1) The U flags join `POST_HOC_CRITICAL`, and the
+### escape hatch stops covering the train law
+
+**Supersedes** §A3.3's clause "`u_cell` / `u_multiprobe` /
+`u_curriculum` join `CRITICAL_ARGS` and the args-level `check_cfg` loop,
+whose `if k in pa` guard keeps pre-vg3 full checkpoints resumable
+(harness full-resume test green)" — the parenthetical named a hazard as
+a feature.
+
+Measured before the fix (`check_cfg` called directly): with saved args
+LACKING the keys — i.e. every vg1/vg2 U checkpoint — `--u-cell 2,1`,
+`--u-multiprobe` and `--u-curriculum v1` were all **ACCEPTED**, while
+`--par-curriculum` and `--par-running-frac 0.5` were REFUSED by
+`POST_HOC_CRITICAL`. The PAR arms had closed this exact hole one commit
+earlier (`a77eaad`) and harness-tested it; U had not.
+
+Aggravator, also measured: `--allow-cfg-change` downgraded a
+post-vg3 U-flag mismatch to a WARNING — and §A3.7 R7 prescribes a 96k
+continuation, which is precisely the operation that needs that hatch
+(`cap` and `lr_horizon` are both `CRITICAL_ARGS`).
+
+**Binding now** (machinery): `u_cell`, `u_multiprobe`, `u_curriculum`
+and `crit_arm_it` are members of `POST_HOC_CRITICAL`, which carries two
+properties:
+
+1. a `--resume-full` whose saved args LACK the key while the flag is set
+   is **refused outright** (`check_cfg`'s `k in pa` comparison cannot see
+   it), and
+2. a mismatch on any `POST_HOC_CRITICAL` key is **not downgradeable by
+   `--allow-cfg-change`**, which continues to buy exactly what R7 needs
+   (`cap` / `lr_horizon`) and no longer carries the train law or the
+   stopping rule with it.
+
+`p7/test_harness.py::test_u_ladder_flags` pins both, plus the negative
+control (a pre-flag checkpoint still resumes with all four flags off)
+and the positive control (a warm `--cap` extension still works under the
+hatch).
+
+### §A3C.2 (finding 2) The load-sweep re-score: numeric bars and the
+### missing branch
+
+**Supersedes** §A3.7 R2's final clause "the lever counts as fired only
+if that load read is not floor-flat" — which excluded the row from
+R3/R4 without saying what it *was*, and left "floor-flat" as the only
+un-numbered term in an otherwise fully numeric reading order.
+
+**Why this is the wave's most likely non-null outcome, not a corner
+case.** §A3.2 already records that the frozen seed-898 primary cell
+holds exactly 3 facts/episode, so keyed-lookback-w3 == keyed-oracle ==
+1.000/1.000/1.000 there. `u_diag_evaldist_s0` trains under `--u-cell
+2,1`, i.e. exactly that law, whose complete Bayes solution IS the 3-fact
+keyed window. A row that fires the umix conjunction while generalizing
+no further than that window is the EXPECTED success mode of the breadth
+rung. Re-derived by this filing from the frozen generators (own readout
+implementation): facts/episode = K + R exactly; primary 3 facts →
+w3 1.000³; load-sweep w3 retain 0.725 / 0.495 / 0.504 / 0.704 / 0.481
+with keyed-oracle 1.000³ on every cell — the committed PART A table
+reproduces. The verifier's point is that the ENTIRE band between each
+cell's floor and its w3 value was unclassified; the three-way below
+covers the whole line, so no outcome is left to be named after the data
+is seen.
+
+**The discriminating split is `retain`, and only `retain`.** On every
+plain load-sweep cell the query-blind `chain-latest` readout scores
+**1.000** on `latest` and on `decor` (committed PART A). Those two
+splits therefore cannot separate a keyed circuit from a shortcut at
+load; they are reported with every re-score and they never classify.
+
+**Bars (binding).** On the retain split of the five plain load-sweep
+cells 899 K2R2 / 900 K2R3 / 901 K2R4 / 908 K3R1 / 918 K4R1, at the
+phase-wide `--gate-n 256`:
+
+| cell | key-blind envelope KB | w3 ceiling W3 | L1 bar KB+m | L2 bar W3+m | retain n |
+|---|---|---|---|---|---|
+| 899 K2R2 | 0.350 | 0.725 | **0.450** | **0.825** | 120 |
+| 900 K2R3 | 0.308 | 0.495 | **0.408** | **0.595** | 107 |
+| 901 K2R4 | 0.180 | 0.504 | **0.280** | **0.604** | 133 |
+| 908 K3R1 | 0.296 | 0.704 | **0.396** | **0.804** | 125 |
+| 918 K4R1 | 0.279 | 0.481 | **0.379** | **0.581** | 104 |
+
+KB = max over the query-blind family (uniform-value, emit-latest,
+emit-first, emit-2nd-latest, chain-latest, recency-sampler,
+lookback-w1); W3 = keyed-lookback-w3; margin **m = 0.10**, which is
+≥ 2 binomial SE on every cell (n 104–133 at p≈0.3 → SE ≤ 0.045), so
+neither boundary sits inside sampling noise. Both bar families are
+RE-DERIVED from the frozen generators at run time by
+`p8diag/u_loadsweep.py` and asserted against this table, so a generator
+drift fails loudly instead of silently re-baselining the licensing step.
+
+**Classification (mechanical, produced by the tool):**
+
+- per cell — **L2** if retain ≥ W3+m; **L1** if retain ≥ KB+m; else **L0**;
+- per row — **L2** if all five cells are L2; **L0** if all five are L0;
+  **L1** otherwise.
+
+"Floor-flat" as used in R2/R2b now means exactly **L0**, and "not
+floor-flat" means **L1 or L2**.
+
+**Readings (each pre-stated, none conditional on seeing the data):**
+
+**L2 — load-general keyed retrieval.** More than any bounded 3-fact
+window can deliver. The lever is fired in the full sense; R3 / R4 apply
+exactly as filed.
+
+**L1 — window-bounded keyed retrieval.** This is precisely what the
+§A3.2 degeneracy predicts: a reader that implements keyed lookback
+bounded at ~3 facts scores the w3 row itself (0.725 / 0.495 / 0.504 /
+0.704 / 0.481), which is L1 on every cell. It counts as **fired** per R2
+(not floor-flat), so R3 / R4 apply — with a rider that is mandatory on
+the adopting amendment and is not optional prose: the certified
+capability is *keyed retrieval bounded at the measured window and
+nothing about update semantics at load*, §A3.10 stands (the 8B U column
+stays blocked), and the iteration-4 re-validation criterion must carry
+the load-sweep cells as logged keys so the same ambiguity cannot recur
+silently.
+
+**L0 — floor-flat at load.** THE BRANCH THAT WAS MISSING ENTIRELY: the
+row passes the frozen conjunction on 3-fact episodes and **nothing
+keyed survives a single extra fact** — its load read sits inside the
+cell's own key-blind envelope. All five clauses bind:
+
+1. The row is **not fired** (R2 as filed): it does not enter the R3/R4
+   adoption ordering.
+2. It is **not a null** either. §A3.1's binding negative is "no partial
+   keyed-retrieval circuit is present in any committed run"; a row that
+   passes the primary conjunction has a keyed circuit on the trained
+   cell (keyed-oracle == w3 there), so an L0 row refutes that negative
+   for its lever — the model left the key-blind basin on the cell it was
+   trained under — and that is recorded as the wave's positive result.
+3. It licenses **nothing on the task axis**: no recipe iteration under
+   R3/R4, no freeze into the frozen `mix` recipe, no U-column unlock,
+   and it may not be quoted, here or later, as "the lever worked" or as
+   "U was acquired".
+4. The pre-stated next step is an **instrument** amendment, not a task
+   change: the umix criterion cell provably cannot distinguish L0 from
+   L2, so a load-inclusive criterion (the primary conjunction AND the L2
+   test on the five plain load-sweep cells — eval-only, cheap) must be
+   pre-registered, and the retained checkpoint re-scored under it,
+   before any adoption reading is taken.
+5. If EVERY fired row in the wave classifies L0, the ladder's task-axis
+   question is **unresolved**: neither R3/R4 nor R8's closures fire, and
+   the named next candidate is the instrument amendment of clause 4 —
+   not U-small, and not a budget re-open (R7's plateau clause stands).
+
+**`u_diag_evaldist_s0` specifically.** Its expected success mode is the
+bounded window, i.e. **L1** — or **L0** if what it learned is narrower
+still than a 3-fact keyed window (a cell-shaped positional rule breaks
+completely at 4 facts). **Neither is evidence that the breadth lever
+works.** The row trains on the tested cell's own law, so both outcomes
+are fully explained by "it learned that cell's Bayes solution", and no
+read available in this wave separates that from a breadth effect. An L1
+on this row therefore fires the lever for R3/R4 ordering purposes and
+still may not be written up as a breadth result. This clause is
+pre-registered so the distinction cannot be relitigated after the fact.
+
+**R8b — the censored-but-drifting case** (the same finding's secondary
+gap; **adds** a branch, supersedes nothing). R8's trigger is
+conjunctive: "everything censors with R0 green AND the plateau
+reproducing the key-blind envelope". A wave in which every row censors
+(no R1 release) but at least one row's back-half means sit **more than
+0.10 in L∞** from the nearest key-blind family member on the primary
+cell — the §A3.1 statistic, where the four committed control runs sit at
+0.021–0.036 — is a **partial move**: R8's axis closures do **not** fire
+(they stay conditioned on the key-blind reproduction, as filed), no
+lever is adopted, and the pre-stated next step is R8's own repeat-seed
+obligation plus a load-sweep re-score (`u_loadsweep`) and basin
+decomposition (`u_decompose`) of the drifting row's retained checkpoint.
+A partial move closes no axis and licenses no task change.
+
+### §A3C.3 (finding 3) R10 — `u_diag_base_s2`, the lever-free replicate
+
+**Adds** a rule; supersedes nothing. §A3.6 gave base_s2's read as "3rd
+independent protocol observation + basin decomposition"; §A3.7 R0–R9
+never named it (R3/R4 speak only of levers, R8's repeat-seed obligation
+is scoped to `u_diag_curr` and `u_diag_mix`). A base_s2 positive is the
+single most consequential outcome the wave can produce, and it had no
+pre-stated reading.
+
+**R10 — the lever-free replicate binds the whole wave.**
+
+(a) **base_s2 censors** (R1 not satisfied): the vg1/vg2 basis stands.
+The row is the independent protocol observation §A3.6 bought it as; it
+enters the §A3.1 plateau table with its back-half means, and the lever
+rows are read exactly as R1–R9 say.
+
+(b) **base_s2 releases (R1) or fires (R2)**: the wave's lever
+conclusions are **suspended**, in this order and with no discretion:
+
+1. No lever in this wave may be called fired on the strength of a single
+   row. With the control acquiring at a nonzero per-seed rate, one lever
+   row's fire is not distinguishable from per-seed luck (§A3.7 R8's own
+   premise: 8D.1 measured ≈43%/seed for cold REC).
+2. The axis converts from "which lever moves acquisition" to "what is
+   the lever-free per-seed acquisition rate", and the pre-registered
+   next step is a **seed-rate measurement**: 4 additional lever-free
+   rows at the frozen §A3.6 protocol, `--seed-init`/`--seed-data`
+   3/4/5/6 (each a 48k umix row, 29.8–46.7 min measured envelope), so
+   the lever-free set at this exact protocol is 5 seeds counting base_s2
+   itself, read against the committed vg1/vg2 rows rather than pooled
+   with them. No lever is adopted before that measurement exists.
+3. The vg1/vg2 U negative — and the 8B unlock matrix's U-column block
+   that rests on it — is downgraded from "the control fails" to "the
+   control acquires at an unknown per-seed rate". That downgrade is
+   itself a filing obligation: it is written up before any other U
+   number from this wave is quoted anywhere.
+4. base_s2's own checkpoint carries the R2 / §A3C.2 obligation exactly
+   like a lever row's: it is re-scored on the load sweep and classified
+   L0 / L1 / L2, and a base_s2 L0 is read under §A3C.2's L0 clauses.
+5. If base_s2 AND a lever row both fire, the lever is credited only if
+   its load-sweep class is strictly higher than base_s2's; equal classes
+   are recorded as "not separated by this wave".
+
+(c) **`p8diag/u_decompose.py` is descriptive and decision-free.** It
+classifies each frozen-cell prediction into {latest-chain value,
+superseded, probed-distractor value, other in-episode value,
+out-of-episode nonce, non-nonce} and enters the record as an
+observation. **No branch of this reading order takes input from it**, in
+either direction; it may not be quoted for or against any lever, and a
+decomposition may not be converted into a decision rule after the data
+is seen. (It remains a pre-launch obligation for base_s2 — §A3.9 item 1
+— because the observation is worth having, not because it licenses
+anything.)
+
+### §A3C.4 (finding 4) The multiprobe price is two-sided: count UP,
+### per-answer weight DOWN
+
+**Supersedes** §A3.5's headline sentence "its honest price at B=16 is
+**2.09× total keyed decisions and 1.00× EVAL-MATCHED supervision**" —
+true as a COUNT statement, incomplete as a price, because the same
+amendment (§A3.1(i)) leans on the loss being the MEAN over supervised
+tokens.
+
+**Measured by this filing** through `MixedStreamer.batch` (the call
+`train.py` makes; B=16, T=512, 300 steps, seed 31, 281/300 aligned
+batches in both configurations):
+
+| config | supervised tokens per ALIGNED batch | per-answer loss coefficient |
+|---|---|---|
+| umix baseline | **16.00** | 1/16.00 |
+| umix `--u-multiprobe` | **33.55** | 1/33.55 = **0.477×** |
+
+`loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)`, so the
+eval-matched first-probe slot — still exactly 16 per aligned batch, one
+per row — carries **0.477×** the gradient mass per step that it carries
+in the baseline row. The corrected price of the economics rung is
+therefore: **+109% total keyed decisions at ~0.48× eval-matched gradient
+weight per step** (1.00× eval-matched COUNT, as filed). The dense row
+moves two things in opposite directions, which the one-lever-per-row
+discipline of §A3.5 did not disclose.
+
+**R5b — the dense row's null is bounded accordingly** (adds to R5;
+supersedes the "R3-economics" clause of R8 for this row only). A NULL
+on `u_diag_dense_s0` closes the **shipped composite** — strict-subset
+multiprobe at B=16 under mean-over-supervised-tokens normalization —
+and nothing finer. It may **not** be quoted as "supervision economics
+are closed for U", because the same change halves the eval-matched
+gradient mass per step, so "economics closed" and "eval-matched signal
+diluted" are not separated by that row. The disambiguating instruments
+are named here and are **not** bought in this wave: (i) a first-probe
+loss channel logged separately from the aggregate — already R5's
+prerequisite for ADOPTION, and here also the prerequisite for reading
+the null finer — and (ii) a weight-matched arm (sum-normalized, or
+first-probe-weighted, loss). Until one of them exists, the R3-economics
+axis stays **open** at the composite level and R8's economics closure
+reads with this sentence attached.
+
+### §A3C.5 (finding 5) `--crit-arm-it` ships; R2b restated so its second
+### clause is executable
+
+**Supersedes** §A3.7 R2b's clause "the checkpoint is re-scored on the
+load sweep and **the row is re-run to cap under the frozen endpoint law**
+before the lever is called fired".
+
+Verified in the shipped tree at HEAD: `crit.update` fires unconditionally
+whenever `stop_at is None`; the loop hard-breaks at `stop_at`;
+`--resume-full` raises on a finished run ("training past the stopping
+rule is off-protocol"); and no flag armed or disarmed the criterion. A
+deterministic re-run of the same config fires at the same step, and a
+re-run without `--u-curriculum` is just another baseline seed and cannot
+license the curriculum lever. R2b's remedy therefore required new
+machinery mid-wave — itself an amendment.
+
+**Machinery (this fix pass): `--crit-arm-it N`.** The stopping criterion
+is DISARMED below step N: gates are read on the unchanged cadence, the
+unchanged conjunction is evaluated and logged on every gate record
+(`crit_pass`, `crit_armed`), but it cannot stop the run before N. The
+training trajectory is bit-identical to the un-armed run — the flag
+touches no drawn token and no weight update, only the decision to stop —
+and the flag is a `CRITICAL_ARGS` + `POST_HOC_CRITICAL` member, so a
+resume may not change it. Pinned by
+`test_harness.py::test_u_ladder_flags` with a non-vacuous A/B: a seeded
+criterion streak survives a failing gate while disarmed (1) and resets
+armed (0).
+
+**R2b (restated, binding).** `u_diag_curr_s0` launches with
+`--crit-arm-it 24000` (= `U_RAMP_END`, final-stage entry). This is not a
+second lever: the row's one train-lane lever is still the curriculum,
+the stream is bit-identical, and R1/R2 read the same gate numbers. What
+changes is that the row **cannot stop before it has trained the frozen
+endpoint law**. Then:
+
+- an **early pass** — ≥2 consecutive gate records with `crit_pass = 1`
+  at `it < 24000` — is recorded as "early pass at stage s". It is an
+  observation on the run's own jsonl (which is the binding record; no
+  extra checkpoint retention is created), it is **not** a validity pass,
+  and it no longer terminates the row, so the filed "re-run to cap"
+  obligation is discharged by the row itself;
+- the lever counts as **fired** only if the conjunction is met with the
+  criterion ARMED (`it ≥ 24000`) **and** the §A3C.2 load-sweep re-score
+  classifies L1 or L2;
+- an early pass followed by no armed fire is recorded as
+  "stage-dependent pass, endpoint censored". It does not fire the lever,
+  and it is pre-classified as evidence that the staged law's easier
+  geometry — not the curriculum-to-endpoint recipe — carried the frozen
+  gate;
+- the other five rows do **not** arm late: they train the endpoint law
+  from step 0, so an early fire on them is a legitimate stop.
+
+Cost, stated: the curr row now always runs to 48k (or to an armed fire's
++2000 consolidation) instead of possibly stopping early — bounded by the
+row's already-budgeted 50 minutes.
+
+### §A3C.6 (finding 6) The multiprobe sizing sentence
+
+**Supersedes** §A3.9 obligation 3's clause "at B=16 with 2.09
+answers/row it is ~29% longer in supervised tokens than baseline but
+identical in sequence length". The ~29% matches no quantity in the
+family; the family's own committed measurement is 2.09×.
+
+Measured by this filing over 20000 **paired** draws (`u_train_row` with
+and without `multiprobe`, same rng seed per pair, seeds 909000+i):
+
+| quantity | baseline | multiprobe | delta | source |
+|---|---|---|---|---|
+| supervised tokens / row | 1.000 | 2.105 | **+110.5%** | paired draws |
+| mean row length (tokens) | 296.9 | 305.7 | **+3.0%** | paired draws |
+| max row length (tokens) | 369 | 381 | (bound `U_ROW_MAX` 480) | paired draws |
+| supervised tokens / aligned batch (B=16) | 16.00 | 33.55 | **+109.7%** | §A3C.4's stream measurement |
+
+(The verifier's independent draw set gives 296.8 → 305.6 and +110.0%;
+the two agree to ±0.5%. The committed 100000-draw PART E value —
+probes/row mean **2.099**, i.e. 2.09× — remains the record; 2.105 here
+is the same quantity at n=20000 and is quoted with its draw count, not
+in place of it.) **The sizing consequence is stronger than the
+filed sentence claimed in the other direction**: every aligned row is
+right-padded to T=512 regardless of length, so the multiprobe row's
+forward/backward shape — and therefore its VRAM and its it/s — are
+identical to baseline **by construction**. Only the loss mask changes.
+The §A3.9 GPU smoke stays an obligation, but it is confirmatory: any
+material VRAM or it/s difference would indicate a bug, not a price.
+
+### §A3C.7 (finding 7) One lever per row is now enforced for every pair
+
+**Supersedes** §A3.9 obligation 2's parenthetical "six guard
+combinations refuse" (literally true, and incomplete). Measured before
+the fix: `--recipe umix --u-cell 2,1 --u-multiprobe` and `--recipe umix
+--u-curriculum v1 --u-multiprobe` both parsed clean; neither composition
+appears in the §A3.6 row table or anywhere in the reading order. All
+three pairs now refuse (the `--gated` × `--erase` precedent), and the
+three refusals plus the three `--crit-arm-it` scope guards are pinned in
+`test_harness.py::test_u_ladder_flags`.
+
+### §A3C.8 (finding 8) `p8diag/u_overfit.py` — R0's registered protocol
+
+**Adds** the missing registration to §A3.6's one-line row spec ("512
+fixed train-pool episodes of the gate-cell law, answer-only supervision,
+B=16, 4k steps, EM ≥ 0.99"), which left model size, lr, init seed and
+retry policy open on the rung that gates ALL ladder spend. The script is
+shipped; its argparse defaults ARE this protocol and it prints
+`registered: 0` plus a refusal-to-discharge warning on any off-protocol
+invocation.
+
+| knob | registered value | why |
+|---|---|---|
+| model | `gptrope`, n_layer 12, n_embd 256, n_head 8, block 512, V3.1 vocab (9.76M params) | `p7/train.py --model gptrope` defaults = the config every `u_diag_*` row trains. R0 asks whether the LADDER's model can fit these rows; any other size answers a different question |
+| optimizer | AdamW(lr 2e-3, betas 0.9/0.95, wd 0.1), grad-clip 1.0 | `p7/train.py`'s optimizer verbatim |
+| lr schedule | 200-step linear warmup → cosine to 0.1× over 4000 steps | `p7/train.py::get_lr` shape at cap = 4000 |
+| init seed | 0 | `--seed-init 0`, the ladder's lever rows |
+| data seed | 100898 | the primary cell's law drawn from a stream disjoint from the frozen gate band (777+100+10K+R spans 898–918; straddle 948/951 — asserted in code), `pool="train"` so R6 held-out discipline is intact |
+| rows | `u_train_row(fixed_cell=(2,1))` × 512, answer-only (asserted: 512 supervised tokens over 512 rows) | exactly the rows `--u-cell 2,1` trains |
+| geometry | B=16, 4000 steps = 125 epochs; bf16 autocast on cuda; eager (no compile) | filed geometry; compile is a failure mode, not a measurement |
+| read | train-set EM at the answer position over the same 512 episodes; the FINAL EM is the read (best-so-far is reported, never substituted) | §A3.7 R0's bar 0.99 |
+| **retry policy** | **exactly one** re-run at IDENTICAL settings, permitted only for a MECHANICAL failure (OOM, NaN loss — asserted in code, driver/compile failure), and logged. A COMPLETED run with EM < 0.99 is the **halt**: no lr search, no seed search, no longer horizon | searching for a passing configuration converts the gate into the thing it exists to catch |
+
+R0 green requires `registered = 1` AND EM ≥ 0.99; the script exits
+non-zero otherwise and prints §A3.7 R0's halt text. The GPU path was
+smoke-run at the registered model/episode set (60 steps, off-protocol by
+construction, `R0: HALT` as expected from an untrained model) — a
+functional check only; no timing is quoted from this shared box.
+
+### §A3C.9 (finding 9) `p8diag/u_loadsweep.py` — the R2 obligation has
+### an implementation
+
+**Adds** the tool §A3.7 R2 / R2b depend on and puts it on the pre-launch
+list (§A3.9 named only `u_overfit.py` and `u_decompose.py`). It rebuilds
+the model from a retained checkpoint's own cfg, scores the UNCHANGED
+`gate_u` conjunction on the primary cell and all five plain load-sweep
+cells (`GateRunner.gate_u` already parameterizes K, R; cells derive as
+777+100+10K+R), re-derives each cell's key-blind envelope and w3 ceiling
+from the frozen generators, asserts them against §A3C.2's pinned table
+and the pinned split counts, and prints the mechanical L0/L1/L2
+classification plus a json record. Eval-only: no pool byte moves, no
+criterion change, no trainer default touched. A read at `n ≠ 256` prints
+but explicitly does **not** discharge the R2 obligation.
+
+### §A3C.10 (finding 10) The U-small audit must carry the w-lookback
+### ceiling family
+
+**Supersedes** §A3.7 R8's clause "a fresh SH shortcut audit on the new
+pools" by making its content explicit, per the U-diagnosis critic's
+repair #7.
+
+Facts per episode = **K + R** on the plain cells (re-derived by this
+filing on all six frozen cells: 898→3, 899→4, 900→5, 901→6, 908→4,
+918→5). The named U-small candidate is K=2 fixed with R∈{1,2}, i.e.
+**≤ 4 facts per episode**, so **keyed-lookback-w4 IS the oracle** on
+every U-small cell and the degeneracy §A3.2 found on the primary cell is
+*amplified*, not avoided. Therefore, binding on any future U-small
+amendment:
+
+1. the fresh SH audit reports the FULL closed-form family **including
+   keyed-lookback w ∈ {1..W}**, where W = max facts/episode over the new
+   pools, on every new pool and every split;
+2. if the proposed U-small criterion cell's w-ceiling reaches the
+   criterion bar on all three splits — as it structurally will at K=2,
+   R ≤ 2 — that cell is **broken as a criterion instrument**, and the
+   U-small amendment must name a load-inclusive criterion (the §A3C.2
+   construction on U-small's own load sweep) BEFORE any U-small row
+   launches;
+3. the breadth claim is **out of scope** for U-small: small-U numbers
+   are never quoted against full-U numbers (R24 convention, as filed),
+   and a U-small pass certifies at most keyed retrieval over a ≤4-fact
+   window.
+
+### §A3C.11 Pre-launch obligations, restated after this pass
+
+Replaces §A3.9's list for the U family (items 1–4), with the fix-pass
+items added:
+
+1. `p8diag/u_overfit.py` — **shipped** (§A3C.8), protocol registered.
+2. `p8diag/u_loadsweep.py` — **shipped** (§A3C.9); it is now a launch
+   dependency, not only a post-fire one, because §A3C.2's bars are
+   asserted inside it.
+3. `p8diag/u_decompose.py` — **still outstanding** (base_s2's row cannot
+   be read without it), now explicitly decision-free (§A3C.3(c)).
+4. `p8ops/specs/vg3_u.json` — **landed**: the `u_diag_curr_s0` row
+   carries `--crit-arm-it 24000` (§A3C.5) and `spec_parse_check` re-run
+   clean on the machinery commit (5/5 rows parse, the curr row's
+   resolved contract showing `"crit_arm_it": 24000`).
+5. GPU smoke for the multiprobe row — still required, now confirmatory
+   only (§A3C.6).
+6. Checkpoint retention on every ladder row — unchanged and mandatory
+   (§A3.9 item 4), and now load-bearing for R10(b)(4) as well as R2/R2b.
+7. `p7/test_harness.py` ends "ALL HARNESS TESTS PASS" and
+   `p7/test_tasks.py` ends "ALL TASK TESTS PASS" on the machinery
+   commit.
+
+### §A3C.12 What did NOT change
+
+The criterion conjunction, its bar, its cells, its seeds, the six eval
+pools and both straddle pools, every U train-law default, and the H1
+form (§A3.10) are untouched by this pass. The only trainer behaviour
+that changes for a run with no new flag set is that four more keys are
+refused on `--resume-full`; the record format of every run that does not
+pass `--crit-arm-it` is byte-identical to before.
+
+Checked rather than asserted: `test_u_eval_pool_bytes` (six plain + two
+straddle pool shas, primary splits 129/127/83) and the `umix` / `ffmix`
+/ `mix` stream goldens are green on the machinery commit, and
+`u_plateau_readouts.py` re-run on that tree reproduces its committed
+`.txt` body with exactly one difference — the loss-normalization line
+number, which the script locates BY PATTERN at run time and which
+§A3.8 already records as a non-invariant (`:748` panel, `:840` at
+`d2994a0`, `:1019` at `a77eaad`, `:1107` here). The expression is
+unchanged.
