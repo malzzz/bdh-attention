@@ -5462,3 +5462,132 @@ CONTROL-VALID, with the comparative claim withdrawn.
   BDH observation, and no comparably-tailored control-favourable recipe
   was ever designed. This is the strongest live objection to the
   comparison and it is not answered by seed count.
+
+---
+
+## Amendment 9 (2026-08-18) — Amendment 8's entry is WITHDRAWN; clause (e) was not met
+
+Filed within hours of Amendment 8, after adversarial review falsified one
+of its own entry conditions. **PAR has NOT entered CONTROL-INVERTED
+CALIBRATION.** Amendment 8's three-state structure (§A8.2) stands as a
+definition; its §A8.3 claim that PAR met all six conditions does not.
+
+### A9.1 The finding: clause (e) is false
+
+§A5.7 R4(i) reads, verbatim and un-superseded:
+
+> **(i)** no seed leaves the {3,4} floor by it=6000 ⇒ **double the warm**
+> (0–12000, ramp 12000–24000) — and see R5, which pre-classifies this
+> case; **if a doubled warm also never moves {3,4}, PAR at body 384 is
+> miscalibrated for ~30M and the shrink-the-task axis of R3 is invoked.**
+
+Both Arm-A rows are case (i) under the binding §A5C2.2 statistic
+(M34 = max over the run of min(k3, k4); case (i) iff M34 < 0.60):
+
+| row | M34 | MED34 | case |
+|---|---|---|---|
+| `par_warm2_s0` | 0.4023 | 0.0000 | **(i) never left the floor** |
+| `par_warm2_s1` | 0.0469 | 0.0000 | **(i) never left the floor** |
+
+The doubled warm also never moved {3,4}. **R3's shrink-the-task axis is
+therefore invoked — a pre-registered, named, unrun lever** (k_hi 16 → 8,
+cells {3,4,7,8}). §A5C2.2 supersedes R4's *case list*, not the
+second-iteration consequence attached to it, and §A5C.3's R4(i) says
+"Unchanged from filed R4(i)"; under §A5C2.5 ("an unnamed clause binds as
+filed") the continuation binds.
+
+**Consequently false, and hereby withdrawn**: §A8.2 clause (e) as applied
+to PAR; the §A8.3 (e) row; §A8.6's "the pre-registered remedy set is
+spent"; and in `results/p8/vg4_verdict.md`, §2's "this exhausts the
+pre-registered remedy set" and §5's "Every pre-registered lever across all
+three families is now spent."
+
+Compounding it: R5 pre-priced Arm-A as under-powered **before it ran**
+(§A5.3: warm ≈72k supervised answers, doubled ≈145k, against the ≈286k
+first-movement precedent), and §A5C2.9 **L6** confirms R5 still governs
+these rows. Amendment 8 §A8.6 listed "the remedies were too weak" as one
+of three live possibilities; the pre-registration had already named it the
+expected one.
+
+### A9.2 §A8.1's argument was circular at the load-bearing joint
+
+§A8.1 quoted a sentence attributed to Amendment 6 — *"the cross-arm
+evidence is weak by seed count … Adding control seeds is the cheap way to
+strengthen the comparison"* — as the condition Amendment 8 discharged.
+**That sentence is not in this pre-registration.** It is
+`results/p8/par_seed_rate.md:93`, a *results* document committed at
+`c49b8cd`, long after Amendment 6 (`6f3e6c6`).
+
+Amendment 6's stated reason for withholding the comparative claim is
+§A6.4: *"It is precisely why (a) stays unlicensed: a recipe chosen from
+one architecture's partial signal is not a neutral instrument for
+comparing architectures."* Amendment 8 §A8.7 then concedes that limit is
+untouched by seed count. So Amendment 8 discharged a condition a results
+document named, credited it to the pre-registration, treated it as the
+only barrier, and conceded the real barrier still stood. Additionally,
+"until X, (a) stands" does not entail "once X, (a) falls".
+
+On independence: §A8.1 items 1–4 are genuinely independent of the control,
+but they establish task feasibility and criterion reachability — exactly
+§A6.3(i)–(iii), which Amendment 6 **already granted and already ruled
+insufficient for (a)**. Item 5 is the control failure itself (a
+malformed-instrument account predicts 0/6 as well as 0/1; replication buys
+reliability, not discrimination). Item 6 is read the opposite way by
+R4(i)/R5, per §A9.1. Item 7 is Arm-B, which runs a **different train law**
+(`par_curriculum=False, par_running_frac=0.75`) from the comparison's
+control arm.
+
+### A9.3 The licensed sentence must carry its provenance clause
+
+§A6.4 binds: *"Any future write-up that omits this clause is misreporting
+the result."* §A8.5's licensed sentence omitted it. Superseded; the
+licensed sentence is now:
+
+> Under a fixed 48k training horizon and an identical k-curriculum —
+> **a curriculum selected from a BDH observation, with no
+> comparably-tailored control-favourable recipe ever designed or
+> searched for** — the BDH arm exhibited first passage through the
+> pre-registered PAR acquisition criterion in **3 of 4** seeds versus
+> **0 of 6** matched controls; the one-sided exact comparison gives
+> **p = 0.0333**. Two pre-registered control-remediation strategies each
+> failed in 0/2 seeds, **and a third (R4(i)'s shrink-the-task axis) is
+> named by the pre-registration and has not been run.**
+
+A **fifth** over-reach joins §A8.5's four: *that the comparison is between
+two architectures rather than between an architecture and a recipe chosen
+to suit it.* "Identical k-curriculum" and "matched controls" read as
+fairness guarantees; the curriculum is identical **and** BDH-derived.
+
+### A9.4 Two further corrections
+
+- **§A6.1's last sentence is superseded by name.** It reads "The capacity
+  confound runs in the direction unfavourable to the pilot, so **it cannot
+  explain the result**", which contradicts §A8.5 item 4. §A8.5 item 4 is
+  correct and §A6.1's sentence is withdrawn: fewer parameters does not
+  establish less working capacity, because BDH's per-head Hebbian state
+  has no parameter-count analogue.
+- **Only the arithmetic was pre-specified, not the decision rule.** The
+  `f145341` spec commits the control count, the no-added-BDH-seed rule and
+  p at the assumed outcome. It commits **no α, no outcome→conclusion
+  mapping, and no branch for a control that passes** (3/4 vs 1/6 gives
+  p = 0.1190; the spec is silent). CONTROL-INVERTED's six entry conditions
+  were authored at `c5e5d47`, after every row ran. "Not a p-value found by
+  adding controls until one appeared" remains true and defensible; "the
+  decision rule was pre-specified" is **not** claimed and must not be
+  inferred.
+
+### A9.5 What PAR's state actually is
+
+PAR remains in **CONTROL-INVERTED CALIBRATION as Amendment 6 defined it**
+— a description of an unclassified outcome, not Amendment 8's promoted
+state with entry conditions. What vg4 added is real and worth stating
+plainly:
+
+- a **much better replicated control null** (0/6, config-identical);
+- a **stronger within-arm result** (3/4 first passage, re-scored at 64×);
+- a pre-specified exact comparison at **p = 0.0333**;
+- two exhausted remedies **and a third named, unrun** one.
+
+The 8B PAR column stays BLOCKED. The comparative claim stays unlicensed —
+now for the reason Amendment 6 actually gave (§A6.4 provenance), not for
+the seed-count reason Amendment 8 mistakenly discharged.

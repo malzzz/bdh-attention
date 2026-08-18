@@ -282,9 +282,15 @@ def terminal_signature(value, unset) -> str:
 
 # ------------------------------------------------------------- the rows
 
-def read_row(path: str, s1_end: int):
+def read_row(path: str, s1_end):
     recs = [json.loads(x) for x in open(path) if x.strip()]
     head = next((r for r in recs if r.get("header")), {})
+    if s1_end is None:
+        # The row's OWN S1 end. A re-cut row records its breaks; anything
+        # older falls back to the shipped constant.
+        brk = ((head.get("ff_stage") or {}).get("breaks")
+               or (head.get("args", {}) or {}).get("ff_stage_breaks"))
+        s1_end = int(brk[0]) if brk else FF_S1_END
     gates = [r for r in recs if "it" in r]
     have = [r for r in gates if "gate_ff_s1" in r]
     if not have:
@@ -339,7 +345,16 @@ def read_row(path: str, s1_end: int):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("jsonl", nargs="+", help="ffcur run jsonl paths")
-    ap.add_argument("--s1-end", type=int, default=FF_S1_END)
+    # DEFAULT None, not FF_S1_END. A re-cut row carries its own breaks in
+    # its header (`ff_stage.breaks`, shipped at be03c5f); defaulting to the
+    # module constant silently classified Amendment 7's re-cut rows at
+    # it=20000 — a step at which BOTH schedules have had identical
+    # training, so the reading could not possibly measure the re-cut.
+    # Read the row's own S1 end unless explicitly overridden.
+    ap.add_argument("--s1-end", type=int, default=None,
+                    help="override the S1 end; default reads each row's "
+                         "own ff_stage.breaks from its header, falling "
+                         "back to FF_S1_END for rows that carry none")
     ap.add_argument("--gate-n", type=int, default=GATE_N)
     ap.add_argument("--pilot-tag", default=PILOT_MARK,
                     help="substring marking the no-bar BDH pilot row, "
