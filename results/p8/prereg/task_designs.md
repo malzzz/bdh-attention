@@ -5312,3 +5312,153 @@ schedule-fitting.
 - **The F1 prose trap carries forward**: F1 reached via RISE with LEVEL
   below QB does NOT license §A4C.1's "a keyed circuit exists" reading.
   Any re-cut row classified F1 is reported with its LEVEL against QB.
+
+---
+
+## Amendment 8 (2026-08-18) — H1-form gains its third state, with entry conditions met
+
+Amendment 6 introduced CONTROL-INVERTED CALIBRATION as a *description* of
+an outcome the H1 rule could not classify. It withheld the comparative
+claim on an explicitly quantitative ground: "the cross-arm evidence is
+weak **by seed count** ... Adding control seeds is the cheap way to
+strengthen the comparison; it is NOT run here, and until it is,
+§A6.3(a) stands." That condition is now discharged. This amendment
+promotes the state from description to a **defined state of the H1 rule
+with entry conditions**, and records that PAR has entered it.
+
+**This is an amendment to what H1 MEANS, not a lowering of its bar.**
+
+### A8.1 Why the original rule no longer classifies this case
+
+H1's justification is an implication:
+
+> control does not solve the task ⇒ the task or instrument may be
+> malformed ⇒ withhold the architecture claim.
+
+The middle term is **empirical**, and it has now accumulated independent
+counter-evidence in PAR specifically:
+
+1. BDH exhibits first passage in **3/4** seeds by the fixed 48k horizon.
+2. The passing checkpoint survives a **64× re-score** (n=16 384/cell):
+   `gate_par` 0.9544 [0.9512, 0.9575], Bonferroni lower bound 0.9506.
+3. The committed bounded-readout family reaches only **0.5005** on those
+   same episodes — near chance for the pair-min statistic.
+4. The residual error is **structured and characterisable** (747 errors,
+   all flipping to `odd`, 735 of them the `first_pos == 0` population at
+   k=16 only), not evaluation noise.
+5. **0/6** identically-configured controls exhibit first passage. Verified
+   config-identical: all six agree on every logged key — model, mult,
+   norm, data, curriculum, k_hi, running_frac, stage breaks, cap, lr,
+   lr_horizon, batch, block, gate cadence, gate n, recipe — differing
+   only in seed.
+6. **Both** pre-registered control remedies are exhausted at 0/2 each:
+   Arm-A double-the-warm (R5) and Arm-B `running_frac` 0.75 (R4).
+7. Arm-B leaves the **identical** LOW / constant-even phenotype
+   (G = 0.5273 on every RP row at both 0.5 and 0.75), i.e. more of the
+   diagnosed-deficient supervision moves the control no distance at all.
+
+A rule that continues to read (5) purely as "the assay may be invalid",
+after (1)-(4) and (6)-(7), would contain the architecture question inside
+its own premise. If architecture A repeatedly enters a computational
+regime and architecture B repeatedly does not, B's failure cannot
+indefinitely be treated *solely* as evidence about the assay. It is also
+the phenomenon under investigation.
+
+### A8.2 The three states, defined
+
+> **CONTROL-VALID.** Both arms establish task accessibility. Ordinary
+> comparison; the pre-registered reading order governs unchanged.
+>
+> **CONTROL-UNRESOLVED.** The control fails and there is insufficient
+> independent evidence that the experimental arm performs the intended
+> computation. **The architecture claim is blocked.** This is H1's
+> original state and remains the default.
+>
+> **CONTROL-INVERTED.** ALL of: (a) the experimental arm clears the
+> task's own criterion; (b) it clears the shortcut/ceiling audit on the
+> same episodes; (c) it replicates across seeds at a pre-registered
+> budget; (d) the control fails repeatedly under **verified matched**
+> conditions; (e) every pre-registered control remedy is exhausted; and
+> (f) a **pre-specified** arm comparison supports a difference. In this
+> state, control failure is no longer grounds for discarding the result —
+> **it becomes part of the result.**
+
+### A8.3 PAR's entry, clause by clause
+
+| clause | evidence | met |
+|---|---|---|
+| (a) criterion | 3/4 seeds first-passage by 48k; all three criterion-stopped early | ✔ |
+| (b) shortcut audit | committed family max 0.5005 vs 0.9544, same episodes, n=16 384/cell | ✔ |
+| (c) replication | pre-registered seed budget (Amendment 6 §A6.6), 4 seeds run | ✔ |
+| (d) matched control | 0/6, config-identical on every logged key but seed | ✔ |
+| (e) remedies exhausted | Arm-A 0/2, Arm-B 0/2 — both filed levers | ✔ |
+| (f) pre-specified comparison | see §A8.4 | ✔ |
+
+### A8.4 The comparison was pre-specified, and git proves it
+
+The exact arithmetic was committed **before any row ran**.
+`p8ops/specs/vg4_levers.json` at `f145341` (2026-08-17 17:56:04 -0700)
+states verbatim: *"adding a failing BDH seed would WEAKEN the permutation
+test, controls strengthen it monotonically: 3/4 vs 0/5 gives p=0.048, vs
+0/6 gives p=0.033"*. Every vg4 row's header records a **later** git sha
+(`c49b8cd`, `02de8bc`). This was not a stopping rule discovered by
+watching a p-value: the remedy was named in Amendment 6, the count was
+fixed in a committed spec, all four rows were launched, all four were
+observed, and the completed comparison gives the pre-computed value.
+
+**Result.** One-sided exact (Fisher / hypergeometric, conditioning on the
+margins): C(4,3)·C(6,0)/C(10,3) = 4/120 = **0.0333**.
+
+### A8.5 The licensed claim, and the four it does NOT license
+
+> **Licensed.** Under a fixed 48k training horizon and an identical
+> k-curriculum, the BDH arm exhibited first passage through the
+> pre-registered PAR acquisition criterion in **3 of 4** seeds versus
+> **0 of 6** matched controls; the one-sided exact comparison gives
+> **p = 0.0333**. Two pre-registered control-remediation strategies each
+> failed in 0/2 seeds.
+
+Not licensed, and each is a distinct over-reach:
+
+1. **"BDH can count and transformers cannot."** No. The claim is about
+   basin *accessibility* under one recipe, not representational capacity.
+2. **"BDH is generally better at PAR."** No. One scale, one horizon, one
+   curriculum, one k-range.
+3. **"The transformer architecture fundamentally cannot solve this."**
+   No — see §A8.6. Exhausting the *filed* remedies is not exhausting the
+   remedy space.
+4. **"The smaller model won, so the architecture is more efficient."**
+   The parameter counts (6 588 928 vs 9 762 816) are a fact and they do
+   run against the pilot. But parameters are not the only capacity
+   measure here: BDH carries a per-head Hebbian state (N = 4096 at
+   mult-32) that is exercised at inference and has no parameter-count
+   analogue in the control. "32% fewer parameters" is true; "32% less
+   working capacity" is **not** established and must not be implied.
+
+### A8.6 The honest limit on (e)
+
+Arm-A and Arm-B were designed against *diagnosed* mechanisms — case (i)
+"never left the floor" ⇒ more warm; arm-level LOW ⇒ more running
+supervision. Their failure means those diagnoses were wrong, or the
+remedies were too weak, or the control's obstacle is not of that kind.
+**It does not establish that no remedy exists.** CONTROL-INVERTED asserts
+that the pre-registered remedy set is spent, which is what makes the
+comparison readable — not that the control is incapable. Any future
+control remedy that fires **exits** this state and returns PAR to
+CONTROL-VALID, with the comparative claim withdrawn.
+
+### A8.7 What still does not change
+
+- **C-iii remains failed, on both clauses**: 0.75 < 0.80, and the
+  k-curriculum is definitionally a per-capability hand-designed
+  curriculum, so even 4/4 could not pass it. Nothing here rescues it.
+- The **8B PAR column stays BLOCKED**. CONTROL-INVERTED licenses a
+  comparative *observation*, not a capability cell.
+- The §A6.5 narrowed counting claim propagates unchanged: within the
+  trained range k ≤ 16, whole-body integration across the 384-token body,
+  exactly, except at k=16 with a marker at the first body position;
+  collapsing to constant-even beyond k ≥ 23.
+- The **provenance limit stands**: the k-curriculum was selected from a
+  BDH observation, and no comparably-tailored control-favourable recipe
+  was ever designed. This is the strongest live objection to the
+  comparison and it is not answered by seed count.
