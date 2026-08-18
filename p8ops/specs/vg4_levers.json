@@ -1,0 +1,89 @@
+{
+ "_comment": "vg4 \u2014 the four named unrun levers, all pre-registered, no new licensing. FF re-cut (Amendment 7, ONE SHOT: F1 again closes the arm); PAR comparative (4 more k-curriculum CONTROL seeds only \u2014 adding a failing BDH seed would WEAKEN the permutation test, controls strengthen it monotonically: 3/4 vs 0/5 gives p=0.048, vs 0/6 gives p=0.033); PAR Arm-A double-the-warm (R5, from case (i) on both vg3 controls); PAR Arm-B running_frac 0.75 (R4, from arm-level LOW G=0.5273); U R8b repeat seeds of the two DRIFTING rows (curr, mix).",
+ "runs": [
+  {
+   "tag": "ff_recut_s0",
+   "cmd": "python p7/train.py --model gptrope --recipe ffcur --ff-stage-breaks 28000 36000 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag ff_recut_s0 --outdir results/p8 >> results/p8/ff_recut_s0.log 2>&1",
+   "est_minutes": 50,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "ff_recut_s1",
+   "cmd": "python p7/train.py --model gptrope --recipe ffcur --ff-stage-breaks 28000 36000 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag ff_recut_s1 --outdir results/p8 >> results/p8/ff_recut_s1.log 2>&1",
+   "est_minutes": 50,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_curr_s2",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 2 --seed-data 2 --tag par_curr_s2 --outdir results/p8 >> results/p8/par_curr_s2.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_curr_s3",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 3 --seed-data 3 --tag par_curr_s3 --outdir results/p8 >> results/p8/par_curr_s3.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_curr_s4",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 4 --seed-data 4 --tag par_curr_s4 --outdir results/p8 >> results/p8/par_curr_s4.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_curr_s5",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 5 --seed-data 5 --tag par_curr_s5 --outdir results/p8 >> results/p8/par_curr_s5.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_warm2_s0",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-stage-breaks 12000 24000 --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag par_warm2_s0 --outdir results/p8 >> results/p8/par_warm2_s0.log 2>&1",
+   "est_minutes": 32,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_warm2_s1",
+   "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-stage-breaks 12000 24000 --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag par_warm2_s1 --outdir results/p8 >> results/p8/par_warm2_s1.log 2>&1",
+   "est_minutes": 32,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_rp75_s0",
+   "cmd": "python p7/train.py --model gptrope --data par --par-running-frac 0.75 --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag par_rp75_s0 --outdir results/p8 >> results/p8/par_rp75_s0.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "par_rp75_s1",
+   "cmd": "python p7/train.py --model gptrope --data par --par-running-frac 0.75 --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag par_rp75_s1 --outdir results/p8 >> results/p8/par_rp75_s1.log 2>&1",
+   "est_minutes": 30,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "u_diag_curr_s1",
+   "cmd": "python p7/train.py --model gptrope --recipe umix --u-curriculum v1 --crit-arm-it 24000 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag u_diag_curr_s1 --outdir results/p8 >> results/p8/u_diag_curr_s1.log 2>&1",
+   "est_minutes": 50,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  },
+  {
+   "tag": "u_diag_mix_s1",
+   "cmd": "python p7/train.py --model gptrope --recipe mix --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag u_diag_mix_s1 --outdir results/p8 >> results/p8/u_diag_mix_s1.log 2>&1",
+   "est_minutes": 60,
+   "vram_mb": 3000,
+   "lane": "sm_89"
+  }
+ ]
+}

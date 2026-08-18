@@ -5252,3 +5252,63 @@ supersede it.
    0.10 drift bar and should not be treated as securely drifting on one
    seed. `u_diag_evaldist_s0`'s 0.144 is clear of it. This is a reason the
    R8b repeat-seed obligation exists, not a reason to discount it.
+
+---
+
+## Amendment 7 (2026-08-18) — the FF one-shot RE-CUT, exercised
+
+§A4C.1 clause 5 pre-authorizes exactly one re-cut amendment when the
+curriculum arm classifies F1, "stating the new cuts and their measured
+answer-exposure". The vg3 arm classified **F1 on both seeds**
+(`p8diag/ff_s1end.py`: `ff_cur_s0` LEVEL 0.1406 / base 0.0078 /
+RISE +0.1328; `ff_cur_s1` 0.1211 / 0.0039 / +0.1172), so this is that
+amendment. **It is the only one available**: §A4C.1's rider is that if
+the re-cut rows classify F1 again at their new S1-end, the arm CLOSES and
+there is no second re-cut. Filed before the rows are launched.
+
+### A7.1 The new cuts
+
+`ff_stage_breaks` moves from **[20000, 28000]** to **[28000, 36000]**.
+Everything else is unchanged: same recipe (`ffcur`), same two gptrope
+seeds (0 and 1), same 48k cap, same lr, same gate cadence, same frozen
+eval pools.
+
+**Measured answer-exposure** at the aligned lane's 15.2 supervised
+answers/step (`results/p8/bench/ff_severing_survival.txt`):
+
+| | S1 end | S1 exposure | S2 window | endpoint-law window |
+|---|---|---|---|---|
+| vg3 (filed) | 20 000 | ~304k answers | 8 000 steps | 20 000 steps |
+| re-cut (this) | 28 000 | **~426k answers** | 8 000 steps | 12 000 steps |
+
+### A7.2 Why longer S1 specifically, and the risk it takes
+
+Both rows were F1 **via the RISE clause, with LEVEL BELOW the query-blind
+envelope** (0.1406 and 0.1211 against QB 0.1797). The S1 surface was
+rising and had not yet cleared query-blind when S1 ended. The single
+minimal change consistent with that observation is to give S1 more time
+at `flips_hi=1` before the ramp — hence +8 000 steps, +40% exposure.
+
+The cost is stated rather than hidden: the endpoint-law window shrinks
+from 20 000 to 12 000 steps. If the arm needs a long tail at the binding
+D8 law to consolidate, this re-cut trades that away. That is a real risk
+and it is the reason only one re-cut is authorized — a second would be
+schedule-fitting.
+
+### A7.3 Reading order, fixed before the rows exist
+
+- **Both rows F0 at the new S1-end** ⇒ the curriculum lever behaves as
+  intended at the new schedule; read on per §A4C.1 clause 4.
+- **Either row F1 again** ⇒ **the arm CLOSES** (§A4C.1's rider, binding).
+  FF then inherits U's diagnosis per clause 6, and no third schedule is
+  filed.
+- **Either row F2** ⇒ read per §A4C.1's F2 clause; not re-cut again.
+- **A criterion pass at 0.9** remains subject to the standing FF
+  instrument defect (§A4C2.1): the bar sits inside its own audited
+  bounded family (lookback-w8 0.9062, window-x256 0.9141, strictly
+  bounded ceiling window-x287 0.9727, all on gate cell 983), so a pass
+  triggers an INSTRUMENT amendment raising the bar above the measured
+  bounded ceiling — not a family-calibrated verdict and not an 8B unlock.
+- **The F1 prose trap carries forward**: F1 reached via RISE with LEVEL
+  below QB does NOT license §A4C.1's "a keyed circuit exists" reading.
+  Any re-cut row classified F1 is reported with its LEVEL against QB.
