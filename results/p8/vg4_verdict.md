@@ -89,8 +89,23 @@ parameter-count analogue in the control.
 | Arm-B: `running_frac` 0.5 → 0.75 | R4, from arm-level LOW | `par_rp75_s0` max 0.1094, `par_rp75_s1` max 0.3906 | **0/2** |
 
 Arm-B is the sharper null: `G = 0.5273` on **every** RP row at both 0.5
-and 0.75 — the identical LOW/constant-even phenotype. More of the
-diagnosed-deficient supervision moved the control no distance at all.
+and 0.75 — the identical LOW/constant-even phenotype.
+
+§A5C2.4 binds a fuller report per Arm-B row, which the first version
+omitted (`gate_par` max was given instead — a different key):
+
+| row | G | Gmax | final read | span s1–s4 |
+|---|---|---|---|---|
+| `par_rp75_s0` | 0.5273 | 0.5273 | 0.5273 | 0.5152 / 0.4839 / 0.4688 / 0.6406 |
+| `par_rp75_s1` | 0.5273 | **0.5547** | 0.5273 | 0.5152 / 0.4839 / 0.4688 / 0.6406 |
+| `par_rp_s0` (vg3) | 0.5273 | 0.5273 | 0.4727 | 0.4848 / 0.5161 / 0.5312 / 0.3594 |
+| `par_rp_s1` (vg3) | 0.5273 | **0.5469** | 0.5352 | 0.5303 / 0.5000 / 0.4688 / 0.6406 |
+
+Two Gmax values sit above the §A5C2.5 rider's 0.5354 family max
+(0.5547 and 0.5469 — roughly 5 and 3 episodes at n=256, so plausibly
+noise, but stated rather than smoothed). Accordingly "moved the control
+no distance at all" is too absolute: the deciding statistic G is
+identical across all four rows, while the per-row maxima are not.
 The first version called Arm-A "worse than null on one seed" by comparing
 `par_warm2_s0`'s max against *pooled* control maxima from different
 seeds. **At matched seeds it reverses**: the doubled warm moved things up
