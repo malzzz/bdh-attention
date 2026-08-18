@@ -1185,6 +1185,104 @@ def test_par_curriculum_resume_exact():
           "exit); restore at +20 reproduces the stream exactly")
 
 
+def test_stage_break_overrides():
+    """vg4 schedule re-cuts, at the schedule-function level (train.py
+    --ff-stage-breaks / --par-stage-breaks). `breaks` is a run-level
+    CONFIG argument passed on every call, exactly like par_stage_v1's
+    k_hi — never module state — so both schedules stay PURE functions of
+    `it` under a re-cut and --resume-full needs no new stream state.
+
+    Pins (a) DEFAULT identity: absent the argument, and with the shipped
+    constants passed explicitly, the tables are the same function at
+    every step of a 48k cap; (b) the two PRE-REGISTERED cuts actually
+    move the schedule — Amendment 7's FF [28000, 36000] and §A5 R5's
+    PAR "double the warm" [12000, 24000]; (c) both keep the properties
+    the pre-registration reads them under (monotone, endpoint == the
+    binding law, and a tail at that law inside the cap)."""
+    # ---- (a) default identity over a whole 48k cap
+    for it in range(0, 48001, 7):
+        assert ff_stage_v1(it) == ff_stage_v1(it, (FF_S1_END, FF_S2_END)), \
+            f"FF default is not the shipped cut pair at it={it}"
+        assert par_stage_v1(it, 16) == \
+            par_stage_v1(it, 16, (PAR_WARM_END, PAR_RAMP_END)), \
+            f"PAR default is not the shipped cut pair at it={it}"
+    # ---- (b) the FF re-cut (Amendment 7): S1 runs 8000 steps longer
+    ffb = (28000, 36000)
+    assert ff_stage_v1(27999, ffb) == 1 and ff_stage_v1(28000, ffb) == 2
+    assert ff_stage_v1(35999, ffb) == 2
+    for it in (36000, 36001, 48000, 96000):
+        assert ff_stage_v1(it, ffb) == FF_FLIPS_HI, f"endpoint drift at {it}"
+    # the shipped schedule is at S2 where the re-cut is still at S1 —
+    # the re-cut is not a relabelling of the same trajectory
+    assert ff_stage_v1(27999) == 2 and ff_stage_v1(20000) == 2
+    assert ff_stage_v1(20000, ffb) == 1
+    prev = 0
+    for it in range(0, 48000, 25):
+        s = ff_stage_v1(it, ffb)
+        assert s >= prev and 1 <= s <= FF_FLIPS_HI, f"not monotone at {it}"
+        prev = s
+    assert 48000 - ffb[1] == 12000, "the re-cut endpoint tail is not 12k"
+    # ---- (c) the PAR re-cut (§A5 R5): the warm PHASE doubles
+    pb = (12000, 24000)
+    assert par_stage_v1(11999, 16, pb) == (PAR_WARM_LO, PAR_WARM_HI) == (2, 5)
+    assert par_stage_v1(11999, 16) == (2, 10), \
+        "the shipped schedule is not mid-ramp at 11999 (the contrast the " \
+        "re-cut is read against)"
+    # at the warm exit the ramp is CONTINUOUS by construction (f = 0, so
+    # hi = warm_hi); the ramp branch is what it enters, and the first
+    # rounding step lands strictly inside the ramp window
+    assert par_stage_v1(12000, 16, pb) == (2, 5)
+    first = next(it for it in range(pb[0], pb[1])
+                 if par_stage_v1(it, 16, pb)[1] > PAR_WARM_HI)
+    assert pb[0] < first < pb[1], first
+    assert par_stage_v1(23999, 16, pb) == (2, 16)
+    for it in (24000, 24001, 48000, 96000):
+        assert par_stage_v1(it, 16, pb) == (0, 16), f"endpoint drift at {it}"
+    prev = (2, 5)
+    for it in range(0, 48000, 25):
+        lo, hi = par_stage_v1(it, 16, pb)
+        assert 0 <= lo <= hi <= 16 and hi >= prev[1] and lo <= prev[0], \
+            f"window not monotone at {it}: {(lo, hi)}"
+        prev = (lo, hi)
+    assert 48000 - pb[1] == 24000, "the re-cut frozen-law tail is not 24k"
+    warm_steps = [sum(1 for it in range(48000)
+                      if par_stage_v1(it, 16, b) == (2, 5))
+                  for b in (None, pb)]
+    # the warm PHASE doubles exactly (6000 -> 12000); the steps actually
+    # DRAWN at the warm window are those plus the ramp's first rounding
+    # step, so they nearly double too
+    assert warm_steps[1] > 1.9 * warm_steps[0], warm_steps
+    # ---- the streamers realize the re-cut window, not the shipped one
+    s = ParStreamer(5)
+    s.set_k_window(*par_stage_v1(11999, 16, pb))
+    assert (s.k_lo, s.k_hi) == (2, 5)
+    s.set_k_window(*par_stage_v1(11999, 16))
+    assert (s.k_lo, s.k_hi) == (2, 10), "the shipped window is not restored"
+    m = MixedStreamer(5, mixture="ffcur")
+    m.set_ff_stage(ff_stage_v1(27999, ffb))
+    assert m.ff_flips_hi == 1
+    m.set_ff_stage(ff_stage_v1(27999))
+    assert m.ff_flips_hi == 2, "the shipped stage is not restored"
+    # ---- a non-increasing / non-positive cut pair fails closed
+    for fn, bad in ((lambda b: ff_stage_v1(0, b), (5, 5)),
+                    (lambda b: ff_stage_v1(0, b), (0, 10)),
+                    (lambda b: par_stage_v1(0, 16, b), (10, 5)),
+                    (lambda b: par_stage_v1(0, 16, b), (-1, 10))):
+        raised = False
+        try:
+            fn(bad)
+        except AssertionError:
+            raised = True
+        assert raised, f"stage function accepted breaks {bad}"
+    print(f"stage-break overrides OK: default == shipped cuts at every "
+          f"it in 0..48000; FF re-cut {list(ffb)} holds S1 to 27999 "
+          f"(shipped is at S2 there) and leaves 12k at flips_hi "
+          f"{FF_FLIPS_HI}; PAR re-cut {list(pb)} holds U{{2..5}} to "
+          f"11999 (shipped is at U{{2..10}}), first ramp step at "
+          f"{first}, endpoint (0,16) from 24000, warm-valued steps "
+          f"{warm_steps[0]} -> {warm_steps[1]}")
+
+
 def test_par_running_law():
     """vg3 PAR2 running-parity law (the CRITIQUE'S repaired one). The
     self-tests the amendment binds: fixed length 390, exactly one
@@ -1455,6 +1553,7 @@ if __name__ == "__main__":
     test_par_stage_table()
     test_par_curriculum_rows()
     test_par_curriculum_resume_exact()
+    test_stage_break_overrides()
     test_par_running_law()
     test_par_streams()
     test_par_streamer()

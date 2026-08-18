@@ -203,6 +203,23 @@ P8 additions (P8_DESIGN):
     --outdir defaults to results/p8 and refuses results/p7 (frozen);
     --trunc refused in bytes mode; resume provenance logged as a
     header-path jsonl row.
+  - vg4 schedule re-cuts: --ff-stage-breaks S1 S2 (--recipe ffcur only)
+    and --par-stage-breaks WARM RAMP (--par-curriculum only) run a
+    pre-registered re-cut of a staged train law without touching the
+    module constants — task_designs.md Amendment 7 (FF, the ONE
+    authorized re-cut: 20000/28000 -> 28000/36000) and §A5 R5's "double
+    the warm" (PAR, 6000/18000 -> 12000/24000). The cut pair is a
+    run-level CONFIG argument threaded to ff_stage_v1 / par_stage_v1 on
+    every call (the par_k_hi pattern), so both schedules stay PURE
+    functions of `it` and --resume-full stays stage-exact with no new
+    stream state and no checkpoint-format change; the run's EFFECTIVE
+    cuts ride the header (ff_stage/par_stage "breaks") and the
+    --parse-only contract. Defaults absent = the shipped constants, so
+    every existing stream, golden hash and header is byte-identical.
+    Both are CRITICAL_ARGS + POST_HOC_CRITICAL (a pre-vg4 checkpoint
+    saved no such key, so `k in pa` is blind to a re-cut resume) and
+    both are validated up front: strictly increasing, positive, and
+    inside --cap with a step left at the binding endpoint law.
 """
 
 from __future__ import annotations
@@ -293,6 +310,7 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "block", "lr", "lr_horizon", "k_hi", "recipe", "seed_data", "data",
                  "par_k_hi", "par_unary",
                  "par_curriculum", "par_running_frac",
+                 "ff_stage_breaks", "par_stage_breaks",
                  "u_cell", "u_multiprobe", "u_curriculum",
                  "gate_n", "gate_every", "gate_fp32", "crit_arm_it",
                  "val_windows", "val_batch")
@@ -322,9 +340,16 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
 # never for the law a run trains or stops under). §A3.7 R7's 96k
 # continuation is exactly the operation that needs the escape hatch, so
 # the escape hatch must not carry these keys with it.
+# The vg4 schedule re-cuts join for the same reason a third time: every
+# pre-vg4 ffcur / --par-curriculum checkpoint was trained under the
+# SHIPPED cuts and saved no ff_stage_breaks/par_stage_breaks key, so
+# `k in pa` cannot see a re-cut resume — it would continue the tag under
+# a different staged train law, which is exactly the hazard findings 1
+# (U) and the PAR critic's finding closed.
 POST_HOC_CRITICAL = {"par_curriculum": False, "par_running_frac": 0.0,
                      "u_cell": None, "u_multiprobe": False,
-                     "u_curriculum": None, "crit_arm_it": None}
+                     "u_curriculum": None, "crit_arm_it": None,
+                     "ff_stage_breaks": None, "par_stage_breaks": None}
 
 
 # BDHConfig fields added after checkpoints already existed, with the
@@ -370,7 +395,8 @@ def check_cfg(prev: dict, cfg_d: dict, args, full: bool) -> None:
                     f"{cur!r}: this checkpoint's saved args have no "
                     f"{k!r} key, i.e. it PREDATES the flag and was "
                     "trained on the frozen law (PAR terminal / U "
-                    "endpoint) under the always-armed criterion. "
+                    "endpoint / the shipped stage cuts) under the "
+                    "always-armed criterion. "
                     "check_cfg cannot "
                     "see the difference (it compares saved keys only), "
                     "so continuing would train a different distribution "
@@ -466,8 +492,19 @@ def main():
                          "mixture-economics lever, vector only); ffcur "
                          "= ffmix's vector plus the staged flips_hi "
                          "train law (ff_stage_v1: 1 / 2 / 3 at "
-                         "0 / 20k / 28k, ending on the binding D8 law). "
+                         "0 / 20k / 28k, ending on the binding D8 law; "
+                         "--ff-stage-breaks re-cuts it). "
                          "Both keep every FF eval pool byte-identical")
+    ap.add_argument("--ff-stage-breaks", type=int, nargs=2, default=None,
+                    metavar=("S1_END", "S2_END"),
+                    help="vg4: re-cut the ffcur command-depth schedule "
+                         "(data_tasks.ff_stage_v1) to flips_hi 1 for "
+                         "it < S1_END, 2 for it < S2_END, then the "
+                         "binding D8 law. Default: the shipped "
+                         "20000 28000. task_designs.md Amendment 7 (the "
+                         "ONE authorized re-cut) is 28000 36000. "
+                         "--recipe ffcur only; CRITICAL_ARGS + "
+                         "POST_HOC_CRITICAL: a resume may not change it")
     ap.add_argument("--data", choices=["episodes", "bytes", "par"],
                     default="episodes",
                     help="bytes = 8Z natural-text mode (P8_DESIGN §3; "
@@ -489,7 +526,18 @@ def main():
                          "then the FROZEN D9 law U{0..k_hi}). Eval "
                          "pools, gate cells and the gate_par criterion "
                          "unchanged; logs the in-window diagnostic pair "
-                         "gate_par_k3/k4. --data par only")
+                         "gate_par_k3/k4. --data par only; "
+                         "--par-stage-breaks re-cuts its schedule")
+    ap.add_argument("--par-stage-breaks", type=int, nargs=2, default=None,
+                    metavar=("WARM_END", "RAMP_END"),
+                    help="vg4: re-cut the k-curriculum schedule "
+                         "(data_tasks.par_stage_v1) to the warm window "
+                         "for it < WARM_END, the ramp to it < RAMP_END, "
+                         "then the frozen D9 law. Default: the shipped "
+                         "6000 18000. §A5 R5's 'double the warm' lever "
+                         "is 12000 24000. --par-curriculum only; "
+                         "CRITICAL_ARGS + POST_HOC_CRITICAL: a resume "
+                         "may not change it")
     ap.add_argument("--par-running-frac", type=float, default=0.0,
                     help="vg3 PAR2: fraction of PAR train draws carrying "
                          "the RUNNING-parity law (probe at a random "
@@ -657,6 +705,40 @@ def main():
                  "stage laws are audited on the plain PAR law only "
                  "(task_designs.md §A5.4) — the composition is not "
                  "pre-registered")
+    # vg4 schedule re-cuts. Both flags are scoped to the schedule they
+    # cut and refused elsewhere rather than left silently inert (the
+    # --gated-bias precedent), and both are validated here so a bad cut
+    # dies in --parse-only instead of at the stage function's assert
+    # minutes into a lane.
+    if args.ff_stage_breaks is not None and args.recipe != "ffcur":
+        ap.error("--ff-stage-breaks requires --recipe ffcur (it re-cuts "
+                 "data_tasks.ff_stage_v1, which no other recipe drives — "
+                 "refusing a silently no-op flag)")
+    if args.par_stage_breaks is not None and not args.par_curriculum:
+        ap.error("--par-stage-breaks requires --par-curriculum (it "
+                 "re-cuts data_tasks.par_stage_v1, which nothing else "
+                 "drives — refusing a silently no-op flag)")
+    for fl, br in (("ff-stage-breaks", args.ff_stage_breaks),
+                   ("par-stage-breaks", args.par_stage_breaks)):
+        if br is None:
+            continue
+        b1, b2 = br
+        if not 0 < b1 < b2 < args.cap:
+            # b2 == cap would train the ramp to the last step and never
+            # reach the binding endpoint law, which is the property both
+            # schedules are pre-registered on ("the run ENDS trained on
+            # the pre-registered distribution")
+            ap.error(f"--{fl} {b1} {b2}: want 0 < S1 < S2 < --cap "
+                     f"({args.cap}) — the cuts must be strictly "
+                     "increasing, positive, and inside the cap with at "
+                     "least one step left at the binding endpoint law")
+    # the EFFECTIVE schedules this run trains under: the shipped module
+    # constants unless a flag re-cut them. Passed to the stage functions
+    # on every call (like par_k_hi), so they stay pure functions of `it`
+    # and --resume-full needs no new stream state.
+    ff_breaks = tuple(args.ff_stage_breaks or (FF_S1_END, FF_S2_END))
+    par_breaks = tuple(args.par_stage_breaks or (PAR_WARM_END,
+                                                 PAR_RAMP_END))
     # vg3 U-ladder guards (remedy_proposals_draft.md §1). The knobs
     # touch the U TRAIN lane only and are scoped to the family-pure U
     # validity recipe: on `mix` they would change the frozen §4
@@ -774,10 +856,10 @@ def main():
              "u_multiprobe": int(args.u_multiprobe),
              "u_curriculum": args.u_curriculum,
              "crit_arm_it": args.crit_arm_it,
-             "ff_stage_breaks": ([FF_S1_END, FF_S2_END]
+             "ff_stage_breaks": (list(ff_breaks)
                                  if args.recipe == "ffcur" else None),
              "par_curriculum": int(args.par_curriculum),
-             "par_stage_breaks": ([PAR_WARM_END, PAR_RAMP_END]
+             "par_stage_breaks": (list(par_breaks)
                                   if args.par_curriculum else None),
              "par_running_frac": args.par_running_frac,
              "seed_init": args.seed_init, "seed_data": args.seed_data,
@@ -873,16 +955,20 @@ def main():
         "breaks": [U_STAGE0_END, U_RAMP_END]}
     # vg3 FF2: same convention for the ffcur command-depth schedule —
     # the header carries the TABLE, every gate record the realized stage
+    # (vg4: `breaks` is the run's EFFECTIVE cut pair — the shipped
+    # constants unless --ff-stage-breaks / --par-stage-breaks re-cut it)
     ff_stage_cfg = None if args.recipe != "ffcur" else {
-        "table": "v1", "start": ff_stage_v1(0),
-        "endpoint": ff_stage_v1(FF_S2_END),
-        "breaks": [FF_S1_END, FF_S2_END]}
+        "table": "v1", "start": ff_stage_v1(0, ff_breaks),
+        "endpoint": ff_stage_v1(ff_breaks[1], ff_breaks),
+        "breaks": list(ff_breaks)}
     # vg3 PAR1: same convention for the k-window ramp — the header
     # carries the TABLE, every gate record the realized (k_lo, k_hi)
     par_stage_cfg = None if not args.par_curriculum else {
-        "table": "v1", "start": list(par_stage_v1(0, args.par_k_hi)),
-        "endpoint": list(par_stage_v1(PAR_RAMP_END, args.par_k_hi)),
-        "breaks": [PAR_WARM_END, PAR_RAMP_END]}
+        "table": "v1",
+        "start": list(par_stage_v1(0, args.par_k_hi, par_breaks)),
+        "endpoint": list(par_stage_v1(par_breaks[1], args.par_k_hi,
+                                      par_breaks)),
+        "breaks": list(par_breaks)}
     header = {"header": 1, "tag": args.tag, "uuid": run_id, "host": host,
               "seed": args.seed, "seed_init": args.seed_init,
               "seed_data": args.seed_data, "params": n_params,
@@ -1103,13 +1189,14 @@ def main():
         # idempotent, so --resume-full lands on the right stage with no
         # new stream state and no checkpoint-format change
         if args.recipe == "ffcur":
-            stream.set_ff_stage(ff_stage_v1(it))
+            stream.set_ff_stage(ff_stage_v1(it, ff_breaks))
         # vg3 PAR1: staged PAR draw window on --par-curriculum, same
         # mechanism — pure function of `it`, recomputed every iteration,
         # idempotent, so --resume-full lands on the right window with no
         # new stream state and no checkpoint-format change
         if par_mode and args.par_curriculum:
-            stream.set_k_window(*par_stage_v1(it, args.par_k_hi))
+            stream.set_k_window(*par_stage_v1(it, args.par_k_hi,
+                                              par_breaks))
         for g in opt.param_groups:
             g["lr"] = get_lr(it)
         opt.zero_grad()
@@ -1186,10 +1273,10 @@ def main():
                 if args.u_curriculum:   # realized vg3 U1 train geometry
                     rec["u_stage"] = list(u_stage_v1(it))
                 if args.recipe == "ffcur":   # realized vg3 FF2 depth
-                    rec["ff_stage"] = ff_stage_v1(it)
+                    rec["ff_stage"] = ff_stage_v1(it, ff_breaks)
                 if par_mode and args.par_curriculum:   # realized window
-                    rec["par_stage"] = list(par_stage_v1(it,
-                                                         args.par_k_hi))
+                    rec["par_stage"] = list(par_stage_v1(it, args.par_k_hi,
+                                                         par_breaks))
                 rec["lr"] = get_lr(it)
                 rec["dt"] = round(elapsed0 + time.time() - t0, 1)
             # G2' host-side invariant reads (kernel_b1.md / kernel_b3.md

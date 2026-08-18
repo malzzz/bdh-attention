@@ -331,16 +331,27 @@ FF_FLIPS_HI = 3
 FF_S1_END, FF_S2_END = 20000, 28000
 
 
-def ff_stage_v1(it: int) -> int:
+def ff_stage_v1(it: int, breaks: tuple[int, int] | None = None) -> int:
     """The frozen v1 FF command-depth schedule as a PURE FUNCTION of the
     step index — the F3 REC-ramp mechanism (train.py's stage block), so
     --resume-full needs no new stream state: the stage is recomputed
     from `it` every loop iteration and an exact continuation lands on
     the same stage by construction. Endpoint == FF_FLIPS_HI, i.e. the
-    binding D8 law; monotone; idempotent."""
-    if it < FF_S1_END:
+    binding D8 law; monotone; idempotent.
+
+    `breaks` is the (S1_END, S2_END) cut pair, defaulting to the shipped
+    (FF_S1_END, FF_S2_END) — a run-level CONFIG argument passed on every
+    call exactly like par_stage_v1's k_hi, never module state, so the
+    function stays a pure function of `it` under a re-cut and
+    --resume-full stays stage-exact with no new stream state. train.py
+    --ff-stage-breaks S1 S2 is its only caller-facing path (validated
+    there and refused on resume as a train-law change); task_designs.md
+    Amendment 7 re-cuts [20000, 28000] -> [28000, 36000]."""
+    s1, s2 = (FF_S1_END, FF_S2_END) if breaks is None else breaks
+    assert 0 < s1 < s2, f"ff stage breaks not strictly increasing: {breaks}"
+    if it < s1:
         return 1
-    if it < FF_S2_END:
+    if it < s2:
         return 2
     return FF_FLIPS_HI
 
@@ -720,20 +731,34 @@ PAR_WARM_LO, PAR_WARM_HI = 2, 5     # warm window: 2 even + 2 odd values
 PAR_DIAG_KS = (3, 4)
 
 
-def par_stage_v1(it: int, k_hi: int = 16) -> tuple[int, int]:
+def par_stage_v1(it: int, k_hi: int = 16,
+                 breaks: tuple[int, int] | None = None) -> tuple[int, int]:
     """The frozen v1 k-window table as a PURE FUNCTION of the step index
     — the F3 REC-ramp mechanism (train.py's stage block), so
     --resume-full needs no new stream state: the window is recomputed
     from `it` every loop iteration and an exact continuation lands on the
     same window by construction. Endpoint == (0, k_hi), i.e. the binding
     D9 train law, so the run ENDS trained on the pre-registered
-    distribution and "trained range <= k_hi" keeps its meaning."""
+    distribution and "trained range <= k_hi" keeps its meaning.
+
+    `breaks` is the (WARM_END, RAMP_END) cut pair, defaulting to the
+    shipped (PAR_WARM_END, PAR_RAMP_END) — a run-level CONFIG argument
+    passed on every call exactly like k_hi, never module state, so the
+    schedule stays a pure function of `it` under a re-cut and
+    --resume-full stays window-exact with no new stream state. train.py
+    --par-stage-breaks WARM RAMP is its only caller-facing path
+    (validated there and refused on resume as a train-law change); §A5
+    R5's "double the warm" lever is [12000, 24000]."""
+    warm_end, ramp_end = (PAR_WARM_END, PAR_RAMP_END) if breaks is None \
+        else breaks
+    assert 0 < warm_end < ramp_end, \
+        f"par stage breaks not strictly increasing: {breaks}"
     lo = min(PAR_WARM_LO, k_hi)
     warm_hi = min(PAR_WARM_HI, k_hi)
-    if it < PAR_WARM_END:
+    if it < warm_end:
         return lo, warm_hi
-    if it < PAR_RAMP_END:
-        f = (it - PAR_WARM_END) / (PAR_RAMP_END - PAR_WARM_END)
+    if it < ramp_end:
+        f = (it - warm_end) / (ramp_end - warm_end)
         return lo, warm_hi + round((k_hi - warm_hi) * f)
     return 0, k_hi
 

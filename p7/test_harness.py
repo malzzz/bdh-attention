@@ -1269,6 +1269,185 @@ def test_u_ladder_flags():
           "logs crit_armed/crit_pass, 3 pair guards + 3 scope guards")
 
 
+def test_stage_break_flags():
+    """vg4 schedule re-cuts, trainer side (CPU subprocess). The
+    schedule-function level is test_tasks.py::test_stage_break_overrides;
+    this pins the four properties the RUNS depend on:
+
+    (a) DEFAULTS are the shipped cuts. With neither flag, the ffcur and
+        --par-curriculum headers stamp [20000, 28000] / [6000, 18000]
+        and the loop realizes the shipped stage at every gate — the
+        flags are inert unless passed.
+    (b) the override drives the TRAIN LOOP, not just the header: a run
+        whose cuts fall inside a 4-step cap walks all three phases, and
+        the realized sequence is the re-cut schedule's, not the
+        default's (asserted different, so the test cannot pass on a
+        flag the loop ignores).
+    (c) --resume-full stays stage-exact ACROSS a re-cut boundary with no
+        new stream state (the cut pair is config, never checkpointed),
+        while a CHANGED cut pair is refused by the real CRITICAL_ARGS
+        comparison and is NOT downgradeable by --allow-cfg-change; a
+        checkpoint that PREDATES the flags is refused with either of
+        them on and still resumes with them off (check_cfg's `k in pa`
+        blind spot, closed the same way the U and PAR flags closed it).
+    (d) a bad or inert cut pair dies in --parse-only: not strictly
+        increasing, not positive, not inside --cap, or attached to a
+        run whose schedule it cannot drive."""
+    import json, subprocess, tempfile
+    from p7.data_tasks import ff_stage_v1, par_stage_v1
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = tempfile.mkdtemp(prefix="p8_stage_breaks_")
+    env = dict(os.environ, PYTHONPATH=root, OMP_NUM_THREADS="1",
+               MKL_NUM_THREADS="1")
+    base = [sys.executable, os.path.join(root, "p7", "train.py"),
+            "--model", "bdh", "--mult", "4", "--nh", "4", "--n-embd", "64",
+            "--n-layer-bdh", "2", "--batch", "2", "--block", "512",
+            "--device", "cpu", "--no-compile", "--gate-n", "8",
+            "--seed", "5", "--outdir", out]
+
+    def run(extra, expect=None):
+        r = subprocess.run(base + extra, env=env, capture_output=True,
+                           text=True)
+        txt = r.stdout + r.stderr
+        if expect is None:
+            assert r.returncode == 0, txt
+        else:
+            assert r.returncode != 0 and expect in txt, \
+                f"missing refusal {expect!r}:\n{txt[-800:]}"
+        return txt
+
+    def rows(txt):
+        rs = [json.loads(ln) for ln in txt.splitlines()
+              if ln.startswith("{")]
+        return rs[0], [r for r in rs if "it" in r]
+
+    # ---- (a) defaults: the shipped cuts, stamped and realized
+    ff = ["--recipe", "ffcur", "--cap", "4", "--gate-every", "1"]
+    par = ["--data", "par", "--par-curriculum", "--cap", "4",
+           "--gate-every", "1"]
+    hdr, gates = rows(run(ff + ["--tag", "sbFFdef"]))
+    assert hdr["ff_stage"] == {"table": "v1", "start": 1, "endpoint": 3,
+                               "breaks": [20000, 28000]}, hdr["ff_stage"]
+    ff_def = [g["ff_stage"] for g in gates]
+    assert ff_def == [1, 1, 1, 1], ff_def
+    hdr, gates = rows(run(par + ["--tag", "sbPARdef"]))
+    assert hdr["par_stage"] == {"table": "v1", "start": [2, 5],
+                                "endpoint": [0, 16],
+                                "breaks": [6000, 18000]}, hdr["par_stage"]
+    par_def = [g["par_stage"] for g in gates]
+    assert par_def == [[2, 5]] * 4, par_def
+    # ---- (b) the override drives the loop. Cuts at 1 and 3 under a
+    # 4-step cap put all three phases inside a CPU test.
+    hdr, gates = rows(run(ff + ["--ff-stage-breaks", "1", "3",
+                                "--tag", "sbFFcut"]))
+    assert hdr["ff_stage"]["breaks"] == [1, 3]
+    assert hdr["ff_stage"]["endpoint"] == 3
+    ff_cut = [g["ff_stage"] for g in gates]
+    assert ff_cut == [ff_stage_v1(g["it"], (1, 3)) for g in gates], ff_cut
+    assert ff_cut == [1, 2, 2, 3] != ff_def, ff_cut
+    hdr, gates = rows(run(par + ["--par-stage-breaks", "1", "3",
+                                 "--tag", "sbPARcut"]))
+    assert hdr["par_stage"]["breaks"] == [1, 3]
+    assert hdr["par_stage"]["endpoint"] == [0, 16]
+    par_cut = [g["par_stage"] for g in gates]
+    assert par_cut == [list(par_stage_v1(g["it"], 16, (1, 3)))
+                       for g in gates], par_cut
+    assert par_cut[0] == [2, 5] and par_cut[-1] == [0, 16] \
+        and par_cut != par_def, par_cut
+    # ---- (c) resume exactness across a re-cut boundary, then the guards
+    cur = ["--data", "par", "--par-curriculum", "--par-stage-breaks",
+           "4", "8", "--cap", "10", "--ckpt-every", "5",
+           "--gate-every", "1000"]
+    run(cur + ["--tag", "sbA"])
+    full = os.path.join(out, "full_sbA.pt")
+    run(cur + ["--tag", "sbB", "--resume-full", full])
+    a = torch.load(os.path.join(out, "ckpt_sbA.pt"), map_location="cpu",
+                   weights_only=False)
+    b = torch.load(os.path.join(out, "ckpt_sbB.pt"), map_location="cpu",
+                   weights_only=False)
+    f5 = torch.load(full, map_location="cpu", weights_only=False)
+    assert a["step"] == b["step"] == 10 and f5["it"] == 5
+    assert set(f5["stream"]) == {"rng"}, \
+        "ParStreamer state is no longer rng-only (a re-cut schedule " \
+        "must stay a pure function of `it` — no checkpoint-format change)"
+    # the resumed segment (it 5..9) crosses the re-cut ramp exit at 8
+    assert {par_stage_v1(i, 16, (4, 8)) for i in range(5, 10)} > {(0, 16)}
+    dmax = max((a["model"][k].float() - b["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    dmov = max((a["model"][k].float() - f5["model"][k].float())
+               .abs().max().item() for k in a["model"])
+    assert dmov > 1e-6, "vacuous: no training after the full save"
+    assert dmax <= 1e-6, "re-cut resume diverged across the stage boundary"
+    # a CHANGED cut pair on resume: refused, and not downgradeable
+    moved = ["--data", "par", "--par-curriculum", "--par-stage-breaks",
+             "4", "9", "--cap", "10", "--ckpt-every", "5",
+             "--gate-every", "1000"]
+    run(moved + ["--tag", "sbC", "--resume-full", full],
+        expect="args.par_stage_breaks")
+    run(moved + ["--tag", "sbC2", "--resume-full", full,
+                 "--allow-cfg-change"], expect="NOT downgradeable")
+    # dropping the flag entirely is the same change, and is caught too
+    run(["--data", "par", "--par-curriculum", "--cap", "10",
+         "--ckpt-every", "5", "--gate-every", "1000", "--tag", "sbC3",
+         "--resume-full", full], expect="args.par_stage_breaks")
+    # ...while the hatch still buys a warm extension at the same cuts
+    o = run(cur + ["--tag", "sbC4", "--resume-full", full, "--cap", "12",
+                   "--allow-cfg-change"])
+    assert "WARNING --allow-cfg-change" in o and "args.cap" in o
+    # a checkpoint that PREDATES both flags: refused with either on
+    B_KEYS = ("ff_stage_breaks", "par_stage_breaks")
+    assert all(k in f5["args"] for k in B_KEYS)
+    old = dict(f5)
+    old["args"] = {k: v for k, v in f5["args"].items() if k not in B_KEYS}
+    pre = os.path.join(out, "full_sbpre.pt")
+    torch.save(old, pre)
+    run(cur + ["--tag", "sbD", "--resume-full", pre],
+        expect="PREDATES the flag")
+    run(["--data", "par", "--par-curriculum", "--cap", "10",
+         "--ckpt-every", "5", "--gate-every", "1000", "--tag", "sbDok",
+         "--resume-full", pre])                        # off: fine
+    ffrun = ["--recipe", "ffcur", "--cap", "10", "--ckpt-every", "5",
+             "--gate-every", "1000"]
+    run(ffrun + ["--tag", "sbE"])
+    fe = torch.load(os.path.join(out, "full_sbE.pt"), map_location="cpu",
+                    weights_only=False)
+    fe["args"] = {k: v for k, v in fe["args"].items() if k not in B_KEYS}
+    preff = os.path.join(out, "full_sbffpre.pt")
+    torch.save(fe, preff)
+    run(ffrun + ["--ff-stage-breaks", "4", "8", "--tag", "sbF",
+                 "--resume-full", preff], expect="PREDATES the flag")
+    run(ffrun + ["--tag", "sbFok", "--resume-full", preff])
+    # ---- (d) validation + scope guards, all before disk/GPU
+    def refuse(extra, frag):
+        r = subprocess.run(base + extra + ["--parse-only", "--tag", "sbX"],
+                           env=env, capture_output=True, text=True)
+        assert r.returncode != 0 and frag in (r.stderr + r.stdout), \
+            f"missing refusal {frag!r}:\n{(r.stderr + r.stdout)[-400:]}"
+    for bad in (["100", "100"], ["100", "50"], ["0", "100"],
+                ["-4", "100"], ["100", "48000"]):
+        refuse(["--recipe", "ffcur", "--ff-stage-breaks"] + bad,
+               "want 0 < S1 < S2 < --cap")
+    refuse(["--data", "par", "--par-curriculum", "--par-stage-breaks",
+            "100", "60000"], "want 0 < S1 < S2 < --cap")
+    refuse(["--ff-stage-breaks", "1", "2"], "requires --recipe ffcur")
+    refuse(["--recipe", "ffmix", "--ff-stage-breaks", "1", "2"],
+           "requires --recipe ffcur")
+    refuse(["--data", "par", "--par-stage-breaks", "1", "2"],
+           "requires --par-curriculum")
+    # a one-value cut pair never reaches the guards: argparse's own
+    # arity/type check kills it (it tries to read the next flag as int)
+    refuse(["--recipe", "ffcur", "--ff-stage-breaks", "100"],
+           "argument --ff-stage-breaks")
+    print("stage-break flags OK: defaults stamp+realize the shipped cuts "
+          f"({ff_def[0]} / {par_def[0]}), re-cut runs walk "
+          f"{ff_cut} and {par_cut} through the LOOP, resume exact across "
+          f"a re-cut boundary (diff {dmax:.1e}, moved {dmov:.1e}) with "
+          "rng-only stream state, changed cuts refused and not "
+          "downgradeable (cap still is), pre-flag checkpoints refused "
+          "with either flag / accepted without, 9 validation+scope "
+          "guards")
+
+
 if __name__ == "__main__":
     test_data()
     test_loss_mask_severing()
@@ -1300,4 +1479,5 @@ if __name__ == "__main__":
     test_full_resume()
     test_par_arm_flags()
     test_u_ladder_flags()
+    test_stage_break_flags()
     print("ALL HARNESS TESTS PASS")
