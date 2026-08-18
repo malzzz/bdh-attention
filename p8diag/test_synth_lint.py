@@ -20,14 +20,15 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+import p8diag.synth_lint as SL                              # noqa: E402
 from p8diag.synth_lint import (BULK_LIST, Claims, Report,   # noqa: E402
                                _crit_fire_u, _ff_econ, _median4,
-                               _par_case, _par_lever, _sites, _walk,
-                               check_artifacts, check_branches,
-                               check_limitations, check_numbers,
-                               check_rows, check_scope, deciding,
-                               doc_numbers, index_measurements,
-                               instrument_par, load_claims,
+                               _par_case, _par_lever, _same, _sites,
+                               _walk, anchor_required, check_artifacts,
+                               check_branches, check_limitations,
+                               check_numbers, check_rows, check_scope,
+                               deciding, doc_numbers, index_measurements,
+                               instrument_par, instrument_u, load_claims,
                                load_scope_table, paragraphs,
                                prereg_limitations, spec_rows,
                                strip_fences, unwrap)
@@ -364,9 +365,9 @@ def test_the_six_lost_checkpoints_are_the_ones_reported_missing():
     assert lost == ["ff_cur_s0", "ff_econ90_b16_s1", "ff_econ90_b64_s0",
                     "ff_econ90_b64_s1", "par_rp_s0", "par_rp_s1"], lost
     rep2 = Report()
-    check_artifacts(rep2, _claims(
-        "\n".join(f"artifact-waiver: {t} = §6 data loss" for t in lost)),
-        specs)
+    check_artifacts(rep2, _claims("\n".join(
+        f"artifact-waiver: {t} = §6 DATA LOSS: destroyed under --force, "
+        f"gone from local disk and both mirrors" for t in lost)), specs)
     assert not rep2.of("artifacts", "fail")
     assert len(rep2.of("artifacts", "ok")) == len(lost) + 1
     print(f"artifacts: exactly the {len(lost)} lost checkpoints are "
@@ -472,6 +473,333 @@ def test_paragraph_and_fence_helpers():
     print("helpers: fences blanked line-for-line, paragraphs located")
 
 
+# ================================================================
+# The linter was then ATTACKED. Every test below pins one attack that
+# got through the first cut (02de8bc) — a defect the vg3 auditor had
+# already found by hand, re-planted in a form the lint reported PASS on.
+# ================================================================
+
+DOC = os.path.join(ROOT, "results/p8/vg3_verdict.md")
+SPECS5 = ["p8ops/specs/vg3_u.json", "p8ops/specs/vg3_ff.json",
+          "p8ops/specs/vg3_par.json", "p8ops/specs/cii_confirmatory.json",
+          "p8ops/specs/par_seed_rate.json"]
+
+
+def _doc():
+    with open(DOC) as f:
+        return f.read()
+
+
+def test_a_routing_conclusion_must_quote_the_document():
+    """ATTACK a1b: §2 rewritten wholly under R8 ('all three U axes
+    close'), with a claims block that still honestly declared
+    branch.u.family: R8b — and every check passed, because the block was
+    compared to the instrument and never to the prose."""
+    assert anchor_required("u.family") and anchor_required("ff.s1end.x")
+    assert not anchor_required("ff.econ_passes"), "a statistic, not a branch"
+    doc = _doc()
+    gone = doc.replace("**The governing branch is R8b, not R8.**",
+                       "**All three U axes close and the lever space is "
+                       "exhausted.**")
+    assert gone != doc
+    for text, want in ((doc, False), (gone, True)):
+        rep = Report()
+        check_branches(rep, load_claims(None, None, CUR_CLAIMS),
+                       ["p8ops/specs/vg3_u.json"], text)
+        got = [i for i in rep.of("branches", "fail")
+               if i["code"] == "ANCHOR_ABSENT"
+               and i.get("key") == "u.family"]
+        assert bool(got) == want, (want, rep.of("branches", "fail"))
+    rep = Report()
+    check_branches(rep, _claims("branch.u.family: R8b"),
+                   ["p8ops/specs/vg3_u.json"], doc)
+    assert [i for i in rep.of("branches", "fail")
+            if i["code"] == "UNANCHORED_BRANCH"]
+    print("branches: a routing conclusion carries a prose anchor, and "
+          "scrubbing the sentence out of §2 fails the lint")
+
+
+def test_the_prose_may_not_assert_a_sibling_branch():
+    """ATTACK a27: the PAR paragraph reinstated 'routes the arm to R3b:
+    the mechanism is refuted', claims block untouched and correct."""
+    claims = _claims("branch.par.arm_b.route: R4-arm-b-lever\n"
+                     "branch.par.arm_b.level: LOW")
+    bad = ("# v\n\nG is far from the HIGH bar, so §A5C.3 routes the arm "
+           "to R3b: the supervision-geometry mechanism is refuted for "
+           "the control.\n")
+    rep = Report()
+    SL.check_prose_branches(rep, claims, {}, bad)
+    assert [i for i in rep.of("branches", "fail")
+            if i["prose_token"] == "R3-or-R3b"], rep.of("branches")
+    rep2 = Report()      # the corrected verdict names R3b to REFUSE it
+    SL.check_prose_branches(rep2, claims, {}, _doc())
+    assert not rep2.of("branches", "fail"), rep2.of("branches", "fail")
+    print("branches: prose that ROUTES to a sibling fails; prose that "
+          "names one to refuse it ('R3b is reachable only from HIGH and "
+          "does not apply') does not")
+
+
+def test_a_declared_value_may_not_be_rounded_across_a_bar():
+    """ATTACK a24/a23: mix's L-inf declared 0.1 against a computed
+    0.111 — equal at one decimal, opposite sides of the 0.10 drift bar,
+    and the whole R8b/R8 branch turns on which side it is."""
+    assert _same("0.53", "0.5273"), "precision elasticity is legitimate"
+    assert not _same("0.1", "0.1110"), "0.10 vs 0.111 straddles MARGIN"
+    assert not _same("0.9", "0.8984"), "the criterion bar"
+    rep = Report()
+    check_branches(rep, _claims(
+        "branch.u.r8b_linf.u_diag_mix_s0: 0.1"),
+        ["p8ops/specs/vg3_u.json"])
+    assert [i for i in rep.of("branches", "fail")
+            if i["code"] == "PRECISION_CROSSES_BAR"], rep.of("branches")
+    print("branches: a declared statistic may be coarser than the "
+          "instrument, but not coarser THROUGH a pre-registered bar")
+
+
+def test_row_and_limitation_coverage_ignore_the_claims_block():
+    """ATTACKS a9b/a11c: with the block embedded — the documented
+    convention — a tag named only in an artifact-waiver satisfied row
+    coverage, and five limitation ids named only in a COMMENT inside
+    the block satisfied limitation coverage with the whole Disclosed
+    limitations section deleted."""
+    block = ("```synth-claims\n# §A3C2.8 L3 §A3C2.8 L4\n"
+             "artifact-waiver: ff_cur_s0 = §6 DATA LOSS: destroyed under "
+             "--force, gone from disk and both mirrors\n```\n")
+    doc = f"# v\n\nnothing about any row here.\n\n{block}"
+    rep = Report()
+    check_rows(rep, doc, load_claims(doc, None, None),
+               ["p8ops/specs/vg3_ff.json"])
+    assert "ff_cur_s0" in [i["tag"] for i in rep.of("rows", "fail")]
+    rep2 = Report()
+    check_limitations(rep2, doc, load_claims(doc, None, None))
+    unrep = [i["lim"] for i in rep2.of("limitations", "fail")]
+    assert "§A3C2.8 L3" in unrep and "§A3C2.8 L4" in unrep
+    print("rows/limitations: nothing inside the fenced block counts as "
+          "the document discussing a row or carrying a limitation")
+
+
+def test_a_quoted_figure_is_only_exempt_when_the_clause_attributes_it():
+    """ATTACK a3: the wrong-cell ceiling written as `window-x287 at
+    "0.9883"` was counted as a quotation and never cell-checked."""
+    cells = [("gate cell", "983")]
+    bare = ('# v\n\nOn the gate cell the ceiling is "0.9883".\n')
+    n, = doc_numbers(bare, cells)
+    assert n["quoted"] and not n["attributed"] and n["cell"] == "983"
+    said = ('# v\n\nOn the gate cell the first version said "0.9883".\n')
+    n2, = doc_numbers(said, cells)
+    assert n2["quoted"] and n2["attributed"] and n2["cell"] is None
+    print("numbers: quotation marks alone do not exempt a figure from "
+          "the cell check — the clause has to say whose claim it is")
+
+
+def test_signed_and_comma_literals_are_each_one_literal():
+    """ATTACKS a17/a19: '+0.9999' was never extracted at all (every
+    rise, delta and difference in the phase was outside check 1) and
+    '38,000' was read as '38' and '000', both resolving trivially."""
+    doc = ("# v\n\nΔ = +0.0153 against a bar, RISE +0.1328, and the "
+           "crossing step 38,000.\n")
+    lits = [(n["literal"], n["value"]) for n in doc_numbers(doc)]
+    assert lits == [("+0.0153", 0.0153), ("+0.1328", 0.1328),
+                    ("38,000", 38000.0)], lits
+    print("numbers: a signed literal is extracted and a comma thousand "
+          "is ONE literal")
+
+
+def test_a_number_waiver_cannot_silence_a_wrong_cell():
+    """ATTACK a15: 0.9883 planted and number-waived; the literal was
+    skipped before any cell check and the reason was never printed."""
+    idx, files, _s = index_measurements(
+        ["results/p8/bench/ff_task_structure.txt"])
+    doc = ("# v\n\nThe gate cell averages 7.9 commands/episode.\n")
+    rep = Report()
+    check_numbers(rep, doc, _claims(
+        "cell: gate cell = 983\n"
+        "number-waiver: 7.9 = carried over from the first version"),
+        idx, files, [])
+    assert [i for i in rep.of("numbers", "fail")
+            if i["code"] == "WAIVER_MASKS_MISMATCH"], rep.of("numbers")
+    rep2 = Report()
+    check_numbers(rep2, "# v\n\nspend was ~$14 that week.\n",
+                  _claims("number-waiver: 14 = an operator estimate from "
+                          "the Vast balance delta"), idx, files, [])
+    ok = [i for i in rep2.of("numbers", "ok")
+          if i["code"] == "NUMBER_WAIVER"]
+    assert ok and "operator estimate" in ok[0]["msg"], rep2.of("numbers")
+    print("numbers: a waiver is printed with its reason, and it cannot "
+          "cover a literal that resolves under the WRONG cell")
+
+
+def test_an_unresolved_number_fails_by_default():
+    """ATTACK a5: a fabricated Wilson CI was one triage line in a
+    passing run, because no check-1 finding except CELL_MISMATCH could
+    fail the lint."""
+    idx, files, _s = index_measurements(
+        ["results/p8/bench/ff_task_structure.txt"])
+    doc = "# v\n\nthe rate is 0.7777 by the audited count.\n"
+    rep = Report()
+    check_numbers(rep, doc, _claims(""), idx, files, [])
+    assert [i["code"] for i in rep.of("numbers", "fail")] == \
+        ["UNRESOLVED_FIGURE"]
+    rep2 = Report()
+    check_numbers(rep2, doc, _claims(""), idx, files, [],
+                  allow_unresolved=True)
+    assert not rep2.of("numbers", "fail")
+    print("numbers: an invented figure fails by default; "
+          "--allow-unresolved is the way back to a note")
+
+
+def test_a_transposed_table_row_is_caught():
+    """ATTACK a4: the FF table's two B=64 rows swapped wholesale passed
+    untouched — check 1 asked only whether a literal existed SOMEWHERE,
+    never whether it belonged to the row the table names."""
+    tags = spec_rows("p8ops/specs/vg3_ff.json")
+    rowf = {t: SL.rel(p) for t in tags if (p := SL.row_jsonl(t))}
+    idx, files, _s = index_measurements(
+        [f"{rowf[t]}" for t in ("ff_econ90_b64_s0", "ff_econ90_b64_s1")])
+    good = ("# v\n\n| row | value-EM max |\n|---|---|\n"
+            "| `ff_econ90_b64_s0` | 0.119 |\n"
+            "| `ff_econ90_b64_s1` | 0.113 |\n")
+    swapped = good.replace("0.119", "@").replace("0.113", "0.119") \
+                  .replace("@", "0.113")
+    for doc, want in ((good, False), (swapped, True)):
+        rep = Report()
+        check_numbers(rep, doc, _claims(""), idx, files, [], tags, rowf)
+        got = [i for i in rep.of("numbers", "fail")
+               if i["code"] == "WRONG_ROW"]
+        assert bool(got) == want, (want, rep.of("numbers"))
+    rep2 = Report()      # ... and a derived column says so and is spared
+    check_numbers(rep2, swapped,
+                  _claims("row-derived: ff_econ90_b64_s0, "
+                          "ff_econ90_b64_s1"),
+                  idx, files, [], tags, rowf)
+    assert not [i for i in rep2.of("numbers", "fail")
+                if i["code"] == "WRONG_ROW"]
+    print("numbers: a figure in a spec row's table line is resolved "
+          "against THAT row's run record; `row-derived` is the out for a "
+          "column of computed reductions")
+
+
+def test_a_truncated_checkpoint_is_not_a_checkpoint():
+    """ATTACK a10: six ZERO-BYTE ckpt_*.pt cleared the standalone
+    pre-teardown gate — the gate that exists because six checkpoints
+    were lost — with no waiver at all. This repo carries a
+    results/p8/.rsync-partial directory; partial pulls happen here."""
+    tag = "ff_cur_s0"        # one of the six the wave actually lost
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "p8"))
+        open(os.path.join(d, "p8", f"ckpt_{tag}.pt"), "w").close()
+        old, SL.MIRRORS = SL.MIRRORS, (d,)
+        try:
+            rep = Report()
+            check_artifacts(rep, _claims(""), ["p8ops/specs/vg3_ff.json"])
+        finally:
+            SL.MIRRORS = old
+    bad = [i for i in rep.of("artifacts", "fail")
+           if i["code"] == "CHECKPOINT_TRUNCATED"]
+    assert bad and bad[0]["tag"] == tag, rep.of("artifacts")
+    print("artifacts: existence is not the question — a zero-byte .pt "
+          "is a partial transfer and fails the pre-teardown gate")
+
+
+def test_a_row_with_no_run_record_changes_the_instrument_s_answer():
+    """ATTACK a26, the most dangerous one found: instrument_u did
+    `if not p: continue`, so losing the two DRIFTING rows' *.jsonl
+    silently moved u.family from R8b to R8 — data loss walking the
+    instrument to the CLOSURE branch. Check 5 could not help: those
+    rows have checkpoints."""
+    tags = spec_rows("p8ops/specs/vg3_u.json")
+    lost = {"u_diag_evaldist_s0", "u_diag_mix_s0"}
+    real, missing = SL.row_jsonl, []
+    SL.row_jsonl = lambda t: None if t in lost else real(t)
+    try:
+        out = instrument_u(tags, missing)
+        rep = Report()
+        check_artifacts(rep, _claims(""), ["p8ops/specs/vg3_u.json"])
+    finally:
+        SL.row_jsonl = real
+    assert out["u.family"] == "R8", "the silent answer, for the record"
+    assert sorted(missing) == sorted(lost), missing
+    assert sorted(i["tag"] for i in rep.of("artifacts", "fail")) == \
+        sorted(lost), rep.of("artifacts", "fail")
+    assert instrument_u(tags)["u.family"] == "R8b"
+    print("branches/artifacts: with both drifting rows' run records "
+          "gone the instrument answers R8 instead of R8b — so a missing "
+          "*.jsonl is a fail in its own right, twice over")
+
+
+def test_the_block_may_not_contradict_itself():
+    """ATTACKS a20/a13/a21/a7: an out-of-scope waiver on the very rows
+    a declared branch rests on; a mistyped key in an instrumented
+    namespace; a `family:` override onto a name with no instrument; and
+    one deleted `specs:` entry taking six rows, six checkpoints and a
+    whole instrument with it."""
+    def codes(text, specs=SPECS5):
+        rep = Report()
+        check_branches(rep, _claims(text), specs)
+        check_rows(rep, "# v\n", _claims(text), specs)
+        return {i["code"] for i in rep.items if i["level"] == "fail"}
+    base = "specs: " + ", ".join(SPECS5) + "\n"
+    assert "CONTRADICTORY_SCOPE" in codes(
+        base + "branch.u.drifting.u_diag_mix_s0: yes\n"
+               "out-of-scope: u_diag_mix_s0")
+    assert "UNKNOWN_BRANCH_KEY" in codes(base + "branch.u.axis_closure: "
+                                                "CLOSED")
+    assert "FAMILY_OVERRIDE_UNINSTRUMENTED" in codes(
+        base + "family: p8ops/specs/vg3_par.json = par_gpt")
+    dropped = [s for s in SPECS5 if "vg3_ff" not in s]
+    assert "SPEC_NOT_COVERED" in codes(
+        "specs: " + ", ".join(dropped) + "\nbranch.ff.arm_class: F1\n"
+        "artifact-waiver: ff_cur_s0 = §6 DATA LOSS: destroyed under "
+        "--force, gone from disk and both mirrors", dropped)
+    print("branches/rows: the block is cross-checked against ITSELF — "
+          "scope against branches, keys against namespaces, family "
+          "overrides against instruments, named rows against `specs:`")
+
+
+def test_the_scope_clause_covers_the_paraphrase_its_own_note_forbids():
+    """ATTACK a6: §A4.7 clause 1's note says in its own text Not
+    'volume is closed' without that scope — and that exact wording was
+    the one its regex did not match. The negation half ('closed
+    generally, not merely at the §A3 protocol recipe') was reported ok
+    [SCOPED], because presence of the phrase was never polarity."""
+    para = ("# v\n\n**The supervision-volume axis IS closed** by 0/2 at "
+            "B=16 and 0/2 at B=64, so volume is closed for FF.\n")
+    rep = Report()
+    check_scope(rep, para, _claims(""))
+    assert [i for i in rep.of("scope", "fail")
+            if i["code"] == "SCOPE_PHRASE_MISSING"], rep.of("scope")
+    neg = ("# v\n\nThe economics axis is closed — and closed generally, "
+           "not merely at the §A3 protocol recipe.\n")
+    rep2 = Report()
+    check_scope(rep2, neg, _claims(""))
+    assert [i for i in rep2.of("scope", "fail")
+            if i["code"] == "SCOPE_PHRASE_NEGATED"], rep2.of("scope")
+    print("scope: the paraphrase the clause's own note forbids now "
+           "fires, and writing the required phrase in order to deny it "
+           "fails instead of passing")
+
+
+def test_prose_that_says_a_measured_row_was_never_measured():
+    """ATTACK a12's mechanical half, and the vg3 verdict's own live
+    residual: §2 says '(`u_diag_mix_s0` has never been swept)' while
+    p8diag/u_loadsweep has since classified that row L0 and the class
+    sits in results/p8/diag/. Kind (5) needs judgement in general; this
+    much of it does not."""
+    doc = ("# v\n\nThe open obligations are: a load-sweep re-score of "
+           "the drifting rows (`u_diag_mix_s0` has never been swept).\n")
+    rep = Report()
+    SL.check_stale_prose(rep, {"u.loadsweep.u_diag_mix_s0": "L0"}, doc)
+    got = rep.of("branches", "fail")
+    assert got and got[0]["code"] == "STALE_PROSE", rep.of("branches")
+    rep2 = Report()
+    SL.check_stale_prose(rep2, {"u.loadsweep.u_diag_evaldist_s0": "L0"},
+                         doc)
+    assert not rep2.of("branches", "fail")
+    print("branches: a row the instrument has measured, described in "
+          "the prose as never measured, is a failure — the narrow, "
+          "lexical half of the stale-claim defect")
+
+
 def main():
     fns = [v for k, v in sorted(globals().items())
            if k.startswith("test_") and callable(v)]
@@ -481,7 +809,14 @@ def main():
           f"block is mandatory, the four kinds of mechanical vg3 defect "
           f"(wrong branch, dropped scope, omitted row/reading/limitation, "
           f"wrong-cell number) and the lost checkpoints each have a "
-          f"pinned regression, and the scope table stays data")
+          f"pinned regression, the scope table stays data — and every "
+          f"attack that got through the first cut (honest block beside "
+          f"R8 prose, R3b routing in prose, rounding across a bar, "
+          f"quoted wrong-cell figure, transposed table row, invented "
+          f"figure, waiver-as-silencer, self-satisfying row and "
+          f"limitation coverage, dropped spec, contradictory block, "
+          f"truncated checkpoint, missing run record, forbidden "
+          f"paraphrase, stale 'never swept') has one too")
 
 
 if __name__ == "__main__":

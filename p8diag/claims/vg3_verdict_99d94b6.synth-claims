@@ -17,6 +17,11 @@ specs: p8ops/specs/vg3_u.json, p8ops/specs/vg3_ff.json, p8ops/specs/vg3_par.json
 
 measurements: results/p8/*.jsonl, results/p8/*.json, results/p8/*/*.jsonl, results/p8/*/*.json, results/p8/*/*/*.json, results/p8/bench/*.txt
 
+# --- §2's row table quotes DERIVED reductions (back-half gate means),
+# not logged gate keys, so the per-row provenance check is not asked
+# for them. Same table, same reason, in both versions of the verdict.
+row-derived: u_diag_base_s2, u_diag_evaldist_s0, u_diag_dense_s0, u_diag_curr_s0, u_diag_mix_s0
+
 # §1 "Both k-curriculum controls and both running-parity controls
 # censored at `gate_par` 0.000".
 branch.par.criterion.par_curr_s0: censored

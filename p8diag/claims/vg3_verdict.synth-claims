@@ -24,16 +24,16 @@ branch.par.arm_b.G.par_rp_s0: 0.5273
 branch.par.arm_b.G.par_rp_s1: 0.5273
 branch.par.arm_b.Gmax.par_rp_s0: 0.5273
 branch.par.arm_b.Gmax.par_rp_s1: 0.5469
-branch.par.arm_b.level: LOW
-branch.par.arm_b.route: R4-arm-b-lever
+branch.par.arm_b.level: LOW @ "G ≤ 0.6 on both seeds ⇒ arm-level LOW"
+branch.par.arm_b.route: R4-arm-b-lever @ "which §A5C.3 routes to R4's Arm-B lever: raise `running_frac` to 0.75"
 
 # --- §1 PAR. Arm A: "Both curriculum controls land in case (i) NEVER
 # LEFT THE FLOOR ... R5's pre-registered lever for that case is double
 # the warm phase."
 branch.par.arm_a.par_curr_s0: (i)
 branch.par.arm_a.par_curr_s1: (i)
-branch.par.arm_a.case: (i)
-branch.par.arm_a.lever: R5-double-the-warm
+branch.par.arm_a.case: (i) @ "curriculum controls land in case (i) NEVER LEFT THE FLOOR"
+branch.par.arm_a.lever: R5-double-the-warm @ "R5's pre-registered lever for that case is double the warm phase"
 branch.par.arm_a.M34.par_curr_s0: 0.1250
 branch.par.arm_a.MED34.par_curr_s0: 0.0000
 branch.par.arm_a.M1516p.par_curr_s0: 0.0977
@@ -63,7 +63,7 @@ branch.par.arm_b.final.par_rp_s1: 0.5352
 
 # --- §2 U. "The governing branch is R8b, not R8. p8diag/u_drift.py
 # reports 0 released, 2 drifting of 5" + the L-inf column of the table.
-branch.u.family: R8b
+branch.u.family: R8b @ "The governing branch is R8b, not R8."
 branch.u.released: 0
 branch.u.drifting_rows: 2
 branch.u.r1_released.u_diag_base_s2: no
@@ -84,28 +84,34 @@ branch.u.r8b_linf.u_diag_mix_s0: 0.111
 
 # --- §2 U. "R10(a) fires, and it is the one genuinely supported
 # positive the U ladder produced."
-branch.u.r10: R10(a)
+branch.u.r10: R10(a) @ "R10(a) fires, and it is the one genuinely supported positive"
 
 # --- §2 U. "on the two informative cells it reads ... class L0;
 # base_s2 re-scores L0 too."
-branch.u.loadsweep.u_diag_evaldist_s0: L0
-branch.u.loadsweep.u_diag_base_s2: L0
+branch.u.loadsweep.u_diag_evaldist_s0: L0 @ "0.197/0.202/0.244 (918), class L0"
+branch.u.loadsweep.u_diag_base_s2: L0 @ "base_s2 re-scores L0 too"
 
 # --- §3 FF. "The economics axis IS closed — with the scope §A4.7
 # clause 1 attaches ... 0/2 at B=16 and 0/2 at B=64" and "the
 # pre-registered classifier p8diag/ff_s1end.py classifies both
 # curriculum rows F1 ... Arm classification F1 (max over rows) =>
 # RE-CUT the schedule".
-branch.ff.econ: clause1-closed-at-protocol-recipe
+branch.ff.econ: clause1-closed-at-protocol-recipe @ "the supervision-economics axis is CLOSED for FF at the §A3 protocol recipe"
 branch.ff.econ_passes: 0/2 B16, 0/2 B64
-branch.ff.s1end.ff_cur_s0: F1
-branch.ff.s1end.ff_cur_s1: F1
-branch.ff.arm_class: F1
+branch.ff.s1end.ff_cur_s0: F1 @ "| ff_cur_s0 | 0.1406 | 0.0078 | +0.1328 | F1 |"
+branch.ff.s1end.ff_cur_s1: F1 @ "| ff_cur_s1 | 0.1211 | 0.0039 | +0.1172 | F1 |"
+branch.ff.arm_class: F1 @ "Arm classification F1 (max over rows) ⇒ RE-CUT the schedule"
 
 # --- §3 FF. "at the terminal read (it=47999) all six rows classify
 # UNCLASSIFIED under §A4C2.3".
 branch.ff.terminal.ff_cur_s0: UNCLASSIFIED
 branch.ff.terminal.ff_cur_s1: UNCLASSIFIED
+
+# --- §2's row table quotes DERIVED reductions (back-half means and the
+# L-inf distance p8diag/u_drift.py computes), not logged gate keys, so
+# a figure there is not expected in the row's own run record and the
+# per-row provenance check would report every one of them.
+row-derived: u_diag_base_s2, u_diag_evaldist_s0, u_diag_dense_s0, u_diag_curr_s0, u_diag_mix_s0
 
 # --- cell bindings for the number-provenance check. §3's instrument
 # paragraph is about the FF criterion gate cell, which is seed 983

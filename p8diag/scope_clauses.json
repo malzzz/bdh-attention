@@ -8,14 +8,26 @@
    "source": "results/p8/prereg/task_designs.md §A4.7 clause 1",
    "assertion_patterns": [
     "supervision[ -]economics axis is (?:CLOSED|closed)",
-    "economics[^.\\n]{0,60}?\\b(?:CLOSED|closed|closes|closing)\\b"
+    "economics[^.\\n]{0,60}?\\b(?:CLOSED|closed|closes|closing)\\b",
+    "supervision[ -]volume[^.\\n]{0,60}?\\b(?:CLOSED|closed|closes)\\b",
+    "volume(?: axis)? is (?:CLOSED|closed)",
+    "volume[^.\\n]{0,40}?\\baxis is (?:CLOSED|closed)"
    ],
    "required_phrases": [
     "protocol recipe",
     "§A3 protocol"
    ],
-   "note": "clause 1 grants the closure only 'for FF at the §A3 protocol recipe (lr 2e-3, 48k cap, fixed step count)' and says in its own text: Not 'volume is closed' without that scope. Dropping the scope upgrades a recipe-local null into a general one.",
-   "added": "2026-08-17"
+   "forbidden_phrases": [
+    "not merely at",
+    "not only at",
+    "not just at",
+    "closed generally",
+    "generally,? not merely",
+    "closed in general"
+   ],
+   "note": "clause 1 grants the closure only 'for FF at the §A3 protocol recipe (lr 2e-3, 48k cap, fixed step count)' and says in its own text: Not 'volume is closed' without that scope. Dropping the scope upgrades a recipe-local null into a general one. The volume paraphrases are here because the clause's own note names them as the wording it forbids, and the wording a clause forbids is the wording a tired second pass produces.",
+   "added": "2026-08-17",
+   "amended": "2026-08-17 (volume paraphrases + forbidden_phrases, after the linter was attacked)"
   },
   {
    "id": "A5.6-amendment6",
