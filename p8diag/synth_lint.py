@@ -820,10 +820,18 @@ def instrument_u(tags, missing=None) -> dict:
     out["u.drifting_rows"] = str(drifting)
     out["u.family"] = ("R1-release" if released
                        else "R8b" if drifting else "R8")
+    # SCOPE: only sweeps for rows this document's specs actually cover.
+    # results/p8/diag/ accumulates across every wave, so an unfiltered
+    # glob made each new measurement retroactively fail every older
+    # document — a vg4 row's sweep surfacing as an UNDECLARED key in the
+    # vg3 verdict. An instrument reports on the rows in scope, not on
+    # every artefact that happens to share a directory.
     for p in sorted(glob.glob(os.path.join(ROOT, DIAG_DIR,
                                            "u_loadsweep_*.json"))):
         with open(p) as f:
             d = json.load(f)
+        if tags and d["tag"] not in tags:
+            continue
         out[f"u.loadsweep.{d['tag']}"] = d["class"]
     return out
 
@@ -1008,9 +1016,34 @@ FAMILY_OF_SPEC = {"vg3_u": "u", "vg3_ff": "ff", "vg3_par": "par",
                   "par_seed_rate": "par", "cii_confirmatory": "cii"}
 
 
+def row_family(cmd: str) -> str:
+    """The family a single spec ROW belongs to, read off its own command.
+
+    Specs were per-family until `vg4_levers.json`, which carries ff, par
+    and u rows together — a spec->family map silently dropped all three
+    families' checking for that wave. Family is a property of the row,
+    not of the file it happens to live in.
+    """
+    if "--data par" in cmd or "--par-curriculum" in cmd or \
+            "--par-running-frac" in cmd:
+        return "par"
+    if "--data bytes" in cmd:
+        return "cii"
+    if "--recipe ffcur" in cmd or "--recipe ffmix" in cmd:
+        return "ff"
+    if "--recipe umix" in cmd or "--recipe mix" in cmd or \
+            "--u-curriculum" in cmd or "--u-cell" in cmd:
+        return "u"
+    return "unknown"
+
+
 def families(claims, specs) -> dict:
-    """spec -> family, defaulting off the spec basename and overridable
-    with a `family: <spec> = <name>` claim."""
+    """spec -> family, for specs that carry exactly one.
+
+    Retained for the `family:` override and for the single-family specs;
+    mixed specs are resolved per row by row_family() and never appear
+    here, so a mixed spec can no longer drop a family by basename.
+    """
     fam = {}
     for s in specs:
         base = os.path.splitext(os.path.basename(s))[0]
@@ -1192,7 +1225,26 @@ def check_branches(rep, claims, specs, doc=None):
                     f"family's branch checking", spec=s, family=f)
     by_family: dict[str, list[str]] = {}
     for s in specs:
-        by_family.setdefault(fam[s], []).extend(spec_rows(s))
+        declared = any(a == s for a, _b in claims.pair("family"))
+        rows = spec_rows(s)
+        # Per-row inference unless the block explicitly overrides the
+        # whole spec. A spec whose rows disagree is a mixed spec and is
+        # split here rather than collapsed onto its filename.
+        inferred = {}
+        try:
+            with open(s) as fh:
+                for r in json.load(fh).get("runs", []):
+                    inferred[r["tag"]] = row_family(r.get("cmd", ""))
+        except Exception:                                    # noqa: BLE001
+            inferred = {}
+        if declared or not inferred or len(set(inferred.values())) <= 1:
+            key = fam[s] if declared else (
+                next(iter(set(inferred.values())), fam[s])
+                if inferred else fam[s])
+            by_family.setdefault(key, []).extend(rows)
+        else:
+            for tag, f in inferred.items():
+                by_family.setdefault(f, []).append(tag)
     computed, missing = {}, []
     for f, tags in sorted(by_family.items()):
         run = FAMILY_INSTRUMENT.get(f)
@@ -1324,7 +1376,19 @@ def check_spec_coverage(rep, claims, specs, fam):
     for s, why in sorted(dropped.items()):
         rep.add("branches", "ok", "SPEC_OUT_OF_SCOPE",
                 f"{s} deliberately not covered: {why}", spec=s)
-    have, said = set(fam.values()), set()
+    # Families actually present, inferred PER ROW. A mixed spec covers
+    # every family its rows belong to; the basename map cannot see that,
+    # and collapsing a mixed spec onto its filename silently retires the
+    # branch checking for every family it carries.
+    covered_families = set(fam.values())
+    for _s in specs:
+        try:
+            with open(_s) as _fh:
+                for _r in json.load(_fh).get("runs", []):
+                    covered_families.add(row_family(_r.get("cmd", "")))
+        except Exception:                                    # noqa: BLE001
+            pass
+    have, said = covered_families, set()
     for k in sorted(claims.branch):
         f = k.split(".")[0]
         if f in FAMILY_INSTRUMENT and f not in have and f not in said:

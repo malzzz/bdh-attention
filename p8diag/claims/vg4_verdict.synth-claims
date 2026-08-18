@@ -1,0 +1,98 @@
+# Claims block for results/p8/vg4_verdict.md
+# Every routing conclusion the document states, declared for comparison
+# against the pre-registered instruments.
+
+specs: p8ops/specs/vg4_levers.json
+
+# --- §1 PAR comparative. Controls 0/6 against BDH 3/4.
+# "With vg3's s0/s1 the control arm is **0 of 6**."
+# Per-row criterion outcomes — the keys the PAR instrument computes.
+# The 0/6 and CONTROL-INVERTED summaries are prose conclusions built from
+# these, not instrument keys, so they are not declared here.
+branch.par.criterion.par_curr_s2: censored
+branch.par.criterion.par_curr_s3: censored
+branch.par.criterion.par_curr_s4: censored
+branch.par.criterion.par_curr_s5: censored
+
+# --- §2 Both control remedies exhausted.
+# "Arm-A ... **0/2**" / "Arm-B ... **0/2**"
+branch.par.criterion.par_warm2_s0: censored
+branch.par.criterion.par_warm2_s1: censored
+branch.par.criterion.par_rp75_s0: censored
+branch.par.criterion.par_rp75_s1: censored
+
+# --- §3 FF. The re-cut classifies F1 on both seeds; the rider closes the arm.
+branch.ff.arm_class: F1 @ "the rider fires and **the curriculum lever"
+branch.ff.s1end.ff_recut_s0: F1 @ "`ff_recut_s0` classifies F1"
+branch.ff.s1end.ff_recut_s1: F1 @ "`ff_recut_s1` classifies F1"
+
+# --- §4 U. Repeat seeds reproduce both classifications; all rows L0.
+branch.u.r8b_linf.u_diag_curr_s1: 0.043
+branch.u.r8b_linf.u_diag_mix_s1: 0.1535
+branch.u.loadsweep.u_diag_mix_s1: L0 @ "**Every U row re-scored classifies L0**"
+branch.u.family: R8b @ "Nothing here closes a U axis (R8b forbids it)"
+
+# The U rows' table figures are derived reductions (L-inf distances,
+# back-half means), not logged keys.
+row-derived: u_diag_curr_s1, u_diag_mix_s1
+
+# The four PAR comparative controls and both remedy arms are discussed by
+# name in §1/§2; the FF rows in §3; the U rows in §4. No row is
+# out-of-scope in this wave.
+
+# Limitations: this verdict carries the PAR provenance limit (§A8.7) and
+# the FF instrument defect (§5). The remainder are pre-registration-level
+# and were represented in the vg3 verdict, which this document does not
+# supersede.
+# A3C2.8 L3 and A5C2.9 L3 are REPRESENTED in section 5b, not deferred —
+# each bears directly on a conclusion this wave draws.
+limitation-deferred: §A3C2.8 L1, §A3C2.8 L2, §A3C2.8 L4, §A3C2.8 L5, §A3C2.8 L6, §A4C2.7 L1, §A4C2.7 L2, §A4C2.7 L3, §A4C2.7 L4, §A5C2.9 L1, §A5C2.9 L2, §A5C2.9 L4, §A5C2.9 L5, §A5C2.9 L6, §A5C2.9 L7
+
+# ~$3 is an operator estimate from the Vast balance delta, not a
+# measurement file.
+number-waiver: 4096 = BDH per-head state size, a config fact from the run headers (mult 32 x 128), not a measurement
+number-waiver: 3 = operator estimate of wave spend from the Vast balance delta; no measurement file backs it
+
+# --- Per-row statistics, declared at the instruments' own precision.
+# These are MEASUREMENTS, not conclusions: the routing keys above are
+# hand-declared and quote-anchored, these are the values the classifiers
+# compute for each row. Declaring them is what lets the linter fail a
+# document whose prose states something else.
+branch.ff.terminal.ff_recut_s0: UNCLASSIFIED
+branch.ff.terminal.ff_recut_s1: UNCLASSIFIED
+branch.par.arm_a.case: (i) @ "from case (i) on both vg3 controls"
+branch.par.arm_a.lever: R5-double-the-warm @ "Arm-A: double the warm"
+branch.par.arm_a.par_curr_s2: (i)
+branch.par.arm_a.par_curr_s3: (i)
+branch.par.arm_a.par_curr_s4: (i)
+branch.par.arm_a.par_curr_s5: (i)
+branch.par.arm_a.par_warm2_s0: (i)
+branch.par.arm_a.par_warm2_s1: (i)
+branch.par.arm_b.level: LOW @ "from arm-level LOW"
+branch.par.arm_b.route: R4-arm-b-lever @ "R4, from arm-level LOW"
+branch.u.drifting_rows: 1
+branch.u.drifting.u_diag_curr_s1: no
+branch.u.drifting.u_diag_mix_s1: yes
+branch.u.r1_released.u_diag_curr_s1: no
+branch.u.r1_released.u_diag_mix_s1: no
+branch.u.released: 0
+branch.par.arm_a.M1516p.par_curr_s2: 0.3984
+branch.par.arm_a.M1516p.par_curr_s3: 0.0000
+branch.par.arm_a.M1516p.par_curr_s4: 0.4688
+branch.par.arm_a.M1516p.par_curr_s5: 0.4258
+branch.par.arm_a.M1516p.par_warm2_s0: 0.2695
+branch.par.arm_a.M1516p.par_warm2_s1: 0.0352
+branch.par.arm_a.M34.par_curr_s2: 0.4961
+branch.par.arm_a.M34.par_curr_s3: 0.0000
+branch.par.arm_a.M34.par_curr_s4: 0.4219
+branch.par.arm_a.M34.par_curr_s5: 0.4531
+branch.par.arm_a.M34.par_warm2_s0: 0.4023
+branch.par.arm_a.M34.par_warm2_s1: 0.0469
+branch.par.arm_a.MED34.par_curr_s2: 0.0000
+branch.par.arm_a.MED34.par_curr_s3: 0.0000
+branch.par.arm_a.MED34.par_curr_s4: 0.0000
+branch.par.arm_a.MED34.par_curr_s5: 0.0000
+branch.par.arm_a.MED34.par_warm2_s0: 0.0000
+branch.par.arm_a.MED34.par_warm2_s1: 0.0000
+branch.par.arm_b.G.par_rp75_s0: 0.5273
+branch.par.arm_b.G.par_rp75_s1: 0.5273
