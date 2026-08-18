@@ -1,0 +1,148 @@
+# synth-claims for results/p8/vg3_verdict.md (the corrected verdict,
+# after three adversarial audit passes).
+#
+# This file is the machine-readable transcription of the branches that
+# document takes. It belongs INSIDE the document as a fenced
+# ```synth-claims block; it lives here only because the document is
+# under concurrent edit and p8diag may not race another agent's writes.
+# Every value below is quoted from the document's own prose — see the
+# section named in the comment above it. Moving the block into the
+# document and dropping --claims must not change the lint result.
+#
+#   PYTHONPATH=. python p8diag/synth_lint.py \
+#       --doc results/p8/vg3_verdict.md \
+#       --claims p8diag/claims/vg3_verdict.synth-claims
+
+specs: p8ops/specs/vg3_u.json, p8ops/specs/vg3_ff.json, p8ops/specs/vg3_par.json, p8ops/specs/cii_confirmatory.json, p8ops/specs/par_seed_rate.json
+
+measurements: results/p8/*.jsonl, results/p8/*.json, results/p8/*/*.jsonl, results/p8/*/*.json, results/p8/*/*/*.json, results/p8/bench/*.txt
+
+# --- §1 PAR. Arm B: "G = 0.5273 on both RP seeds ... arm-level LOW,
+# which §A5C.3 routes to R4's Arm-B lever ... R3b is reachable only
+# from HIGH and does not apply."
+branch.par.arm_b.G.par_rp_s0: 0.5273
+branch.par.arm_b.G.par_rp_s1: 0.5273
+branch.par.arm_b.Gmax.par_rp_s0: 0.5273
+branch.par.arm_b.Gmax.par_rp_s1: 0.5469
+branch.par.arm_b.level: LOW
+branch.par.arm_b.route: R4-arm-b-lever
+
+# --- §1 PAR. Arm A: "Both curriculum controls land in case (i) NEVER
+# LEFT THE FLOOR ... R5's pre-registered lever for that case is double
+# the warm phase."
+branch.par.arm_a.par_curr_s0: (i)
+branch.par.arm_a.par_curr_s1: (i)
+branch.par.arm_a.case: (i)
+branch.par.arm_a.lever: R5-double-the-warm
+branch.par.arm_a.M34.par_curr_s0: 0.1250
+branch.par.arm_a.MED34.par_curr_s0: 0.0000
+branch.par.arm_a.M1516p.par_curr_s0: 0.0977
+branch.par.arm_a.M34.par_curr_s1: 0.0352
+branch.par.arm_a.MED34.par_curr_s1: 0.0000
+branch.par.arm_a.M1516p.par_curr_s1: 0.0273
+
+# --- §1 PAR criterion: "All four control rows censored" and the seed
+# table (pilot PASS, 1 PASS, 2 censored, 3 PASS; rate 3/4).
+branch.par.criterion.par_curr_s0: censored
+branch.par.criterion.par_curr_s1: censored
+branch.par.criterion.par_rp_s0: censored
+branch.par.criterion.par_rp_s1: censored
+branch.par.criterion.par_curr_bdh_pilot: PASS
+branch.par.criterion.par_curr_bdh_s1: PASS
+branch.par.criterion.par_curr_bdh_s2: censored
+branch.par.criterion.par_curr_bdh_s3: PASS
+branch.par.final.par_curr_s0: 0.0000
+branch.par.final.par_curr_s1: 0.0000
+branch.par.final.par_rp_s0: 0.0000
+branch.par.final.par_rp_s1: 0.0039
+branch.par.final.par_curr_bdh_pilot: 0.9531
+branch.par.final.par_curr_bdh_s1: 0.9961
+branch.par.final.par_curr_bdh_s3: 0.9844
+branch.par.arm_b.final.par_rp_s0: 0.4727
+branch.par.arm_b.final.par_rp_s1: 0.5352
+
+# --- §2 U. "The governing branch is R8b, not R8. p8diag/u_drift.py
+# reports 0 released, 2 drifting of 5" + the L-inf column of the table.
+branch.u.family: R8b
+branch.u.released: 0
+branch.u.drifting_rows: 2
+branch.u.r1_released.u_diag_base_s2: no
+branch.u.r1_released.u_diag_evaldist_s0: no
+branch.u.r1_released.u_diag_dense_s0: no
+branch.u.r1_released.u_diag_curr_s0: no
+branch.u.r1_released.u_diag_mix_s0: no
+branch.u.drifting.u_diag_base_s2: no
+branch.u.drifting.u_diag_evaldist_s0: yes
+branch.u.drifting.u_diag_dense_s0: no
+branch.u.drifting.u_diag_curr_s0: no
+branch.u.drifting.u_diag_mix_s0: yes
+branch.u.r8b_linf.u_diag_base_s2: 0.033
+branch.u.r8b_linf.u_diag_evaldist_s0: 0.144
+branch.u.r8b_linf.u_diag_dense_s0: 0.012
+branch.u.r8b_linf.u_diag_curr_s0: 0.040
+branch.u.r8b_linf.u_diag_mix_s0: 0.111
+
+# --- §2 U. "R10(a) fires, and it is the one genuinely supported
+# positive the U ladder produced."
+branch.u.r10: R10(a)
+
+# --- §2 U. "on the two informative cells it reads ... class L0;
+# base_s2 re-scores L0 too."
+branch.u.loadsweep.u_diag_evaldist_s0: L0
+branch.u.loadsweep.u_diag_base_s2: L0
+
+# --- §3 FF. "The economics axis IS closed — with the scope §A4.7
+# clause 1 attaches ... 0/2 at B=16 and 0/2 at B=64" and "the
+# pre-registered classifier p8diag/ff_s1end.py classifies both
+# curriculum rows F1 ... Arm classification F1 (max over rows) =>
+# RE-CUT the schedule".
+branch.ff.econ: clause1-closed-at-protocol-recipe
+branch.ff.econ_passes: 0/2 B16, 0/2 B64
+branch.ff.s1end.ff_cur_s0: F1
+branch.ff.s1end.ff_cur_s1: F1
+branch.ff.arm_class: F1
+
+# --- §3 FF. "at the terminal read (it=47999) all six rows classify
+# UNCLASSIFIED under §A4C2.3".
+branch.ff.terminal.ff_cur_s0: UNCLASSIFIED
+branch.ff.terminal.ff_cur_s1: UNCLASSIFIED
+
+# --- cell bindings for the number-provenance check. §3's instrument
+# paragraph is about the FF criterion gate cell, which is seed 983
+# (R=6); the first version quoted two figures from seed 981.
+cell: gate cell = 983
+cell: S1-surface cell = 1683
+
+# --- rows discussed collectively rather than by tag. Each names the
+# phrase that stands for it, and the phrase must be in the document.
+row-covered-by: par_curr_bdh_pilot = The BDH pilot met the criterion
+row-covered-by: par_curr_bdh_s1 = | 1 | PASS | 28 500 | 0.9961 |
+row-covered-by: par_curr_bdh_s2 = | 2 | censored | — | max 0.7578 |
+row-covered-by: par_curr_bdh_s3 = | 3 | PASS | 42 000 | 0.9844 |
+row-covered-by: 8zf_bdh_s3 = results/p8/cii/scores_*.json
+row-covered-by: 8zf_bdh_s4 = results/p8/cii/scores_*.json
+row-covered-by: 8zf_gpt_s2b = results/p8/cii/scores_*.json
+row-covered-by: 8zf_gpt_s3 = results/p8/cii/scores_*.json
+row-covered-by: 8zf_gpt_s4 = results/p8/cii/scores_*.json
+
+# --- §6 DATA LOSS. Six checkpoints exist nowhere; the document says so
+# and says why. The waiver is the disclosure, not a silencer.
+artifact-waiver: ff_econ90_b16_s1 = §6 DATA LOSS: destroyed with w0/w3 under --force, gone from local disk and both mirrors
+artifact-waiver: ff_econ90_b64_s0 = §6 DATA LOSS: destroyed with w0/w3 under --force
+artifact-waiver: ff_econ90_b64_s1 = §6 DATA LOSS: destroyed with w0/w3 under --force
+artifact-waiver: ff_cur_s0 = §6 DATA LOSS: destroyed with w0/w3 under --force
+artifact-waiver: par_rp_s0 = §6 DATA LOSS: the sharper loss — §A5C2.9 L3 wanted these weights
+artifact-waiver: par_rp_s1 = §6 DATA LOSS: the sharper loss — §A5C2.9 L3 wanted these weights
+
+# --- limitations the document deliberately does not carry. §7 states
+# the rule: 3 of 17 bear directly on numbers here and are named; the
+# rest "are not superseded by anything here, and must be read from
+# task_designs.md directly by anyone citing this verdict".
+limitation-deferred: §A3C2.8 L1, §A3C2.8 L5, §A3C2.8 L6
+limitation-deferred: §A4C2.7 L1, §A4C2.7 L2, §A4C2.7 L3, §A4C2.7 L4
+limitation-deferred: §A5C2.9 L1, §A5C2.9 L2, §A5C2.9 L4, §A5C2.9 L5, §A5C2.9 L6, §A5C2.9 L7
+
+# --- numbers with no measurement file, each with the reason the
+# document itself gives.
+number-waiver: 14 = §6: "not sourced to a measurement file ... quoted here only as an operator estimate (~$14 from the Vast balance delta)"
+number-waiver: 1.0039 = §1: the R8′ pair sum k15+k16, added in the document from gate_par_k15 0.0039 and gate_par_k16 1.0000 — an arithmetic combination, not a logged key

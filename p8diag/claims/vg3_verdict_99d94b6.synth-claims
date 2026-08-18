@@ -1,0 +1,71 @@
+# synth-claims TRANSCRIBED from `git show 99d94b6:results/p8/vg3_verdict.md`
+# — the pre-audit verdict, the document this linter was specified from.
+#
+# It predates the claims-block convention, so without this file the lint
+# stops at NO_CLAIMS_BLOCK and check 2 reports nothing granular. Every
+# line below is a transcription of a branch that document ASSERTS, with
+# the sentence quoted in the comment above it; nothing is added that the
+# document does not say, and nothing it says is left out. Where the
+# document is silent the claim is ABSENT on purpose — an instrument
+# result the document never declares is the omission the lint is for.
+#
+#   PYTHONPATH=. python p8diag/synth_lint.py \
+#       --doc /tmp/vg3_orig.md \
+#       --claims p8diag/claims/vg3_verdict_99d94b6.synth-claims
+
+specs: p8ops/specs/vg3_u.json, p8ops/specs/vg3_ff.json, p8ops/specs/vg3_par.json, p8ops/specs/cii_confirmatory.json, p8ops/specs/par_seed_rate.json
+
+measurements: results/p8/*.jsonl, results/p8/*.json, results/p8/*/*.jsonl, results/p8/*/*.json, results/p8/*/*/*.json, results/p8/bench/*.txt
+
+# §1 "Both k-curriculum controls and both running-parity controls
+# censored at `gate_par` 0.000".
+branch.par.criterion.par_curr_s0: censored
+branch.par.criterion.par_curr_s1: censored
+branch.par.criterion.par_rp_s0: censored
+branch.par.criterion.par_rp_s1: censored
+branch.par.final.par_curr_s0: 0.000
+branch.par.final.par_curr_s1: 0.000
+branch.par.final.par_rp_s0: 0.000
+branch.par.final.par_rp_s1: 0.000
+
+# §1 "The RP arm's own diagnostic reads `gate_par_run` 0.535, **LOW** on
+# its pre-stated threshold, which routes to R3b".
+branch.par.arm_b.G.par_rp_s0: 0.535
+branch.par.arm_b.G.par_rp_s1: 0.535
+branch.par.arm_b.level: LOW
+branch.par.arm_b.route: R3b
+
+# §1 "The BDH pilot met the criterion, and so did 2 of 3 replication
+# seeds" + the seed table.
+branch.par.criterion.par_curr_bdh_pilot: PASS
+branch.par.criterion.par_curr_bdh_s1: PASS
+branch.par.criterion.par_curr_bdh_s2: censored
+branch.par.criterion.par_curr_bdh_s3: PASS
+
+# §2 "Five rungs, none fired" / "budget (vg2), density, staged geometry,
+# mixture and the train/eval distribution gap are **all closed**" /
+# §5 "U's lever space is exhausted at the recipe level" — i.e. R8's
+# axis closures, taken as fired.
+branch.u.family: R8
+branch.u.released: 0
+branch.u.r1_released.u_diag_base_s2: no
+branch.u.r1_released.u_diag_evaldist_s0: no
+branch.u.r1_released.u_diag_dense_s0: no
+branch.u.r1_released.u_diag_curr_s0: no
+branch.u.r1_released.u_diag_mix_s0: no
+
+# §2 "on the two informative cells it reads ... **class L0, floor-flat**
+# ... The replicate re-scores L0 too."
+branch.u.loadsweep.u_diag_evaldist_s0: L0
+branch.u.loadsweep.u_diag_base_s2: L0
+
+# §3 "FF — the named economics lever closes at the floor" — clause 1's
+# branch, taken (0/2 at B=16; the B=64 rows are not in the document).
+branch.ff.econ: clause1-closed-at-protocol-recipe
+
+# The document's §3 names the FF criterion gate cell as "the frozen gate
+# cell", which is seed 983 (p7/gates.py; results/p8/bench/
+# ff_task_structure.txt PART A). This binding is what makes a figure
+# quoted from a different cell mechanically visible.
+cell: gate cell = 983
+cell: gate-cell = 983
