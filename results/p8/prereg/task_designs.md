@@ -5591,3 +5591,68 @@ plainly:
 The 8B PAR column stays BLOCKED. The comparative claim stays unlicensed —
 now for the reason Amendment 6 actually gave (§A6.4 provenance), not for
 the seed-count reason Amendment 8 mistakenly discharged.
+
+---
+
+## Amendment 10 (2026-08-18) — which sentence PAR may state today
+
+Amendment 9 withdrew PAR's entry to the promoted state but repaired the
+*entrant's* licensed sentence (§A9.3) without saying what PAR — now
+outside that state — may assert. That gap is closed here, and it matters
+in both directions: left open it invites either quoting a sentence
+belonging to a state PAR is not in, or falling back to a sentence written
+for evidence PAR has since exceeded.
+
+### A10.1 Two sentences, two scopes
+
+- **§A9.3's form is the repaired §A8.5 licensed sentence.** It binds any
+  future entrant to CONTROL-INVERTED (§A8.2's definition survives
+  Amendment 9). It is **not** available to PAR today.
+- **PAR today falls back to §A6.3's licensed sentence** — which is
+  **stale**, because it was written for the vg3 evidence.
+
+### A10.2 §A6.3's sentence is updated for the current evidence
+
+§A6.3 reads "the matched transformer controls reproducibly failed where
+**the smaller BDH pilot** succeeded", and §A6.3(c) bars "any rate
+statement, **where the arm is n=1**", with §A6.5 obligation 2 requiring
+the n=1 marking wherever it appears. **The arm is no longer n=1.** It is
+n=4 with 3 first passages, against a control arm of n=6 with none. (c)'s
+antecedent therefore no longer holds and its rate bar does not apply;
+`par_seed_rate.md` already reports 3/4 with Wilson [0.301, 0.954], and
+§A6.5 obligation 2's marking obligation is discharged by stating n
+explicitly rather than by suppressing the rate.
+
+**The sentence PAR may state today**, replacing §A6.3's for all current
+write-ups:
+
+> Under a fixed 48k training horizon and an identical k-curriculum — a
+> curriculum **selected from a BDH observation**, with no
+> comparably-tailored control-favourable recipe ever designed or searched
+> for — 3 of 4 BDH initialisations exhibited first passage through the
+> pre-registered PAR acquisition criterion (Wilson 95% [0.301, 0.954]),
+> against 0 of 6 config-identical transformer controls; the one-sided
+> exact comparison gives p = 0.0333. Two pre-registered control remedies
+> failed at 0/2 each and a third, R4(i)'s shrink-the-task axis, is named
+> by the pre-registration and has **not been run**. The comparative
+> capability claim remains **unlicensed** (§A6.4 provenance), the 8B PAR
+> column remains **BLOCKED**, and C-iii remains failed on both clauses.
+
+### A10.3 What does not change
+
+§A8.5's over-reach list — now five with §A9.3's addition — applies to
+this sentence unchanged, in particular that it compares an architecture
+against **a recipe chosen to suit that architecture**, not two
+architectures against each other. §A6.4's provenance clause is inside the
+sentence rather than beside it, which is the point of both repairs.
+
+### A10.4 Open, and deliberately not fixed here
+
+**§A8.6's exit clause is incoherent** and is filed rather than repaired:
+it returns a family to CONTROL-VALID while claiming the comparative claim
+is withdrawn, but §A8.2 defines CONTROL-VALID as the state that *licenses*
+ordinary comparison; and "fires" is undefined (one pass in twenty? a 1/2
+split?). This is a live defect in a **standing** rule — §A6.6 makes the
+state available to U and FF on the same terms — so the next family to
+attempt entry inherits it. It is not moot merely because PAR's entry was
+withdrawn. Any entry attempt must repair it first.

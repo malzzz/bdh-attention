@@ -2,8 +2,9 @@
 
 2026-08-18. Spec `p8ops/specs/vg4_levers.json` (12 rows), pre-registration
 `task_designs.md` Amendments 3/4/5 with corrections §A3C/§A4C/§A5C,
-Amendment 6, **Amendment 7** (the FF one-shot re-cut) and **Amendment 8**
-(H1's third state). 12/12 rows complete, 0 failures, 6/6 instances
+Amendment 6, **Amendment 7** (the FF one-shot re-cut), **Amendment 8**
+(H1's third state), **Amendment 9** (which withdraws PAR's entry to it)
+and **Amendment 10** (the sentence PAR may state today). 12/12 rows complete, 0 failures, 6/6 instances
 anchored clean, ~$3. Every row's science and checkpoint is in three
 failure domains.
 
@@ -24,8 +25,9 @@ closed permanently; U's R8b obligations are discharged with every
 classification reproducing.**
 
 Every lever this wave carried was named in a pre-registration *before* the
-wave existed. None was invented after seeing a number, and none remains
-open — which is why this verdict closes more than it opens.
+wave existed, and none was invented after seeing a number. One
+pre-registered lever does remain open — R4(i)'s shrink-the-task axis,
+triggered by this wave's own Arm-A result (§2).
 
 ---
 
@@ -66,22 +68,30 @@ four were launched, all four were observed. This is not a p-value found by
 adding controls until one appeared.
 
 Amendment 8 promotes CONTROL-INVERTED from a description to a defined
-state with six entry conditions; §A8.3 records PAR meeting all six. The
-licensed sentence, and only it:
+state with six entry conditions. **§A8.3 claimed PAR met all six;
+Amendment 9 withdraws that** — clause (e) is false (§2). PAR therefore
+states §A10.2's sentence, not §A9.3's, which binds only a future entrant:
 
-> Under a fixed 48k training horizon and an identical k-curriculum, the
-> BDH arm exhibited first passage through the pre-registered PAR
-> acquisition criterion in **3 of 4** seeds versus **0 of 6** matched
-> controls; the one-sided exact comparison gives **p = 0.0333**. Two
-> pre-registered control-remediation strategies each failed in 0/2 seeds.
+> Under a fixed 48k training horizon and an identical k-curriculum — a
+> curriculum **selected from a BDH observation**, with no
+> comparably-tailored control-favourable recipe ever designed or searched
+> for — 3 of 4 BDH initialisations exhibited first passage through the
+> pre-registered PAR acquisition criterion (Wilson 95% [0.301, 0.954]),
+> against 0 of 6 config-identical transformer controls; the one-sided
+> exact comparison gives **p = 0.0333**. Two pre-registered control
+> remedies failed at 0/2 each and a third, R4(i)'s shrink-the-task axis,
+> is named by the pre-registration and has **not been run**. The
+> comparative capability claim remains **unlicensed** (§A6.4 provenance),
+> the 8B PAR column remains **BLOCKED**, and C-iii remains failed on both
+> clauses.
 
-§A8.5's four named over-reaches stand, including that 6 588 928 vs
+§A8.5's over-reach list — five with §A9.3's addition — stands, including that 6 588 928 vs
 9 762 816 parameters does **not** establish less working capacity — BDH
 carries a per-head Hebbian state (N = mult x 128 = 4096 at mult-32, a
 config fact from the run headers rather than a measured quantity) with no
 parameter-count analogue in the control.
 
-## 2. Both PAR control remedies are exhausted
+## 2. Both *filed* PAR remedies failed — but a third is named and unrun
 
 | lever | filed by | seeds | result |
 |---|---|---|---|
@@ -89,7 +99,7 @@ parameter-count analogue in the control.
 | Arm-B: `running_frac` 0.5 → 0.75 | R4, from arm-level LOW | `par_rp75_s0` max 0.1094, `par_rp75_s1` max 0.3906 | **0/2** |
 
 Arm-B is the sharper null: `G = 0.5273` on **every** RP row at both 0.5
-and 0.75 — the identical LOW/constant-even phenotype.
+and 0.75 — the identical LOW/constant-even phenotype on the deciding statistic.
 
 §A5C2.4 binds a fuller report per Arm-B row, which the first version
 omitted (`gate_par` max was given instead — a different key):
@@ -160,7 +170,7 @@ Because exactly one re-cut was authorised in advance, there is no room to
 keep stretching S1 until a seed crosses 0.1797. **FF has not "almost
 passed." That branch is finished.**
 
-## 4. U — R8b discharged, every classification reproduced
+## 4. U — R8b obligations discharged; the repeated classifications reproduced
 
 | row | seed 0 L-inf | seed 1 L-inf | classification |
 |---|---|---|---|
@@ -200,17 +210,22 @@ are affirmatively preserved.
 
 ## 5. Where the phase stands
 
-- **PAR**: CONTROL-INVERTED. Comparative observation licensed at
+- **PAR**: remains in Amendment 6's *descriptive* CONTROL-INVERTED
+  CALIBRATION — **not** Amendment 8's promoted state, whose entry
+  Amendment 9 withdrew. The comparative capability claim stays
+  **unlicensed** (§A6.4 provenance); the exact comparison stands at
   p = 0.0333; the 8B PAR column stays BLOCKED; C-iii still fails on both
   clauses (0.75 < 0.80, and the curriculum is definitionally
-  hand-designed). Both filed control remedies spent.
+  hand-designed). Two filed remedies spent, **one named and unrun**.
 - **FF**: economics closed at the §A3 protocol recipe (vg3); curriculum
   closed by rider (here). Both filed levers spent. The instrument defect
   — the criterion bar sitting inside its own audited bounded family —
   remains FF's finding with the longest reach, and is untouched by this
   wave.
-- **U**: no axis closed, no lever fired, obligations discharged,
-  classifications reproducible.
+- **U**: no axis closed, no lever fired, obligations discharged. The
+  *repeated* classifications reproduce (`curr`, `mix`); the trigger set
+  is not fully covered — `evaldist_s0`, the row furthest above the drift
+  bar, was never given a repeat seed.
 - **C-ii**: axis-1 not met (vg3).
 - **Not every pre-registered lever is spent** — the first version of
   this verdict said so and Amendment 9 withdraws it. U and FF are spent;
@@ -273,7 +288,12 @@ warrant and in reporting.**
 3. **The licensed sentence now carries its provenance clause**, per
    §A6.4's binding requirement, plus a fifth named over-reach: that this
    is a comparison between two architectures rather than between an
-   architecture and a recipe chosen to suit it.
+   architecture and a recipe chosen to suit it. A confirmation pass then
+   found that §1 still quoted the *superseded* sentence while this ledger
+   claimed otherwise — a ledger that overstates what was applied is worse
+   than none, because it certifies the block above it. Amendment 10 names
+   which sentence PAR may state today (§A10.2) versus which binds a
+   future entrant (§A9.3), and §1 now quotes the former.
 4. **The FF rows were classified at the wrong step.** `ff_s1end.py`
    defaulted to the shipped `FF_S1_END` = 20000 and ignored each row's
    own `ff_stage.breaks`; at it = 20000 both schedules have had identical
@@ -287,6 +307,15 @@ pooling standard ("every logged **config** key", with the code-equivalence
 proof stated); Arm-A's "worse than null" (reverses at matched seeds);
 U's reproducibility scope (the trigger set is not fully covered); and the
 git sha enumeration.
+
+**Filed open, not fixed here**: §A8.6's exit clause is incoherent — it
+returns a family to CONTROL-VALID while claiming the comparative claim is
+withdrawn, though §A8.2 defines CONTROL-VALID as the state that
+*licenses* comparison, and "fires" is undefined. It is a defect in a
+**standing** rule (§A6.6 makes the state available to U and FF), so it is
+recorded in §A10.4 and must be repaired before any family attempts entry.
+The §A5C2.4 Gmax figures above the family max (§2) are reported rather
+than resolved.
 
 **What survived the attack unchanged**: p = 0.0333 and its pre-specified
 provenance; 0/6 and 3/4 from the jsonls with every passer a genuine
