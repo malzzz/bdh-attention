@@ -1,0 +1,1867 @@
+{
+ "tool": "u_decompose",
+ "decision_free": 1,
+ "prereg": "task_designs.md \u00a7A3C.3(c)",
+ "source": "ckpt:/data/repos/bdh-attention/results/p8/ckpt_u_diag_mix_s0.pt",
+ "tag": "u_diag_mix_s0",
+ "step": 48000,
+ "model": "gptrope",
+ "n": 256,
+ "gate_dtype": "bf16",
+ "cells": [
+  {
+   "n": 256,
+   "splits": {
+    "latest": {
+     "n": 129,
+     "em": 0.32558139534883723,
+     "cats": {
+      "latest-chain": 0.32558139534883723,
+      "superseded": 0.13178294573643412,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.4883720930232558,
+      "out-of-episode-nonce": 0.05426356589147287,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.3152454780361757,
+      "emit-latest": 0.6666666666666666,
+      "emit-first": 0.07751937984496124,
+      "emit-2nd-latest": 0.20155038759689922,
+      "chain-latest": 0.32558139534883723,
+      "recency-sampler": 0.4326990838618746,
+      "lookback-w1": 0.6666666666666666,
+      "lookback-w2": 0.32558139534883723,
+      "lookback-w3": 0.32558139534883723,
+      "keyed-oracle": 0.32558139534883723,
+      "singleton-uniform": 0.4883720930232558,
+      "singleton-first": 0.4883720930232558,
+      "singleton-latest": 0.4883720930232558,
+      "perkey-uniform": 0.4069767441860465,
+      "chain-first": 0.13178294573643412
+     },
+     "score": {
+      "uniform-value": 0.3333333333333333,
+      "emit-latest": 0.35658914728682173,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.6434108527131783,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.3699788583509514,
+      "lookback-w1": 0.35658914728682173,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.10345391911326351,
+     "p_gold_hist": [
+      0.6976744186046512,
+      0.17054263565891473,
+      0.10077519379844961,
+      0.031007751937984496,
+      0.0,
+      0.0
+     ]
+    },
+    "retain": {
+     "n": 127,
+     "em": 0.25984251968503935,
+     "cats": {
+      "latest-chain": 0.5354330708661418,
+      "superseded": 0.14173228346456693,
+      "probed-distractor": 0.25984251968503935,
+      "other-in-episode": 0.0,
+      "out-of-episode-nonce": 0.05511811023622047,
+      "non-nonce": 0.007874015748031496
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": true,
+      "other-in-episode": false,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.3123359580052493,
+      "emit-latest": 0.6220472440944882,
+      "emit-first": 0.09448818897637795,
+      "emit-2nd-latest": 0.2204724409448819,
+      "chain-latest": 0.5354330708661418,
+      "recency-sampler": 0.4166070150322119,
+      "lookback-w1": 0.6220472440944882,
+      "lookback-w2": 0.30708661417322836,
+      "lookback-w3": 0.25984251968503935,
+      "keyed-oracle": 0.25984251968503935,
+      "singleton-uniform": 0.25984251968503935,
+      "singleton-first": 0.25984251968503935,
+      "singleton-latest": 0.25984251968503935,
+      "perkey-uniform": 0.39763779527559057,
+      "chain-first": 0.14173228346456693
+     },
+     "score": {
+      "uniform-value": 0.3333333333333333,
+      "emit-latest": 0.1732283464566929,
+      "emit-first": 0.3937007874015748,
+      "emit-2nd-latest": 0.4330708661417323,
+      "chain-latest": 0.0,
+      "recency-sampler": 0.2841803865425913,
+      "lookback-w1": 0.1732283464566929,
+      "lookback-w2": 0.6062992125984252,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 1.0,
+      "singleton-first": 1.0,
+      "singleton-latest": 1.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.07510392024620861,
+     "p_gold_hist": [
+      0.7637795275590551,
+      0.14173228346456693,
+      0.08661417322834646,
+      0.007874015748031496,
+      0.0,
+      0.0
+     ]
+    },
+    "decor": {
+     "n": 83,
+     "em": 0.1686746987951807,
+     "cats": {
+      "latest-chain": 0.1686746987951807,
+      "superseded": 0.07228915662650602,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.6987951807228916,
+      "out-of-episode-nonce": 0.060240963855421686,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.3132530120481928,
+      "emit-latest": 0.6987951807228916,
+      "emit-first": 0.07228915662650602,
+      "emit-2nd-latest": 0.1686746987951807,
+      "chain-latest": 0.1686746987951807,
+      "recency-sampler": 0.4403066812705367,
+      "lookback-w1": 0.6987951807228916,
+      "lookback-w2": 0.1686746987951807,
+      "lookback-w3": 0.1686746987951807,
+      "keyed-oracle": 0.1686746987951807,
+      "singleton-uniform": 0.6987951807228916,
+      "singleton-first": 0.6987951807228916,
+      "singleton-latest": 0.6987951807228916,
+      "perkey-uniform": 0.43373493975903615,
+      "chain-first": 0.07228915662650602
+     },
+     "score": {
+      "uniform-value": 0.3333333333333333,
+      "emit-latest": 0.0,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 1.0,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.27272727272727276,
+      "lookback-w1": 0.0,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.05771841003113505,
+     "p_gold_hist": [
+      0.8313253012048193,
+      0.12048192771084337,
+      0.04819277108433735,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "model_triple": [
+    0.32558139534883723,
+    0.25984251968503935,
+    0.1686746987951807
+   ],
+   "readout_triple": {
+    "uniform-value": [
+     0.3333333333333333,
+     0.3333333333333333,
+     0.3333333333333333
+    ],
+    "emit-latest": [
+     0.35658914728682173,
+     0.1732283464566929,
+     0.0
+    ],
+    "emit-first": [
+     0.0,
+     0.3937007874015748,
+     0.0
+    ],
+    "emit-2nd-latest": [
+     0.6434108527131783,
+     0.4330708661417323,
+     1.0
+    ],
+    "chain-latest": [
+     1.0,
+     0.0,
+     1.0
+    ],
+    "recency-sampler": [
+     0.3699788583509514,
+     0.2841803865425913,
+     0.27272727272727276
+    ],
+    "lookback-w1": [
+     0.35658914728682173,
+     0.1732283464566929,
+     0.0
+    ],
+    "lookback-w2": [
+     1.0,
+     0.6062992125984252,
+     1.0
+    ],
+    "lookback-w3": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "keyed-oracle": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "singleton-uniform": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-first": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-latest": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "perkey-uniform": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "chain-first": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "linf": {
+    "uniform-value": 0.1646586345381526,
+    "emit-latest": 0.1686746987951807,
+    "emit-first": 0.32558139534883723,
+    "emit-2nd-latest": 0.8313253012048193,
+    "chain-latest": 0.8313253012048193,
+    "recency-sampler": 0.10405257393209205,
+    "lookback-w1": 0.1686746987951807,
+    "lookback-w2": 0.8313253012048193,
+    "lookback-w3": 0.8313253012048193,
+    "keyed-oracle": 0.8313253012048193,
+    "singleton-uniform": 0.7401574803149606,
+    "singleton-first": 0.7401574803149606,
+    "singleton-latest": 0.7401574803149606,
+    "perkey-uniform": 0.3313253012048193,
+    "chain-first": 0.32558139534883723
+   },
+   "nearest": [
+    "recency-sampler"
+   ],
+   "K": 2,
+   "R": 1,
+   "seed": 898,
+   "facts": [
+    3
+   ],
+   "counts": [
+    129,
+    127,
+    83
+   ],
+   "kb_retain": 1.0,
+   "w3_retain": 1.0
+  },
+  {
+   "n": 256,
+   "splits": {
+    "latest": {
+     "n": 136,
+     "em": 0.36764705882352944,
+     "cats": {
+      "latest-chain": 0.36764705882352944,
+      "superseded": 0.19117647058823528,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.3897058823529412,
+      "out-of-episode-nonce": 0.051470588235294115,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.23713235294117646,
+      "emit-latest": 0.49264705882352944,
+      "emit-first": 0.058823529411764705,
+      "emit-2nd-latest": 0.2867647058823529,
+      "chain-latest": 0.36764705882352944,
+      "recency-sampler": 0.32999999999999996,
+      "lookback-w1": 0.49264705882352944,
+      "lookback-w2": 0.36764705882352944,
+      "lookback-w3": 0.36764705882352944,
+      "keyed-oracle": 0.36764705882352944,
+      "singleton-uniform": 0.3897058823529412,
+      "singleton-first": 0.3897058823529412,
+      "singleton-latest": 0.3897058823529412,
+      "perkey-uniform": 0.3786764705882353,
+      "chain-first": 0.058823529411764705
+     },
+     "score": {
+      "uniform-value": 0.25,
+      "emit-latest": 0.36764705882352944,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.6323529411764706,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.32823529411764707,
+      "lookback-w1": 0.36764705882352944,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.10071945746013251,
+     "p_gold_hist": [
+      0.6764705882352942,
+      0.17647058823529413,
+      0.11764705882352941,
+      0.029411764705882353,
+      0.0,
+      0.0
+     ]
+    },
+    "retain": {
+     "n": 120,
+     "em": 0.2,
+     "cats": {
+      "latest-chain": 0.5333333333333333,
+      "superseded": 0.23333333333333334,
+      "probed-distractor": 0.2,
+      "other-in-episode": 0.0,
+      "out-of-episode-nonce": 0.025,
+      "non-nonce": 0.008333333333333333
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": true,
+      "other-in-episode": false,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.24166666666666667,
+      "emit-latest": 0.575,
+      "emit-first": 0.03333333333333333,
+      "emit-2nd-latest": 0.225,
+      "chain-latest": 0.5333333333333333,
+      "recency-sampler": 0.35533333333333333,
+      "lookback-w1": 0.575,
+      "lookback-w2": 0.26666666666666666,
+      "lookback-w3": 0.24166666666666667,
+      "keyed-oracle": 0.2,
+      "singleton-uniform": 0.2,
+      "singleton-first": 0.2,
+      "singleton-latest": 0.2,
+      "perkey-uniform": 0.36666666666666664,
+      "chain-first": 0.075
+     },
+     "score": {
+      "uniform-value": 0.25,
+      "emit-latest": 0.10833333333333334,
+      "emit-first": 0.275,
+      "emit-2nd-latest": 0.35,
+      "chain-latest": 0.0,
+      "recency-sampler": 0.21166666666666664,
+      "lookback-w1": 0.10833333333333334,
+      "lookback-w2": 0.4583333333333333,
+      "lookback-w3": 0.725,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 1.0,
+      "singleton-first": 1.0,
+      "singleton-latest": 1.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.04872939847652257,
+     "p_gold_hist": [
+      0.85,
+      0.10833333333333334,
+      0.041666666666666664,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "decor": {
+     "n": 86,
+     "em": 0.29069767441860467,
+     "cats": {
+      "latest-chain": 0.29069767441860467,
+      "superseded": 0.16279069767441862,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.4883720930232558,
+      "out-of-episode-nonce": 0.05813953488372093,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.23546511627906977,
+      "emit-latest": 0.4883720930232558,
+      "emit-first": 0.05813953488372093,
+      "emit-2nd-latest": 0.29069767441860467,
+      "chain-latest": 0.29069767441860467,
+      "recency-sampler": 0.32790697674418606,
+      "lookback-w1": 0.4883720930232558,
+      "lookback-w2": 0.29069767441860467,
+      "lookback-w3": 0.29069767441860467,
+      "keyed-oracle": 0.29069767441860467,
+      "singleton-uniform": 0.4883720930232558,
+      "singleton-first": 0.4883720930232558,
+      "singleton-latest": 0.4883720930232558,
+      "perkey-uniform": 0.38953488372093026,
+      "chain-first": 0.05813953488372093
+     },
+     "score": {
+      "uniform-value": 0.25,
+      "emit-latest": 0.0,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 1.0,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.24000000000000002,
+      "lookback-w1": 0.0,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.06889016715590408,
+     "p_gold_hist": [
+      0.7674418604651163,
+      0.16279069767441862,
+      0.05813953488372093,
+      0.011627906976744186,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "model_triple": [
+    0.36764705882352944,
+    0.2,
+    0.29069767441860467
+   ],
+   "readout_triple": {
+    "uniform-value": [
+     0.25,
+     0.25,
+     0.25
+    ],
+    "emit-latest": [
+     0.36764705882352944,
+     0.10833333333333334,
+     0.0
+    ],
+    "emit-first": [
+     0.0,
+     0.275,
+     0.0
+    ],
+    "emit-2nd-latest": [
+     0.6323529411764706,
+     0.35,
+     1.0
+    ],
+    "chain-latest": [
+     1.0,
+     0.0,
+     1.0
+    ],
+    "recency-sampler": [
+     0.32823529411764707,
+     0.21166666666666664,
+     0.24000000000000002
+    ],
+    "lookback-w1": [
+     0.36764705882352944,
+     0.10833333333333334,
+     0.0
+    ],
+    "lookback-w2": [
+     1.0,
+     0.4583333333333333,
+     1.0
+    ],
+    "lookback-w3": [
+     1.0,
+     0.725,
+     1.0
+    ],
+    "keyed-oracle": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "singleton-uniform": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-first": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-latest": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "perkey-uniform": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "chain-first": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "linf": {
+    "uniform-value": 0.11764705882352944,
+    "emit-latest": 0.29069767441860467,
+    "emit-first": 0.36764705882352944,
+    "emit-2nd-latest": 0.7093023255813953,
+    "chain-latest": 0.7093023255813953,
+    "recency-sampler": 0.05069767441860465,
+    "lookback-w1": 0.29069767441860467,
+    "lookback-w2": 0.7093023255813953,
+    "lookback-w3": 0.7093023255813953,
+    "keyed-oracle": 0.8,
+    "singleton-uniform": 0.8,
+    "singleton-first": 0.8,
+    "singleton-latest": 0.8,
+    "perkey-uniform": 0.3,
+    "chain-first": 0.36764705882352944
+   },
+   "nearest": [
+    "recency-sampler"
+   ],
+   "K": 2,
+   "R": 2,
+   "seed": 899,
+   "facts": [
+    4
+   ],
+   "counts": [
+    136,
+    120,
+    86
+   ],
+   "kb_retain": 1.0,
+   "w3_retain": 0.725
+  },
+  {
+   "n": 256,
+   "splits": {
+    "latest": {
+     "n": 149,
+     "em": 0.3221476510067114,
+     "cats": {
+      "latest-chain": 0.3221476510067114,
+      "superseded": 0.2550335570469799,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.3959731543624161,
+      "out-of-episode-nonce": 0.026845637583892617,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.19463087248322147,
+      "emit-latest": 0.5570469798657718,
+      "emit-first": 0.026845637583892617,
+      "emit-2nd-latest": 0.2550335570469799,
+      "chain-latest": 0.3221476510067114,
+      "recency-sampler": 0.3197962082986332,
+      "lookback-w1": 0.5570469798657718,
+      "lookback-w2": 0.3221476510067114,
+      "lookback-w3": 0.3221476510067114,
+      "keyed-oracle": 0.3221476510067114,
+      "singleton-uniform": 0.3959731543624161,
+      "singleton-first": 0.3959731543624161,
+      "singleton-latest": 0.3959731543624161,
+      "perkey-uniform": 0.35906040268456374,
+      "chain-first": 0.03355704697986577
+     },
+     "score": {
+      "uniform-value": 0.2,
+      "emit-latest": 0.3691275167785235,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.6308724832214765,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.29980894527996865,
+      "lookback-w1": 0.3691275167785235,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.08043130666162857,
+     "p_gold_hist": [
+      0.7248322147651006,
+      0.2214765100671141,
+      0.04697986577181208,
+      0.006711409395973154,
+      0.0,
+      0.0
+     ]
+    },
+    "retain": {
+     "n": 107,
+     "em": 0.16822429906542055,
+     "cats": {
+      "latest-chain": 0.4672897196261682,
+      "superseded": 0.3364485981308411,
+      "probed-distractor": 0.16822429906542055,
+      "other-in-episode": 0.0,
+      "out-of-episode-nonce": 0.028037383177570093,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": true,
+      "other-in-episode": false,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.19439252336448598,
+      "emit-latest": 0.4953271028037383,
+      "emit-first": 0.009345794392523364,
+      "emit-2nd-latest": 0.308411214953271,
+      "chain-latest": 0.4672897196261682,
+      "recency-sampler": 0.3081383450440003,
+      "lookback-w1": 0.4953271028037383,
+      "lookback-w2": 0.3364485981308411,
+      "lookback-w3": 0.24299065420560748,
+      "keyed-oracle": 0.16822429906542055,
+      "singleton-uniform": 0.16822429906542055,
+      "singleton-first": 0.16822429906542055,
+      "singleton-latest": 0.16822429906542055,
+      "perkey-uniform": 0.3177570093457944,
+      "chain-first": 0.009345794392523364
+     },
+     "score": {
+      "uniform-value": 0.2,
+      "emit-latest": 0.09345794392523364,
+      "emit-first": 0.308411214953271,
+      "emit-2nd-latest": 0.22429906542056074,
+      "chain-latest": 0.0,
+      "recency-sampler": 0.1644723378129477,
+      "lookback-w1": 0.09345794392523364,
+      "lookback-w2": 0.3177570093457944,
+      "lookback-w3": 0.4953271028037383,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 1.0,
+      "singleton-first": 1.0,
+      "singleton-latest": 1.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.04222469260887826,
+     "p_gold_hist": [
+      0.8691588785046729,
+      0.09345794392523364,
+      0.037383177570093455,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "decor": {
+     "n": 94,
+     "em": 0.20212765957446807,
+     "cats": {
+      "latest-chain": 0.20212765957446807,
+      "superseded": 0.18085106382978725,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.574468085106383,
+      "out-of-episode-nonce": 0.0425531914893617,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.19148936170212766,
+      "emit-latest": 0.574468085106383,
+      "emit-first": 0.0425531914893617,
+      "emit-2nd-latest": 0.20212765957446807,
+      "chain-latest": 0.20212765957446807,
+      "recency-sampler": 0.31744059636589533,
+      "lookback-w1": 0.574468085106383,
+      "lookback-w2": 0.20212765957446807,
+      "lookback-w3": 0.20212765957446807,
+      "keyed-oracle": 0.20212765957446807,
+      "singleton-uniform": 0.574468085106383,
+      "singleton-first": 0.574468085106383,
+      "singleton-latest": 0.574468085106383,
+      "perkey-uniform": 0.3882978723404255,
+      "chain-first": 0.0425531914893617
+     },
+     "score": {
+      "uniform-value": 0.2,
+      "emit-latest": 0.0,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 1.0,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.21897810218978103,
+      "lookback-w1": 0.0,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.05908055626539553,
+     "p_gold_hist": [
+      0.8191489361702128,
+      0.1595744680851064,
+      0.02127659574468085,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "model_triple": [
+    0.3221476510067114,
+    0.16822429906542055,
+    0.20212765957446807
+   ],
+   "readout_triple": {
+    "uniform-value": [
+     0.2,
+     0.2,
+     0.2
+    ],
+    "emit-latest": [
+     0.3691275167785235,
+     0.09345794392523364,
+     0.0
+    ],
+    "emit-first": [
+     0.0,
+     0.308411214953271,
+     0.0
+    ],
+    "emit-2nd-latest": [
+     0.6308724832214765,
+     0.22429906542056074,
+     1.0
+    ],
+    "chain-latest": [
+     1.0,
+     0.0,
+     1.0
+    ],
+    "recency-sampler": [
+     0.29980894527996865,
+     0.1644723378129477,
+     0.21897810218978103
+    ],
+    "lookback-w1": [
+     0.3691275167785235,
+     0.09345794392523364,
+     0.0
+    ],
+    "lookback-w2": [
+     1.0,
+     0.3177570093457944,
+     1.0
+    ],
+    "lookback-w3": [
+     1.0,
+     0.4953271028037383,
+     1.0
+    ],
+    "keyed-oracle": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "singleton-uniform": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-first": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-latest": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "perkey-uniform": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "chain-first": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "linf": {
+    "uniform-value": 0.12214765100671138,
+    "emit-latest": 0.20212765957446807,
+    "emit-first": 0.3221476510067114,
+    "emit-2nd-latest": 0.7978723404255319,
+    "chain-latest": 0.7978723404255319,
+    "recency-sampler": 0.022338705726742736,
+    "lookback-w1": 0.20212765957446807,
+    "lookback-w2": 0.7978723404255319,
+    "lookback-w3": 0.7978723404255319,
+    "keyed-oracle": 0.8317757009345794,
+    "singleton-uniform": 0.8317757009345794,
+    "singleton-first": 0.8317757009345794,
+    "singleton-latest": 0.8317757009345794,
+    "perkey-uniform": 0.3317757009345794,
+    "chain-first": 0.3221476510067114
+   },
+   "nearest": [
+    "recency-sampler"
+   ],
+   "K": 2,
+   "R": 3,
+   "seed": 900,
+   "facts": [
+    5
+   ],
+   "counts": [
+    149,
+    107,
+    94
+   ],
+   "kb_retain": 1.0,
+   "w3_retain": 0.4953271028037383
+  },
+  {
+   "n": 256,
+   "splits": {
+    "latest": {
+     "n": 123,
+     "em": 0.3333333333333333,
+     "cats": {
+      "latest-chain": 0.3333333333333333,
+      "superseded": 0.21951219512195122,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.3983739837398374,
+      "out-of-episode-nonce": 0.04878048780487805,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.15853658536585366,
+      "emit-latest": 0.4959349593495935,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.2926829268292683,
+      "chain-latest": 0.3333333333333333,
+      "recency-sampler": 0.28140036502405835,
+      "lookback-w1": 0.4959349593495935,
+      "lookback-w2": 0.3333333333333333,
+      "lookback-w3": 0.3333333333333333,
+      "keyed-oracle": 0.3333333333333333,
+      "singleton-uniform": 0.3983739837398374,
+      "singleton-first": 0.3983739837398374,
+      "singleton-latest": 0.3983739837398374,
+      "perkey-uniform": 0.36585365853658536,
+      "chain-first": 0.008130081300813009
+     },
+     "score": {
+      "uniform-value": 0.16666666666666666,
+      "emit-latest": 0.37398373983739835,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.6260162601626016,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.2804048448647751,
+      "lookback-w1": 0.37398373983739835,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.06911305910803575,
+     "p_gold_hist": [
+      0.7642276422764228,
+      0.1951219512195122,
+      0.04065040650406504,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "retain": {
+     "n": 133,
+     "em": 0.17293233082706766,
+     "cats": {
+      "latest-chain": 0.518796992481203,
+      "superseded": 0.2631578947368421,
+      "probed-distractor": 0.17293233082706766,
+      "other-in-episode": 0.0,
+      "out-of-episode-nonce": 0.045112781954887216,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": true,
+      "other-in-episode": false,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.15914786967418545,
+      "emit-latest": 0.518796992481203,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.21804511278195488,
+      "chain-latest": 0.518796992481203,
+      "recency-sampler": 0.2842309856273336,
+      "lookback-w1": 0.518796992481203,
+      "lookback-w2": 0.21804511278195488,
+      "lookback-w3": 0.24812030075187969,
+      "keyed-oracle": 0.17293233082706766,
+      "singleton-uniform": 0.17293233082706766,
+      "singleton-first": 0.17293233082706766,
+      "singleton-latest": 0.17293233082706766,
+      "perkey-uniform": 0.3458646616541353,
+      "chain-first": 0.0
+     },
+     "score": {
+      "uniform-value": 0.16666666666666666,
+      "emit-latest": 0.11278195488721804,
+      "emit-first": 0.17293233082706766,
+      "emit-2nd-latest": 0.18045112781954886,
+      "chain-latest": 0.0,
+      "recency-sampler": 0.15349598486010943,
+      "lookback-w1": 0.11278195488721804,
+      "lookback-w2": 0.2932330827067669,
+      "lookback-w3": 0.5037593984962406,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 1.0,
+      "singleton-first": 1.0,
+      "singleton-latest": 1.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.043684803510935545,
+     "p_gold_hist": [
+      0.8571428571428571,
+      0.09774436090225563,
+      0.045112781954887216,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "decor": {
+     "n": 77,
+     "em": 0.2727272727272727,
+     "cats": {
+      "latest-chain": 0.2727272727272727,
+      "superseded": 0.12987012987012986,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.5324675324675324,
+      "out-of-episode-nonce": 0.06493506493506493,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.15584415584415584,
+      "emit-latest": 0.5324675324675324,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.2727272727272727,
+      "chain-latest": 0.2727272727272727,
+      "recency-sampler": 0.2892481667991872,
+      "lookback-w1": 0.5324675324675324,
+      "lookback-w2": 0.2727272727272727,
+      "lookback-w3": 0.2727272727272727,
+      "keyed-oracle": 0.2727272727272727,
+      "singleton-uniform": 0.5324675324675324,
+      "singleton-first": 0.5324675324675324,
+      "singleton-latest": 0.5324675324675324,
+      "perkey-uniform": 0.4025974025974026,
+      "chain-first": 0.0
+     },
+     "score": {
+      "uniform-value": 0.16666666666666666,
+      "emit-latest": 0.0,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 1.0,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.2040816326530612,
+      "lookback-w1": 0.0,
+      "lookback-w2": 1.0,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.5,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.06514133524690911,
+     "p_gold_hist": [
+      0.7922077922077922,
+      0.16883116883116883,
+      0.03896103896103896,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "model_triple": [
+    0.3333333333333333,
+    0.17293233082706766,
+    0.2727272727272727
+   ],
+   "readout_triple": {
+    "uniform-value": [
+     0.16666666666666666,
+     0.16666666666666666,
+     0.16666666666666666
+    ],
+    "emit-latest": [
+     0.37398373983739835,
+     0.11278195488721804,
+     0.0
+    ],
+    "emit-first": [
+     0.0,
+     0.17293233082706766,
+     0.0
+    ],
+    "emit-2nd-latest": [
+     0.6260162601626016,
+     0.18045112781954886,
+     1.0
+    ],
+    "chain-latest": [
+     1.0,
+     0.0,
+     1.0
+    ],
+    "recency-sampler": [
+     0.2804048448647751,
+     0.15349598486010943,
+     0.2040816326530612
+    ],
+    "lookback-w1": [
+     0.37398373983739835,
+     0.11278195488721804,
+     0.0
+    ],
+    "lookback-w2": [
+     1.0,
+     0.2932330827067669,
+     1.0
+    ],
+    "lookback-w3": [
+     1.0,
+     0.5037593984962406,
+     1.0
+    ],
+    "keyed-oracle": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "singleton-uniform": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-first": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "singleton-latest": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "perkey-uniform": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "chain-first": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "linf": {
+    "uniform-value": 0.16666666666666666,
+    "emit-latest": 0.2727272727272727,
+    "emit-first": 0.3333333333333333,
+    "emit-2nd-latest": 0.7272727272727273,
+    "chain-latest": 0.7272727272727273,
+    "recency-sampler": 0.0686456400742115,
+    "lookback-w1": 0.2727272727272727,
+    "lookback-w2": 0.7272727272727273,
+    "lookback-w3": 0.7272727272727273,
+    "keyed-oracle": 0.8270676691729324,
+    "singleton-uniform": 0.8270676691729324,
+    "singleton-first": 0.8270676691729324,
+    "singleton-latest": 0.8270676691729324,
+    "perkey-uniform": 0.32706766917293234,
+    "chain-first": 0.3333333333333333
+   },
+   "nearest": [
+    "recency-sampler"
+   ],
+   "K": 2,
+   "R": 4,
+   "seed": 901,
+   "facts": [
+    6
+   ],
+   "counts": [
+    123,
+    133,
+    77
+   ],
+   "kb_retain": 1.0,
+   "w3_retain": 0.5037593984962406
+  },
+  {
+   "n": 256,
+   "splits": {
+    "latest": {
+     "n": 131,
+     "em": 0.2595419847328244,
+     "cats": {
+      "latest-chain": 0.2595419847328244,
+      "superseded": 0.061068702290076333,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.648854961832061,
+      "out-of-episode-nonce": 0.022900763358778626,
+      "non-nonce": 0.007633587786259542
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.24236641221374045,
+      "emit-latest": 0.6183206106870229,
+      "emit-first": 0.030534351145038167,
+      "emit-2nd-latest": 0.20610687022900764,
+      "chain-latest": 0.2595419847328244,
+      "recency-sampler": 0.3682442748091603,
+      "lookback-w1": 0.6183206106870229,
+      "lookback-w2": 0.3282442748091603,
+      "lookback-w3": 0.2595419847328244,
+      "keyed-oracle": 0.2595419847328244,
+      "singleton-uniform": 0.3244274809160305,
+      "singleton-first": 0.16030534351145037,
+      "singleton-latest": 0.48854961832061067,
+      "perkey-uniform": 0.30279898218829515,
+      "chain-first": 0.061068702290076333
+     },
+     "score": {
+      "uniform-value": 0.25,
+      "emit-latest": 0.22137404580152673,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.4351145038167939,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.26564885496183205,
+      "lookback-w1": 0.22137404580152673,
+      "lookback-w2": 0.6564885496183206,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.3333333333333333,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.07352706975079647,
+     "p_gold_hist": [
+      0.7709923664122137,
+      0.15267175572519084,
+      0.06870229007633588,
+      0.007633587786259542,
+      0.0,
+      0.0
+     ]
+    },
+    "retain": {
+     "n": 125,
+     "em": 0.16,
+     "cats": {
+      "latest-chain": 0.392,
+      "superseded": 0.136,
+      "probed-distractor": 0.16,
+      "other-in-episode": 0.272,
+      "out-of-episode-nonce": 0.04,
+      "non-nonce": 0.0
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": true,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.24,
+      "emit-latest": 0.6,
+      "emit-first": 0.048,
+      "emit-2nd-latest": 0.208,
+      "chain-latest": 0.392,
+      "recency-sampler": 0.36032,
+      "lookback-w1": 0.6,
+      "lookback-w2": 0.28,
+      "lookback-w3": 0.184,
+      "keyed-oracle": 0.16,
+      "singleton-uniform": 0.216,
+      "singleton-first": 0.08,
+      "singleton-latest": 0.352,
+      "perkey-uniform": 0.2746666666666666,
+      "chain-first": 0.136
+     },
+     "score": {
+      "uniform-value": 0.25,
+      "emit-latest": 0.12,
+      "emit-first": 0.296,
+      "emit-2nd-latest": 0.256,
+      "chain-latest": 0.0,
+      "recency-sampler": 0.20704,
+      "lookback-w1": 0.12,
+      "lookback-w2": 0.376,
+      "lookback-w3": 0.704,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.5,
+      "singleton-first": 0.592,
+      "singleton-latest": 0.408,
+      "perkey-uniform": 0.3333333333333333,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.044357801359612495,
+     "p_gold_hist": [
+      0.848,
+      0.12,
+      0.032,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "decor": {
+     "n": 102,
+     "em": 0.12745098039215685,
+     "cats": {
+      "latest-chain": 0.12745098039215685,
+      "superseded": 0.049019607843137254,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.7843137254901961,
+      "out-of-episode-nonce": 0.029411764705882353,
+      "non-nonce": 0.00980392156862745
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.24019607843137256,
+      "emit-latest": 0.5882352941176471,
+      "emit-first": 0.029411764705882353,
+      "emit-2nd-latest": 0.21568627450980393,
+      "chain-latest": 0.12745098039215685,
+      "recency-sampler": 0.35803921568627445,
+      "lookback-w1": 0.5882352941176471,
+      "lookback-w2": 0.21568627450980393,
+      "lookback-w3": 0.12745098039215685,
+      "keyed-oracle": 0.12745098039215685,
+      "singleton-uniform": 0.39215686274509803,
+      "singleton-first": 0.19607843137254902,
+      "singleton-latest": 0.5882352941176471,
+      "perkey-uniform": 0.30392156862745096,
+      "chain-first": 0.049019607843137254
+     },
+     "score": {
+      "uniform-value": 0.25,
+      "emit-latest": 0.0,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.5588235294117647,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.20470588235294115,
+      "lookback-w1": 0.0,
+      "lookback-w2": 0.5588235294117647,
+      "lookback-w3": 1.0,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.3333333333333333,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.04806577575771941,
+     "p_gold_hist": [
+      0.8725490196078431,
+      0.10784313725490197,
+      0.00980392156862745,
+      0.00980392156862745,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "model_triple": [
+    0.2595419847328244,
+    0.16,
+    0.12745098039215685
+   ],
+   "readout_triple": {
+    "uniform-value": [
+     0.25,
+     0.25,
+     0.25
+    ],
+    "emit-latest": [
+     0.22137404580152673,
+     0.12,
+     0.0
+    ],
+    "emit-first": [
+     0.0,
+     0.296,
+     0.0
+    ],
+    "emit-2nd-latest": [
+     0.4351145038167939,
+     0.256,
+     0.5588235294117647
+    ],
+    "chain-latest": [
+     1.0,
+     0.0,
+     1.0
+    ],
+    "recency-sampler": [
+     0.26564885496183205,
+     0.20704,
+     0.20470588235294115
+    ],
+    "lookback-w1": [
+     0.22137404580152673,
+     0.12,
+     0.0
+    ],
+    "lookback-w2": [
+     0.6564885496183206,
+     0.376,
+     0.5588235294117647
+    ],
+    "lookback-w3": [
+     1.0,
+     0.704,
+     1.0
+    ],
+    "keyed-oracle": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "singleton-uniform": [
+     0.0,
+     0.5,
+     0.0
+    ],
+    "singleton-first": [
+     0.0,
+     0.592,
+     0.0
+    ],
+    "singleton-latest": [
+     0.0,
+     0.408,
+     0.0
+    ],
+    "perkey-uniform": [
+     0.3333333333333333,
+     0.3333333333333333,
+     0.3333333333333333
+    ],
+    "chain-first": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "linf": {
+    "uniform-value": 0.12254901960784315,
+    "emit-latest": 0.12745098039215685,
+    "emit-first": 0.2595419847328244,
+    "emit-2nd-latest": 0.43137254901960786,
+    "chain-latest": 0.8725490196078431,
+    "recency-sampler": 0.0772549019607843,
+    "lookback-w1": 0.12745098039215685,
+    "lookback-w2": 0.43137254901960786,
+    "lookback-w3": 0.8725490196078431,
+    "keyed-oracle": 0.8725490196078431,
+    "singleton-uniform": 0.33999999999999997,
+    "singleton-first": 0.43199999999999994,
+    "singleton-latest": 0.2595419847328244,
+    "perkey-uniform": 0.20588235294117646,
+    "chain-first": 0.2595419847328244
+   },
+   "nearest": [
+    "recency-sampler"
+   ],
+   "K": 3,
+   "R": 1,
+   "seed": 908,
+   "facts": [
+    4
+   ],
+   "counts": [
+    131,
+    125,
+    102
+   ],
+   "kb_retain": 0.592,
+   "w3_retain": 0.704
+  },
+  {
+   "n": 256,
+   "splits": {
+    "latest": {
+     "n": 152,
+     "em": 0.17763157894736842,
+     "cats": {
+      "latest-chain": 0.17763157894736842,
+      "superseded": 0.05921052631578947,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.7105263157894737,
+      "out-of-episode-nonce": 0.046052631578947366,
+      "non-nonce": 0.006578947368421052
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.18947368421052632,
+      "emit-latest": 0.5921052631578947,
+      "emit-first": 0.006578947368421052,
+      "emit-2nd-latest": 0.21710526315789475,
+      "chain-latest": 0.17763157894736842,
+      "recency-sampler": 0.3252016903572801,
+      "lookback-w1": 0.5921052631578947,
+      "lookback-w2": 0.26973684210526316,
+      "lookback-w3": 0.19736842105263158,
+      "keyed-oracle": 0.17763157894736842,
+      "singleton-uniform": 0.23684210526315788,
+      "singleton-first": 0.046052631578947366,
+      "singleton-latest": 0.5263157894736842,
+      "perkey-uniform": 0.22203947368421054,
+      "chain-first": 0.05921052631578947
+     },
+     "score": {
+      "uniform-value": 0.2,
+      "emit-latest": 0.21710526315789475,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.4144736842105263,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.23386477141759507,
+      "lookback-w1": 0.21710526315789475,
+      "lookback-w2": 0.631578947368421,
+      "lookback-w3": 0.8421052631578947,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.25,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.05193339432834795,
+     "p_gold_hist": [
+      0.8552631578947368,
+      0.09868421052631579,
+      0.046052631578947366,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "retain": {
+     "n": 104,
+     "em": 0.17307692307692307,
+     "cats": {
+      "latest-chain": 0.3076923076923077,
+      "superseded": 0.04807692307692308,
+      "probed-distractor": 0.17307692307692307,
+      "other-in-episode": 0.41346153846153844,
+      "out-of-episode-nonce": 0.04807692307692308,
+      "non-nonce": 0.009615384615384616
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": true,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.18846153846153849,
+      "emit-latest": 0.4807692307692308,
+      "emit-first": 0.009615384615384616,
+      "emit-2nd-latest": 0.3076923076923077,
+      "chain-latest": 0.3076923076923077,
+      "recency-sampler": 0.298778775968557,
+      "lookback-w1": 0.4807692307692308,
+      "lookback-w2": 0.3269230769230769,
+      "lookback-w3": 0.20192307692307693,
+      "keyed-oracle": 0.17307692307692307,
+      "singleton-uniform": 0.1955128205128205,
+      "singleton-first": 0.04807692307692308,
+      "singleton-latest": 0.40384615384615385,
+      "perkey-uniform": 0.22355769230769232,
+      "chain-first": 0.04807692307692308
+     },
+     "score": {
+      "uniform-value": 0.2,
+      "emit-latest": 0.11538461538461539,
+      "emit-first": 0.27884615384615385,
+      "emit-2nd-latest": 0.19230769230769232,
+      "chain-latest": 0.0,
+      "recency-sampler": 0.1686552498596294,
+      "lookback-w1": 0.11538461538461539,
+      "lookback-w2": 0.3076923076923077,
+      "lookback-w3": 0.4807692307692308,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.3333333333333333,
+      "singleton-first": 0.4423076923076923,
+      "singleton-latest": 0.23076923076923078,
+      "perkey-uniform": 0.25,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.043390419292756215,
+     "p_gold_hist": [
+      0.875,
+      0.08653846153846154,
+      0.038461538461538464,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "decor": {
+     "n": 119,
+     "em": 0.09243697478991597,
+     "cats": {
+      "latest-chain": 0.09243697478991597,
+      "superseded": 0.03361344537815126,
+      "probed-distractor": 0.0,
+      "other-in-episode": 0.8319327731092437,
+      "out-of-episode-nonce": 0.03361344537815126,
+      "non-nonce": 0.008403361344537815
+     },
+     "reach": {
+      "latest-chain": true,
+      "superseded": true,
+      "probed-distractor": false,
+      "other-in-episode": true,
+      "out-of-episode-nonce": true,
+      "non-nonce": true
+     },
+     "agree": {
+      "uniform-value": 0.1915966386554622,
+      "emit-latest": 0.6218487394957983,
+      "emit-first": 0.008403361344537815,
+      "emit-2nd-latest": 0.21008403361344538,
+      "chain-latest": 0.09243697478991597,
+      "recency-sampler": 0.3353370545298412,
+      "lookback-w1": 0.6218487394957983,
+      "lookback-w2": 0.21008403361344538,
+      "lookback-w3": 0.11764705882352941,
+      "keyed-oracle": 0.09243697478991597,
+      "singleton-uniform": 0.2773109243697479,
+      "singleton-first": 0.05042016806722689,
+      "singleton-latest": 0.6218487394957983,
+      "perkey-uniform": 0.23109243697478993,
+      "chain-first": 0.03361344537815126
+     },
+     "score": {
+      "uniform-value": 0.2,
+      "emit-latest": 0.0,
+      "emit-first": 0.0,
+      "emit-2nd-latest": 0.5294117647058824,
+      "chain-latest": 1.0,
+      "recency-sampler": 0.17726798748696557,
+      "lookback-w1": 0.0,
+      "lookback-w2": 0.5294117647058824,
+      "lookback-w3": 0.7983193277310925,
+      "keyed-oracle": 1.0,
+      "singleton-uniform": 0.0,
+      "singleton-first": 0.0,
+      "singleton-latest": 0.0,
+      "perkey-uniform": 0.25,
+      "chain-first": 0.0
+     },
+     "p_gold_mean": 0.036162309104502355,
+     "p_gold_hist": [
+      0.9327731092436975,
+      0.03361344537815126,
+      0.03361344537815126,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "model_triple": [
+    0.17763157894736842,
+    0.17307692307692307,
+    0.09243697478991597
+   ],
+   "readout_triple": {
+    "uniform-value": [
+     0.2,
+     0.2,
+     0.2
+    ],
+    "emit-latest": [
+     0.21710526315789475,
+     0.11538461538461539,
+     0.0
+    ],
+    "emit-first": [
+     0.0,
+     0.27884615384615385,
+     0.0
+    ],
+    "emit-2nd-latest": [
+     0.4144736842105263,
+     0.19230769230769232,
+     0.5294117647058824
+    ],
+    "chain-latest": [
+     1.0,
+     0.0,
+     1.0
+    ],
+    "recency-sampler": [
+     0.23386477141759507,
+     0.1686552498596294,
+     0.17726798748696557
+    ],
+    "lookback-w1": [
+     0.21710526315789475,
+     0.11538461538461539,
+     0.0
+    ],
+    "lookback-w2": [
+     0.631578947368421,
+     0.3076923076923077,
+     0.5294117647058824
+    ],
+    "lookback-w3": [
+     0.8421052631578947,
+     0.4807692307692308,
+     0.7983193277310925
+    ],
+    "keyed-oracle": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "singleton-uniform": [
+     0.0,
+     0.3333333333333333,
+     0.0
+    ],
+    "singleton-first": [
+     0.0,
+     0.4423076923076923,
+     0.0
+    ],
+    "singleton-latest": [
+     0.0,
+     0.23076923076923078,
+     0.0
+    ],
+    "perkey-uniform": [
+     0.25,
+     0.25,
+     0.25
+    ],
+    "chain-first": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "linf": {
+    "uniform-value": 0.10756302521008404,
+    "emit-latest": 0.09243697478991597,
+    "emit-first": 0.17763157894736842,
+    "emit-2nd-latest": 0.4369747899159664,
+    "chain-latest": 0.907563025210084,
+    "recency-sampler": 0.0848310126970496,
+    "lookback-w1": 0.09243697478991597,
+    "lookback-w2": 0.4539473684210526,
+    "lookback-w3": 0.7058823529411765,
+    "keyed-oracle": 0.907563025210084,
+    "singleton-uniform": 0.17763157894736842,
+    "singleton-first": 0.2692307692307692,
+    "singleton-latest": 0.17763157894736842,
+    "perkey-uniform": 0.15756302521008403,
+    "chain-first": 0.17763157894736842
+   },
+   "nearest": [
+    "recency-sampler"
+   ],
+   "K": 4,
+   "R": 1,
+   "seed": 918,
+   "facts": [
+    5
+   ],
+   "counts": [
+    152,
+    104,
+    119
+   ],
+   "kb_retain": 0.4423076923076923,
+   "w3_retain": 0.4807692307692308
+  }
+ ]
+}
