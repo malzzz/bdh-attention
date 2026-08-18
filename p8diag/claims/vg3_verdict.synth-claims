@@ -152,3 +152,9 @@ limitation-deferred: §A5C2.9 L1, §A5C2.9 L2, §A5C2.9 L4, §A5C2.9 L5, §A5C2.
 # document itself gives.
 number-waiver: 14 = §6: "not sourced to a measurement file ... quoted here only as an operator estimate (~$14 from the Vast balance delta)"
 number-waiver: 1.0039 = §1: the R8′ pair sum k15+k16, added in the document from gate_par_k15 0.0039 and gate_par_k16 1.0000 — an arithmetic combination, not a logged key
+
+# --- §2 U, R8b obligations: two discharged at c6d28e7 (eval-only), the
+# --- third (repeat seed of curr + mix) is running in vg4. The load-sweep
+# --- of the second drifting row is now a measured result, so it is
+# --- declared rather than left to the instrument.
+branch.u.loadsweep.u_diag_mix_s0: L0 @ "`u_diag_mix_s0` classifies **L0** on both informative cells"

@@ -128,10 +128,19 @@ any other U number could be quoted. It did not. The wave affirmatively
 **Three R8b obligations are undischarged.** R8b bars axis closures, lever
 adoption and task changes — it does **not** bar R1's no-release, R2's
 no-fire, the L0 classification, the inversion below, or R10(a), all of
-which stand. The open obligations are: a repeat seed of *both* `u_diag_curr` and
-`u_diag_mix`; a load-sweep re-score of the **drifting** rows
-(`u_diag_mix_s0` has never been swept); and a decomposition of the
-**drifting** rows (only `base_s2` was decomposed, and it is not drifting).
+which stand. Of the three obligations, **two are now discharged** (`c6d28e7`,
+eval-only): the load-sweep re-score of the drifting rows —
+`u_diag_mix_s0` classifies **L0** on both informative cells, as
+`u_diag_evaldist_s0` and `base_s2` do — and the decomposition of both
+drifting rows. Those measurements sharpen the picture rather than change
+it: the drift is **lateral within the key-blind family**, not movement
+toward the task. `u_diag_mix_s0` sits deeper in the basin than the
+replicate (mean P(gold) 0.074 vs 0.165, chain-latest shortcut 0.392 on
+retain) while `u_diag_evaldist_s0` spreads mass onto **superseded**
+values (0.252–0.256) instead of gold. **One obligation remains open**: a
+repeat seed of *both* `u_diag_curr` and `u_diag_mix`, which is running as
+`u_diag_curr_s1` / `u_diag_mix_s1` in the vg4 wave
+(`p8ops/specs/vg4_levers.json`).
 
 **The load-sweep inversion stands**, and it is the soundest measurement in
 the wave — independently reproduced digit-for-digit by the audit.
