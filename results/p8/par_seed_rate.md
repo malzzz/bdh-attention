@@ -26,7 +26,14 @@ reads (pair-min over k ∈ {7,8,15,16}), then +2000 consolidation.
 | `par_curr_bdh_s2` | 2 | 47999 | 0.0000 | 0.7578 | 0.977 | 0.992 | 0.000 | 1.000 | censored |
 | `par_curr_bdh_s3` | 3 | 44500 | 0.9844 | 0.9961 | 1.000 | 1.000 | 0.984 | 1.000 | **PASS** at it=42000 |
 
-**Acquisition rate 3/4 = 0.750, Wilson 95% CI [0.301, 0.954].**
+**Three of four seeds exhibited a first passage through the criterion
+before the 48k censoring time: 3/4 = 0.750, Wilson 95% CI
+[0.301, 0.954].** The estimand is `P(first passage <= 48k)`, not
+"P(acquires)" — the latter is undefined without a horizon, and seed 2 is
+**right-censored** (we know T > 48k, not T = infinity), so a binomial
+interval understates what is known about it. Nothing downstream moves:
+C-iii's bar is read at a fixed budget, and the permutation test is
+unaffected because every row shares the 48k horizon.
 Every passing run stopped early on the criterion rather than at cap.
 
 Matched control, from the vg3 wave under the same recipe:
@@ -35,7 +42,7 @@ with the constant-even signature (k8 = k16 = 1.000, k7 = k15 = 0.000).
 Wilson 95% upper bound on the control rate 0.658 — i.e. two seeds do not
 exclude a moderate control rate, and no claim is made that they do.
 
-## 2. Acquisition is a waiting-time process here too
+## 2. A waiting-time process — and this instrument sees only one of its three quantities
 
 Passing seeds crossed at it = 28500 / 38000 / 42000 — spread across the
 back half of the run, with the censored seed still climbing at cap
@@ -44,6 +51,20 @@ back half of the run, with the censored seed still climbing at cap
 not a property of the seed. It is the reason this document reports a rate
 and the §A6.5 record reported an existence statement, and why neither
 reports a per-cell claim.
+
+**A limitation of the criterion itself, recorded because it bounds what
+any PAR rate can mean.** At least three quantities live under the word
+"acquisition": first-passage time `T_fp`, time to *stable* acquisition
+`T_stable`, and `P(competent at a specified terminal step)`. They are not
+equal — the pilot's independently re-scored dip to 0.4492 **after** its
+criterion fire proves the process is not absorbing and can leave the
+competent region. The criterion stops a run 2000 steps after first
+passage, so the three passers stopped at 40500 / 31000 / 44500 and **no
+trajectory exists past those points**. This instrument can therefore
+estimate `T_fp` and nothing else. A future PAR wave wanting `T_stable`,
+terminal competence, or any hazard/survival treatment of these crossings
+must run criterion-**armed but not stopping** — the `--crit-arm-it`
+mechanism shipped for the U ladder does exactly that.
 
 ## 3. The censored seed failed in a specific, familiar way
 
