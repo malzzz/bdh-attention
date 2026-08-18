@@ -51,6 +51,54 @@ that made it cheap.
 
 ---
 
+## 2026-08-18 — Vast host IP remapped mid-wave; three healthy workers looked dead
+
+**What happened.** Three vg4 workers (w1, w2, w5) stopped answering ssh.
+All three were on host `1.193.136.233`. The API showed all three
+`running` with `status_msg: success` — on `1.193.137.175`. **The host's
+public IP had remapped mid-wave**; the registry's launch-time address was
+stale.
+
+**Why it is dangerous rather than annoying.** All three had already
+COMPLETED their rows. The reflex reading of "ssh times out" is "the
+instance is dead", and the next step after that reading is `destroy
+--force`. Six unfetched rows were one wrong inference away from the same
+loss recorded in the entry below. What prevented it was re-resolving
+against the API before concluding anything — the rule already written
+into this file after the RunPod port-remap of 2026-08-16
+(`47.47.180.73:16645 -> 157.157.221.29:30291`).
+
+**Root cause, structural.** `~/.config/vastai/registry.txt` stores
+`NAME|INSTANCE_ID|IP:PORT` captured at launch. The **instance id is
+stable; the address is not.** Any tool that reads the cached address and
+acts on it has inherited a latent bug. This is now the SECOND vendor and
+the SECOND wave in which it has fired.
+
+**Corrective action — `p8ops/vast_resolve.py`.**
+
+- `--check` reports drift on LIVE instances and exits non-zero. Labels
+  absent from the API are *not* drift (every finished wave leaves
+  destroyed instances behind); they are `--absent` only. A guard that
+  cries wolf on eleven dead instances per cycle is a guard nobody reads.
+- `--sync` writes the corrected lines back to the registry.
+- `--addr NAME` prints the CURRENT address and never consults the cache —
+  this is the call every other script should make, so a caller cannot
+  inherit the bug by copying an example.
+- A persistent monitor runs `--check` every 5 minutes for the life of a
+  wave, emits the drift line, auto-syncs, and separately reports an
+  unreachable API (because "no drift detected" and "could not look" must
+  never render identically).
+
+**Verification.** Run against tonight's live fleet it reproduced exactly
+the three drifted workers and nothing else, then cleared to
+"no drift across 6 live instance(s)" after `--sync`.
+
+**The standing rule, now enforced rather than remembered**: a cached
+address is a hint, never a fact. Re-resolve before ssh, before rsync,
+and above all before `destroy`.
+
+---
+
 ## 2026-08-17 — SIX checkpoints lost (4 FF + both RP); an audit that could not fail
 
 **What is gone.** Six of 24 rows' checkpoints exist in no location —
