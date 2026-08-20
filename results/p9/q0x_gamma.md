@@ -46,10 +46,10 @@ intervening on key geometry cannot move the early quantiles. The tail still
 moves (p90 127 → 342) because geometry's share rises with horizon even
 where it never dominates.
 
-**Depth ordering.** The tilt grows monotonically with depth —
-+0.125 / +0.267 / +0.440 on L0 / L28 / L57 — so the deeper the layer, the
-more sharply the mechanism hands over from geometry to gate. L1 is the
-exception in level, not in direction.
+~~**Depth ordering.** The tilt grows monotonically with depth.~~
+**WITHDRAWN — this was a 3-layer sample.** On the full 48 the tilt
+quartile profile is **non-monotone** (0.270 / 0.354 / 0.336 / 0.357) and
+Spearman(tilt, depth) is **not significant** (+0.268, perm-p = 0.067).
 
 ## 2. Why this estimand and not another ratio
 
@@ -122,13 +122,20 @@ hands over from geometry-dominated early decay to gate-dominated late
 decay. No layer is geometry-dominant throughout, and **no layer came back
 `unresolved`** — the rule decided everywhere.
 
-**The exceptions have a depth structure, not a random one.** The four
-gate-dominant-throughout layers are **1, 2, 4, 5** — the shallowest GDN
-layers, in the first two macroblocks. And γ(2) falls with depth: mean
-**0.488** for layers < 16 against **0.356** for layers ≥ 48. Deeper layers
-start *more* geometry-dominated and swing further, which is why the tilt
-grows with depth. Layer 1's immovable median (§1) is now visibly the
-shallow end of a gradient rather than an anomaly.
+**The exceptions are four layers, and they are not a second finding.**
+The gate-dominant-throughout layers are **1, 2, 4, 5** — inside the first
+two macroblocks, though layers **0 and 6** sit there too and are *not*
+gate-dominant, so "shallowest" is wrong.
+
+~~γ(2) falls with depth (0.488 vs 0.356).~~ **WITHDRAWN as an independent
+result.** That contrast quotes only the first and last quartile; the full
+profile is **0.488 / 0.350 / 0.396 / 0.356**, a step rather than a slope,
+and half-vs-half gives **0.043** against the 0.132 implied. It is also
+**near-circular**: `gate-dominant throughout` *requires* γ(2)'s CI lower
+bound > 0.5, and those four layers are the only four in the model with
+γ(2) > 0.5 at all. Excluding them the trend vanishes (Spearman **−0.109,
+perm-p = 0.48**). Layer 1's immovable median is explained by its own
+gate-dominance, **not** by a gradient.
 
 **Scope, unchanged.** One corpus, one checkpoint, 33 article clusters,
 τ = 0.5 nowhere involved (γ needs no threshold). γ's own interval coverage

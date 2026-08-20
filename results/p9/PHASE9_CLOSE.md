@@ -22,14 +22,26 @@ is the *unique* equal-contribution point rather than a chosen bar.
 | verdict | layers |
 |---|---:|
 | reconciled (depth-swap) | **41 / 48** |
-| gate-dominant throughout | 4 — layers 1, 2, 4, 5 (shallowest) |
+| gate-dominant throughout | 4 — layers 1, 2, 4, 5 (layers **0 and 6** sit in the same macroblocks and are *not*) |
 | graded, no swap | 3 |
 | geometry-dominant throughout | 0 |
 | unresolved | 0 |
 
-Tilt is positive on **all 48** layers (min +0.100, max +0.501). γ(2) falls
-with depth (0.488 for layers < 16 vs 0.356 for ≥ 48): deeper layers begin
-more geometry-dominated and swing further.
+Tilt is positive on **all 48** layers (min +0.100, max +0.501).
+
+**A depth gradient was claimed here and is now withdrawn as a second,
+independent finding.** γ(2) quartile means are **0.488 / 0.350 / 0.396 /
+0.356** — a step at the shallow end, not a slope. Quoting only the first
+and last quartile gave a 0.132 gap; half-vs-half on the same 48 layers
+gives **0.043**, three times smaller. Worse, it is **near-circular**: the
+verdict rule requires γ(2)'s CI lower bound > 0.5 for `gate-dominant
+throughout`, and layers 1, 2, 4, 5 are *the only four layers in the model*
+with γ(2) > 0.5 at all. Excluding them, Spearman(γ(2), depth) = **−0.109,
+perm-p = 0.48** — nothing. The tilt trend is **not significant even on all
+48** (+0.268, perm-p = 0.067) and its quartile profile is **non-monotone**
+(0.270 / 0.354 / 0.336 / 0.357), which also retires the earlier
+"tilt grows monotonically with depth" taken from a 3-layer sample. The
+table row above and this paragraph were the same fact counted twice.
 
 **This settles the E0 → E0a → Q-02 argument without adjudicating it.** E0
 said the gate carries the timescale; E0a said the projector did; Q-02 said
@@ -59,14 +71,24 @@ verdict** (§1.1 explains why).
 four** layers, 2.49×–16.56× — so random keys are not a neutral control,
 and the pre-registered contrast is *conservative*.
 
-### 1.3 PAR — simultaneous competence
+### 1.3 PAR — simultaneous competence *(exploratory: re-analysis of committed rows, not pre-registered)*
 
 Across 582 gates in six matched transformer rows at `k_hi=16`,
 mixed-parity competence occurs at **0.0 %**, against **68–72 %** for BDH,
 at τ ∈ {0.80, 0.90, 0.95}. Row-attributed: **6/6 BDH rows against 0/6
 transformer rows** at every threshold, surviving truncation to a common 63
-gates. `k_hi=16` **passes** its shortcut gate (0.5410 < 0.55), so this
-rests on a certified design.
+gates.
+
+**Why a shortcut cannot produce this — corrected argument.** An earlier
+draft justified it as "`k_hi=16` passes its 0.55 launch gate (0.5410)".
+**That was the wrong gate.** 0.5410 is the criterion-level max over the
+*final-stage* cells {7,8,15,16}; the state graph reads **six** cells
+{3,4,7,8,15,16}, and the {3,4} pair's enlarged-family ceiling is
+**0.7061**. The correct argument is the **τ margin**: the highest audited
+shortcut ceiling over every cell the state graph reads is 0.7061, and the
+*lowest* threshold it uses is **0.80**. A shortcut capped at 0.7061 cannot
+put a cell above 0.80, so no audited shortcut can manufacture a competent
+cell at any threshold used. The margin is 0.09, not a certification.
 
 ### 1.4 Survives from earlier phases
 
@@ -77,10 +99,14 @@ Exact rank-1 annihilation: β = 1.0 in 33 of 48 layers, 0.895 % of
 
 ## 2. What was withdrawn
 
-- **Q-02 in full.** At n = 24 the null CI on the ratio is [0.47, 2.55] —
+- **Q-02 in full.** At n = 24 the null CI on the ratio is **[0.51, 2.29]**
+  at the live τ = 384 ([0.47, 2.55] at the withdrawn τ = 512) — either way
   wider than the decision space, so *no outcome could have been
   informative*. Its medians, geometry ratios, and `shuffled ≠ observed`
-  are withdrawn.
+  are withdrawn. **Propagation is incomplete**: `pc1_falsification_brief.md`
+  still carries withdrawn Q-02/E0a numbers unstamped (ledger E3).
+- **E0c's synthetic magnitudes** (5.4× / 10.1× / 5.8×) as predictions of
+  anything real — reversed in direction at L57 by the measured 9.04×.
 - **E0a's "remarkably uniform" horizon** (1.3–12.7 tokens, median 6.5).
   Observed medians span ~27× across four layers.
 - **The layer ordering** `0 > 28 > {1,57}` → `0 > {1 ≈ 28} > 57`.
@@ -99,8 +125,15 @@ Exact rank-1 annihilation: β = 1.0 in 33 of 48 layers, 0.895 % of
 ## 3. What is open
 
 **Measured limitations, carried:**
-- Intervals are calibrated at **~91–95 %**, not 95 % (measured on the
-  ratio procedure at 33 clusters). No analytical correction applied.
+- **Everything is scoped to one checkpoint** (Qwen3.8-27B), **one corpus**
+  (wikitext-2-raw-v1) and **one sequence length** (512). No claim here
+  separates "this architecture" from "this instance of it".
+- The primary arm `isotropic` also **breaks GQA key sharing** (16 key
+  heads replaced by 48 independent draws). Measured numerically inert for
+  this estimand, but it is a fidelity break (ledger O-11).
+- Intervals are calibrated at **90.7–94.7 %** — *every measured cell is
+  below nominal*, not "around" it. No analytical correction applied. The
+  pre-registered **secondary** endpoint has never been calibrated at all.
 - **γ's coverage is now measured: ~90–95 %**, same regime as the ratio
   procedure (`q0x_gamma.md` §5). Verdict-robustness was checked rather than
   assumed: at the realistic ×1.12 correction **0 of 41** depth-swap
@@ -120,33 +153,42 @@ Exact rank-1 annihilation: β = 1.0 in 33 of 48 layers, 0.895 % of
   task redesigned.
 
 **Process:**
-- **E5 violated and unfixable**: commit `81e5cf1` rewrote §5 of the
-  pre-registration in place, deleting lines. It is in history.
+- **E5 violated and unfixable**: `81e5cf1` rewrote §5 of the
+  pre-registration in place (3 lines deleted), and `22853cb` deleted
+  clauses from it as well. Both are in history.
+- **Sixteen further obligations remain open** and need writing, not
+  measurement — B2, B4, B5, D1–D4, D7, E1–E4, F1, F3–F5.
 
 ---
 
 ## 4. What the next phase has data for
 
-**Already captured, no GPU needed:** `q0x_streams48.pt` — 48 GDN layers ×
-35 documents × 48 heads, the complete state of the transport recurrence.
-Everything below is CPU replay of data already taken.
+**Already captured:** `q0x_streams48.pt` — 48 GDN layers × 35 documents ×
+48 *value-head recurrences* (sharing **16 distinct key streams**, 3 value
+heads each) × the first 512 tokens, holding the complete **write-side**
+transport state (k, β, g).
 
-1. **The depth gradient of the crossover.** γ(2) falls and tilt rises with
-   depth across 48 layers. Where the crossover *sits* (which horizon) as a
-   function of depth is now directly measurable and is a sharper object
-   than any ratio.
-2. **The 16 full-attention layers.** They were never captured — the
-   macroblock is `[GDN, GDN, GDN, attention]`. Whether the attention layers
-   interrupt or continue the depth gradient is a natural question the
-   current capture cannot answer.
+**Items 1 and 3 below are CPU replay of it. Items 2 and 4 are NOT** — an
+earlier draft said "everything below is CPU replay", which contradicted
+item 2 three lines later.
+
+1. **Where the crossover sits.** Directly measurable on the 42 layers whose
+   γ starts below 0.5 — but note there is **no established depth trend**
+   beyond the four shallow gate-dominant layers (§1.1), so this is an open
+   descriptive question, not a gradient to extend.
+2. **The 16 full-attention layers — NEEDS A NEW CAPTURE.** Never
+   instrumented; the macroblock is `[GDN, GDN, GDN, attention]`. ~94 s of
+   GPU, but it is a capture, not a replay.
 3. **γ conditioned on content.** The decomposition is per unit, so it can
    be conditioned on token regime, position, or document — none of which
    needs a counterfactual arm.
 4. **PAR at k16 only**, or a redesigned parity task whose shortcut family
    is certified before launch rather than after.
 
-**What would need new GPU:** a second checkpoint or a non-delta linear
-model (Q-05), to separate "this architecture" from "this instance of it".
+**What would need new GPU:** instrumenting the 16 full-attention layers
+(item 2); any redesigned parity task (item 4); and a second checkpoint or
+non-delta linear model, to separate "this architecture" from "this
+instance of it".
 
 ---
 
