@@ -5,10 +5,18 @@ interval a cluster bootstrap over whole documents:**
 
 | layer | observed RMST(384) | isotropic | **ratio** | 95 % cluster CI | **verdict** |
 |---|---:|---:|---:|---|---|
-| 0 | 60.9 | 121.2 | **1.99×** | [1.86, 2.15] | unresolved |
+| 0 | 60.9 | 121.2 | **1.99×** | [1.87, 2.14] | unresolved |
 | 1 | 39.4 | 78.9 | **2.00×** | [1.90, 2.12] | unresolved |
-| 28 | 39.1 | 124.4 | **3.18×** | [3.04, 3.32] | **important** |
-| 57 | 6.6 | 59.3 | **9.04×** | [8.06, 10.26] | **important** |
+| 28 | 39.1 | 124.4 | **3.18×** | [3.04, 3.35] | **important** |
+| 57 | 6.6 | 59.3 | **9.04×** | [8.02, 10.41] | **important** |
+
+*Re-run 2026-08-20 with three corrections, none of which changed a verdict:
+clusters are **33 articles** (not 35 parquet rows — two pairs are paragraphs
+of one article); the isotropic arm is **16 independent draws** with the draw
+resampled as a variance component (it was one fixed draw, so its
+Monte-Carlo variability was invisible); and the `shuffled` permutation is
+drawn **per unit** (it was four draws per layer, shared across all 35 × 48
+units).*
 
 **Removing the learned key geometry is *important* in the deep layers and
 *unresolved* in the shallow ones. It is "small" nowhere — the equivalence
@@ -22,10 +30,13 @@ three-verdict rule exists to permit.
 > `E[min(H,384)]` ratios at threshold 0.5. They are valid as such and are
 > **not** half-life multipliers.
 
-**Unit of analysis: 35 independent document clusters, yielding 6,720
-within-document survival observations per condition.** The 6,720 are not
+**Unit of analysis: 33 independent article clusters, yielding 6,720
+within-article survival observations per condition.** The 6,720 are not
 6,720 independent observations, and every interval below resamples whole
-documents.
+articles. (Also: the model has 16 linear key heads serving 48 value heads,
+so the 48 "heads" are 16 key streams triplicated — carried automatically by
+article-level resampling, but it means 6,720 overstates the information
+content.)
 
 Capture `p9/q0x_capture.py` (35 documents, per-document, 83 s GPU);
 measurement `p9/q0x_geometry.py`; estimator `p9/q0x_survival.py`;
@@ -59,8 +70,12 @@ sign is **never negative**:
 
 | layer | 0 | 1 | 28 | 57 |
 |---|---:|---:|---:|---:|
-| `shuffled` ratio | 1.02× | 1.19× | 1.75× | 2.14× |
-| CI | [0.98, 1.06] | [1.15, 1.22] | [1.68, 1.82] | [1.98, 2.31] |
+| `shuffled` ratio | 1.01× | 1.18× | 1.79× | 2.00× |
+| CI | [0.98, 1.04] | [1.15, 1.21] | [1.72, 1.85] | [1.86, 2.17] |
+
+*(Per-unit permutations. The earlier 1.02/1.19/1.75/2.14 came from four
+shared draws per layer with permutation uncertainty unpropagated; L57 moved
+2.14 → 2.00. No verdict changed.)*
 
 Temporal order is irrelevant on layer 0 (**small**) and matters more with
 depth. Monotone, not sign-flipping.
@@ -248,3 +263,42 @@ tautology.** Whether equivalence is reachable at 33 clusters is **open**. So the
 boundary, and L0/L1 measured 1.99× and 2.00×. **They are sitting on the
 threshold, not starved of data.** The one genuinely weak cell is L1 at a
 true 3.0× (68 %).
+
+
+---
+
+## 8. `nogeom` — exact geometry removal, and it is important on EVERY layer
+
+**Post-hoc, not pre-registered.** Added after the audit, as a deterministic
+reference with no random draw at all. The pre-registered verdict remains
+the `isotropic` row in the headline; this is reported alongside it.
+
+Setting `β = 0` on the operators removes the delta-rule projection
+*exactly*, leaving pure gate decay. It is the algebraic limit of "geometry
+removed", it needs no random keys, and it therefore sidesteps both the
+Monte-Carlo draw and the GQA key-sharing mismatch entirely.
+
+| layer | observed | `nogeom` | ratio | 95 % cluster CI | verdict |
+|---|---:|---:|---:|---|---|
+| 0 | 60.9 | 202.9 | **3.33×** | [3.13, 3.58] | important |
+| 1 | 39.4 | 98.1 | **2.49×** | [2.37, 2.63] | important |
+| 28 | 39.1 | 169.4 | **4.33×** | [4.16, 4.52] | important |
+| 57 | 6.6 | 108.7 | **16.56×** | [14.67, 19.06] | important |
+
+**Two things follow.**
+
+First, the arms form a clean monotone ladder at every layer —
+`observed < centred < shuffled < whitened < isotropic < nogeom` — so the
+manipulations decompose the effect rather than merely perturbing it.
+
+Second, and more interesting: **`nogeom` is *important* on all four layers,
+including the two where `isotropic` is unresolved.** Random keys are not a
+neutral control — a random unit key still projects onto the transported
+write and still destroys it, just in an unlearned direction. So the shallow
+layers' `unresolved` reflects how much damage *random* geometry does, not
+an absence of geometry-driven decay. Removing the projection outright
+lengthens the horizon by 2.5×–16.6×.
+
+This does not overturn the pre-registered result; it says the
+pre-registered contrast is a *conservative* measure of what key-driven
+decay costs.

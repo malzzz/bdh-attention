@@ -67,8 +67,40 @@ import sys
 import numpy as np
 import torch
 
+from p9.q0x_protocol import DESIGN as PROTO
+
+
+def ratio_boot_multi(t_a, e_a, reals, clusters, stat, B=2000, alpha=0.05,
+                     seed=0):
+    """Paired cluster bootstrap that ALSO resamples the arm's random draw.
+
+    `reals` is a list of independent realisations of arm B. Each replicate
+    picks one, so the interval carries both cluster variability and the
+    Monte-Carlo variability of the arm's own draw -- which a single fixed
+    realisation silently sets to zero.
+    """
+    from p9 import q0x_survival as S
+    rng = np.random.default_rng(seed)
+    cmap = S._cluster_map(clusters)
+    vals = []
+    for _ in range(B):
+        pick = rng.integers(0, len(cmap), len(cmap))
+        idx = np.concatenate([cmap[p] for p in pick])
+        tb, eb = reals[int(rng.integers(0, len(reals)))]
+        va = stat(*S.kaplan_meier(t_a[idx], e_a[idx])[:2])
+        vb = stat(*S.kaplan_meier(tb[idx], eb[idx])[:2])
+        if va > 0:
+            vals.append(vb / va)
+    if not vals:
+        return {"estimable": False}
+    lo, hi = np.percentile(vals, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    return {"estimable": True, "lo": float(lo), "hi": float(hi),
+            "n_realisations": len(reals)}
+
 STARTS = (8, 16, 32, 64)
-ARMS = ("observed", "centred", "whitened", "isotropic", "shuffled")
+ARMS = ("observed", "centred", "whitened", "isotropic", "shuffled", "nogeom")
+N_ISO = 16          # independent isotropic realisations; the draw is a
+                    # variance component and must be propagated, not fixed.
 PRIMARY_ARM = "isotropic"
 THRESH = 0.5
 TAU = 384
@@ -111,32 +143,51 @@ def make_arm(K, arm, mu, W, gen):
     return (out / n).to(K.dtype)
 
 
-def transport(K, Bt, G, start, window, thresh=THRESH, perm=None):
-    """Vectorised over (doc, head). Returns (times, events) arrays.
+def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None):
+    """Vectorised over (doc, head). Returns (times, events, alive).
 
-    K [D,T,H,Dk], Bt/G [D,T,H]. The write is (beta_s, k_s) at `start`;
-    operators are steps start+1 .. start+window, optionally permuted
-    within the document by `perm` (a [window] index array applied to the
-    post-write positions, jointly to k, beta and g).
+    K [D,T,H,Dk], Bt/G [D,T,H]. The write is (beta_s, k_s) at `start`.
+
+    pidx  optional [D,H,W] LongTensor of ABSOLUTE positions giving each
+          unit its OWN post-write operator order. The previous code drew
+          ONE permutation per (layer, start) and shared it across all
+          35 docs x 48 heads, so the whole `shuffled` arm rested on four
+          draws per layer and its interval treated that draw as fixed.
+    Bops  optional beta override for the OPERATORS only (the write keeps
+          its own beta). Bops = 0 removes the delta-rule projection
+          exactly, leaving pure gate decay -- geometry removal with no
+          random draw at all.
     """
     D, T, H, Dk = K.shape
-    idx = torch.arange(start + 1, start + 1 + window)
-    if perm is not None:
-        idx = idx[perm]
-    k = K[:, idx].permute(1, 0, 2, 3).double()            # [W,D,H,Dk]
-    b = Bt[:, idx].permute(1, 0, 2).double()              # [W,D,H]
-    g = G[:, idx].permute(1, 0, 2).double()
+    Bo = Bt if Bops is None else Bops
+    if pidx is None:
+        idx = torch.arange(start + 1, start + 1 + window)
+        k = K[:, idx].permute(1, 0, 2, 3).double()
+        b = Bo[:, idx].permute(1, 0, 2).double()
+        g = G[:, idx].permute(1, 0, 2).double()
 
-    u = (Bt[:, start].double()[..., None] * K[:, start].double())  # [D,H,Dk]
-    n0 = u.norm(dim=-1)                                            # [D,H]
+        def step(t):
+            return k[t], b[t], g[t]
+    else:
+        dar = torch.arange(D)[:, None]
+        har = torch.arange(H)[None, :]
+
+        def step(t):
+            q = pidx[:, :, t]
+            return (K[dar, q, har].double(), Bo[dar, q, har].double(),
+                    G[dar, q, har].double())
+
+    u = (Bt[:, start].double()[..., None] * K[:, start].double())
+    n0 = u.norm(dim=-1)
     alive = n0 > 0
     times = torch.full((D, H), float(window))
     events = torch.zeros((D, H), dtype=torch.int64)
-    done = ~alive                                        # zero writes: excluded
+    done = ~alive
 
     for t in range(window):
-        proj = (k[t] * u).sum(-1, keepdim=True)          # [D,H,1]
-        u = g[t][..., None] * (u - b[t][..., None] * proj * k[t])
+        kt, bt, gt = step(t)
+        proj = (kt * u).sum(-1, keepdim=True)
+        u = gt[..., None] * (u - bt[..., None] * proj * kt)
         r = u.norm(dim=-1) / n0.clamp_min(1e-300)
         hit = (~done) & (r < thresh)
         if hit.any():
@@ -148,6 +199,16 @@ def transport(K, Bt, G, start, window, thresh=THRESH, perm=None):
     return times, events, alive
 
 
+def unit_perm_index(D, H, start, window, gen):
+    """A DISTINCT post-write permutation for every (doc, head) unit."""
+    base = torch.arange(start + 1, start + 1 + window)
+    out = torch.empty((D, H, window), dtype=torch.long)
+    for d in range(D):
+        for h in range(H):
+            out[d, h] = base[torch.randperm(window, generator=gen)]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--streams", default="results/p9/q0x_streams.pt")
@@ -155,6 +216,8 @@ def main():
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--thresh", type=float, default=THRESH,
                     help="robustness only; the pre-registered value is 0.5")
+    ap.add_argument("--layers", type=int, nargs="*", default=None)
+    ap.add_argument("--article-map", default="results/p9/q0x_article_map.json")
     ap.add_argument("--seed", type=int, default=20260820)
     args = ap.parse_args()
 
@@ -163,17 +226,34 @@ def main():
 
     d = torch.load(args.streams, weights_only=False)
     assert d.get("concatenated") is False, "streams must be per-document"
-    docs, layers = d["docs"], d["layers"]
+    docs = d["docs"]
+    layers = args.layers if args.layers else d["layers"]
     D, T, Hn = d["n_docs"], d["seq_len"], d["n_heads"]
-    print(f"{D} documents x {Hn} heads, T={T}, layers {layers}")
-    print(f"starts {STARTS} -> windows {[T-1-s for s in STARTS]}, tau={TAU}\n")
+
+    # THE INDEPENDENT UNIT IS THE ARTICLE, NOT THE PARQUET ROW. Two pairs of
+    # the 35 rows are paragraphs of one article, so document-level clustering
+    # overstated independence by two clusters in every published interval.
+    amap = json.load(open(args.article_map))
+    order = [str(m["doc_index"]) for m in d["corpus"]]
+    titles = sorted({amap["doc_to_article"][x] for x in order})
+    doc_cluster = np.array([titles.index(amap["doc_to_article"][x]) for x in order])
+    n_art = len(titles)
+    assert doc_cluster.shape[0] == D
+    print(f"{D} documents ({n_art} distinct ARTICLES = clusters) x {Hn} heads, "
+          f"T={T}, layers {layers}")
+    print(f"starts {STARTS} -> windows {[T-1-s for s in STARTS]}, tau={TAU}, "
+          f"iso realisations={N_ISO}\n")
 
     out = {"design": {"starts": list(STARTS), "tau": TAU, "thresh": args.thresh,
                       "arms": list(ARMS), "primary_arm": PRIMARY_ARM,
                       "equivalence": [EQUIV_LO, EQUIV_HI],
                       "important_above": IMPORTANT,
                       "n_docs": D, "n_heads": Hn, "seq_len": T,
-                      "interval": "cluster bootstrap over documents"},
+                      "n_articles": n_art, "n_iso_realisations": N_ISO,
+                      "protocol_sha": PROTO.sha(),
+                      "interval": "cluster bootstrap over ARTICLES; the "
+                                  "isotropic draw and the shuffle permutation "
+                                  "are resampled as variance components"},
            "model": d.get("model"), "corpus": d.get("corpus"),
            "layers": {}}
 
@@ -185,31 +265,49 @@ def main():
         gen = torch.Generator().manual_seed(args.seed + 101 * li)
 
         per_arm = {}
-        for arm in ARMS:
-            if arm == "shuffled":
-                Ka = K
-            else:
-                Ka = make_arm(K, arm, mu, W, gen)
-            times, events, clusters = [], [], []
+
+        def run(Ka, Bops=None, per_unit_perm=False, g=None):
+            """One realisation of one arm -> (times, events, clusters)."""
+            t_, e_, c_ = [], [], []
             for st in STARTS:
                 win = T - 1 - st
-                perm = None
-                if arm == "shuffled":
-                    perm = torch.randperm(win, generator=gen)
-                tt, ee, alive = transport(Ka, Bt, G, st, win, perm=perm,
-                                          thresh=args.thresh)
+                pidx = (unit_perm_index(D, Hn, st, win, g)
+                        if per_unit_perm else None)
+                tt, ee, alive = transport(Ka, Bt, G, st, win, pidx=pidx,
+                                          Bops=Bops, thresh=args.thresh)
                 for di in range(D):
                     for h in range(Hn):
                         if not bool(alive[di, h]):
                             continue
-                        times.append(float(tt[di, h]))
-                        events.append(int(ee[di, h]))
-                        clusters.append(di)
-            per_arm[arm] = {"times": np.array(times),
-                            "events": np.array(events),
-                            "clusters": np.array(clusters)}
+                        t_.append(float(tt[di, h]))
+                        e_.append(int(ee[di, h]))
+                        c_.append(doc_cluster[di])
+            return np.array(t_), np.array(e_), np.array(c_)
+
+        for arm in ARMS:
+            if arm == "isotropic":
+                # N_ISO INDEPENDENT DRAWS. A single draw made the primary
+                # arm's Monte-Carlo variability invisible to every interval.
+                reals = [run(make_arm(K, "isotropic", mu, W, gen))
+                         for _ in range(N_ISO)]
+                per_arm[arm] = {"times": reals[0][0], "events": reals[0][1],
+                                "clusters": reals[0][2],
+                                "reals": [(r[0], r[1]) for r in reals]}
+            elif arm == "shuffled":
+                t_, e_, c_ = run(K, per_unit_perm=True, g=gen)
+                per_arm[arm] = {"times": t_, "events": e_, "clusters": c_}
+            elif arm == "nogeom":
+                # EXACT geometry removal: beta=0 on the operators leaves pure
+                # gate decay. Deterministic - no random draw to propagate.
+                t_, e_, c_ = run(K, Bops=torch.zeros_like(Bt))
+                per_arm[arm] = {"times": t_, "events": e_, "clusters": c_}
+            else:
+                t_, e_, c_ = run(make_arm(K, arm, mu, W, gen))
+                per_arm[arm] = {"times": t_, "events": e_, "clusters": c_}
             cr = 1 - per_arm[arm]["events"].mean()
-            print(f"  L{li:2d} {arm:10s} n={len(times):5d}  censored {cr:5.1%}")
+            extra = (f"  x{N_ISO} draws" if arm == "isotropic" else "")
+            print(f"  L{li:2d} {arm:10s} n={len(per_arm[arm]['times']):5d}  "
+                  f"censored {cr:5.1%}{extra}")
 
         # ---- reporting block per arm, cluster intervals
         lay = {"arms": {}, "ratio_vs_observed": {}}
@@ -229,10 +327,16 @@ def main():
                 continue
             a = per_arm[arm]
             assert np.array_equal(a["clusters"], base["clusters"])
-            ci_cluster = S.ratio_bootstrap(
-                base["times"], base["events"], a["times"], a["events"],
-                lambda t, s: S.rmst(t, s, tau=TAU).value, B=args.boot,
-                seed=args.seed, clusters=base["clusters"])
+            stat = lambda t, s: S.rmst(t, s, tau=TAU).value
+            if "reals" in a:
+                ci_cluster = ratio_boot_multi(
+                    base["times"], base["events"], a["reals"],
+                    base["clusters"], stat, B=args.boot, seed=args.seed)
+            else:
+                ci_cluster = S.ratio_bootstrap(
+                    base["times"], base["events"], a["times"], a["events"],
+                    stat, B=args.boot, seed=args.seed,
+                    clusters=base["clusters"])
             ci_iid = S.ratio_bootstrap(
                 base["times"], base["events"], a["times"], a["events"],
                 lambda t, s: S.rmst(t, s, tau=TAU).value, B=args.boot,
