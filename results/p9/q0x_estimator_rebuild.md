@@ -1,4 +1,20 @@
-# Q-0x estimator rebuilt — and the sample size the geometry re-run actually needs is 768 per arm, not 300
+# Q-0x estimator rebuilt
+
+> **⚠ SUPERSEDED IN PART, 2026-08-20. The original title claimed "the
+> sample size the geometry re-run actually needs is 768 per arm" —
+> WITHDRAWN.** This document was never patched by the 81e5cf1 orphan
+> sweep, and three defects run through it. (1) Its §3 power table was
+> computed at **τ = 512**, the horizon protocol §9 withdrew, and every row
+> shifts at τ = 384 (n=768: 76 % -> 85 %; n=384: 9 % -> 28 %; the n=24 null
+> interval [0.47, 2.55] -> [0.51, 2.29]). (2) It was simulated under
+> `starts = (0,128,256), cap = 480`, giving windows 480/383/255 — so **67 %
+> of simulated units have a window ending BEFORE τ = 384**, precisely the
+> censoring geometry §9 was written to eliminate; the real experiment uses
+> starts {8,16,32,64} with a 447 minimum. (3) The sampling unit is the iid
+> observation, not the document, so it licenses nothing about a clustered
+> design. **Every "RMST(512)" and "n ≥ 768" statement below is superseded**;
+> the live figures quoted from it in `q0x_freeze_and_protocol.md` §8 are
+> superseded with it. Retained unedited as instrument-development history.
 
 **The freeze's unblocking condition is met: `p9/q0x_survival.py` exists,
 is validated against known ground truth, and is committed before any data

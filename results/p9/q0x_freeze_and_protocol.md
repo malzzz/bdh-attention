@@ -163,12 +163,19 @@ the arithmetic slack between them. Both boundaries are recorded here so
 that a result landing between them is reported as **unresolved**, which is
 a real finding and not a failure.
 
-**Sample size: n ≥ 768 per (layer, arm).** Derived, not asserted —
-`q0x_estimator_rebuild.md` §3. Under the null, n = 768 returns "small"
+~~**Sample size: n ≥ 768 per (layer, arm).**~~ **SUPERSEDED 2026-08-20.**
+The figures below come from `q0x_estimator_rebuild.md` §3, whose power
+table was computed at the withdrawn τ = 512 *and* under `starts =
+(0,128,256)` — a geometry in which 67 % of units have windows ending
+before τ = 384, precisely what §9 was written to eliminate. It is also an
+**iid** derivation and so licenses nothing about a clustered design. At
+τ = 384 the same rows read 85 % / 28 % / [0.51, 2.29]. Retained verbatim
+below for the record only. ~~Under the null, n = 768 returns "small"
 76 % of the time, n = 384 returns it 9 %, and **n = 24 (what Q-02 ran)
 gives a null interval of [0.47, 2.55]**, which spans both boundaries and
-therefore could not have produced an informative answer either way. 1536
-is the target where budget allows; 768 is the floor.
+therefore could not have produced an informative answer either way.~~ The
+Q-02-was-uninformative conclusion survives — it holds at both τ — but the
+**768 floor does not**, and no replacement floor is currently derived.
 
 **Capture requirements.** Documents are processed separately and never
 concatenated; a write that has not crossed threshold when its own document

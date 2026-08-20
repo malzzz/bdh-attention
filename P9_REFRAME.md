@@ -1240,7 +1240,8 @@ half-life multipliers.
 Redone non-parametrically by resampling whole documents: **35 clusters are
 ample.** A true null returns `small` 100 % of the time on every layer, so
 equivalence is reachable and corpus depth is *not* the limiting
-constraint I claimed. And the shallow `unresolved` is not a power failure —
+constraint I claimed. *(Amendment 10: **withdrawn** — the null row that
+licensed this is a tautology of `scaled_arm` at c=1.0. Reopened.)* And the shallow `unresolved` is not a power failure —
 a true 2.00× returns `unresolved` 100 % of the time by construction,
 because 2.0 is the boundary and L0/L1 measured 1.99× and 2.00×. **They sit
 on the threshold.**

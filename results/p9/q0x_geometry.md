@@ -217,16 +217,32 @@ resamples whole observed documents, imposes a known ratio by AFT scaling,
 re-censors at each unit's own window, and runs the actual decision rule
 (150 studies × 400 replicates):
 
+
+> **⚠ THE NULL ROW IS A TAUTOLOGY — WITHDRAWN 2026-08-20.** At `c = 1.0`
+> `scaled_arm` returns `ceil(1.0 x t) = t`, so arm B is **bit-identical**
+> to arm A: every replicate gives a ratio of exactly 1.0, the CI collapses
+> to [1, 1], and "small 100 %" is arithmetic, not power. The deeper defect
+> is that arm B is a *deterministic monotone map* of arm A at every `c`, so
+> the simulation carries **zero unit-level replay scatter** — and AFT
+> scaling is precisely the scalar-multiplier model that §6 shows the real
+> intervention does not obey. **The claim "35 clusters are ample and
+> equivalence is reachable" is therefore NOT SUPPORTED and is withdrawn.**
+> A correct null needs two *independent* draws (e.g. two isotropic arms),
+> which have a true ratio of 1.0 with realistic scatter. What survives:
+> understated variance means real intervals are *wider*, so `unresolved`
+> at a true 2.0x is if anything reinforced.
+
 | true ratio | L0 | L1 | L28 | L57 |
 |---|---|---|---|---|
-| 1.00× | small 100 % | small 100 % | small 100 % | small 100 % |
+| 1.00× | ~~small 100 %~~ tautology | ~~small 100 %~~ | ~~small 100 %~~ | ~~small 100 %~~ |
 | 1.25× | small 100 % | small 100 % | small 100 % | unresolved 100 % |
 | 2.00× | unresolved 100 % | unresolved 100 % | unresolved 100 % | unresolved 100 % |
 | 3.00× | important 100 % | important 68 % | important 100 % | important 100 % |
 | 9.00× | important 100 % | important 100 % | important 100 % | important 100 % |
 
-**35 clusters are ample, and equivalence is reachable on every layer** — a
-true null returns `small` 100 % of the time. So the shallow-layer
+~~**35 clusters are ample, and equivalence is reachable on every layer**~~
+**WITHDRAWN — see the box above; the null row that licensed this is a
+tautology.** Whether equivalence is reachable at 33 clusters is **open**. So the shallow-layer
 `unresolved` is **not** a power failure: a true 2.00× returns `unresolved`
 100 % of the time *by construction*, because 2.0 is exactly the decision
 boundary, and L0/L1 measured 1.99× and 2.00×. **They are sitting on the
