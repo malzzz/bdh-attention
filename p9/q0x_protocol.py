@@ -94,6 +94,89 @@ class Design:
         return {**asdict(self), "sha": self.sha(), **extra}
 
 
+# ---------------------------------------------------------------------------
+# ARM REGISTRY (architecture change 3)
+# ---------------------------------------------------------------------------
+# An arm used to be a bare string in a tuple, with its behaviour scattered
+# through make_arm() and a special case in the run loop. Nothing stated what
+# an arm was allowed to change, or where it was allowed to get its randomness.
+# Two defects shared that root:
+#   * the isotropic arm was ONE draw, so its Monte-Carlo variability appeared
+#     in no interval;
+#   * the shuffled permutation was drawn per (layer, start) -- ABOVE the
+#     clustering unit, where a cluster bootstrap cannot see it at all.
+# Both are now expressible as declared properties, and violations are
+# checkable rather than latent.
+
+
+@dataclass(frozen=True)
+class Arm:
+    """What an arm may change, and where its randomness comes from.
+
+    draw_scope
+        "none"       deterministic; no randomness to propagate
+        "per_unit"   drawn per (document, head) -- at or BELOW the cluster
+        "replicated" drawn once per realisation; N realisations must be
+                     resampled inside the bootstrap
+        "above_unit" ILLEGAL: drawn above the resampling unit, therefore
+                     invisible to the interval. Named so it can be rejected.
+    breaks
+        properties of the real model this arm does NOT preserve. Declaring
+        them is what turns "the isotropic arm silently destroys GQA key
+        sharing" from a discovery into a lint check.
+    """
+    name: str
+    draw_scope: str
+    preregistered: bool
+    breaks: frozenset = frozenset()
+    note: str = ""
+
+    def __post_init__(self):
+        if self.draw_scope not in ("none", "per_unit", "replicated",
+                                   "above_unit"):
+            raise ValueError(f"{self.name}: unknown draw_scope {self.draw_scope}")
+
+    @property
+    def legal(self):
+        return self.draw_scope != "above_unit"
+
+
+ARM_REGISTRY = {
+    "observed": Arm("observed", "none", True),
+    "centred": Arm("centred", "none", True,
+                   frozenset({"key_mean_direction"})),
+    "whitened": Arm("whitened", "none", True,
+                    frozenset({"key_mean_direction", "key_covariance"})),
+    "isotropic": Arm("isotropic", "replicated", True,
+                     frozenset({"key_mean_direction", "key_covariance",
+                                "key_temporal_order", "gqa_key_sharing"}),
+                     "draws 48 independent key heads where the model has 16 "
+                     "shared across 3 value heads each; measured numerically "
+                     "inert for this estimand, but it IS a fidelity break"),
+    "shuffled": Arm("shuffled", "per_unit", True,
+                    frozenset({"key_temporal_order"})),
+    "nogeom": Arm("nogeom", "none", False,
+                  frozenset({"delta_rule_projection"}),
+                  "beta=0 on the operators: EXACT geometry removal, no draw, "
+                  "and it sidesteps the GQA break entirely. POST-HOC."),
+}
+
+
+def check_arms(names):
+    """Reject an arm drawn above the resampling unit, or one not registered."""
+    for n in names:
+        a = ARM_REGISTRY.get(n)
+        if a is None:
+            raise ValueError(f"unregistered arm {n!r}: declare it in "
+                             f"ARM_REGISTRY with its draw_scope and breaks")
+        if not a.legal:
+            raise ValueError(
+                f"arm {n!r} draws its randomisation ABOVE the resampling "
+                f"unit, so a cluster bootstrap cannot see that variance. "
+                f"Draw per unit, or replicate and resample the realisation.")
+    return True
+
+
 DESIGN = Design()
 
 

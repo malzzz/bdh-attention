@@ -67,35 +67,8 @@ import sys
 import numpy as np
 import torch
 
-from p9.q0x_protocol import DESIGN as PROTO
+from p9.q0x_protocol import DESIGN as PROTO, ARM_REGISTRY, check_arms
 
-
-def ratio_boot_multi(t_a, e_a, reals, clusters, stat, B=2000, alpha=0.05,
-                     seed=0):
-    """Paired cluster bootstrap that ALSO resamples the arm's random draw.
-
-    `reals` is a list of independent realisations of arm B. Each replicate
-    picks one, so the interval carries both cluster variability and the
-    Monte-Carlo variability of the arm's own draw -- which a single fixed
-    realisation silently sets to zero.
-    """
-    from p9 import q0x_survival as S
-    rng = np.random.default_rng(seed)
-    cmap = S._cluster_map(clusters)
-    vals = []
-    for _ in range(B):
-        pick = rng.integers(0, len(cmap), len(cmap))
-        idx = np.concatenate([cmap[p] for p in pick])
-        tb, eb = reals[int(rng.integers(0, len(reals)))]
-        va = stat(*S.kaplan_meier(t_a[idx], e_a[idx])[:2])
-        vb = stat(*S.kaplan_meier(tb[idx], eb[idx])[:2])
-        if va > 0:
-            vals.append(vb / va)
-    if not vals:
-        return {"estimable": False}
-    lo, hi = np.percentile(vals, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-    return {"estimable": True, "lo": float(lo), "hi": float(hi),
-            "n_realisations": len(reals)}
 
 STARTS = PROTO.STARTS
 ARMS = PROTO.ARMS + ("nogeom",)   # nogeom is POST-HOC, not pre-registered
@@ -282,6 +255,11 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from p9 import q0x_survival as S
 
+    # Reject at start-up any arm whose randomisation is drawn above the
+    # resampling unit -- the defect that made the shuffled arm's four
+    # permutations invisible to every interval it reported.
+    check_arms(ARMS)
+
     d = torch.load(args.streams, weights_only=False)
     assert d.get("concatenated") is False, "streams must be per-document"
     docs = d["docs"]
@@ -310,6 +288,10 @@ def main():
                       "n_articles": n_art, "n_iso_realisations": N_ISO,
                       "protocol_sha": PROTO.sha(),
                       "seed": args.seed, "boot": args.boot,
+                      "arms_declared": {a: {"draw_scope": ARM_REGISTRY[a].draw_scope,
+                                            "preregistered": ARM_REGISTRY[a].preregistered,
+                                            "breaks": sorted(ARM_REGISTRY[a].breaks)}
+                                        for a in ARMS},
                       "flag_sensitivity": {
                           "extrapolated":
                               "STRUCTURALLY INSENSITIVE in this design: a true "
@@ -395,15 +377,14 @@ def main():
             a = per_arm[arm]
             assert np.array_equal(a["clusters"], base["clusters"])
             stat = lambda t, s: S.rmst(t, s, tau=TAU).value
-            if "reals" in a:
-                ci_cluster = ratio_boot_multi(
-                    base["times"], base["events"], a["reals"],
-                    base["clusters"], stat, B=args.boot, seed=args.seed)
-            else:
-                ci_cluster = S.ratio_bootstrap(
-                    base["times"], base["events"], a["times"], a["events"],
-                    stat, B=args.boot, seed=args.seed,
-                    clusters=base["clusters"])
+            # ONE engine. A list of realisations is resampled inside the
+            # loop, so an arm's own draw is a variance component.
+            armb = a["reals"] if "reals" in a else (a["times"], a["events"])
+            ci_cluster = S.ratio_bootstrap(
+                base["times"], base["events"],
+                armb if isinstance(armb, list) else armb[0],
+                None if isinstance(armb, list) else armb[1],
+                stat, B=args.boot, seed=args.seed, clusters=base["clusters"])
             ci_iid = S.ratio_bootstrap(
                 base["times"], base["events"], a["times"], a["events"],
                 lambda t, s: S.rmst(t, s, tau=TAU).value, B=args.boot,

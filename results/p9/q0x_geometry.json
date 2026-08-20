@@ -30,6 +30,52 @@
   "protocol_sha": "8f3cf00cda4b31dc",
   "seed": 20260820,
   "boot": 2000,
+  "arms_declared": {
+   "observed": {
+    "draw_scope": "none",
+    "preregistered": true,
+    "breaks": []
+   },
+   "centred": {
+    "draw_scope": "none",
+    "preregistered": true,
+    "breaks": [
+     "key_mean_direction"
+    ]
+   },
+   "whitened": {
+    "draw_scope": "none",
+    "preregistered": true,
+    "breaks": [
+     "key_covariance",
+     "key_mean_direction"
+    ]
+   },
+   "isotropic": {
+    "draw_scope": "replicated",
+    "preregistered": true,
+    "breaks": [
+     "gqa_key_sharing",
+     "key_covariance",
+     "key_mean_direction",
+     "key_temporal_order"
+    ]
+   },
+   "shuffled": {
+    "draw_scope": "per_unit",
+    "preregistered": true,
+    "breaks": [
+     "key_temporal_order"
+    ]
+   },
+   "nogeom": {
+    "draw_scope": "none",
+    "preregistered": false,
+    "breaks": [
+     "delta_rule_projection"
+    ]
+   }
+  },
   "flag_sensitivity": {
    "extrapolated": "STRUCTURALLY INSENSITIVE in this design: a true positive needs a censored unit at a time below tau, but censoring is only ever assigned at the window edge (>= 447 > tau = 384). The flag is correct but cannot fire here; it is retained for designs with interior censoring."
   },
@@ -360,9 +406,7 @@
        "lo": 56.737609093468514,
        "hi": 64.77901041666674,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 56.737609093468514,
-       "hi_unflagged": 64.77901041666674
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -1647,9 +1691,7 @@
        "lo": 62.840369515467145,
        "hi": 70.70080444677882,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 62.840369515467145,
-       "hi_unflagged": 70.70080444677882
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -2961,9 +3003,7 @@
        "lo": 98.27986333595936,
        "hi": 106.9378499948812,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 98.27986333595936,
-       "hi_unflagged": 106.9378499948812
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -4416,9 +4456,7 @@
        "lo": 118.04547526041647,
        "hi": 124.36255413271722,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 118.04547526041647,
-       "hi_unflagged": 124.36255413271722
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -5937,9 +5975,7 @@
        "lo": 57.8819247159091,
        "hi": 64.61637964466097,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 57.8819247159091,
-       "hi_unflagged": 64.61637964466097
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -7197,9 +7233,7 @@
        "lo": 201.17663180758893,
        "hi": 204.41079799107155,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 201.17663180758893,
-       "hi_unflagged": 204.41079799107155
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -8408,6 +8442,7 @@
       "estimable": true,
       "lo": 1.869405871447802,
       "hi": 2.1401962573599147,
+      "frac_inestimable": 0.0,
       "n_realisations": 16
      },
      "ci_iid": {
@@ -8566,9 +8601,7 @@
        "lo": 37.38782913773147,
        "hi": 41.250206801470625,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 37.38782913773147,
-       "hi_unflagged": 41.250206801470625
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -9742,9 +9775,7 @@
        "lo": 45.08069491859248,
        "hi": 49.33883701444598,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 45.08069491859248,
-       "hi_unflagged": 49.33883701444598
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -11032,9 +11063,7 @@
        "lo": 69.96243949027158,
        "hi": 73.74626728816543,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 69.96243949027158,
-       "hi_unflagged": 73.74626728816543
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -12457,9 +12486,7 @@
        "lo": 77.62005974264714,
        "hi": 80.30841145833335,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 77.62005974264714,
-       "hi_unflagged": 80.30841145833335
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -13759,9 +13786,7 @@
        "lo": 44.603871783088216,
        "hi": 47.99768327643565,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 44.603871783088216,
-       "hi_unflagged": 47.99768327643565
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -14998,9 +15023,7 @@
        "lo": 97.36093119626338,
        "hi": 98.85363467261908,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 97.36093119626338,
-       "hi_unflagged": 98.85363467261908
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -15975,6 +15998,7 @@
       "estimable": true,
       "lo": 1.8953607644300159,
       "hi": 2.120240952282188,
+      "frac_inestimable": 0.0,
       "n_realisations": 16
      },
      "ci_iid": {
@@ -16133,9 +16157,7 @@
        "lo": 37.3004774305556,
        "hi": 41.04964575066141,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 37.3004774305556,
-       "hi_unflagged": 41.04964575066141
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -17207,9 +17229,7 @@
        "lo": 49.741693474264714,
        "hi": 55.03359726914419,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 49.741693474264714,
-       "hi_unflagged": 55.03359726914419
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -18401,9 +18421,7 @@
        "lo": 99.49754623440288,
        "hi": 109.07425059086154,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 99.49754623440288,
-       "hi_unflagged": 109.07425059086154
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -19925,9 +19943,7 @@
        "lo": 118.94977138860764,
        "hi": 130.3229916351011,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 118.94977138860764,
-       "hi_unflagged": 130.3229916351011
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -21503,9 +21519,7 @@
        "lo": 67.39015969669114,
        "hi": 73.19043918918919,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 67.39015969669114,
-       "hi_unflagged": 73.19043918918919
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -22835,9 +22849,7 @@
        "lo": 162.60506727430575,
        "hi": 176.01992909663872,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 162.60506727430575,
-       "hi_unflagged": 176.01992909663872
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -24292,6 +24304,7 @@
       "estimable": true,
       "lo": 3.0374146776310726,
       "hi": 3.3474199531060496,
+      "frac_inestimable": 0.0,
       "n_realisations": 16
      },
      "ci_iid": {
@@ -24450,9 +24463,7 @@
        "lo": 5.659155731421359,
        "hi": 7.464028228715729,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 5.659155731421359,
-       "hi_unflagged": 7.464028228715729
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -24966,9 +24977,7 @@
        "lo": 14.852096823385885,
        "hi": 16.970783547794124,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 14.852096823385885,
-       "hi_unflagged": 16.970783547794124
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -25644,9 +25653,7 @@
        "lo": 46.837245850044575,
        "hi": 52.43727295274181,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 46.837245850044575,
-       "hi_unflagged": 52.43727295274181
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -26880,9 +26887,7 @@
        "lo": 56.24693000779859,
        "hi": 62.52303799715914,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 56.24693000779859,
-       "hi_unflagged": 62.52303799715914
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -28209,9 +28214,7 @@
        "lo": 11.639135346283782,
        "hi": 14.771793532754018,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 11.639135346283782,
-       "hi_unflagged": 14.771793532754018
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -29013,9 +29016,7 @@
        "lo": 105.79811373873865,
        "hi": 111.45693452380962,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0,
-       "lo_unflagged": 105.79811373873865,
-       "hi_unflagged": 111.45693452380962
+       "frac_flagged": 0.0
       }
      },
      "curve": {
@@ -29924,6 +29925,7 @@
       "estimable": true,
       "lo": 8.02098758688241,
       "hi": 10.414353973506897,
+      "frac_inestimable": 0.0,
       "n_realisations": 16
      },
      "ci_iid": {

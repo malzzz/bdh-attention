@@ -202,85 +202,36 @@ def _resample(rng, n, cmap):
 
 def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0, clusters=None,
               flag=None):
-    """Percentile bootstrap over units, or over clusters when given.
+    """Single-arm percentile bootstrap. DELEGATES to the one engine.
 
-    Replicates for which `stat` is inestimable are counted, not dropped
-    silently: if more than 5 % of replicates cannot produce the statistic,
-    it is not reportable at this sample size and the interval is refused.
+    Kept as a name because a dozen call sites use it; the loop itself lives
+    in q0x_boot.resample so a fix made there is a fix everywhere. Verified
+    bit-exact against the previous implementation before delegating.
     """
-    rng = np.random.default_rng(seed)
-    times = np.asarray(times, dtype=float)
-    events = np.asarray(events, dtype=int)
-    n = times.size
-    cmap = _cluster_map(clusters)
-    vals, bad, flagged, clean = [], 0, 0, []
-    for _ in range(B):
-        i = _resample(rng, n, cmap)
-        t, S, _ = kaplan_meier(times[i], events[i])
-        v = stat(t, S)
-        if v is None or not np.isfinite(v):
-            bad += 1
-            continue
-        vals.append(v)
-        # `flag` reports a per-replicate caveat (currently: RMST extrapolated
-        # past the last observation). Such a replicate is NOT inestimable --
-        # refusing it would discard a well-defined estimate over a region with
-        # negligible survival -- so it is counted and its influence is
-        # reported, never silently absorbed.
-        if flag is not None:
-            if flag(t, S):
-                flagged += 1
-            else:
-                clean.append(v)
-    frac_bad = bad / B
-    if frac_bad > 0.05 or not vals:
-        return {"estimable": False, "frac_inestimable": frac_bad}
-    lo, hi = np.percentile(vals, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-    out = {"estimable": True, "lo": float(lo), "hi": float(hi),
-           "frac_inestimable": frac_bad}
-    if flag is not None:
-        out["frac_flagged"] = flagged / max(len(vals), 1)
-        if clean:
-            c = np.percentile(clean, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-            out["lo_unflagged"], out["hi_unflagged"] = float(c[0]), float(c[1])
-    return out
+    from p9.q0x_boot import resample, Statistic
+    st = Statistic("stat", stat, flag, "flagged")
+    return resample((np.asarray(times, float), np.asarray(events, int)), st,
+                    clusters=clusters, B=B, alpha=alpha, seed=seed)
 
 
 def ratio_bootstrap(t_a, e_a, t_b, e_b, stat, B=2000, alpha=0.05, seed=0,
-                    clusters=None):
-    """Percentile bootstrap on stat(arm B) / stat(arm A).
+                    clusters=None, flag=None):
+    """Paired ratio bootstrap, b/a. DELEGATES to the one engine.
 
-    PAIRED: one index set resamples both arms, because the real design is
-    paired — the counterfactual geometries are replayed on the SAME
-    captured writes, so unit i in arm A and unit i in arm B are the same
-    write under two operators. Resampling the arms independently would
-    discard that pairing and give a needlessly wide interval.
+    This function previously took NO `flag` argument, which is why the
+    published [8.04, 10.15] sensitivity figure could not be produced by
+    shipped code. Delegating gives it that capability for free.
 
-    Requires the two arms to be aligned unit-for-unit and the same length.
+    Arm B may be a LIST of realisations, in which case the arm's own random
+    draw is resampled inside the loop and becomes part of the interval.
     """
-    if len(t_a) != len(t_b):
-        raise ValueError("paired ratio bootstrap needs aligned arms of "
-                         f"equal length, got {len(t_a)} and {len(t_b)}")
-    rng = np.random.default_rng(seed)
-    t_a, e_a = np.asarray(t_a, float), np.asarray(e_a, int)
-    t_b, e_b = np.asarray(t_b, float), np.asarray(e_b, int)
-    n = t_a.size
-    cmap = _cluster_map(clusters)
-    vals, bad = [], 0
-    for _ in range(B):
-        i = _resample(rng, n, cmap)
-        va = stat(*kaplan_meier(t_a[i], e_a[i])[:2])
-        vb = stat(*kaplan_meier(t_b[i], e_b[i])[:2])
-        if va is None or vb is None or not np.isfinite(va) or va == 0:
-            bad += 1
-        else:
-            vals.append(vb / va)
-    frac_bad = bad / B
-    if frac_bad > 0.05 or not vals:
-        return {"estimable": False, "frac_inestimable": frac_bad}
-    lo, hi = np.percentile(vals, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-    return {"estimable": True, "lo": float(lo), "hi": float(hi),
-            "frac_inestimable": frac_bad}
+    from p9.q0x_boot import resample, Statistic
+    st = Statistic("stat", stat, flag, "flagged")
+    arm_a = (np.asarray(t_a, float), np.asarray(e_a, int))
+    arm_b = (t_b if isinstance(t_b, list)
+             else (np.asarray(t_b, float), np.asarray(e_b, int)))
+    return resample((arm_a, arm_b), st, clusters=clusters, B=B, alpha=alpha,
+                    seed=seed)
 
 
 def summarise(times, events, *, tau, horizons=HORIZONS,
