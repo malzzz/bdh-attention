@@ -1,0 +1,247 @@
+{
+ "experiment": "PAR basin 2x2",
+ "cells": {
+  "gptrope_k16": {
+   "n": 6,
+   "n_pass": 0,
+   "tags": [
+    "par_curr_s0",
+    "par_curr_s1",
+    "par_curr_s2",
+    "par_curr_s3",
+    "par_curr_s4",
+    "par_curr_s5"
+   ]
+  },
+  "gptrope_k8": {
+   "n": 6,
+   "n_pass": 1,
+   "tags": [
+    "par_shrink_s0",
+    "par_shrink_s1",
+    "par_shrink_s2",
+    "par_shrink_s3",
+    "par_shrink_s4",
+    "par_shrink_s5"
+   ]
+  },
+  "bdh_k16": {
+   "n": 6,
+   "n_pass": 5,
+   "tags": [
+    "par_curr_bdh_pilot",
+    "par_curr_bdh_s1",
+    "par_curr_bdh_s2",
+    "par_curr_bdh_s3",
+    "par_basin_bdh16_s4",
+    "par_basin_bdh16_s5"
+   ]
+  },
+  "bdh_k8": {
+   "n": 6,
+   "n_pass": 6,
+   "tags": [
+    "par_shrink_bdh_s0",
+    "par_shrink_bdh_s1",
+    "par_basin_bdh8_s2",
+    "par_basin_bdh8_s3",
+    "par_basin_bdh8_s4",
+    "par_basin_bdh8_s5"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "tag": "par_curr_s0",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.7938144329896907,
+   "resid_common": 0.7938144329896907,
+   "resid_early": 0.56
+  },
+  {
+   "tag": "par_curr_s1",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.7525773195876289,
+   "resid_common": 0.7525773195876289,
+   "resid_early": 0.52
+  },
+  {
+   "tag": "par_curr_s2",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.7731958762886598,
+   "resid_common": 0.7731958762886598,
+   "resid_early": 0.72
+  },
+  {
+   "tag": "par_curr_s3",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.7422680412371134,
+   "resid_common": 0.7422680412371134,
+   "resid_early": 0.6
+  },
+  {
+   "tag": "par_curr_s4",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.7216494845360825,
+   "resid_common": 0.7216494845360825,
+   "resid_early": 0.52
+  },
+  {
+   "tag": "par_curr_s5",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.7525773195876289,
+   "resid_common": 0.7525773195876289,
+   "resid_early": 0.64
+  },
+  {
+   "tag": "par_shrink_s0",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.8762886597938144,
+   "resid_common": 0.8762886597938144,
+   "resid_early": 0.64
+  },
+  {
+   "tag": "par_shrink_s1",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.8041237113402062,
+   "resid_common": 0.8041237113402062,
+   "resid_early": 0.52
+  },
+  {
+   "tag": "par_shrink_s2",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.8556701030927835,
+   "resid_common": 0.8556701030927835,
+   "resid_early": 0.72
+  },
+  {
+   "tag": "par_shrink_s3",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.845360824742268,
+   "resid_common": 0.845360824742268,
+   "resid_early": 0.6
+  },
+  {
+   "tag": "par_shrink_s4",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.8969072164948454,
+   "resid_common": 0.8969072164948454,
+   "resid_early": 0.72
+  },
+  {
+   "tag": "par_shrink_s5",
+   "pass": true,
+   "T_first": 35500,
+   "resid": 0.18421052631578946,
+   "resid_common": 0.18421052631578946,
+   "resid_early": 0.52
+  },
+  {
+   "tag": "par_curr_bdh_pilot",
+   "pass": true,
+   "T_first": 38500,
+   "resid": 0.08536585365853659,
+   "resid_common": 0.08536585365853659,
+   "resid_early": 0.12
+  },
+  {
+   "tag": "par_curr_bdh_s1",
+   "pass": true,
+   "T_first": 29000,
+   "resid": 0.031746031746031744,
+   "resid_common": 0.031746031746031744,
+   "resid_early": 0.08
+  },
+  {
+   "tag": "par_curr_bdh_s2",
+   "pass": false,
+   "T_first": null,
+   "resid": 0.20618556701030927,
+   "resid_common": 0.20618556701030927,
+   "resid_early": 0.64
+  },
+  {
+   "tag": "par_curr_bdh_s3",
+   "pass": true,
+   "T_first": 42500,
+   "resid": 0.14444444444444443,
+   "resid_common": 0.15555555555555556,
+   "resid_early": 0.24
+  },
+  {
+   "tag": "par_basin_bdh16_s4",
+   "pass": true,
+   "T_first": 33000,
+   "resid": 0.07042253521126761,
+   "resid_common": 0.07042253521126761,
+   "resid_early": 0.16
+  },
+  {
+   "tag": "par_basin_bdh16_s5",
+   "pass": true,
+   "T_first": 38000,
+   "resid": 0.19753086419753085,
+   "resid_common": 0.19753086419753085,
+   "resid_early": 0.52
+  },
+  {
+   "tag": "par_shrink_bdh_s0",
+   "pass": true,
+   "T_first": 17000,
+   "resid": 0.15384615384615385,
+   "resid_common": 0.15384615384615385,
+   "resid_early": 0.24
+  },
+  {
+   "tag": "par_shrink_bdh_s1",
+   "pass": true,
+   "T_first": 17000,
+   "resid": 0.05128205128205128,
+   "resid_common": 0.05128205128205128,
+   "resid_early": 0.08
+  },
+  {
+   "tag": "par_basin_bdh8_s2",
+   "pass": true,
+   "T_first": 17000,
+   "resid": 0.10256410256410256,
+   "resid_common": 0.10256410256410256,
+   "resid_early": 0.12
+  },
+  {
+   "tag": "par_basin_bdh8_s3",
+   "pass": true,
+   "T_first": 22000,
+   "resid": 0.08163265306122448,
+   "resid_common": 0.08163265306122448,
+   "resid_early": 0.12
+  },
+  {
+   "tag": "par_basin_bdh8_s4",
+   "pass": true,
+   "T_first": 17000,
+   "resid": 0.1282051282051282,
+   "resid_common": 0.1282051282051282,
+   "resid_early": 0.2
+  },
+  {
+   "tag": "par_basin_bdh8_s5",
+   "pass": true,
+   "T_first": 17500,
+   "resid": 0.425,
+   "resid_common": 0.425,
+   "resid_early": 0.6
+  }
+ ]
+}

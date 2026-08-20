@@ -1,0 +1,530 @@
+{
+ "experiment": "PAR behavioural state graph",
+ "taus": [
+  0.8,
+  0.9,
+  0.95
+ ],
+ "odd_cells": [
+  3,
+  7,
+  15
+ ],
+ "cells": {},
+ "by_tau": {
+  "tau0.80_k16": {
+   "tau": 0.8,
+   "k_hi": 16,
+   "cells": [
+    3,
+    4,
+    7,
+    8,
+    15,
+    16
+   ],
+   "arms": {
+    "gptrope": {
+     "gates": 582,
+     "states": 5,
+     "edges": 12,
+     "H_node": 0.9284115232903384,
+     "H_edge": 1.7861315641877378,
+     "scc_gt1": 1,
+     "mixed_frac": 0.0,
+     "single_parity_frac": 0.9810996563573883,
+     "per_row": {
+      "par_curr_s0": 97,
+      "par_curr_s1": 97,
+      "par_curr_s2": 97,
+      "par_curr_s3": 97,
+      "par_curr_s4": 97,
+      "par_curr_s5": 97
+     }
+    },
+    "bdh": {
+     "gates": 484,
+     "states": 25,
+     "edges": 105,
+     "H_node": 3.3486676763757353,
+     "H_edge": 5.406399724624633,
+     "scc_gt1": 1,
+     "mixed_frac": 0.71900826446281,
+     "single_parity_frac": 0.26859504132231404,
+     "per_row": {
+      "par_curr_bdh_pilot": 82,
+      "par_curr_bdh_s1": 63,
+      "par_curr_bdh_s2": 97,
+      "par_curr_bdh_s3": 90,
+      "par_basin_bdh16_s4": 71,
+      "par_basin_bdh16_s5": 81
+     }
+    }
+   },
+   "support_difference": {
+    "bdh_only_states": 20,
+    "gptrope_only_states": 0,
+    "bdh_only_top": [
+     {
+      "state": "{3,4,7,8,16}",
+      "occupancy": 130,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,8,16}",
+      "occupancy": 46,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,15}",
+      "occupancy": 44,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,16}",
+      "occupancy": 38,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,8,15,16}",
+      "occupancy": 38,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,8,15}",
+      "occupancy": 24,
+      "class": "mixed"
+     },
+     {
+      "state": "{7,15}",
+      "occupancy": 7,
+      "class": "single-parity"
+     },
+     {
+      "state": "{3,4,16}",
+      "occupancy": 5,
+      "class": "mixed"
+     }
+    ],
+    "gptrope_only": []
+   }
+  },
+  "tau0.80_k8": {
+   "tau": 0.8,
+   "k_hi": 8,
+   "cells": [
+    3,
+    4,
+    7,
+    8
+   ],
+   "arms": {
+    "gptrope": {
+     "gates": 561,
+     "states": 9,
+     "edges": 30,
+     "H_node": 1.2386561426673692,
+     "H_edge": 1.9853098209977562,
+     "scc_gt1": 1,
+     "mixed_frac": 0.0659536541889483,
+     "single_parity_frac": 0.9162210338680927,
+     "per_row": {
+      "par_shrink_s0": 97,
+      "par_shrink_s1": 97,
+      "par_shrink_s2": 97,
+      "par_shrink_s3": 97,
+      "par_shrink_s4": 97,
+      "par_shrink_s5": 76
+     }
+    },
+    "bdh": {
+     "gates": 245,
+     "states": 12,
+     "edges": 44,
+     "H_node": 2.717094892147319,
+     "H_edge": 4.3052530204527555,
+     "scc_gt1": 1,
+     "mixed_frac": 0.6163265306122448,
+     "single_parity_frac": 0.3551020408163265,
+     "per_row": {
+      "par_shrink_bdh_s0": 39,
+      "par_shrink_bdh_s1": 39,
+      "par_basin_bdh8_s2": 39,
+      "par_basin_bdh8_s3": 49,
+      "par_basin_bdh8_s4": 39,
+      "par_basin_bdh8_s5": 40
+     }
+    }
+   },
+   "support_difference": {
+    "bdh_only_states": 3,
+    "gptrope_only_states": 0,
+    "bdh_only_top": [
+     {
+      "state": "{3,4}",
+      "occupancy": 7,
+      "class": "mixed"
+     },
+     {
+      "state": "{8}",
+      "occupancy": 1,
+      "class": "single-parity"
+     },
+     {
+      "state": "{4,7}",
+      "occupancy": 1,
+      "class": "mixed"
+     }
+    ],
+    "gptrope_only": []
+   }
+  },
+  "tau0.90_k16": {
+   "tau": 0.9,
+   "k_hi": 16,
+   "cells": [
+    3,
+    4,
+    7,
+    8,
+    15,
+    16
+   ],
+   "arms": {
+    "gptrope": {
+     "gates": 582,
+     "states": 6,
+     "edges": 14,
+     "H_node": 0.9459926717076242,
+     "H_edge": 1.8203549006532906,
+     "scc_gt1": 1,
+     "mixed_frac": 0.0,
+     "single_parity_frac": 0.9810996563573883,
+     "per_row": {
+      "par_curr_s0": 97,
+      "par_curr_s1": 97,
+      "par_curr_s2": 97,
+      "par_curr_s3": 97,
+      "par_curr_s4": 97,
+      "par_curr_s5": 97
+     }
+    },
+    "bdh": {
+     "gates": 484,
+     "states": 29,
+     "edges": 125,
+     "H_node": 3.4865966198713187,
+     "H_edge": 5.660746840966803,
+     "scc_gt1": 1,
+     "mixed_frac": 0.6983471074380165,
+     "single_parity_frac": 0.2892561983471074,
+     "per_row": {
+      "par_curr_bdh_pilot": 82,
+      "par_curr_bdh_s1": 63,
+      "par_curr_bdh_s2": 97,
+      "par_curr_bdh_s3": 90,
+      "par_basin_bdh16_s4": 71,
+      "par_basin_bdh16_s5": 81
+     }
+    }
+   },
+   "support_difference": {
+    "bdh_only_states": 24,
+    "gptrope_only_states": 1,
+    "bdh_only_top": [
+     {
+      "state": "{3,4,7,8,16}",
+      "occupancy": 126,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,15}",
+      "occupancy": 42,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,8,16}",
+      "occupancy": 42,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,16}",
+      "occupancy": 36,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,8,15,16}",
+      "occupancy": 30,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,8,15}",
+      "occupancy": 25,
+      "class": "mixed"
+     },
+     {
+      "state": "{7,15}",
+      "occupancy": 7,
+      "class": "single-parity"
+     },
+     {
+      "state": "{3,8,16}",
+      "occupancy": 6,
+      "class": "mixed"
+     }
+    ],
+    "gptrope_only": [
+     {
+      "state": "{3}",
+      "occupancy": 2,
+      "class": "single-parity"
+     }
+    ]
+   }
+  },
+  "tau0.90_k8": {
+   "tau": 0.9,
+   "k_hi": 8,
+   "cells": [
+    3,
+    4,
+    7,
+    8
+   ],
+   "arms": {
+    "gptrope": {
+     "gates": 561,
+     "states": 10,
+     "edges": 33,
+     "H_node": 1.276251146404424,
+     "H_edge": 2.067464632490989,
+     "scc_gt1": 2,
+     "mixed_frac": 0.05169340463458111,
+     "single_parity_frac": 0.93048128342246,
+     "per_row": {
+      "par_shrink_s0": 97,
+      "par_shrink_s1": 97,
+      "par_shrink_s2": 97,
+      "par_shrink_s3": 97,
+      "par_shrink_s4": 97,
+      "par_shrink_s5": 76
+     }
+    },
+    "bdh": {
+     "gates": 245,
+     "states": 12,
+     "edges": 48,
+     "H_node": 2.810842987936986,
+     "H_edge": 4.438826471524043,
+     "scc_gt1": 1,
+     "mixed_frac": 0.6081632653061224,
+     "single_parity_frac": 0.35918367346938773,
+     "per_row": {
+      "par_shrink_bdh_s0": 39,
+      "par_shrink_bdh_s1": 39,
+      "par_basin_bdh8_s2": 39,
+      "par_basin_bdh8_s3": 49,
+      "par_basin_bdh8_s4": 39,
+      "par_basin_bdh8_s5": 40
+     }
+    }
+   },
+   "support_difference": {
+    "bdh_only_states": 3,
+    "gptrope_only_states": 1,
+    "bdh_only_top": [
+     {
+      "state": "{3,4,7}",
+      "occupancy": 63,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4}",
+      "occupancy": 9,
+      "class": "mixed"
+     },
+     {
+      "state": "{4,7}",
+      "occupancy": 1,
+      "class": "mixed"
+     }
+    ],
+    "gptrope_only": [
+     {
+      "state": "{3}",
+      "occupancy": 1,
+      "class": "single-parity"
+     }
+    ]
+   }
+  },
+  "tau0.95_k16": {
+   "tau": 0.95,
+   "k_hi": 16,
+   "cells": [
+    3,
+    4,
+    7,
+    8,
+    15,
+    16
+   ],
+   "arms": {
+    "gptrope": {
+     "gates": 582,
+     "states": 7,
+     "edges": 17,
+     "H_node": 0.9781211899156644,
+     "H_edge": 1.894188091748741,
+     "scc_gt1": 1,
+     "mixed_frac": 0.0,
+     "single_parity_frac": 0.9742268041237113,
+     "per_row": {
+      "par_curr_s0": 97,
+      "par_curr_s1": 97,
+      "par_curr_s2": 97,
+      "par_curr_s3": 97,
+      "par_curr_s4": 97,
+      "par_curr_s5": 97
+     }
+    },
+    "bdh": {
+     "gates": 484,
+     "states": 32,
+     "edges": 160,
+     "H_node": 3.7109568192890117,
+     "H_edge": 6.03669903531114,
+     "scc_gt1": 1,
+     "mixed_frac": 0.6818181818181818,
+     "single_parity_frac": 0.30578512396694213,
+     "per_row": {
+      "par_curr_bdh_pilot": 82,
+      "par_curr_bdh_s1": 63,
+      "par_curr_bdh_s2": 97,
+      "par_curr_bdh_s3": 90,
+      "par_basin_bdh16_s4": 71,
+      "par_basin_bdh16_s5": 81
+     }
+    }
+   },
+   "support_difference": {
+    "bdh_only_states": 26,
+    "gptrope_only_states": 1,
+    "bdh_only_top": [
+     {
+      "state": "{3,4,7,8,16}",
+      "occupancy": 115,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,8,16}",
+      "occupancy": 41,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,15}",
+      "occupancy": 36,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,16}",
+      "occupancy": 35,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,8,15,16}",
+      "occupancy": 29,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,7,8,15}",
+      "occupancy": 23,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4,16}",
+      "occupancy": 9,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,7,16}",
+      "occupancy": 7,
+      "class": "mixed"
+     }
+    ],
+    "gptrope_only": [
+     {
+      "state": "{8}",
+      "occupancy": 1,
+      "class": "single-parity"
+     }
+    ]
+   }
+  },
+  "tau0.95_k8": {
+   "tau": 0.95,
+   "k_hi": 8,
+   "cells": [
+    3,
+    4,
+    7,
+    8
+   ],
+   "arms": {
+    "gptrope": {
+     "gates": 561,
+     "states": 10,
+     "edges": 36,
+     "H_node": 1.321230851970108,
+     "H_edge": 2.0920596286548374,
+     "scc_gt1": 1,
+     "mixed_frac": 0.0285204991087344,
+     "single_parity_frac": 0.9447415329768271,
+     "per_row": {
+      "par_shrink_s0": 97,
+      "par_shrink_s1": 97,
+      "par_shrink_s2": 97,
+      "par_shrink_s3": 97,
+      "par_shrink_s4": 97,
+      "par_shrink_s5": 76
+     }
+    },
+    "bdh": {
+     "gates": 245,
+     "states": 12,
+     "edges": 54,
+     "H_node": 2.9079136041055476,
+     "H_edge": 4.642774925867974,
+     "scc_gt1": 1,
+     "mixed_frac": 0.5836734693877551,
+     "single_parity_frac": 0.37142857142857144,
+     "per_row": {
+      "par_shrink_bdh_s0": 39,
+      "par_shrink_bdh_s1": 39,
+      "par_basin_bdh8_s2": 39,
+      "par_basin_bdh8_s3": 49,
+      "par_basin_bdh8_s4": 39,
+      "par_basin_bdh8_s5": 40
+     }
+    }
+   },
+   "support_difference": {
+    "bdh_only_states": 2,
+    "gptrope_only_states": 0,
+    "bdh_only_top": [
+     {
+      "state": "{3,4,7}",
+      "occupancy": 61,
+      "class": "mixed"
+     },
+     {
+      "state": "{3,4}",
+      "occupancy": 10,
+      "class": "mixed"
+     }
+    ],
+    "gptrope_only": []
+   }
+  }
+ }
+}

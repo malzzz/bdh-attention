@@ -1,0 +1,86 @@
+{
+ "design": {
+  "n_articles": 33,
+  "studies": 300,
+  "boot": 400,
+  "nominal": 0.95,
+  "tau": 384,
+  "protocol_sha": "8f3cf00cda4b31dc",
+  "population": "the 33 observed articles; theta is the full-sample ratio",
+  "limitation": "calibration against the EMPIRICAL population, not the text population"
+ },
+ "layers": {
+  "0": {
+   "isotropic": {
+    "theta": 1.991295460435912,
+    "n_studies": 300,
+    "coverage": 0.9433333333333334,
+    "miss_low": 0.04,
+    "miss_high": 0.016666666666666666,
+    "median_width": 0.2585421474549523
+   },
+   "nogeom": {
+    "theta": 3.333151581243185,
+    "n_studies": 300,
+    "coverage": 0.9466666666666667,
+    "miss_low": 0.03333333333333333,
+    "miss_high": 0.02,
+    "median_width": 0.4333452941341811
+   }
+  },
+  "1": {
+   "isotropic": {
+    "theta": 2.002715431126622,
+    "n_studies": 300,
+    "coverage": 0.9066666666666666,
+    "miss_low": 0.03666666666666667,
+    "miss_high": 0.056666666666666664,
+    "median_width": 0.21140016761216718
+   },
+   "nogeom": {
+    "theta": 2.4893478810950835,
+    "n_studies": 300,
+    "coverage": 0.9166666666666666,
+    "miss_low": 0.03,
+    "miss_high": 0.05333333333333334,
+    "median_width": 0.2453719243550545
+   }
+  },
+  "28": {
+   "isotropic": {
+    "theta": 3.1768775229392734,
+    "n_studies": 300,
+    "coverage": 0.9233333333333333,
+    "miss_low": 0.02,
+    "miss_high": 0.056666666666666664,
+    "median_width": 0.282094350308987
+   },
+   "nogeom": {
+    "theta": 4.327284614156588,
+    "n_studies": 300,
+    "coverage": 0.94,
+    "miss_low": 0.02666666666666667,
+    "miss_high": 0.03333333333333333,
+    "median_width": 0.3564028159013435
+   }
+  },
+  "57": {
+   "isotropic": {
+    "theta": 9.036760039887598,
+    "n_studies": 300,
+    "coverage": 0.9233333333333333,
+    "miss_low": 0.04666666666666667,
+    "miss_high": 0.03,
+    "median_width": 2.2322464977335748
+   },
+   "nogeom": {
+    "theta": 16.558267609464256,
+    "n_studies": 300,
+    "coverage": 0.9333333333333333,
+    "miss_low": 0.043333333333333335,
+    "miss_high": 0.023333333333333334,
+    "median_width": 4.220330622045778
+   }
+  }
+ }
+}

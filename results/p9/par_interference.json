@@ -1,0 +1,61 @@
+{
+ "experiment": "PAR interference / simultaneous competence",
+ "bar": 0.9,
+ "ramp_max_it": 18000,
+ "simultaneous_competence": {
+  "gptrope_k16": {
+   "ramp_gates": 222,
+   "ramp_simultaneous": 0,
+   "all_gates": 582,
+   "all_simultaneous": 0,
+   "ramp_rate": 0.0,
+   "overall_rate": 0.0
+  },
+  "bdh_k16": {
+   "ramp_gates": 222,
+   "ramp_simultaneous": 48,
+   "all_gates": 484,
+   "all_simultaneous": 78,
+   "ramp_rate": 0.21621621621621623,
+   "overall_rate": 0.16115702479338842
+  },
+  "gptrope_k8": {
+   "ramp_gates": 222,
+   "ramp_simultaneous": 0,
+   "all_gates": 561,
+   "all_simultaneous": 5,
+   "ramp_rate": 0.0,
+   "overall_rate": 0.008912655971479501
+  },
+  "bdh_k8": {
+   "ramp_gates": 222,
+   "ramp_simultaneous": 116,
+   "all_gates": 245,
+   "all_simultaneous": 129,
+   "ramp_rate": 0.5225225225225225,
+   "overall_rate": 0.5265306122448979
+  }
+ },
+ "conditional_interference": {
+  "gptrope_k16": {
+   "had_all_before": 0,
+   "kept_all_after": 0,
+   "rate": null
+  },
+  "bdh_k16": {
+   "had_all_before": 20,
+   "kept_all_after": 13,
+   "rate": 0.65
+  },
+  "gptrope_k8": {
+   "had_all_before": 0,
+   "kept_all_after": 0,
+   "rate": null
+  },
+  "bdh_k8": {
+   "had_all_before": 16,
+   "kept_all_after": 13,
+   "rate": 0.8125
+  }
+ }
+}

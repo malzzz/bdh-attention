@@ -138,6 +138,8 @@ def load(tag):
 
 
 def main():
+    # D6: the 2x2 verdict quoted per-cell rates that lived only in stdout.
+    ART = {"experiment": "PAR basin 2x2", "cells": {}, "rows": []}
     out, missing = {}, []
     for cell, tags in CELLS.items():
         rows = []
@@ -171,6 +173,10 @@ def main():
                          "max_gp": med("max_gp"), "n_recap": med("n_recap"),
                          "T_first_med": statistics.median(tf) if tf else None}
         s = summary[cell]
+        ART["cells"][f"{cell[0]}_k{cell[1]}"] = {
+            "n": len(rows),
+            "n_pass": sum(1 for r in rows if r["pass"]),
+            "tags": [r["tag"] for r in rows]}
         print(f"{cell[0]+'/k'+str(cell[1]):16s} {len(rows):3d} "
               f"{str(npass)+'/'+str(len(rows)):>9s} {s['resid']:7.3f} "
               f"{s['resid_common']:10.3f} {s['resid_early']:12.3f} "
@@ -182,6 +188,9 @@ def main():
           f"{'rescom':>7s} {'early':>6s} {'T_exit':>8s} {'recap':>6s} {'max_gp':>7s} {'bind':>5s}")
     for cell in [("gptrope", 16), ("gptrope", 8), ("bdh", 16), ("bdh", 8)]:
         for r in out[cell]:
+            ART["rows"].append({k: r.get(k) for k in
+                                ("tag", "pass", "T_first", "resid",
+                                 "resid_common", "resid_early")})
             print(f"{r['tag']:24s} {'YES' if r['pass'] else 'no':>5s} "
                   f"{str(r['T_first'] or '-'):>8s} {r['resid']:7.3f} "
                   f"{r['resid_common']:7.3f} "
@@ -231,6 +240,10 @@ def main():
     print("The confirmatory BDH 3/4 vs control 0/6 at k_hi=16 (p = 0.0333)")
     print("is NOT restated by the extended BDH×16 cell — see prereg §4.")
     print("=" * 76)
+    out = os.path.join(ROOT, "results/p9/par_basin_2x2.json")
+    with open(out, "w") as f:
+        json.dump(ART, f, indent=1, default=float)
+    print(f"\nwrote {out}")
     return 0
 
 

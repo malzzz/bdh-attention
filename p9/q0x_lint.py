@@ -85,6 +85,10 @@ PRE_PROTOCOL = {
     "e0b_pre_reconstruction.json", "e0c_alignment_causal.json",
     "q02_counterfactual_replay.json", "q02b_order_sensitivity.json",
     "q0x_article_map.json",          # a data map, not a measurement
+    # PAR analyses: same repo, different experiment. They are NOT governed
+    # by the Q-0x protocol, so requiring its sha would be theatre. Listed
+    # explicitly so the exemption is a decision, not a silent skip.
+    "par_state_graph.json", "par_interference.json", "par_basin_2x2.json",
 }
 
 

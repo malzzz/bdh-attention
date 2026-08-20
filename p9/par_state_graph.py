@@ -157,6 +157,11 @@ def sccs(edges, nodes):
 
 
 def main():
+    # D6: the document quoted numbers that existed only in stdout. ART is
+    # filled from the SAME values that are printed, so the artifact and the
+    # report cannot drift apart.
+    ART = {"experiment": "PAR behavioural state graph", "taus": list(TAUS),
+           "odd_cells": sorted(ODD), "cells": {}, "by_tau": {}}
     for tau in TAUS:
         print("=" * 78)
         print(f"tau = {tau:.2f}")
@@ -169,12 +174,24 @@ def main():
             print(f"{'arm':10s} {'gates':>6s} {'states':>7s} {'edges':>6s} "
                   f"{'H(node)':>8s} {'H(edge)':>8s} {'SCC>1':>6s} "
                   f"{'mixed':>8s} {'1-parity':>9s}")
+            key = f"tau{tau:.2f}_k{kh}"
+            ART["by_tau"].setdefault(key, {"tau": tau, "k_hi": kh,
+                                           "cells": list(ks), "arms": {}})
             for nm, (nodes, edges, cont, _) in (("gptrope", G), ("bdh", B)):
                 tot = sum(nodes.values())
                 mix = sum(c for v, c in nodes.items() if classify(v, ks) == "mixed")
                 sing = sum(c for v, c in nodes.items()
                            if classify(v, ks) == "single-parity")
                 comps = [c for c in sccs(edges, nodes) if len(c) > 1]
+                ART["by_tau"][key]["arms"][nm] = {
+                    "gates": tot, "states": len(nodes), "edges": len(edges),
+                    "H_node": entropy(nodes), "H_edge": entropy(edges),
+                    "scc_gt1": len(comps),
+                    "mixed_frac": mix / max(tot, 1),
+                    "single_parity_frac": sing / max(tot, 1),
+                    "per_row": {t: len(load(t) or []) for t in
+                                CELLS[(nm, kh)]},
+                }
                 print(f"{nm:10s} {tot:6d} {len(nodes):7d} {len(edges):6d} "
                       f"{entropy(nodes):8.3f} {entropy(edges):8.3f} "
                       f"{len(comps):6d} {100*mix/max(tot,1):7.1f}% "
@@ -182,6 +199,16 @@ def main():
 
             gn, bn = set(G[0]), set(B[0])
             only_b, only_g = bn - gn, gn - bn
+            ART["by_tau"][key]["support_difference"] = {
+                "bdh_only_states": len(only_b),
+                "gptrope_only_states": len(only_g),
+                "bdh_only_top": [{"state": label(v, ks), "occupancy": B[0][v],
+                                  "class": classify(v, ks)}
+                                 for v in sorted(only_b, key=lambda v: -B[0][v])[:8]],
+                "gptrope_only": [{"state": label(v, ks), "occupancy": G[0][v],
+                                  "class": classify(v, ks)}
+                                 for v in sorted(only_g, key=lambda v: -G[0][v])],
+            }
             print(f"\n  SUPPORT DIFFERENCE")
             print(f"    states in BDH never in gptrope: {len(only_b)}")
             for v in sorted(only_b, key=lambda v: -B[0][v])[:8]:
@@ -208,6 +235,10 @@ def main():
                 print(f"    (all are > tau by construction; the question is by "
                       f"how much)")
         print()
+    out = os.path.join(ROOT, "results/p9/par_state_graph.json")
+    with open(out, "w") as f:
+        json.dump(ART, f, indent=1, default=float)
+    print(f"wrote {out}")
     return 0
 
 

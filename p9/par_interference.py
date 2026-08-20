@@ -101,6 +101,11 @@ def analyse(rows):
 
 
 def main():
+    # D6: numbers the document quotes must exist in an artifact, filled from
+    # the same values that are printed so the two cannot drift.
+    ART = {"experiment": "PAR interference / simultaneous competence",
+           "bar": BAR, "ramp_max_it": 18000,
+           "simultaneous_competence": {}, "conditional_interference": {}}
     print("PAR INTERFERENCE / SIMULTANEOUS COMPETENCE")
     print("Exploratory re-analysis of committed rows. No GPU.\n")
 
@@ -127,6 +132,10 @@ def main():
                 if r["it"] <= 18000:
                     rg += 1
                     rs += sv >= BAR
+        ART["simultaneous_competence"][f"{cell[0]}_k{cell[1]}"] = {
+            "ramp_gates": rg, "ramp_simultaneous": rs,
+            "all_gates": ag, "all_simultaneous": asum,
+            "ramp_rate": rs / max(rg, 1), "overall_rate": asum / max(ag, 1)}
         print(f"{cell[0]+'/k'+str(cell[1]):14s} {rg:11d} "
               f"{str(rs)+' ('+str(round(100*rs/max(rg,1)))+'%)':>14s} "
               f"{ag:10d} {str(asum)+' ('+str(round(100*asum/max(ag,1)))+'%)':>16s}")
@@ -147,11 +156,18 @@ def main():
                 if x["S_before"] >= BAR:
                     had += 1
                     kept += x["S_after"] >= BAR
+        ART["conditional_interference"][f"{cell[0]}_k{cell[1]}"] = {
+            "had_all_before": had, "kept_all_after": kept,
+            "rate": (kept / had) if had else None}
         rate = f"{kept/had:.3f}" if had else "n/a"
         print(f"{cell[0]+'/k'+str(cell[1]):14s} {had:15d} {kept:15d} {rate:>7s}")
     print("\n   NOTE: where 'had all before' is 0 the interference question")
     print("   CANNOT BE ASKED — the arm never reaches the precondition. That")
     print("   is itself the finding, not a missing measurement.")
+    out = os.path.join(ROOT, "results/p9/par_interference.json")
+    with open(out, "w") as f:
+        json.dump(ART, f, indent=1, default=float)
+    print(f"\nwrote {out}")
     return 0
 
 

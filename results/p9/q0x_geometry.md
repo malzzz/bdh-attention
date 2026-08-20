@@ -397,3 +397,51 @@ estimable.
 carries `EXPLORATORY — not in the pre-registration; no confirmatory
 conclusion may rest on it`, taken from the arm registry. L7 fails the run
 if a post-hoc arm is not so labelled.
+
+---
+
+## 11. Coverage of the procedure that actually decides — it under-covers
+
+Obligation C1: the only coverage evidence in this repo was for a
+**single-arm, iid, non-ratio** bootstrap on simulated lognormal lifetimes.
+Every verdict here comes from a **paired cluster percentile bootstrap on an
+RMST(384) ratio over 33 article clusters**. Validating one and reporting
+the other is validation by proxy.
+
+Measured directly (`p9/q0x_coverage.py`): the 33 observed articles are
+taken as the population, θ is the full-sample ratio, a study is 33 articles
+drawn with replacement, and the shipped procedure runs inside it. 300
+studies × 400 inner replicates. Monte-Carlo SE is 1.26 pp.
+
+| layer | arm | θ | coverage | vs nominal 95 % |
+|---|---|---:|---:|---|
+| 0 | isotropic | 1.99 | 94.3 % | ok |
+| 0 | nogeom | 3.33 | 94.7 % | ok |
+| 1 | isotropic | 2.00 | **90.7 %** | −3.4 SE |
+| 1 | nogeom | 2.49 | **91.7 %** | −2.6 SE |
+| 28 | isotropic | 3.18 | **92.3 %** | −2.1 SE |
+| 28 | nogeom | 4.33 | 94.0 % | ok |
+| 57 | isotropic | 9.04 | **92.3 %** | −2.1 SE |
+| 57 | nogeom | 16.56 | 93.3 % | ok |
+
+**The intervals are modestly anti-conservative. A nominal 95 % interval is
+really about 91–94 %, and on layer 1 the deficit is 3.4 SE — real, not
+Monte-Carlo noise.** Misses are roughly balanced between the two tails, so
+this is an interval that is slightly too *narrow* rather than one that is
+displaced. Every reported interval in this document should be read as
+approximately 92 % rather than 95 %.
+
+**No verdict flips.** The two `important` verdicts sit far from their bar:
+L28's lower bound would have to fall **34 %** and L57's **75 %** to reach
+2.0, against a width correction of a few percent. And widening only pushes
+`unresolved` further into `unresolved`, so L0 and L1 are unaffected in
+direction. The conclusions survive; the stated precision does not.
+
+This also finally discharges the deficit the estimator rebuild disclosed
+and never carried forward — the 88.2 % short-horizon RMST coverage. Layer
+57's observed arm has a median of 1 token and sits squarely in that regime,
+and it is one of the cells measured off nominal here.
+
+**Scope.** This is calibration against the *empirical* population of 33
+articles, not the text population they came from. A procedure can calibrate
+against the sample it was given and still generalise badly.
