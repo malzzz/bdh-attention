@@ -846,3 +846,62 @@ priced: a provenance-complete log is not merely KV-sized, it is KV-sized
 claim; no architecture comparison; the conditioning exponent is an upper
 bound. §6 of the E0 record states these in full and they travel with any
 restatement.
+
+---
+
+## 11. Amendment 3 — E0a corrects E0, and the chain is the point
+
+*Appended 2026-08-20. Record: `results/p9/e0a_key_alignment.md`.*
+
+E0 flagged one number as an unmeasured upper bound: the conditioning
+figure assumed every later key aligns with the direction being recovered.
+E0a measured that alignment and it inverted two of E0's own headlines
+within the hour.
+
+**Gated DeltaNet keys are not near-orthogonal.** Mean `cos²(k_t, k_{t+lag})`
+is 0.22–0.33 against a random baseline of `1/128 = 0.0078` — a 28–42×
+excess, up to 94× on one layer — and **flat in lag out to 256 tokens**. A
+128-dimensional key head occupies a cone of about four effective
+directions, with no decorrelation horizon inside the window.
+
+Because `A_j` acts on the left of the stored write, the extra shrink
+beyond the scalar decay is governed by exactly that `cos²`. Including it:
+
+| | decay gate only (E0) | with the projector (E0a) |
+|---|---:|---:|
+| median half-life | 45.1 tokens | **6.5 tokens** |
+| range over 48 layers | 1.5 – 431.0 | **1.3 – 12.7** |
+| spread | 288× | **9.6×** |
+
+**Killed:** "retention is a learned 288× per-layer allocation" (the
+spread is 9.6×; the `g`/`cos²` correlation is only +0.090, so it is not
+even a compensation mechanism), and "the first GDN layer after each
+attention layer retains ~3× longer" (101/34/36 tokens by macroblock
+position becomes 6.65/6.97/6.21 — the regularity was real in `g` and
+absent in effective retention). E0 §4 called the second one "a
+reproducible architectural regularity … exactly the kind of allocation
+the provenance framing predicts." It was a choice of statistic.
+
+**Survives:** the exact-annihilation result — β reaching exactly 1.0 in
+33 of 48 layers on 0.895 % of head-steps — is alignment-independent.
+And the conditioning constraint did not disappear, it **moved**: the same
+alignment that lowers the inversion bound raises the attenuation rate.
+Attenuation, not invertibility, is what closes the ledger.
+
+**Corrected standing statement.** The effective provenance horizon in
+Qwen3.8's GDN layers is **short and remarkably uniform — 1.3 to 12.7
+tokens, median 6.5, with no macroblock structure.** The state is a
+recency-weighted summary, not an addressable log. That is precisely what
+an `O(1)` state buys with the provenance it discards, and it is the first
+direct evidence for PC-1's premise rather than its arithmetic.
+
+**On the chain itself.** §4.2 (destroyed) → §9.2 (cannot be destroyed) →
+E0 (destroyed rarely, with dramatic per-layer structure) → E0a (destroyed
+rarely, with almost no per-layer structure, and 7× faster than E0 said).
+Four positions, each correcting the last, three of them mine. The
+underlying claim — *provenance is a cost, not a property* — has survived
+every correction while every quantitative dressing on it has been
+replaced. That is the honest state: the frame is holding and the numbers
+are not settled. Nothing in §6's program should be scheduled off E0's
+numbers without E0b re-measuring them per-event rather than in
+average-case.

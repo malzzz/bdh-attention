@@ -2,8 +2,16 @@
 
 **Result: the ledger is neither destroyed by algebra nor preserved by
 parameterisation. It is destroyed by numerics — through three distinct
-mechanisms, at rates that vary ~290× across layers and follow a
-systematic depth and macroblock-position structure.**
+mechanisms.**
+
+> **HEADLINE AMENDED BY E0a.** The original sentence continued *"…at
+> rates that vary ~290× across layers and follow a systematic depth and
+> macroblock-position structure."* Both of those clauses are **false**:
+> they come from measuring the decay gate `g` while ignoring the delta
+> projector. With the projector included the spread is 9.6×, not 290×,
+> the macroblock structure vanishes, and the median half-life is **6.5
+> tokens, not 45.1**. See `e0a_key_alignment.md`. Everything in §2 (exact
+> annihilation) is unaffected.
 
 This corrects P9_REFRAME §4.2 *and* its own Amendment 1. §4.2 said the
 delta rule destroys the event basis; Amendment 1 said it cannot, because
