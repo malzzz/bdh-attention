@@ -176,19 +176,24 @@ item 2 three lines later.
    γ starts below 0.5 — but note there is **no established depth trend**
    beyond the four shallow gate-dominant layers (§1.1), so this is an open
    descriptive question, not a gradient to extend.
-2. **The 16 full-attention layers — NEEDS A NEW CAPTURE.** Never
-   instrumented; the macroblock is `[GDN, GDN, GDN, attention]`. ~94 s of
-   GPU, but it is a capture, not a replay.
+2. ~~**The 16 full-attention layers.**~~ **WITHDRAWN — γ is not defined
+   there.** Full-attention layers have no decay gate and no delta
+   projector, so `A = Σ log g` and `B = Σ log ρ` do not exist for them.
+   This was never "a capture away"; it is a different measurement, and the
+   question it was posed to answer (do they interrupt the depth gradient)
+   presupposed a gradient that §1.1 has withdrawn.
 3. **γ conditioned on content.** The decomposition is per unit, so it can
    be conditioned on token regime, position, or document — none of which
    needs a counterfactual arm.
 4. **PAR at k16 only**, or a redesigned parity task whose shortcut family
    is certified before launch rather than after.
 
-**What would need new GPU:** instrumenting the 16 full-attention layers
-(item 2); any redesigned parity task (item 4); and a second checkpoint or
-non-delta linear model, to separate "this architecture" from "this
-instance of it".
+**What would need new GPU:** a redesigned parity task (item 4) — the only
+real GPU consumer, and one that buys *concurrency* not capability, since a
+PAR row is a ~38 MB model that trains on one 4090. Plus a second checkpoint
+or non-delta linear model, to separate "this architecture" from "this
+instance of it". The 27B capture itself is local: 94 s at a 20 GiB VRAM cap
+with CPU offload.
 
 ---
 
