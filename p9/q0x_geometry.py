@@ -69,6 +69,7 @@ import torch
 
 from p9.q0x_protocol import DESIGN as PROTO, ARM_REGISTRY, check_arms
 from p9 import q0x_envelope as ENV
+from p9 import q0x_boot as SBoot
 
 
 SWEEP_THRESHOLDS = (0.25, 0.50, 0.75)   # C6: swept for EVERY arm, not just primary
@@ -441,6 +442,27 @@ def main():
             if ci_cluster.get("estimable") and ci_iid.get("estimable"):
                 wi = ((ci_cluster["hi"] - ci_cluster["lo"])
                       / max(ci_iid["hi"] - ci_iid["lo"], 1e-12))
+            # B3: THE PRE-REGISTERED SECONDARY ENDPOINT, implemented.
+            # S8 defines it and the runner docstring restated it, but it had
+            # no implementation and serialised no verdict -- so it was a
+            # prose rule, not a pre-registered one. Paired cluster bootstrap
+            # on the survival DIFFERENCE in percentage points.
+            sec_ci, sec_pt = {}, {}
+            for h in PROTO.SEC_HORIZONS:
+                stat_h = SBoot.Statistic(
+                    f"S{h}", lambda t, s, h=h: S.km_at(t, s, h))
+                armb2 = a["reals"] if "reals" in a else (a["times"], a["events"])
+                ci_h = SBoot.resample(
+                    ((base["times"], base["events"]), armb2), stat_h,
+                    clusters=base["clusters"], B=args.boot, seed=args.seed,
+                    combine=lambda vs: 100.0 * (vs[1] - vs[0]))
+                sec_ci[h] = ([ci_h["lo"], ci_h["hi"]]
+                             if ci_h.get("estimable") else None)
+                sec_pt[h] = 100.0 * (
+                    S.km_at(*S.kaplan_meier(a["times"], a["events"])[:2], h)
+                    - S.km_at(*S.kaplan_meier(base["times"], base["events"])[:2], h))
+            sec_verdict = PROTO.secondary_verdict(sec_ci)
+
             # ARCH 6: a verdict never ships without its envelope.
             env = ENV.build(
                 arm, (base["times"], base["events"]),
@@ -451,6 +473,14 @@ def main():
             lay["ratio_vs_observed"][arm] = {
                 "point": pt, "ci_cluster": ci_cluster, "ci_iid": ci_iid,
                 "ci_width_inflation": wi, "verdict": verdict,
+                "secondary": {
+                    "rule": (f"important if the CI excludes "
+                             f"+-{PROTO.SEC_IMPORTANT_PP} pp at either of "
+                             f"h={list(PROTO.SEC_HORIZONS)}; small if inside "
+                             f"+-{PROTO.SEC_EQUIV_PP} pp at both"),
+                    "delta_pp": {str(h): sec_pt[h] for h in sec_pt},
+                    "ci_pp": {str(h): sec_ci[h] for h in sec_ci},
+                    "verdict": sec_verdict},
                 "envelope": env}
             tag = " <-- PRIMARY" if arm == PRIMARY_ARM else ""
             c = ci_cluster

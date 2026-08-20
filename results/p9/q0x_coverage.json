@@ -5,7 +5,7 @@
   "boot": 400,
   "nominal": 0.95,
   "tau": 384,
-  "protocol_sha": "8f3cf00cda4b31dc",
+  "protocol_sha": "37a9fc17d8a2d0be",
   "population": "the 33 observed articles; theta is the full-sample ratio",
   "limitation": "calibration against the EMPIRICAL population, not the text population"
  },

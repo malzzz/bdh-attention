@@ -30,6 +30,12 @@ L5  NUMBER PROVENANCE. Every distinctive numeric literal in a results
     document should resolve to a value in a committed artifact. This is
     the rule that would have caught `[8.04, 10.15]`.
 
+L8  RULE IMPLEMENTATION. Every decision rule the protocol declares must
+    have a serialised verdict in the artifact. The secondary +-15pp/+-5pp
+    endpoint was pre-registered, restated in the runner docstring, and
+    never implemented -- so it was a post-hoc reading wearing a
+    pre-registered label. A rule with no serialised verdict is not a rule.
+
 L7  VERDICT ENVELOPE. A verdict may not ship without its envelope --
     unit table, per-stratum effect with a homogeneity verdict, an all-arm
     threshold sweep, a declared analysis family, and quantile estimability.
@@ -235,9 +241,35 @@ def rule_L7(art, fails):
     return n
 
 
+def rule_L8(art, fails):
+    n = 0
+    for p, d in art:
+        for li, L in (d.get("layers") or {}).items():
+            for arm, R in (L.get("ratio_vs_observed") or {}).items():
+                if "verdict" not in R:
+                    continue
+                sec = R.get("secondary")
+                if not sec or "verdict" not in sec:
+                    fails.append((f"L8 {p} L{li}/{arm}",
+                                  "primary verdict serialised but the "
+                                  "PRE-REGISTERED secondary endpoint is not"))
+                    continue
+                # the serialised secondary verdict must equal what the rule
+                # returns from its own stored intervals
+                from p9.q0x_protocol import DESIGN
+                cis = {int(k): v for k, v in (sec.get("ci_pp") or {}).items()}
+                want = DESIGN.secondary_verdict(cis)
+                if sec["verdict"] != want:
+                    fails.append((f"L8 {p} L{li}/{arm}",
+                                  f"secondary verdict {sec['verdict']!r} but "
+                                  f"its own CIs imply {want!r}"))
+                n += 1
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rules", default="L1,L2,L3,L4,L5,L6,L7")
+    ap.add_argument("--rules", default="L1,L2,L3,L4,L5,L6,L7,L8")
     ap.add_argument("--warn-only", default="L5",
                     help="rules that report but do not fail the run")
     args = ap.parse_args()
@@ -268,9 +300,11 @@ def main():
     if "L6" in want:
         rule_L6(fails, docs)
     n7 = rule_L7(art, fails) if "L7" in want else 0
+    n8 = rule_L8(art, fails) if "L8" in want else 0
 
     print(f"q0x_lint: {len(art)} artifacts, {len(docs)} documents, "
-          f"{n3} verdicts re-derived, {n7} envelopes checked\n")
+          f"{n3} verdicts re-derived, {n7} envelopes, "
+          f"{n8} secondary verdicts re-derived\n")
     hard = [f for f in fails if f[0].split()[0] not in warn]
     soft = [f for f in fails if f[0].split()[0] in warn]
     for tag, msg in soft:

@@ -27,7 +27,7 @@
   "seq_len": 512,
   "n_articles": 33,
   "n_iso_realisations": 16,
-  "protocol_sha": "8f3cf00cda4b31dc",
+  "protocol_sha": "37a9fc17d8a2d0be",
   "seed": 20260820,
   "boot": 2000,
   "arms_declared": {
@@ -8418,6 +8418,24 @@
      },
      "ci_width_inflation": 1.8191715714383783,
      "verdict": "small",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 3.0059523809523867,
+       "128": 2.8125000000000067
+      },
+      "ci_pp": {
+       "32": [
+        2.190563725490206,
+        4.047619047619017
+       ],
+       "128": [
+        2.24687725468975,
+        3.406531531531537
+       ]
+      },
+      "verdict": "small"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -8574,6 +8592,24 @@
      },
      "ci_width_inflation": 2.6192515403956547,
      "verdict": "unresolved",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 8.54166666666672,
+       "128": 20.267857142857157
+      },
+      "ci_pp": {
+       "32": [
+        6.698006025326815,
+        10.774745220057705
+       ],
+       "128": [
+        18.61597295168066,
+        21.951789795310013
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -8733,6 +8769,24 @@
      },
      "ci_width_inflation": 3.062787798974571,
      "verdict": "unresolved",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 10.446428571428607,
+       "128": 32.857142857142875
+      },
+      "ci_pp": {
+       "32": [
+        8.07291666666666,
+        13.244292371553925
+       ],
+       "128": [
+        30.805604547562275,
+        34.675561417748796
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -8893,6 +8947,24 @@
      },
      "ci_width_inflation": 2.4875272476827845,
      "verdict": "small",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 0.3422619047619091,
+       "128": -0.6547619047618969
+      },
+      "ci_pp": {
+       "32": [
+        -1.2469223484848666,
+        2.1271391369047645
+       ],
+       "128": [
+        -2.0562446698343084,
+        0.7106218434343256
+       ]
+      },
+      "verdict": "small"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -9048,6 +9120,24 @@
      },
      "ci_width_inflation": 2.6837241246739443,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 11.354166666666682,
+       "128": 36.086309523809526
+      },
+      "ci_pp": {
+       "32": [
+        8.928243172268914,
+        14.268160635964906
+       ],
+       "128": [
+        34.05919256907299,
+        38.049006037287334
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
       "arm_breaks": [
@@ -16674,6 +16764,24 @@
      },
      "ci_width_inflation": 1.5259273594998835,
      "verdict": "small",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 1.7410714285714475,
+       "128": 3.3482142857143056
+      },
+      "ci_pp": {
+       "32": [
+        1.2499999999999951,
+        2.24790779798761
+       ],
+       "128": [
+        2.7462121212121255,
+        3.9828431372549016
+       ]
+      },
+      "verdict": "small"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -16830,6 +16938,24 @@
      },
      "ci_width_inflation": 1.5732411299248144,
      "verdict": "unresolved",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 4.2410714285714555,
+       "128": 12.023809523809547
+      },
+      "ci_pp": {
+       "32": [
+        3.5010540674603066,
+        5.070564163165271
+       ],
+       "128": [
+        11.342592592592588,
+        12.760592623873887
+       ]
+      },
+      "verdict": "unresolved"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -16989,6 +17115,24 @@
      },
      "ci_width_inflation": 1.8887740406624538,
      "verdict": "unresolved",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 4.434523809523835,
+       "128": 14.523809523809545
+      },
+      "ci_pp": {
+       "32": [
+        3.5827020202020217,
+        5.535753446115304
+       ],
+       "128": [
+        13.419024806892436,
+        15.625351914414416
+       ]
+      },
+      "verdict": "unresolved"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -17149,6 +17293,24 @@
      },
      "ci_width_inflation": 1.992650797604759,
      "verdict": "small",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 1.9791666666666847,
+       "128": 3.645833333333344
+      },
+      "ci_pp": {
+       "32": [
+        1.4136904761904876,
+        2.589718110380121
+       ],
+       "128": [
+        2.9946986607142834,
+        4.300693714985998
+       ]
+      },
+      "verdict": "small"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -17305,6 +17467,24 @@
      },
      "ci_width_inflation": 1.5784027793307542,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 5.000000000000029,
+       "128": 16.369047619047638
+      },
+      "ci_pp": {
+       "32": [
+        3.9413275867779367,
+        6.339452145989996
+       ],
+       "128": [
+        15.435277251683486,
+        17.35131083683475
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
       "arm_breaks": [
@@ -25681,6 +25861,24 @@
      },
      "ci_width_inflation": 2.3270533503014708,
      "verdict": "unresolved",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 9.895833333333332,
+       "128": 3.705357142857149
+      },
+      "ci_pp": {
+       "32": [
+        8.272058823529422,
+        11.672794117647062
+       ],
+       "128": [
+        2.702471444658938,
+        4.687499999999996
+       ]
+      },
+      "verdict": "unresolved"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -25837,6 +26035,24 @@
      },
      "ci_width_inflation": 1.5895471178402238,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 26.800595238095237,
+       "128": 20.877976190476236
+      },
+      "ci_pp": {
+       "32": [
+        25.088968399859958,
+        28.47245065789473
+       ],
+       "128": [
+        19.136733832046357,
+        22.691491714929224
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -25995,6 +26211,24 @@
      },
      "ci_width_inflation": 1.6384047337322467,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 30.59523809523812,
+       "128": 28.377976190476218
+      },
+      "ci_pp": {
+       "32": [
+        28.523092830882405,
+        32.38697240259735
+       ],
+       "128": [
+        25.915009469696965,
+        30.521446078431328
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -26154,6 +26388,24 @@
      },
      "ci_width_inflation": 1.718814542170609,
      "verdict": "unresolved",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 23.750000000000004,
+       "128": 10.59523809523811
+      },
+      "ci_pp": {
+       "32": [
+        21.577162114845983,
+        25.773809523809533
+       ],
+       "128": [
+        9.598214285714302,
+        11.613175675675693
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -26311,6 +26563,24 @@
      },
      "ci_width_inflation": 1.276376977556593,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 32.06845238095237,
+       "128": 38.869047619047635
+      },
+      "ci_pp": {
+       "32": [
+        30.025317136989926,
+        34.01199494949492
+       ],
+       "128": [
+        36.96433738425922,
+        40.683338439542524
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
       "arm_breaks": [
@@ -32002,6 +32272,24 @@
      },
      "ci_width_inflation": 1.7464809904171583,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 9.776785714285717,
+       "128": 0.7142857142857136
+      },
+      "ci_pp": {
+       "32": [
+        8.775252525252528,
+        10.759320175438589
+       ],
+       "128": [
+        0.352328431372549,
+        1.1011904761904754
+       ]
+      },
+      "verdict": "unresolved"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -32158,6 +32446,24 @@
      },
      "ci_width_inflation": 1.7089851864570285,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 27.291666666666682,
+       "128": 14.836309523809557
+      },
+      "ci_pp": {
+       "32": [
+        25.952315301120446,
+        28.631727430555557
+       ],
+       "128": [
+        13.84305357989569,
+        15.808016196343415
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -32315,6 +32621,24 @@
      },
      "ci_width_inflation": 1.8388587242721717,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 30.014880952380963,
+       "128": 19.732142857142883
+      },
+      "ci_pp": {
+       "32": [
+        28.71242559523811,
+        31.43406425070028
+       ],
+       "128": [
+        18.73434095860566,
+        20.46583520561005
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -32473,6 +32797,24 @@
      },
      "ci_width_inflation": 1.6628357125400512,
      "verdict": "unresolved",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 6.101190476190474,
+       "128": 1.607142857142859
+      },
+      "ci_pp": {
+       "32": [
+        5.167187129563774,
+        7.107843137254903
+       ],
+       "128": [
+        1.1574074074074074,
+        2.083685247747748
+       ]
+      },
+      "verdict": "unresolved"
+     },
      "envelope": {
       "family": "preregistered",
       "arm_breaks": [
@@ -32628,6 +32970,24 @@
      },
      "ci_width_inflation": 1.7393982077706698,
      "verdict": "important",
+     "secondary": {
+      "rule": "important if the CI excludes +-15.0 pp at either of h=[32, 128]; small if inside +-5.0 pp at both",
+      "delta_pp": {
+       "32": 31.800595238095248,
+       "128": 26.190476190476232
+      },
+      "ci_pp": {
+       "32": [
+        30.376496671303645,
+        33.210871848739494
+       ],
+       "128": [
+        25.477145010964882,
+        26.83099376114084
+       ]
+      },
+      "verdict": "important"
+     },
      "envelope": {
       "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
       "arm_breaks": [

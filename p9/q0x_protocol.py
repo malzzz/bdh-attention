@@ -67,6 +67,16 @@ class Design:
     EQUIV_HI: float = 1.25
     ALPHA: float = 0.05
 
+    # --- SECONDARY decision rule (S8), previously prose-only -----------
+    # S8: "Survival at h = 32 and h = 128, in percentage points: important
+    # if the CI excludes +-15 pp at either horizon; small if it lies inside
+    # +-5 pp at both." It was restated in the runner docstring and NEVER
+    # implemented, so no artifact carried a secondary verdict and the rule
+    # was a post-hoc reading rather than a pre-registered one.
+    SEC_HORIZONS: tuple = (32, 128)
+    SEC_IMPORTANT_PP: float = 15.0
+    SEC_EQUIV_PP: float = 5.0
+
     # --- arms ---------------------------------------------------------
     ARMS: tuple = ("observed", "centred", "whitened", "isotropic", "shuffled")
     PRIMARY_ARM: str = "isotropic"
@@ -82,6 +92,24 @@ class Design:
         if lo >= self.IMPORTANT:
             return "important"
         if lo >= self.EQUIV_LO and hi <= self.EQUIV_HI:
+            return "small"
+        return "unresolved"
+
+    def secondary_verdict(self, cis):
+        """THE pre-registered secondary rule. One spelling, repo-wide.
+
+        cis: {horizon: (lo, hi)} for the arm-minus-observed survival
+        difference, in PERCENTAGE POINTS.
+        """
+        hs = list(self.SEC_HORIZONS)
+        if any(h not in cis or cis[h] is None or cis[h][0] is None
+               for h in hs):
+            return "unresolved"
+        if any(cis[h][0] > self.SEC_IMPORTANT_PP
+               or cis[h][1] < -self.SEC_IMPORTANT_PP for h in hs):
+            return "important"
+        if all(cis[h][0] >= -self.SEC_EQUIV_PP
+               and cis[h][1] <= self.SEC_EQUIV_PP for h in hs):
             return "small"
         return "unresolved"
 

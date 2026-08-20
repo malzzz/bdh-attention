@@ -445,3 +445,42 @@ and it is one of the cells measured off nominal here.
 **Scope.** This is calibration against the *empirical* population of 33
 articles, not the text population they came from. A procedure can calibrate
 against the sample it was given and still generalise badly.
+
+---
+
+## 12. The secondary endpoint, implemented — and it disagrees with the primary
+
+§8 pre-registered a secondary endpoint and the runner docstring restated
+it, but **it was never implemented and no artifact ever carried its
+verdict** — so it was a post-hoc reading wearing a pre-registered label.
+It now has one spelling (`DESIGN.secondary_verdict`), is computed by a
+paired cluster bootstrap on the survival difference in percentage points,
+is serialised, and lint rule L8 re-derives it from its own stored intervals.
+
+**Four cells where the two pre-registered endpoints disagree:**
+
+| layer | arm | primary | secondary | Δ at h=128 |
+|---|---|---|---|---|
+| 0 | **isotropic** | `unresolved` | **`important`** | +32.9 pp [+30.8, +34.7] |
+| 0 | whitened | `unresolved` | `important` | +20.3 pp [+18.6, +22.0] |
+| 28 | shuffled | `unresolved` | `important` | +10.6 pp [+9.6, +11.6] |
+| 57 | centred | `important` | `unresolved` | +0.7 pp [+0.4, +1.1] |
+
+**The first row is the consequential one.** On layer 0 the *primary*
+pre-registered endpoint says `unresolved` (1.99×, straddling the 2.0 bar)
+while the *secondary* pre-registered endpoint says `important` — survival
+at h = 128 nearly triples, +32.9 pp with an interval nowhere near ±15 pp.
+Both were fixed in advance. Neither is post-hoc.
+
+This is not a measurement problem and more data will not settle it. It is
+the same fact §6 identified from the other side: **the intervention changes
+the shape of the survival distribution**, so an area-ratio and a
+fixed-horizon survival difference are measuring different features and can
+legitimately disagree. Layer 0 has a large unaffected early body that
+dilutes the RMST ratio, and a tail that geometry removal massively extends.
+
+The headline retains the primary verdict, because that is what §8 makes
+primary. But **"unresolved on layers 0 and 1" is now an incomplete
+statement of the pre-registered result** and should not be quoted without
+its secondary counterpart. Layer 1 is unaffected — both endpoints return
+`unresolved` there (+14.5 pp, just inside the ±15 pp bar).
