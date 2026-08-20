@@ -102,6 +102,44 @@ matched pair says so directly:
 holding them together shows this is not a representational-capacity
 threshold. It is attractor residence.
 
+### 3b. What the rate CANNOT establish at this n — computed before the last row landed
+
+The frozen §4 rule fires on **≥ 1/6**. That is an **existence** test, not
+a rate test, and the distinction is load-bearing for the sentence filed.
+Exact one-sided tests against the matched `k_hi` = 16 control cell
+(`par_curr_s0..s5`, 0/6):
+
+| `k_hi`=8 control rate | one-sided exact p vs 0/6 | |
+|---|---:|---|
+| 1/6 | **0.5000** | not significant |
+| 2/6 | **0.2273** | not significant |
+| 3/6 | **0.0909** | not significant |
+| 4/6 | 0.0303 | first rate that reaches p < 0.05 |
+
+**At six seeds per range, no observable outcome below 4/6 establishes a
+rate difference.** For reference, the phase's confirmatory comparison
+(BDH 3/4 vs control 0/6 at `k_hi` = 16) gives p = 0.0333.
+
+So the restatement rests on **three things, of decreasing strength**, and
+must not be written as though it rests on the strongest:
+
+1. **Existence (strong).** A matched control acquired the criterion at
+   `k_hi` = 8. Across every `k_hi` = 16 control row on disk — six matched
+   plus two doubled-warm — none ever did, at any seed, under any of the
+   three remediation recipes. If range were irrelevant, that asymmetry
+   has no explanation.
+2. **The matched-seed pair (suggestive).** `s5` fails at 16 and passes at
+   8 with identical `seed_init`/`seed_data`. **n = 1 pair.** It is
+   consistent with a range effect and equally consistent with the
+   acquisition lottery this family has documented since vg1.
+3. **The rate (not established).** Whatever `[x/6]` turns out to be, it
+   does not differ significantly from 0/6 at this n.
+
+**Therefore the filed sentence should say the contrast is confounded with
+task range and that a matched control can acquire at the shrunk range —
+and should NOT say the control's rate is higher at `k_hi` = 8.** The
+second claim is unsupported and this wave cannot support it.
+
 ## 4. The sixth over-reach, as §4 requires it be named
 
 Joining §A8.5's five:
@@ -141,7 +179,13 @@ Joining §A8.5's five:
    `results/p8/prereg/par_shrink.md` §1 and §6. **The restatement above
    is worded to hold under either**, because it reports what was measured
    rather than which lever it discharged.
-3. Whether a matched BDH arm at `k_hi` = 8 is worth buying. It is cheap
+3. Whether §3b changes the disposition. If the coordinator judges an
+   existence result insufficient to restate §A9.3, the alternative is to
+   record the wave as run, report the existence result, and leave the
+   licensed sentence standing with the third lever now marked *run, one
+   control acquired, rate not established*. That is a defensible reading
+   of the same data and it is the coordinator's call, not mine.
+4. Whether a matched BDH arm at `k_hi` = 8 is worth buying. It is cheap
    (~$1.50, or ~2 GPU-hours locally) and it is the only thing that would
    turn this from "the control can count at 8" into a comparison at the
    shrunk range.
