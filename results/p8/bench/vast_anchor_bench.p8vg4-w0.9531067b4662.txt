@@ -1,0 +1,24 @@
+# p8ops/anchor_bench.py — per-instance platform anchor (perf_review §5 / README Vast step 4)
+{"anchor_bench": 1, "host": "9531067b4662", "torch": "2.13.0+cu126", "cuda": "12.6", "driver": "580.173.02", "gpu": "NVIDIA GeForce RTX 4090", "capability": [8, 9], "utc": "2026-08-18T01:23:35Z", "anchors": {"base": 46.4, "delta": 118.7, "t20": 92.1}, "tol": 0.1}
+cand5 equivalence: max|level_out diff| fp32 = 2.921e-06
+COMPILED baseline _level_fast                    50.0 ms/step (reps ['49.8', '50.2', '50.0'])  peak  5.83 GB
+/usr/local/lib/python3.12/dist-packages/torch/_inductor/lowering.py:2352: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+COMPILED delta C=128 orig                       122.8 ms/step (reps ['122.6', '122.8', '122.8'])  peak 11.16 GB
+/usr/local/lib/python3.12/dist-packages/torch/_inductor/lowering.py:2352: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+COMPILED delta C=128 T20-reassoc (cand5)         95.4 ms/step (reps ['95.4', '95.3', '95.4'])  peak  9.74 GB
+  cand5 vs orig: 1.287x speedup, peak 11.16 -> 9.74 GB
+delta C=128 orig + PER-LEVEL ckpt (cand2)       165.3 ms/step (reps ['165.3', '165.2', '165.4'])  peak  2.44 GB
+  cand2 vs orig: 1.35x time, peak 11.16 -> 2.44 GB
+/usr/local/lib/python3.12/dist-packages/torch/_inductor/lowering.py:2352: FutureWarning: `torch._prims_common.check` is deprecated and will be removed in the future. Please use `torch._check*` functions instead.
+  check(
+delta C=128 orig + CHUNK-BODY ckpt (cand6)      144.2 ms/step (reps ['144.2', '144.2', '144.2'])  peak  8.93 GB
+  cand6 vs orig: 1.17x time, peak 11.16 -> 8.93 GB
+total wall 151s
+
+anchor comparison (tol +/-10%; contract rows marked *)
+  * baseline _level_fast            50.0 ms vs anchor   46.4  ratio 1.077  ok
+  * delta C=128 orig               122.8 ms vs anchor  118.7  ratio 1.034  ok
+    delta C=128 T20 (cand5)         95.4 ms vs anchor   92.1  ratio 1.036  ok
+ANCHOR VERDICT: PASS (both contract anchors within 10%; total wall 151s — this run's wall includes cold torch.compile on a fresh cache root, which is the cold-vs-warm dt0 the README asks for)
