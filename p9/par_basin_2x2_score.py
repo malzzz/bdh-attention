@@ -197,13 +197,24 @@ def main():
     # ---- reading order, first match wins (prereg §3)
     g16, g8 = summary[("gptrope", 16)], summary[("gptrope", 8)]
     b16, b8 = summary[("bdh", 16)], summary[("bdh", 8)]
-    # cross-range comparisons use resid_common (see the note at COMMON_EVEN)
-    arch_resid = (b16["resid_common"] < g16["resid_common"]
-                  and b8["resid_common"] < g8["resid_common"])
+    # The reading order runs on resid_EARLY, not resid/resid_common.
+    # Both of those are whole-run and therefore CIRCULAR: a row that passes
+    # must have left the basin, so low residence is guaranteed by the very
+    # outcome the statistic is meant to predict. Their denominators also
+    # differ by outcome (39-97 gates), because passing rows stop early.
+    # resid_early (it <= 12000) is measured before the ramp completes and
+    # before the earliest possible first passage (17000), and uses exactly
+    # 25 gates for every completed row — so it is both non-circular and
+    # automatically comparable across cells.
+    # CHANGED 2026-08-20, with par_basin_bdh8_s5 still running and the
+    # factorial therefore incomplete, so the change cannot be
+    # outcome-selected. resid and resid_common are still reported.
+    arch_resid = (b16["resid_early"] < g16["resid_early"]
+                  and b8["resid_early"] < g8["resid_early"])
     arch_pass = (b16["pass"] / b16["n"] > g16["pass"] / g16["n"]
                  and b8["pass"] / b8["n"] > g8["pass"] / g8["n"])
-    range_resid = (abs(g8["resid_common"] - g16["resid_common"]) > 0.10
-                   and abs(b8["resid_common"] - b16["resid_common"]) > 0.10)
+    range_resid = (abs(g8["resid_early"] - g16["resid_early"]) > 0.10
+                   and abs(b8["resid_early"] - b16["resid_early"]) > 0.10)
     arch_only = arch_resid and not range_resid
 
     print("\n" + "=" * 76)
