@@ -18,11 +18,26 @@ Monte-Carlo variability was invisible); and the `shuffled` permutation is
 drawn **per unit** (it was four draws per layer, shared across all 35 × 48
 units).*
 
-**Removing the learned key geometry is *important* in the deep layers and
-*unresolved* in the shallow ones. It is "small" nowhere — the equivalence
-region [0.80, 1.25] is not entered by any layer.** Layers 0 and 1 land
-almost exactly on the 2.0 bar, which is the honest outcome the
-three-verdict rule exists to permit.
+**Removing the learned key geometry is *important* in the deep layers on
+the primary endpoint. On the shallow layers the two pre-registered
+endpoints DISAGREE and no endpoint-independent verdict is available.**
+
+Stated precisely, because the shorter version was collapsing two
+pre-registered endpoints into one:
+
+> The **RMST(384) endpoint** is `unresolved` at layers 0 and 1 (1.99×,
+> 2.00×, straddling the 2.0 bar) and `important` at layers 28 and 57.
+> The **fixed-horizon survival endpoint** identifies an *important* effect
+> at layer 0 (+32.9 pp at h = 128) and agrees elsewhere. **The
+> disagreement reflects distribution-shape dependence and precludes a
+> single endpoint-independent verdict** (§12).
+
+It is "small" nowhere on the primary endpoint — the equivalence region
+[0.80, 1.25] is entered by no layer.
+
+**Intervals are calibrated at ~91–95 %, not 95 %** (§11). Every interval
+below should be read that way; there is no analytical correction applied
+and none is claimed.
 
 > **⚠ Read the ratio as a truncated-area contrast, not a lifetime
 > multiplier.** Independent review established that no single
