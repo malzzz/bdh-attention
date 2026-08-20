@@ -789,3 +789,60 @@ missing adversarial passes — three proposer lenses and five verifiers lost
 to a usage limit, the contrarian lens among them — are outstanding
 obligations, not optional extras, and §0's warning about correlated
 evidence applies to Amendment 1 exactly as it applied to §4.
+
+---
+
+## 10. Amendment 2 — E0 has run, and it corrects Amendment 1
+
+*Appended 2026-08-20. Full record: `results/p9/e0_provenance.md`;
+artifact `results/p9/e0_gdn_provenance.json`; runner
+`p9/e0_gdn_provenance.py`, committed at `2e1c3cc` before the result
+existed.*
+
+**§9.2 asserted that `β_t ∈ (0,1)` strictly, so `A_t` is invertible "at
+every step, for every input, by construction", and that the singular
+`β = 1` case "is not reachable by this parameterisation." That is true in
+ℝ and false in BF16, which is the arithmetic the model runs in.**
+
+BF16 carries 8 mantissa bits, so the representable spacing just below 1.0
+is 2⁻⁷; `sigmoid` saturates to exactly 1.0 for `b ≳ 8`, and the rounding
+happens in the projection *before* the kernel's cast to FP32, so the cast
+does not undo it. At `β = 1` with `‖k‖ = 1`, `A_t = I − k kᵀ` has minimum
+eigenvalue 0 and **rank 127 of 128** — an exact rank-1 annihilation.
+
+Measured over 9,437,184 head-steps: **β reaches exactly 1.0 in 33 of 48
+layers**, and **0.895 %** of head-steps sit above 0.99.
+
+So the sequence of claims runs: §4.2 said the ledger is destroyed;
+§9.2 said it cannot be; **E0 says it is destroyed on a small, countable
+fraction of events and attenuated on the rest.** Both earlier positions
+were too clean. The surviving statement is the one Amendment 1 reached
+for and could not yet support with numbers:
+
+> Provenance is a **cost**, and the cost is now in units — a per-layer
+> half-life, an annihilation rate, and a conditioning exponent, all
+> measurable in 24 seconds on one idle GPU.
+
+Two further results, neither of which any track was positioned to find:
+
+- **Retention spans 288× across layers** (half-life 1.5 → 431 tokens),
+  climbing with depth and swinging back to aggressive overwrite in the
+  deepest block. Retention is a *learned per-layer allocation*, not an
+  architectural constant.
+- **Position within the repeating `[GDN, GDN, GDN, attention]` macroblock
+  predicts retention**: the first GDN layer after each attention layer
+  holds ~3× longer than its two successors (median half-life 101 vs 34
+  and 36 tokens), reproducibly across all 16 macroblocks.
+
+**Consequences for the program.** E0b stops being speculative: run the
+reconstruction on a long-half-life position-0 layer, use layer 1
+(half-life 1.5 tokens) as the negative control, and expect failure
+exactly on the β = 1.0 steps — which are now enumerable in advance rather
+than discovered as an unexplained residual. PC-1 is unchanged but better
+priced: a provenance-complete log is not merely KV-sized, it is KV-sized
+**and lossy**.
+
+**Scope.** One corpus, one length, one precision policy; no behavioural
+claim; no architecture comparison; the conditioning exponent is an upper
+bound. §6 of the E0 record states these in full and they travel with any
+restatement.
