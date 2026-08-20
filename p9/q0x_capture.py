@@ -98,6 +98,7 @@ def main():
     ap.add_argument("--out", default="results/p9/q0x_streams.pt")
     args = ap.parse_args()
 
+    from p9.q0x_protocol import DESIGN as PROTO
     from transformers import AutoModelForCausalLM, AutoTokenizer
     import transformers.models.qwen3_5.modeling_qwen3_5 as M
 
@@ -186,6 +187,7 @@ def main():
         "corpus": meta,
         "model": args.model,
         "parquet": args.parquet,
+        "provenance": PROTO.provenance(inputs={"parquet": args.parquet}),
         "note": ("v is intentionally not captured: the transported write is "
                  "u_t v_0^T, so the norm ratio ||M_t||/||M_0|| = "
                  "||u_t||/||u_0|| does not depend on v. See module docstring."),

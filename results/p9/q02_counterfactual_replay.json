@@ -151,5 +151,11 @@
   128,
   256
  ],
- "verdict": "c_partial_contributor"
+ "verdict": "c_partial_contributor",
+ "_status": {
+  "state": "SUPERSEDED",
+  "on": "2026-08-20",
+  "why": "n=24; null CI on the ratio is [0.47,2.55] \u2014 uninformative either way",
+  "superseded_by": "results/p9/q0x_gamma.md"
+ }
 }

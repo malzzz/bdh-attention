@@ -1,4 +1,11 @@
-"""E0c — is key alignment the CAUSE of the short provenance horizon?
+"""[SUPERSEDED 2026-08-20 — read this first.] The findings this module
+states in the present tense are withdrawn: E0a's alignment magnitudes and
+E0c's synthetic 5.4-10.1x were falsified by Q-02 and then replaced
+outright by the gamma(h) decomposition (results/p9/q0x_gamma.md), which
+shows geometry and gate exchanging dominance with horizon on 41 of 48 GDN
+layers. Retained unedited below as instrument-development history.
+
+E0c — is key alignment the CAUSE of the short provenance horizon?
 
 E0a established a correlation: keys are 28-42x more aligned than random,
 and the closed-form per-step shrink that alignment implies collapses the

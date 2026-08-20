@@ -234,3 +234,55 @@ def assert_tau_observable(tau=None, starts=None, seq_len=None):
             f"tau={tau} exceeds the smallest observation window ({worst}, "
             f"from start={max(starts)}). Every unit would be extrapolated.")
     return worst
+
+
+def provenance(argv=None, inputs=None):
+    """D2/D3/D7/F1/F4 — the identity of everything that shaped these numbers.
+
+    Filed because five separate obligations reduced to the same omission:
+    an artifact that cannot say which code, which interpreter, which
+    library versions or which upstream file produced it cannot be checked
+    against anything. `q0x_streams.pt` recorded none of this, and the
+    runner silently dropped `parquet` from what the capture did record.
+    """
+    import hashlib, os, platform, subprocess, sys, time
+    def sha(p, n=1 << 20):
+        try:
+            h = hashlib.sha256()
+            with open(p, "rb") as f:
+                while (b := f.read(n)):
+                    h.update(b)
+            return h.hexdigest()[:16]
+        except Exception:
+            return None
+    def git(*a):
+        try:
+            return subprocess.run(("git",) + a, capture_output=True, text=True,
+                                  timeout=10).stdout.strip() or None
+        except Exception:
+            return None
+    try:
+        import torch as _t
+        tv, cu = _t.__version__, getattr(_t.version, "cuda", None)
+    except Exception:
+        tv = cu = None
+    try:
+        import transformers as _tf
+        tfv = _tf.__version__
+    except Exception:
+        tfv = None
+    return {
+        "git_rev": git("rev-parse", "HEAD"),
+        "git_dirty": bool(git("status", "--porcelain")),
+        "run_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "argv": list(argv if argv is not None else sys.argv),
+        # F4: the repo mandates the bdh-poc venv; the Qwen captures need the
+        # qua-moe venv for pyarrow. Record which one actually ran.
+        "interpreter": sys.executable,
+        "python": platform.python_version(),
+        "torch": tv, "torch_cuda": cu, "transformers": tfv,
+        "host": platform.node(),
+        # D7: never drop an input identity an upstream stage recorded.
+        "inputs": {k: {"path": v, "sha256_16": sha(v)}
+                   for k, v in (inputs or {}).items()},
+    }

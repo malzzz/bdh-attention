@@ -323,6 +323,13 @@ def main():
                                   "isotropic draw and the shuffle permutation "
                                   "are resampled as variance components"},
            "model": d.get("model"), "corpus": d.get("corpus"),
+           # D7: carry EVERY upstream identity forward, including the ones a
+           # previous version of this line silently dropped.
+           "parquet": d.get("parquet"),
+           "upstream_provenance": d.get("provenance"),
+           "provenance": PROTO.provenance(
+               inputs={"streams": args.streams,
+                       "article_map": args.article_map}),
            "layers": {}}
 
     for li in layers:

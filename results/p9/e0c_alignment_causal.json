@@ -374,5 +374,11 @@
   }
  },
  "reps": 8,
- "verdict": "alignment_causal"
+ "verdict": "alignment_causal",
+ "_status": {
+  "state": "SUPERSEDED",
+  "on": "2026-08-20",
+  "why": "synthetic magnitudes falsified by Q-02; superseded by q0x_gamma",
+  "superseded_by": "results/p9/q0x_gamma.md"
+ }
 }

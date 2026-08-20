@@ -1,3 +1,19 @@
+> **⚠ SCOPE CORRECTION 2026-08-20 — the headline pooled two laws, one of
+> which failed its own launch gate.** `results/p8/par_shortcut_family_defect.md`
+> shows the enlarged shortcut family reaching **0.6138** at the `k_hi = 8`
+> criterion level, against that wave's own **0.55** launch-block — so the
+> k8 rows rest on a task design that **FAILS**. `k_hi = 16` passes at
+> **0.5410**.
+>
+> The published **11/12 vs 1/12** is `(5+6)/12` against `(0+1)/12`, pooling
+> both. **Restricted to the certified law it is `BDH 5/6` against
+> `gptrope 0/6`** — a smaller n, the same direction, and on ground that
+> holds. The k8 half (BDH 6/6, gptrope 1/6) is retained as descriptive and
+> may not carry a confirmatory claim.
+>
+> The architecture conclusion survives the restriction. The pooled
+> *fraction* does not, and should not be quoted.
+
 # PAR basin 2×2 — verdict
 
 **The frozen reading order fires READING 1: architecture affects basin
