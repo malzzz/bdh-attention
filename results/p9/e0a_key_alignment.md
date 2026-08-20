@@ -93,6 +93,16 @@ its own key for a median of ~6.5 tokens.** That is an order of magnitude
 shorter than the decay gate alone implies, and it is the number that
 governs whether an event is separable later.
 
+**A provenance half-life is not an information horizon.** This is the
+caveat that must travel with the number (coordinator, 2026-08-20): a
+recursive state can preserve *transformed and compressed consequences* of
+far older information long after the original event's identifiable
+contribution has decayed. What is measured here is **lineage persistence
+under the operator** — how long an event remains separately attributable
+— not effective receptive field. Those are different quantities and only
+the first is measured. That distinction is arguably the more interesting
+one, because PC-1 is a claim about exactly it.
+
 This does not contradict the model's long-context behaviour. It says the
 GDN state is a strongly recency-weighted summary rather than an
 addressable log — which is exactly what an O(1) state buys with the

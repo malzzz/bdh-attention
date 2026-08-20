@@ -52,8 +52,22 @@ step, for every input, by construction of the parameterisation. The
 singular full-overwrite case β = 1 … is not reachable by this
 architecture."*
 
-True in ℝ. **False in BF16.** BF16 has 8 mantissa bits, so the
-representable spacing just below 1.0 is 2⁻⁷ = 0.0078:
+True in ℝ. **False in BF16.**
+
+> **THRESHOLD CORRECTED 2026-08-20** (coordinator). This section
+> originally said saturation occurs "for `b ≳ 8`". That is too high. The
+> largest BF16 value below 1.0 is `0.99609375`; the round-to-nearest
+> midpoint to 1.0 is `0.998046875`, whose logit is `ln(511) = 6.2364`.
+> Measured: CPU BF16 `sigmoid` first returns exactly 1.0 at **b = 6.2344**,
+> and the FP32-sigmoid-then-round-to-BF16 path at **b = 6.2366**. The
+> correct statement is **`b ≳ 6.24`**, not 8. The empirical incidence
+> below (33/48 layers, 0.895 % of head-steps) is a direct measurement of
+> the captured tensors and is unaffected; only the theoretical threshold
+> moves — and it moves in the direction that makes saturation *easier*
+> to reach. **The CUDA-kernel path is queued for confirmation** (Q-01 in
+> `results/p9/idle_queue.md`); these are CPU round-to-nearest numbers.
+
+The representable spacing just below 1.0 is 2⁻⁸ relative:
 
 | b | `sigmoid` in BF16 | in FP32 | exactly 1.0? |
 |---|---|---|---|
@@ -62,7 +76,9 @@ representable spacing just below 1.0 is 2⁻⁷ = 0.0078:
 | 10.0 | 1.000000 | 0.999955 | yes |
 
 `b` is produced by a BF16 projection, so the rounding happens *before*
-the kernel's `.to(torch.float32)` and is not undone by it. At β = 1.0
+the kernel's `.to(torch.float32)` and is not undone by it. (Both rows
+above sit above the measured 6.2344 transition; the b = 6.0 row is below
+it and is correctly *not* saturated.) At β = 1.0
 with ‖k‖ = 1, `A_t = I − k kᵀ` has minimum eigenvalue 0 and **rank 127 of
 128** — an exact rank-1 annihilation. Information along `k_t` is
 destroyed, not transported.

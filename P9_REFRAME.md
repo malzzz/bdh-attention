@@ -804,10 +804,14 @@ every step, for every input, by construction", and that the singular
 `β = 1` case "is not reachable by this parameterisation." That is true in
 ℝ and false in BF16, which is the arithmetic the model runs in.**
 
-BF16 carries 8 mantissa bits, so the representable spacing just below 1.0
-is 2⁻⁷; `sigmoid` saturates to exactly 1.0 for `b ≳ 8`, and the rounding
-happens in the projection *before* the kernel's cast to FP32, so the cast
-does not undo it. At `β = 1` with `‖k‖ = 1`, `A_t = I − k kᵀ` has minimum
+The largest BF16 value below 1.0 is `0.99609375` and the round-to-nearest
+midpoint to 1.0 is `0.998046875`, whose logit is `ln(511) = 6.2364`;
+measured, BF16 `sigmoid` first returns exactly 1.0 at **b = 6.2344**. The
+rounding happens in the projection *before* the kernel's cast to FP32, so
+the cast does not undo it. *(Amendment 2 first said "b ≳ 8" — corrected
+by the coordinator 2026-08-20; the threshold is lower, i.e. saturation is
+easier to reach than stated. The measured incidence is unaffected. CUDA
+path queued as Q-01.)* At `β = 1` with `‖k‖ = 1`, `A_t = I − k kᵀ` has minimum
 eigenvalue 0 and **rank 127 of 128** — an exact rank-1 annihilation.
 
 Measured over 9,437,184 head-steps: **β reaches exactly 1.0 in 33 of 48
