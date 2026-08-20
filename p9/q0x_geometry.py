@@ -143,7 +143,8 @@ def make_arm(K, arm, mu, W, gen):
     return (out / n).to(K.dtype)
 
 
-def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None):
+def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None,
+              decompose=False, horizons=None):
     """Vectorised over (doc, head). Returns (times, events, alive).
 
     K [D,T,H,Dk], Bt/G [D,T,H]. The write is (beta_s, k_s) at `start`.
@@ -177,25 +178,82 @@ def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None):
             return (K[dar, q, har].double(), Bo[dar, q, har].double(),
                     G[dar, q, har].double())
 
-    u = (Bt[:, start].double()[..., None] * K[:, start].double())
-    n0 = u.norm(dim=-1)
+    # LOG-DOMAIN, RENORMALISED. The previous version propagated `u` in the
+    # raw norm domain and UNDERFLOWED TO EXACTLY ZERO in float64 -- first at
+    # step 54/102/81/268 on layers 0/1/28/57, and by t=300 for 36 % of L1
+    # units. Once ||u|| < 1e-30 the direct recurrence disagreed with the
+    # exact value by 0.5-1.1 nats. That never touched RMST(384) (those units
+    # crossed the 0.5 threshold hundreds of steps earlier) but it is fatal
+    # for any estimand that reads the trajectory PAST the crossing.
+    #
+    # Carry the unit direction uhat plus the accumulated log-norm L:
+    #     w = uhat - beta (k.uhat) k ,  rho = ||w||
+    #     uhat <- w / rho ,  L <- L + log g + log rho
+    # so log(||u_t|| / ||u_0||) = sum log g + sum log rho exactly, with no
+    # dynamic range problem. The two sums are the gate term and the geometry
+    # term, and they are exactly orthogonal in log space.
+    u0 = (Bt[:, start].double()[..., None] * K[:, start].double())
+    n0 = u0.norm(dim=-1)
     alive = n0 > 0
+    uhat = u0 / n0.clamp_min(1e-300)[..., None]
+    L = torch.zeros((D, H), dtype=torch.float64)
+    A = torch.zeros((D, H), dtype=torch.float64)   # gate work, sum log g
+    B = torch.zeros((D, H), dtype=torch.float64)   # geometry work, sum log rho
+    logthr = float(np.log(thresh))
     times = torch.full((D, H), float(window))
     events = torch.zeros((D, H), dtype=torch.int64)
     done = ~alive
+    dead = ~alive.clone()
+    hsnap = [h for h in (horizons or ()) if h <= window]
+    Ah = torch.full((D, H, len(hsnap)), float("nan"), dtype=torch.float64)
+    Bh = torch.full((D, H, len(hsnap)), float("nan"), dtype=torch.float64)
 
     for t in range(window):
         kt, bt, gt = step(t)
-        proj = (kt * u).sum(-1, keepdim=True)
-        u = gt[..., None] * (u - bt[..., None] * proj * kt)
-        r = u.norm(dim=-1) / n0.clamp_min(1e-300)
-        hit = (~done) & (r < thresh)
+        w = uhat - bt[..., None] * (kt * uhat).sum(-1, keepdim=True) * kt
+        rho = w.norm(dim=-1)
+        # rho == 0 is EXACT rank-1 annihilation (beta == 1 and k parallel to
+        # uhat). E0 measured beta hitting exactly 1.0 in 33 of 48 layers, so
+        # this branch is reachable, not hypothetical.
+        # `done` = crossed the reporting threshold. `dead` = ANNIHILATED
+        # (rho == 0), the only state in which integration cannot continue.
+        # In decompose mode we keep integrating past the crossing, because
+        # the whole point of the decomposition is to read the trajectory
+        # BEYOND it; stopping at the crossing is what made the first
+        # version of this return gamma-at-crossing rather than gamma(h).
+        active = (~dead) if decompose else (~done)
+        ann = active & (rho <= 0)
+        live = active & ~ann
+        if ann.any():
+            newly = ann & ~done
+            times[newly] = t + 1
+            events[newly] = 1
+            L[ann] = float("-inf")
+            done = done | ann
+            dead = dead | ann
+        if live.any():
+            safe = rho.clamp_min(1e-300)
+            dA = torch.log(gt.clamp_min(1e-300))
+            dB = torch.log(safe)
+            A = torch.where(live, A + dA, A)
+            B = torch.where(live, B + dB, B)
+            L = torch.where(live, L + dA + dB, L)
+            uhat = torch.where(live[..., None], w / safe[..., None], uhat)
+        hit = (~done) & (L < logthr)
         if hit.any():
             times[hit] = t + 1
             events[hit] = 1
             done = done | hit
-        if bool(done.all()):
+        if decompose:
+            for j, h in enumerate(hsnap):
+                if t + 1 == h:
+                    Ah[..., j], Bh[..., j] = A, B
+            if bool(dead.all()):
+                break
+        elif bool(done.all()):
             break
+    if decompose:
+        return times, events, alive, A, B, Ah, Bh, hsnap
     return times, events, alive
 
 
