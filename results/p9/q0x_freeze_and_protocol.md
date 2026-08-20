@@ -285,3 +285,109 @@ here; the practical effect on the reported intervals is a 6 % increase in
 cluster count that has **not** been taken, and taking it would mix splits —
 harmless for a non-training measurement, but a deliberate choice that would
 need registering rather than drifting into.
+
+---
+
+## 12. PRE-REGISTRATION — the gate/geometry decomposition, γ(h)
+
+*Appended 2026-08-20, committed ALONE and BEFORE the measurement runs.
+§10 records why: the §9 amendment and its results landed in one commit,
+making the ordering provable only from a transcript. This one is separable
+in git by construction.*
+
+### Why a new estimand rather than another ratio
+
+§6 established that the geometry intervention changes the **shape** of the
+survival distribution, and §12 of the results doc shows two pre-registered
+endpoints disagreeing at layer 0 as a consequence. A scalar contrast
+cannot test shape-versus-scale: for any shape alternative there exists a
+scale alternative with the same ratio, so **power equals size**. The
+committed artifact already contains the counterexample — L0 ratio 1.99×
+with a quantile-ratio profile *falling* 4.63 → 1.69, L1 ratio 2.00× with a
+profile *rising* 1.00 → 2.69.
+
+This estimand needs **no counterfactual arm, no threshold, and no scalar
+multiplier assumption**, because the decomposition is algebraic.
+
+### The algebra, verified on the real streams before pre-registering it
+
+With `û` the unit direction, `ρ = ‖û − β(k·û)k‖`:
+
+    log(‖u_h‖/‖u_0‖) = A(h) + B(h),   A(h) = Σ log g,  B(h) = Σ log ρ
+
+Measured on `results/p9/q0x_streams.pt`, all four layers:
+
+| claim | measured |
+|---|---|
+| `A + B` equals the log ratio | max error **4.1e-12** |
+| `B` is independent of `g` | max difference **0.00e+00** (exact — `g` cancels in the direction update) |
+| `β, g ∈ (0,1]` | true on every layer ⇒ both terms non-positive ⇒ **γ ∈ [0,1]** |
+| missingness at every horizon | **0.00000** |
+
+### Estimand
+
+Per unit `i = (article, head, start)` and horizon `h`:
+
+    γ_i(h) = A_i(h) / (A_i(h) + B_i(h))        the GATE SHARE of log-decay
+
+**Primary:** the function `h ↦ E[γ(h)]` on the already-frozen horizons
+`h ∈ {2, 8, 32, 128, 256}`, per layer. **Secondary scalar:** the tilt
+`Γ = γ(256) − γ(2)`.
+
+**Time-indexed, not depth-indexed.** γ at fixed decay depth is
+survivorship-contaminated — 54 / 28 / 58 / 31 % of units on L0/L1/L28/L57
+never reach depth 8 inside their own window, and the unreachable ones are
+exactly the long-lived units the hypothesis is about. γ(h) has zero
+missingness because 256 < the 447-step minimum window.
+
+### Decision rule
+
+Per layer, **no pooling across layers** (4 of 64, non-randomly chosen).
+Intervals: 95 % percentile **cluster bootstrap over the 33 articles**,
+B = 4000, seed fixed in this commit at 20260820.
+
+**Bar 1 — dominance — is DERIVED, not chosen.** The decomposition is
+exactly additive with both terms non-positive, so γ ∈ [0,1] and **0.5 is
+the unique equal-contribution point.** "Dominates" has no other referent.
+
+**Verdicts, evaluated in this order:**
+
+| verdict | condition |
+|---|---|
+| **reconciled (depth-swap)** | CI[γ(2)] wholly **below** 0.5 **and** CI[γ(256)] wholly **above** 0.5 |
+| **gate-dominant throughout** | CI[γ(h)] wholly above 0.5 at every h — E0 right, E0a wrong |
+| **geometry-dominant throughout** | CI[γ(h)] wholly below 0.5 at every h — E0a right, E0 wrong |
+| **graded, no swap** | CI[Γ] excludes 0 but 0.5 is never crossed — shape change real, reconciliation false |
+| **uniform** | CI[Γ] wholly inside ±0.05 — a real finding; §3's threshold instability would then need another explanation |
+| **unresolved** | anything else |
+
+**Bar 3 — Γ_small = 0.05 share points** — the **larger** of two independent
+derivations, both recorded so neither can be quietly swapped:
+
+1. *Scientific floor.* §3 shows the geometry-removal effect moving
+   1.21× → 3.35× on L0 across thresholds 0.25 → 0.75 — a 2.8× change in
+   mechanism mix. A 5-point tilt is at most a ~10 % relative change and
+   cannot produce that; below 0.05 the reconciliation hypothesis is dead
+   regardless of significance.
+2. *Attainability floor.* A bar below the achievable precision would make
+   `uniform` unreachable and silently collapse six verdicts into five.
+
+0.05 exceeds the attainability floor, so the scientific floor binds and
+`uniform` is reachable.
+
+### Reproduction obligations, passed before any verdict is read
+
+- **R1** the log-domain integrator reproduces `transport()` crossing times
+  exactly (already verified: 0 disagreements / 80,640 comparisons).
+- **R2** it reproduces the published RMST(384): 60.86 / 39.40 / 39.15 / 6.57.
+- **R3** the artifact carries `protocol_sha`, seed, B, and the article map.
+- **R4** every number quoted in the write-up resolves to an artifact key
+  (`q0x_lint` L5).
+
+### Non-licences
+
+γ(h) describes how accumulated log-decay divides between two exactly
+orthogonal mechanisms. It is **not** an information horizon, **not** a
+behavioural claim, and **not** a statement about what the model retrieves.
+Four layers of 64, one corpus, one checkpoint. Intervals are calibrated at
+~91–95 % (§11 of the results doc), not 95 %.
