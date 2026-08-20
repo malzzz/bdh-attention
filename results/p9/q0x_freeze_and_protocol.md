@@ -70,7 +70,7 @@ would make geometry scientifically important, before running:**
 > h = 128 by ≥ Y percentage points; **small** if the interval lies wholly
 > inside the equivalence region; **unresolved** otherwise.
 
-X and Y are fixed in the protocol before the run. Three outcomes —
+X and Y are fixed in the protocol before the run. **They are now fixed — see §8.** Three outcomes —
 important, small, unresolved — and *small* and *unresolved* are different
 findings, both reportable.
 
@@ -119,3 +119,52 @@ the only reason the instability was found at all.
 Companion principle already filed at
 `results/p8/par_shortcut_family_defect.md` §6: finding a shortcut
 falsifies a task design; failing to find one cannot certify it.
+
+---
+
+## 8. The equivalence region, FIXED — 2026-08-20, before any data
+
+§4 required X and Y to be pre-registered before the geometry re-run. This
+fixes them. Estimator: `p9/q0x_survival.py`, committed with this document
+and validated in `results/p9/q0x_estimator_rebuild.md`.
+
+**Primary statistic.** RMST(512) of the geometry-removed arm divided by
+RMST(512) of `observed`, per layer, with a paired percentile-bootstrap
+95 % interval.
+
+| verdict | rule |
+|---|---|
+| **important** | the 95 % CI lies wholly **above 2.0** |
+| **small** | the 95 % CI lies wholly inside **[0.80, 1.25]** |
+| **unresolved** | anything else |
+
+**Secondary.** Survival at `h = 32` and `h = 128`, in percentage points:
+**important** if the CI excludes ±15 pp at either horizon; **small** if it
+lies inside ±5 pp at both.
+
+**Why 2.0 and 1.25, and not another pair of magic constants.** They are
+derived from the disagreements this mechanism was invoked to explain, not
+chosen for convenience. E0 overestimated the retentive layers by 4–25×;
+E0a over-corrected layer 0 by ~9× in the other direction. A mechanism
+proposed as *the* explanation for discrepancies of that size must itself
+be worth at least a factor of 2 — below that it cannot account for any of
+the competing stories, and at 1.25 or less it is not distinguishable from
+the arithmetic slack between them. Both boundaries are recorded here so
+that a result landing between them is reported as **unresolved**, which is
+a real finding and not a failure.
+
+**Sample size: n ≥ 768 per (layer, arm).** Derived, not asserted —
+`q0x_estimator_rebuild.md` §3. Under the null, n = 768 returns "small"
+76 % of the time, n = 384 returns it 9 %, and **n = 24 (what Q-02 ran)
+gives a null interval of [0.47, 2.55]**, which spans both boundaries and
+therefore could not have produced an informative answer either way. 1536
+is the target where budget allows; 768 is the floor.
+
+**Capture requirements.** Documents are processed separately and never
+concatenated; a write that has not crossed threshold when its own document
+ends is right-censored there. Units are `documents × heads × starts` and
+the per-unit censoring time is recorded alongside the event indicator.
+
+**Non-licence.** Meeting these requirements licenses *the geometry
+question* only. Q-03, Q-04 and Q-05 stay frozen, and each needs its own
+effect-derived n before it runs.

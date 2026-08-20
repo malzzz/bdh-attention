@@ -112,12 +112,15 @@ samples, not an estimate of a tail-heavy statistic.
 ## 6. What this obliges
 
 - **Every future measurement on this quantity reports a distribution with
-  a bootstrap interval, never a bare median.** n ≥ 300 per cell, or the
+  a bootstrap interval, never a bare median.** ~~n ≥ 300 per cell~~
+  **WITHDRAWN** — replaced by an effect-derived n
+  (`q0x_freeze_and_protocol.md` §1, §8: n ≥ 768 for the geometry
+  question), because 300 was both arbitrary and too small. Or the
   number is not reportable.
 - **Q-02's geometry ratios (1.94× / 1.00× / 1.36× / 3.00×) are withdrawn
   as point estimates.** They were computed from n = 24 medians. Whether
   removing geometry lengthens the horizon is *not currently established
-  at adequate n*, and re-running Q-02 at n ≥ 300 is now the outstanding
+  at adequate n*, and re-running Q-02 at **n ≥ 768** is now the outstanding
   item on the geometry question.
 - **`results/p9/q02_counterfactual_replay.md` is stamped accordingly.**
 

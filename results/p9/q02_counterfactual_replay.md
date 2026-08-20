@@ -8,8 +8,14 @@
 > 3.00×) are withdrawn as point estimates**; whether removing geometry
 > lengthens the horizon is not established at adequate n. What survives:
 > the *direction* of E0a's error, and the layer **ordering** (0 > 28 >
-> {1, 57}), which bootstraps at P ≥ 0.968. Re-running at n ≥ 300 is the
-> outstanding item. The `shuffled ≠ observed` claim in §4 **does not
+> {1, 57}), which bootstraps at P ≥ 0.968. Re-running at **n ≥ 768 per
+> arm** is the outstanding item — the "n ≥ 300" written here was itself
+> withdrawn (`q0x_freeze_and_protocol.md` §1) and then shown to be too
+> small: at n = 300 the run returns "small" under the null about 5 % of
+> the time (`q0x_estimator_rebuild.md` §3). **At the n = 24 this
+> experiment actually ran, the null CI on the ratio is [0.47, 2.55]** —
+> wider than the whole decision space, so none of the ratios below could
+> have been informative in either direction. The `shuffled ≠ observed` claim in §4 **does not
 > replicate** at n = 48.
 
 **Verdict: (c) partial contributor. Removing the learned key geometry

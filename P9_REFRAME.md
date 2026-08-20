@@ -1014,7 +1014,9 @@ on a heavy-tailed statistic, not successive refinement.** The frame has
 survived every position; so has the layer ordering; the point estimates
 have not, and one of them was never identified at the n used. Every
 future measurement on this quantity reports a bootstrap interval or is
-not reportable, with n ≥ 300 per cell.
+not reportable, with n ≥ 300 per cell. *(Amendment 7: the "n ≥ 300" in
+this sentence is withdrawn — see §15. It was arbitrary and too small; the
+geometry question needs n ≥ 768.)*
 
 ---
 
@@ -1075,3 +1077,60 @@ architecture question:**
    change the phenomenon you believe exists.
 3. Formalising the interpretation before seeing the answer changed what
    the answer would have been, three times in one day.
+
+---
+
+## 15. Amendment 7 — the estimator exists, and Q-02 was never powered
+
+*Appended 2026-08-20. Records: `results/p9/q0x_estimator_rebuild.md`,
+`p9/q0x_survival.py`, `results/p9/q0x_freeze_and_protocol.md` §8.*
+
+The freeze's unblocking condition is met. Building the estimator produced
+one methodological correction and one result that reframes the whole Q-0x
+sequence.
+
+**The correction is to my own diagnosis.** I described the old rule —
+imputing right-censored observations at their window edge — as pulling
+*every* quantile down. That is wrong, and the validation caught it. The
+naive **median is unbiased** while censoring stays under 50 %, which is
+why the defect survived four experiments without being noticed. What it
+destroys is the **mean**: every censored unit contributes its window
+instead of its true larger value, both arms are capped by the *same*
+window, and the ratio is compressed toward 1.0. Q-02 §4 quoted mean
+ratios. Under heavy censoring a true 3.00× separation is recovered by
+Kaplan-Meier at 3.00 ± 0.15 and by the old rule at **1.70 ± 0.06** —
+precise, confident and wrong, which is the worst combination available.
+
+**The result is that Q-02 could not have been informative.** Simulated
+under the null at Q-02's actual sample size, n = 24, the 95 % interval on
+the RMST ratio is **[0.47, 2.55]** — wider than the entire decision space,
+containing both the equivalence region and the importance threshold. Its
+reported 1.94× / 1.00× / 1.36× / 3.00× are all interior points of a band
+that noise produces on its own. This is a stronger statement than
+"withdrawn pending rebuild": **no outcome of that experiment, in either
+direction, could have distinguished the hypotheses it was run to
+distinguish.**
+
+**And the rule I replaced it with was also wrong.** `q02b` proposed
+n ≥ 300; the protocol withdrew that as another magic constant. The power
+table says something sharper — at n = 300 the run returns its own primary
+finding about 5 % of the time. It was not merely arbitrary. **It was
+arbitrary and too small.** The floor is n ≥ 768 per arm, derived from the
+effect the experiment must resolve, and the equivalence region
+([0.80, 1.25] for "small", above 2.0 for "important") is now fixed in
+writing before any data.
+
+**Standing statement, seventh revision.** Unchanged in substance from the
+sixth — exact annihilation, the layer ordering, and the PAR state-graph
+support difference survive; every provenance point estimate and geometry
+ratio stays withdrawn. What is new is that the withdrawal is now
+*principled rather than precautionary*: we can say why the old numbers
+were uninformative, and what it would take to replace them.
+
+**The methodological yield, extended.** To the three principles in
+Amendment 6, a fourth:
+
+4. Ask what sample size the *decision* needs before running, not what
+   sample size is convenient — and check the null. An experiment powered
+   only to answer "is it different from 1.0?" will always eventually say
+   yes, and cannot ever say "no, and we are sure".
