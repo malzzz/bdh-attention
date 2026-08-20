@@ -143,8 +143,30 @@ def rmst(t, S, tau):
 # Distribution-free intervals
 # --------------------------------------------------------------------------
 
-def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0):
-    """Percentile bootstrap over units.
+def _cluster_map(clusters):
+    """Precomputed cluster -> unit-index lists, or None for iid resampling."""
+    if clusters is None:
+        return None
+    clusters = np.asarray(clusters)
+    uniq = np.unique(clusters)
+    return [np.nonzero(clusters == u)[0] for u in uniq]
+
+
+def _resample(rng, n, cmap):
+    """One bootstrap index set: iid over units, or over whole clusters.
+
+    Units sharing a document are not independent — they share its content.
+    Resampling whole documents is the honest interval; resampling units
+    pretends 6720 correlated measurements are 6720 independent ones.
+    """
+    if cmap is None:
+        return rng.integers(0, n, n)
+    pick = rng.integers(0, len(cmap), len(cmap))
+    return np.concatenate([cmap[p] for p in pick])
+
+
+def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0, clusters=None):
+    """Percentile bootstrap over units, or over clusters when given.
 
     Replicates for which `stat` is inestimable are counted, not dropped
     silently: if more than 5 % of replicates cannot produce the statistic,
@@ -154,9 +176,10 @@ def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0):
     times = np.asarray(times, dtype=float)
     events = np.asarray(events, dtype=int)
     n = times.size
+    cmap = _cluster_map(clusters)
     vals, bad = [], 0
     for _ in range(B):
-        i = rng.integers(0, n, n)
+        i = _resample(rng, n, cmap)
         t, S, _ = kaplan_meier(times[i], events[i])
         v = stat(t, S)
         if v is None or not np.isfinite(v):
@@ -171,7 +194,8 @@ def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0):
             "frac_inestimable": frac_bad}
 
 
-def ratio_bootstrap(t_a, e_a, t_b, e_b, stat, B=2000, alpha=0.05, seed=0):
+def ratio_bootstrap(t_a, e_a, t_b, e_b, stat, B=2000, alpha=0.05, seed=0,
+                    clusters=None):
     """Percentile bootstrap on stat(arm B) / stat(arm A).
 
     PAIRED: one index set resamples both arms, because the real design is
@@ -189,9 +213,10 @@ def ratio_bootstrap(t_a, e_a, t_b, e_b, stat, B=2000, alpha=0.05, seed=0):
     t_a, e_a = np.asarray(t_a, float), np.asarray(e_a, int)
     t_b, e_b = np.asarray(t_b, float), np.asarray(e_b, int)
     n = t_a.size
+    cmap = _cluster_map(clusters)
     vals, bad = [], 0
     for _ in range(B):
-        i = rng.integers(0, n, n)
+        i = _resample(rng, n, cmap)
         va = stat(*kaplan_meier(t_a[i], e_a[i])[:2])
         vb = stat(*kaplan_meier(t_b[i], e_b[i])[:2])
         if va is None or vb is None or not np.isfinite(va) or va == 0:

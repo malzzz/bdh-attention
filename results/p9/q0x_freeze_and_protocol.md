@@ -168,3 +168,48 @@ the per-unit censoring time is recorded alongside the event indicator.
 **Non-licence.** Meeting these requirements licenses *the geometry
 question* only. Q-03, Q-04 and Q-05 stay frozen, and each needs its own
 effect-derived n before it runs.
+
+---
+
+## 9. Amendment to §8 — RMST horizon 512 -> 384. BEFORE ANY DATA.
+
+*2026-08-20, written while building the capture, before a single stream
+was taken. No data has been seen.*
+
+§8 fixed RMST(**512**) as the primary statistic. **That was not
+achievable by construction and I should have checked the capture geometry
+before writing it.** Documents are 512 tokens, so a write at position `s`
+can be observed transporting at most `511 - s` steps; no unit can ever
+provide evidence at 512. RMST(512) would have been reported with the
+estimator's `extrapolated` flag set on every layer — i.e. the primary
+decision statistic would have been partly assumption.
+
+**Corrected: the primary statistic is RMST(384).** Start positions are
+`{8, 16, 32, 64}`, giving per-unit windows of 503 / 495 / 479 / 447, so
+**384 lies inside every unit's observation window** and the statistic is
+fully supported by evidence for every unit in every arm.
+
+**This does not move the goalposts.** The decision thresholds are
+unchanged — *important* is still a 95 % CI wholly above **2.0**, *small*
+still wholly inside **[0.80, 1.25]** — and they are **ratios**, which are
+invariant to the choice of horizon. Shortening τ changes the scale of the
+statistic, not the bar it must clear. The pre-registered survival horizons
+{2, 8, 32, 128, 256} are all inside 447 and are unchanged.
+
+**Why not position 0.** Starting at 0 would give a 511-token window and
+make RMST(512) honest, but the first token of a document is atypical —
+no left context, BOS-adjacent — and one unrepresentative position is a
+worse defect than a shorter horizon.
+
+**Corpus depth is disclosed as the binding constraint.** wikitext-2-raw
+contains exactly **35 documents** that tokenise to >= 512 tokens; that is
+the whole corpus, not a sample of it. Units are
+`documents x heads x starts` = 35 x 48 x 4 = **6720 per (layer, arm)**,
+comfortably past the n >= 768 floor — **but the 6720 are not independent**,
+because units sharing a document share its content. The **primary
+interval is therefore a cluster bootstrap resampling whole documents**
+(35 clusters), with the naive per-unit interval reported alongside so the
+design effect is visible rather than assumed away. If the cluster interval
+is too wide to decide, the verdict is **unresolved** and the finding is
+that corpus depth, not compute, is the next constraint — which is
+reportable, and feeds Q-04.

@@ -1134,3 +1134,68 @@ Amendment 6, a fourth:
    sample size is convenient — and check the null. An experiment powered
    only to answer "is it different from 1.0?" will always eventually say
    yes, and cannot ever say "no, and we are sure".
+
+---
+
+## 16. Amendment 8 — the geometry question, answered
+
+*Appended 2026-08-20. Records: `results/p9/q0x_geometry.md`,
+`p9/q0x_capture.py`, `p9/q0x_geometry.py`.*
+
+The rebuilt instrument was pointed at the question it was built for, once,
+against thresholds fixed in writing beforehand.
+
+> **Removing the learned key geometry is *important* in the deep layers —
+> 3.18× [3.04, 3.32] on layer 28 and 9.04× [8.06, 10.26] on layer 57 — and
+> *unresolved* on layers 0 and 1, which land on the 2.0 bar at 1.99× and
+> 2.00×. It is *small* nowhere.**
+
+n = 6720 units per (layer, arm), from 35 documents captured **separately**
+— no concatenation, so a write that has not decayed when its own document
+ends is right-censored rather than transported through operators the model
+never applied to it. Every RMST is flagged `extrapolated: False`.
+
+**Three Q-02 claims are corrected, and one of them is not a sample-size
+error.** Layer 1 was reported null at 1.00×; its *median* really is
+unmoved at 2 tokens in all five arms, but RMST doubles and p90 goes
+127 → 342. **The median was the wrong statistic**, and no amount of extra
+n would have revealed that. Separately, Q-02 concluded the cone model
+overstated the effect by 3–7×; for layer 57 the synthetic predicted 5.8×
+against a measured 9.04×, so it **understated** it. And the "layer-
+dependent sign" of temporal order is falsified — shuffling never hurts;
+the effect is monotone in depth (1.02× → 2.14×).
+
+**A second surviving claim fell.** The freeze listed three claims as
+surviving; the layer ordering was one. `q02b`'s `0 > 28 > {1, 57}` becomes
+**`0 > {1 ≈ 28} > 57`**: L1 and L28 are tied (1.01× [0.94, 1.08]) and
+layer 1 sits 6× above layer 57, not beside it. L0-highest and L57-lowest
+survive.
+
+**And the verdict is not stable to its own threshold.** "Gone" was defined
+as norm below one half. At 0.25 layers 0 and 1 are *small*; at 0.75 all
+four are *important*. **Three of four layers change verdict.** The
+pre-registered verdict stands as written — that is the point of writing it
+first — but it is a statement about the 0.5 criterion, and the honest
+headline carries that clause. What survives the sweep: layer 57 important
+at every threshold, and the ordering `57 > 28 > {0,1}` in effect size.
+
+That instability is also a hypothesis. Effect size is monotone in the
+threshold, so removing geometry **fattens the tail** rather than shifting
+the distribution. A strict threshold measures deep decay, which the gate
+dominates; a lenient one measures the first rapid loss, which the keys
+dominate. If so, **E0's "the gate does the work" and E0a's "the geometry
+does the work" were measuring different parts of one curve** and neither
+was wrong. Untested, and named as the next experiment rather than claimed.
+
+**Standing statement, eighth revision.** Provenance is a cost, and the
+learned key geometry is now a *measured* contributor to that cost with a
+depth gradient — not the dominant term shallow, clearly important deep.
+The frame is unchanged. What has changed is that a number in it is finally
+supported by an instrument that was validated before it was used, at a
+sample size derived from the question rather than from convenience.
+
+**The methodological yield, extended once more:**
+
+5. A pre-registered threshold is still an instrument assumption. Sweeping
+   it does not revise the verdict — it establishes how far the verdict
+   generalises, and that clause belongs in the headline, not the appendix.

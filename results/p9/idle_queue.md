@@ -36,7 +36,8 @@ lands, and every GPU entry below is blocked on that.
 
 ## FROZEN
 
-**Q-02, Q-03, Q-04, Q-05 are frozen** pending the rebuilt estimator —
+**Q-02 is RETIRED — answered 2026-08-20**, see `Retired` below.
+**Q-03, Q-04, Q-05 remain frozen** pending their own effect-derived n —
 `results/p9/q0x_freeze_and_protocol.md`. The instrument is not trustworthy
 enough to adjudicate the question, and no further provenance measurement
 runs until the survival-style protocol exists and is committed. Q-01
@@ -134,8 +135,23 @@ not an estimate of a tail-heavy quantity.
 
 ## Retired
 
-*(none yet — entries move here with their outcome, including "abandoned,
-uninteresting", which is a legitimate and expected result.)*
+### Q-02 — counterfactual recurrence replay — **ANSWERED 2026-08-20**
+**Outcome: (c) partial contributor, with a strong depth gradient.**
+Removing the learned key geometry is *important* (CI wholly above 2.0) on
+layers 28 and 57 — **3.18x [3.04, 3.32]** and **9.04x [8.06, 10.26]** —
+and *unresolved* on layers 0 and 1, which land on the 2.0 bar at 1.99x and
+2.00x. It is *small* nowhere. Prediction (b), the outcome that would have
+killed the alignment line outright, is excluded on every layer.
+
+The first attempt at this entry (n = 24, concatenated documents, censored
+observations imputed at the window edge) could not have answered it: the
+null interval on the ratio at that n is [0.47, 2.55]. The answer above
+comes from the rebuilt instrument at n = 6720 over 35 document clusters.
+
+**Verdicts hold at the 0.5 threshold only** — three of four layers change
+verdict at 0.25 or 0.75, and that sweep is the live follow-up.
+Artifacts: `results/p9/q0x_geometry.{md,json}`, `p9/q0x_capture.py`,
+`p9/q0x_geometry.py`, `p9/q0x_survival.py`.
 
 ---
 
