@@ -1,0 +1,124 @@
+# DRAFT for coordinator — restating §A9.3's licensed sentence
+
+**Status: PROPOSAL, not an amendment.** `P8_DESIGN.md` is frozen and its
+amendments are append-only *through the coordinator* (CLAUDE.md). This
+file is a draft of what §A9.3's licensed sentence would have to become if
+the PAR shrink wave finishes with ≥ 1/6 controls passing. **Nothing here
+is filed, and no claim in it is licensed until the coordinator files it.**
+
+Rate placeholders are marked `[x/6]` and are filled from
+`results/p8/bench/par_shrink_verdict.py` once every row is done.
+
+---
+
+## 1. Why a restatement is owed
+
+`results/p8/prereg/par_shrink.md` §4, frozen before any row ran:
+
+> **If ≥ 1/6 controls pass.** R4(i)'s hypothesis is confirmed: PAR at body
+> 384 with `k_hi` = 16 **was miscalibrated for ~30M**. … the
+> 3/4-versus-0/6 contrast at `k_hi` = 16 is then **at least in part a
+> range-calibration artifact rather than an architecture contrast**, and
+> §A9.3's licensed sentence must be restated to say so. A sixth
+> over-reach joins §A8.5's five: *that the control's 0/6 measured an
+> architecture's inability rather than a task range outside its
+> resolution.*
+
+`par_shrink_s5` passed the criterion at it = 35500 (two consecutive gates
+≥ 0.9 at 35000 = 0.9805 and 35500 = 1.0000), consolidated to 37500,
+`censored=False`. The antecedent is met.
+
+## 2. Verification carried out before this draft was written
+
+- **Config identical to the failing control except the one axis.**
+  `model=gptrope`, `mult=32`, `norm=denom`, `data=par`,
+  `par_curriculum=True`, default breaks (6000/18000),
+  `par_running_frac=0.0`, `cap=48000`, `lr=2e-3`, `batch=16`,
+  `block=512`, `gate_n=256`, `gate_every=500`, `seed_init=seed_data=5`.
+  Only `par_k_hi` differs: 16 → 8.
+- **Not a shortcut.** The audited family ceiling on the shrink cells is
+  **0.5117** (`par_shrink_shortcuts.py`, refit on the shrunk law).
+  `gate_par` is a min over four adjacent-parity cells and reached
+  **1.0000**; no member of the audited family can do that.
+- **Not a pool change.** k = 3, 4, 7, 8 eval pools are the committed,
+  byte-identical ones pinned in `test_tasks.py::test_par_eval_pool_bytes`.
+- **A genuine acquisition, not a lucky read.** `k7` was the binding cell,
+  flat at 0.000 while k3/k4/k8 sat ≥ 0.98 from it = 33000, then climbed
+  0.000 → 0.133 (34500) → 0.980 (35000) → 1.000 (35500).
+- **Matched-seed pair.** `par_curr_s5` at `k_hi` = 16 — same `seed_init`,
+  same `seed_data`, same recipe — did **not** pass. The wave yields six
+  such pairs.
+
+## 3. Proposed restatement
+
+§A9.3's current licensed sentence, in force:
+
+> Under a fixed 48k training horizon and an identical k-curriculum — a
+> curriculum selected from a BDH observation, with no comparably-tailored
+> control-favourable recipe ever designed or searched for — the BDH arm
+> exhibited first passage through the pre-registered PAR acquisition
+> criterion in **3 of 4** seeds versus **0 of 6** matched controls; the
+> one-sided exact comparison gives **p = 0.0333**. Two pre-registered
+> control-remediation strategies each failed in 0/2 seeds, **and a third
+> (R4(i)'s shrink-the-task axis) is named by the pre-registration and has
+> not been run.**
+
+Proposed replacement:
+
+> Under a fixed 48k training horizon and an identical k-curriculum — a
+> curriculum selected from a BDH observation, with no comparably-tailored
+> control-favourable recipe ever designed or searched for — the BDH arm
+> exhibited first passage through the pre-registered PAR acquisition
+> criterion in **3 of 4** seeds versus **0 of 6** matched controls **at
+> `k_hi` = 16**; the one-sided exact comparison gives **p = 0.0333**.
+> All three pre-registered control-remediation strategies have now been
+> run. Doubling the warm and raising `running_frac` each failed 0/2.
+> **The third — R4(i)'s shrink-the-task axis, `k_hi` 16 → 8 — did not
+> fail: `[x/6]` matched controls acquired the criterion at the shrunk
+> range, including at least one seed whose `k_hi` = 16 twin did not.**
+> The `k_hi` = 16 contrast is therefore **at least in part a measurement
+> of task range against the control's count resolution, and not solely a
+> measurement of architecture.**
+
+## 4. The sixth over-reach, as §4 requires it be named
+
+Joining §A8.5's five:
+
+> **(6)** *That the control's 0/6 at `k_hi` = 16 measured an
+> architecture's inability rather than a task range outside its
+> resolution.* It did not: the same recipe, at the same horizon, with the
+> same seeds, acquires the criterion at `k_hi` = 8.
+
+## 5. What does NOT change, and must be said in the same breath
+
+- **The BDH result is untouched.** BDH's 3/4 at `k_hi` = 16 stands, and
+  its 2/2 at `k_hi` = 8 — acquired within one gate of k = 8 entering the
+  curriculum at 16500 — is a task-validity observation, not a comparative
+  one. Nothing here says BDH is worse.
+- **The §A6.4 provenance clause survives intact and is now *more*
+  load-bearing, not less.** The curriculum was selected from a BDH
+  observation. This wave shows the *task range* was also mis-set for the
+  control. Two independent ways the instrument favoured one arm, not one.
+- **No reverse claim is licensed.** There is no matched BDH-vs-control
+  comparison at `k_hi` = 8: the two BDH rows are non-gating task-validity
+  rows by construction and enter no comparative statistic. A comparison
+  at the shrunk range would need its own amendment and its own seeds.
+- **This does not vacate the phase.** It converts a comparative claim
+  into a scoped one. The honest reading is that PAR at `k_hi` = 16
+  discriminates *something* between the arms, and part of what it
+  discriminates is where each arm's count resolution sits relative to the
+  task's range.
+
+## 6. What the coordinator must decide
+
+1. Whether to file this restatement, or a different one.
+2. Whether the R3 trigger takes the feasibility reading (lever
+   discharged) or the remediation reading (this is an exploratory row set
+   and no lever is discharged) — see
+   `results/p8/prereg/par_shrink.md` §1 and §6. **The restatement above
+   is worded to hold under either**, because it reports what was measured
+   rather than which lever it discharged.
+3. Whether a matched BDH arm at `k_hi` = 8 is worth buying. It is cheap
+   (~$1.50, or ~2 GPU-hours locally) and it is the only thing that would
+   turn this from "the control can count at 8" into a comparison at the
+   shrunk range.
