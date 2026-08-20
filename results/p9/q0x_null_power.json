@@ -1,0 +1,61 @@
+{
+ "design": {
+  "n_articles": 33,
+  "n_realisations": 16,
+  "boot": 800,
+  "tau": 384,
+  "equivalence": [
+   0.8,
+   1.25
+  ],
+  "important_above": 2.0,
+  "protocol_sha": "8f3cf00cda4b31dc",
+  "null": "two independent isotropic draws; true ratio 1.0"
+ },
+ "layers": {
+  "0": {
+   "important": 0.0,
+   "small": 1.0,
+   "unresolved": 0.0,
+   "n_pairs": 120,
+   "median_ci_halfwidth": 0.003300378017354194,
+   "point_ratio_p05_p95": [
+    0.997302878146193,
+    1.0029011762064446
+   ]
+  },
+  "1": {
+   "important": 0.0,
+   "small": 1.0,
+   "unresolved": 0.0,
+   "n_pairs": 120,
+   "median_ci_halfwidth": 0.002828431432590345,
+   "point_ratio_p05_p95": [
+    0.9973577605570828,
+    1.0015643245281576
+   ]
+  },
+  "28": {
+   "important": 0.0,
+   "small": 1.0,
+   "unresolved": 0.0,
+   "n_pairs": 120,
+   "median_ci_halfwidth": 0.0022782100313538944,
+   "point_ratio_p05_p95": [
+    0.9981319546345547,
+    1.0019100145062756
+   ]
+  },
+  "57": {
+   "important": 0.0,
+   "small": 1.0,
+   "unresolved": 0.0,
+   "n_pairs": 120,
+   "median_ci_halfwidth": 0.0053522826890946285,
+   "point_ratio_p05_p95": [
+    0.9968096963350024,
+    1.0050039144613772
+   ]
+  }
+ }
+}

@@ -302,3 +302,53 @@ lengthens the horizon by 2.5×–16.6×.
 This does not overturn the pre-registered result; it says the
 pre-registered contrast is a *conservative* measure of what key-driven
 decay costs.
+
+
+---
+
+## 9. Is `small` reachable at 33 clusters? Partly answered.
+
+The earlier answer was a tautology (§7 box). Replaced with a null that has
+**genuine scatter**: two *independent isotropic realisations*. Both arms
+are the same intervention on the same writes, differing only in the random
+draw, so the **true ratio is exactly 1.0 by construction** while the
+unit-level scatter and the within-article dependence are real, not
+simulated. 120 pairs per layer from 16 realisations, `p9/q0x_null_power.py`.
+
+| layer | `small` | `unresolved` | `important` (type I) | median CI half-width |
+|---|---:|---:|---:|---:|
+| 0 | **100 %** | 0 % | **0 %** | 0.0033 |
+| 1 | **100 %** | 0 % | **0 %** | 0.0028 |
+| 28 | **100 %** | 0 % | **0 %** | 0.0023 |
+| 57 | **100 %** | 0 % | **0 %** | 0.0054 |
+
+**What this establishes.** The decision procedure has **zero type I error**
+on a real null, and the `small` verdict is **attainable** — the machinery
+can return equivalence rather than merely failing to reject. That was the
+open question and it is answered in the affirmative.
+
+**What it does NOT establish, and the gap is large.** The null pair shares
+everything except the random draw, so article-level variation *cancels* in
+the paired ratio. Its interval is **40×–224× tighter** than the real
+isotropic-vs-observed interval:
+
+| layer | null half-width | real half-width | ratio |
+|---|---:|---:|---:|
+| 0 | 0.0033 (0.33 %) | 0.135 (6.8 %) | 41× |
+| 1 | 0.0028 (0.28 %) | 0.112 (5.6 %) | 40× |
+| 28 | 0.0023 (0.23 %) | 0.155 (4.9 %) | 68× |
+| 57 | 0.0054 (0.54 %) | 1.197 (13.2 %) | 224× |
+
+So this is a **floor on achievable precision**, not an estimate of the
+precision a null between *structurally different* arms would have. Whether
+33 clusters could declare equivalence between two genuinely different
+interventions of equal magnitude is **still open**, and no construct on
+this data settles it: the only exactly-null pair available is two draws of
+the same intervention. (A global orthogonal rotation of the key field is
+exactly equivariant — it reproduces the half-lives bit-for-bit — so it is
+the identity in disguise and cannot serve as a null either.)
+
+**Also not derived:** power against a true non-null effect. §6 established
+the intervention is a distribution-*shape* change, so no scalar-multiplier
+alternative is an adequate stand-in, and approximating it with one is what
+produced the tautology in the first place. Left open rather than faked.
