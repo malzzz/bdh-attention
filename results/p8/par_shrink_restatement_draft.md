@@ -6,8 +6,8 @@ file is a draft of what §A9.3's licensed sentence would have to become if
 the PAR shrink wave finishes with ≥ 1/6 controls passing. **Nothing here
 is filed, and no claim in it is licensed until the coordinator files it.**
 
-Rate placeholders are marked `[x/6]` and are filled from
-`results/p8/bench/par_shrink_verdict.py` once every row is done.
+The wave has landed: **1/6**. Rates below are final. Verdict:
+`results/p8/par_shrink_verdict.md`.
 
 ---
 
@@ -74,7 +74,7 @@ Proposed replacement:
 > All three pre-registered control-remediation strategies have now been
 > run. Doubling the warm and raising `running_frac` each failed 0/2.
 > **The third — R4(i)'s shrink-the-task axis, `k_hi` 16 → 8 — did not
-> fail: `[x/6]` matched controls acquired the criterion at the shrunk
+> fail: **1 of 6** matched controls acquired the criterion at the shrunk
 > range, including at least one seed whose `k_hi` = 16 twin did not.**
 > The `k_hi` = 16 contrast is therefore **confounded with task range**.
 > How much of it range explains is not established by this wave.
