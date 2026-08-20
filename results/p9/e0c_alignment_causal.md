@@ -1,4 +1,4 @@
-# E0c — key alignment *causes* the short provenance horizon (synthetic arm)
+# E0c — key geometry *can causally control* the provenance horizon (synthetic arm)
 
 **Result: sweeping key geometry while holding β, g and values fixed moves
 the measured provenance half-life monotonically over a 30× range of
@@ -6,6 +6,12 @@ the measured provenance half-life monotonically over a 30× range of
 0/28/57; at the observed geometry it is 26/14/4 — a 5.4×, 10.1× and 5.8×
 reduction. The dose-response is smooth and monotone, which is the
 signature of a causal variable rather than a coincidence.**
+
+**Scope of that claim, stated in the headline because it is where it gets
+lost:** this is causality *inside the calibrated synthetic recurrence*.
+It does **not** show that the real Qwen key geometry causes the observed
+6.5-token median. Q-02 — counterfactual replay on the captured streams —
+is the experiment that would earn that sentence.
 
 This is the cheap arm of the coordinator's counterfactual-replay proposal,
 built to answer one question before any GPU time is spent: **is the
@@ -57,11 +63,42 @@ Median measured half-life over 8 repetitions per cell, T = 400.
 | 0.23 | 7 | 14 | 5 |
 | 0.33 (generator ceiling ≈ 0.25) | 5 | 14 | 4 |
 | | | | |
-| **at each layer's observed geometry** | **26** | **14** | **4** |
+| **each layer's measured `cos²`** | **0.133** | **0.225** | **0.635** |
+| **half-life at that geometry** | **26** | **14** | **4** |
 | **isotropic ÷ observed** | **5.4×** | **10.1×** | **5.8×** |
 
-**Verdict: `alignment_causal`.** H0 predicted ~1.0 and is rejected on all
-three layers.
+*(The measured-`cos²` row was missing from the first version of this
+table and its absence caused a real misreading: without it, the `0.23`
+sweep row appears to be layer 0's observed geometry, making "0.23 → 7"
+and "observed → 26" look contradictory. Layer 0's measured `cos²` is
+**0.133**, which interpolates to the 0.15 row at 26. The sweep is
+monotone on every layer and there is no anomaly. Layer 57's 0.635 is
+beyond the generator's ~0.25 ceiling, so its row is evaluated at 0.24 and
+its ratio is a lower bound — see §5.)*
+
+**Verdict: `alignment_causal` — but read the scope of that word
+carefully.** H0 predicted ~1.0 and is rejected on all three layers. What
+is established is:
+
+> **Key geometry can causally control the provenance horizon.**
+
+What is **not** established, and must not be written:
+
+> ~~The real Qwen key geometry causes the observed 6.5-token median.~~
+
+That requires counterfactual replay on the captured streams (Q-02), and
+until it runs the real-model claim stays a hypothesis. This is causality
+*inside the synthetic system*, which is exactly what it was built to
+establish and no more.
+
+A further reason for that caution, independent of the synthetic/real gap:
+**mean `cos²` is a scalar summary and many different geometries produce
+the same value.** Covariance spectrum, clustering, temporal ordering,
+dominant-direction stability and head-specific structure are all
+unconstrained by it, and the cone generator here reproduces exactly one
+of those. That is what makes Q-03 (spectrum, participation ratio,
+mean-centred and whitened variants, eigenvector stability) a prerequisite
+for the strong sentence rather than a nicety.
 
 ---
 

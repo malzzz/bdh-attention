@@ -76,18 +76,41 @@ Proposed replacement:
 > **The third — R4(i)'s shrink-the-task axis, `k_hi` 16 → 8 — did not
 > fail: `[x/6]` matched controls acquired the criterion at the shrunk
 > range, including at least one seed whose `k_hi` = 16 twin did not.**
-> The `k_hi` = 16 contrast is therefore **at least in part a measurement
-> of task range against the control's count resolution, and not solely a
-> measurement of architecture.**
+> The `k_hi` = 16 contrast is therefore **confounded with task range**.
+> How much of it range explains is not established by this wave.
+
+### 3a. Two wording constraints the coordinator imposed on this draft
+
+**(i) Say "confounded", not "how much".** The wave establishes that the
+`3/4` vs `0/6` contrast is confounded at least partly by task/curriculum
+range. It does **not** establish what fraction range explains. Any
+sentence implying a decomposition is unsupported until the balanced 2×2
+runs.
+
+**(ii) Do not call it a "range-calibration artifact".** That phrase reads
+as an *evaluation* problem — as if the same trained model were merely
+scored on the wrong cells. It is stronger and more interesting than that.
+`k_hi` enters the **training law** (`par_stage_v1`'s ramp), so changing it
+changes the optimisation trajectory, not just the tested range. The
+matched pair says so directly:
+
+> `k_hi=16` → same seed, same data → trapped → FAIL
+> `k_hi=8`  → same seed, same data → basin escape → PASS
+
+**Changing the task range changed the optimisation outcome.** And
+`par_shrink_s4` reaching 1.0000 on every cell individually while never
+holding them together shows this is not a representational-capacity
+threshold. It is attractor residence.
 
 ## 4. The sixth over-reach, as §4 requires it be named
 
 Joining §A8.5's five:
 
 > **(6)** *That the control's 0/6 at `k_hi` = 16 measured an
-> architecture's inability rather than a task range outside its
-> resolution.* It did not: the same recipe, at the same horizon, with the
-> same seeds, acquires the criterion at `k_hi` = 8.
+> architecture's inability, rather than an optimisation outcome that the
+> task range itself moves.* It did not: the same recipe, at the same
+> horizon, with the same seeds, escapes the shortcut attractor and
+> acquires the criterion at `k_hi` = 8.
 
 ## 5. What does NOT change, and must be said in the same breath
 

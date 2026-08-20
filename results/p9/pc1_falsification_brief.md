@@ -54,6 +54,22 @@ Attack either or both. Note that PC-1 is an *arithmetic* claim (log size
 versus state size) while the frame is an *explanatory* claim; they can
 fail independently.
 
+**Separate these two before attacking — they are hiding together, and the
+coordinator's framing is the sharp one:**
+
+1. **The near-tautological claim.** A bounded state cannot retain
+   arbitrarily detailed event lineage without paying growing storage.
+   This may be true almost by counting, in which case establishing it
+   buys nothing.
+2. **The explanatory claim.** Provenance loss is *the useful lens* for
+   understanding why these architectures behave differently.
+
+Claim 1 can be true while claim 2 is scientifically empty. **The most
+valuable submission is one that shows exactly that**: concedes 1,
+demolishes 2, and names the measurement that would have distinguished
+them. A demonstration that the frame collapses into a restatement of
+counting is a stronger result than finding an arithmetic error.
+
 ---
 
 ## 2. The frozen evidence — all of it
