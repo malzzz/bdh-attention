@@ -88,3 +88,50 @@ already inside data taken days ago.
 - `reconciled (depth-swap)` is a statement about **where the crossover
   falls inside a 447-step window**, not that one mechanism is generally
   more important than the other.
+
+---
+
+## 4. Full frame — all 48 GDN layers
+
+The four-layer sampling frame was the largest standing scope limit and the
+only one compute could fix. It cost **94 seconds of GPU**: all 48 GDN
+layers (every index not ≡ 3 mod 4; the other 16 are full-attention),
+20 GiB, `results/p9/q0x_streams48.pt`.
+
+**The pre-registered rule, applied unchanged to all 48 layers:**
+
+| verdict | layers |
+|---|---:|
+| **reconciled (depth-swap)** | **41 / 48** |
+| gate-dominant throughout | 4 / 48 — layers **1, 2, 4, 5** |
+| graded, no swap | 3 / 48 — layers 13, 45, 46 |
+| geometry-dominant throughout | **0** |
+| unresolved | **0** |
+
+**Three things this establishes.**
+
+**The four-layer sample was representative.** L0, L1, L28 and L57 reproduce
+to every printed digit — γ(2) 0.400 / 0.673 / 0.342 / 0.269 and γ(256)
+0.524 / 0.773 / 0.609 / 0.708, identical to the four-layer run. Those
+layers were chosen in Q-02 to span the retention range, so they *could*
+have been unrepresentative. They were not.
+
+**The handover is universal.** The tilt Γ is **positive on all 48 layers**
+(min +0.100, median +0.336, max +0.501). Every GDN layer in this model
+hands over from geometry-dominated early decay to gate-dominated late
+decay. No layer is geometry-dominant throughout, and **no layer came back
+`unresolved`** — the rule decided everywhere.
+
+**The exceptions have a depth structure, not a random one.** The four
+gate-dominant-throughout layers are **1, 2, 4, 5** — the shallowest GDN
+layers, in the first two macroblocks. And γ(2) falls with depth: mean
+**0.488** for layers < 16 against **0.356** for layers ≥ 48. Deeper layers
+start *more* geometry-dominated and swing further, which is why the tilt
+grows with depth. Layer 1's immovable median (§1) is now visibly the
+shallow end of a gradient rather than an anomaly.
+
+**Scope, unchanged.** One corpus, one checkpoint, 33 article clusters,
+τ = 0.5 nowhere involved (γ needs no threshold). γ's own interval coverage
+is still **uncalibrated** — C1 is discharged for the ratio procedure only,
+and that procedure under-covers, so these intervals are likely optimistic
+too. The layer-count limitation is now gone; the corpus one is not.

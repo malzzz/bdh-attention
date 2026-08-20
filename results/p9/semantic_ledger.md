@@ -169,7 +169,7 @@ found three times). Status is as of 2026-08-20 after the Tier-1 re-run.
 |---|---|---|
 | **B1** | When a flag's predicate is found defective, every number published **from** it is re-derived and withdrawn if it does not survive. *(O-18/fixed-claims)* | **CLOSED** — 244/244 false positives, both prose claims withdrawn |
 | **B2** | A flag must be capable of a **true positive** in the shipped design. A flag with zero sensitivity is decoration. *(O-22/fixed-claims)* | **OPEN** — at τ=384 with STARTS, a true positive needs a censored unit below 384, but censoring is only ever assigned at the window edge (≥447). `extrapolated` **can never fire truly here.** |
-| **B3** | Every pre-registered rule has an implementation in the shipped decision path and serialises its verdict. A rule living only in prose is a post-hoc reading. *(M-03)* | **OPEN** — the secondary ±15 pp / ±5 pp endpoint is prose-only; no verdict is serialised |
+| **B3** | Every pre-registered rule has an implementation in the shipped decision path and serialises its verdict. A rule living only in prose is a post-hoc reading. *(M-03)* | **CLOSED 2026-08-20** — implemented (`DESIGN.secondary_verdict`), serialised, lint L8 re-derives it. It disagrees with the primary on 4 cells |
 | **B4** | No conclusion via a rule other than the pre-registered one — in particular the "different from 1.0?" test the protocol bans by name. *(O-20/fixed-claims)* | **OPEN** |
 | **B5** | A free parameter the prereg left unspecified but the rule requires is fixed and committed **before** data. *(M-05)* | **OPEN** — §8 says "the geometry-removed arm" and names none; `PRIMARY_ARM` was chosen in the runner |
 
@@ -177,13 +177,13 @@ found three times). Status is as of 2026-08-20 after the Tier-1 re-run.
 
 | id | obligation | status |
 |---|---|---|
-| **C1** | Coverage is validated for the procedure **actually used**, in its own dependence structure — not by proxy. *(M-06/MO-05)* | **OPEN** — the only coverage check is iid; the paired-cluster **ratio** bootstrap has never been coverage-tested |
-| **C2** | A quantified coverage deficit in the validation is carried into the results document. *(MO-05)* | **OPEN** — the 88.2 % short-horizon deficit is in the rebuild doc, not in `q0x_geometry.md` |
-| **C3** | Effect homogeneity across pooled strata is checked before a pooled statistic is called *the* effect. *(MO-01)* | **OPEN** — pooled over 4 starts and 48 heads, never tested |
-| **C4** | A quantile is flagged when estimable in only some contributing strata. *(MO-06)* | **OPEN** — L28 `isotropic` p90 = 446 against a 447 minimum window; stratified it is **inestimable** for one start |
+| **C1** | Coverage is validated for the procedure **actually used**, in its own dependence structure — not by proxy. *(M-06/MO-05)* | **CLOSED for the ratio procedure** — `q0x_coverage.py` measures 90.7–94.7 % vs nominal 95 %. **γ intervals remain uncalibrated** |
+| **C2** | A quantified coverage deficit in the validation is carried into the results document. *(MO-05)* | **CLOSED** — carried into `q0x_geometry.md` §11 and the headline |
+| **C3** | Effect homogeneity across pooled strata is checked before a pooled statistic is called *the* effect. *(MO-01)* | **CLOSED** — envelope `stratified`; every primary verdict is heterogeneous but strata agree on verdict |
+| **C4** | A quantile is flagged when estimable in only some contributing strata. *(MO-06)* | **CLOSED** — envelope `quantile_estimability`; 5 cells flagged, incl. L28 isotropic p90 |
 | **C5** | A scalar contrast is reported as *the* effect only if constant across the distribution (quantile-ratio + hazard constancy). *(MO-04)* | **OPEN as a check** — established once by hand (§6); not mechanised |
-| **C6** | Every instrument constant exposed as a flag is swept for **every** arm whose verdict is quoted. *(MO-03)* | **OPEN** — `--thresh` swept for the primary arm only |
-| **C7** | Every interval belongs to a declared analysis family; a contrast absent from the prereg is labelled exploratory. *(MO-07)* | **OPEN** — the six cross-layer ordering intervals (§2) are not pre-registered |
+| **C6** | Every instrument constant exposed as a flag is swept for **every** arm whose verdict is quoted. *(MO-03)* | **CLOSED** — envelope sweeps every arm; 15 of 20 cells verdict-unstable |
+| **C7** | Every interval belongs to a declared analysis family; a contrast absent from the prereg is labelled exploratory. *(MO-07)* | **CLOSED** — envelope `family`, from the arm registry; lint L7 enforces |
 
 ## P2-D · Artifact provenance
 
@@ -193,8 +193,8 @@ found three times). Status is as of 2026-08-20 after the Tier-1 re-run.
 | **D2** | Every intermediate binary records the identity of the code and config that produced it (digest, git rev, timestamp, full argv). *(O-19 provenance)* | **OPEN** — `q0x_streams.pt` records none |
 | **D3** | An artifact records every runtime parameter that can change its numbers — seed, B, code revision. *(M-04)* | **PARTIAL** — `protocol_sha` added; seed and `boot` still absent |
 | **D4** | A "re-ran and it reproduced" claim is a **single-variable** comparison, with both artifacts retained. *(O-20 provenance)* | **OPEN** |
-| **D5** | A superseded capture is retired from every path that still names it. *(O-22 provenance)* | **OPEN** — `results/p9/q02_streams.pt` (406 MB, concatenated) is still live |
-| **D6** | Every analysis script emits a machine-readable artifact containing the numbers its document quotes. *(O-23 provenance)* | **OPEN** — `par_state_graph.py`, `par_interference.py`, `par_basin_2x2_score.py` emit **nothing**; the PAR results have no machine-readable backing |
+| **D5** | A superseded capture is retired from every path that still names it. *(O-22 provenance)* | **CLOSED** — moved to `results/p9/superseded/` with a README |
+| **D6** | Every analysis script emits a machine-readable artifact containing the numbers its document quotes. *(O-23 provenance)* | **CLOSED** — all three PAR scripts emit artifacts reproducing their published numbers |
 | **D7** | A downstream artifact never drops an input identity an upstream stage recorded. *(X-05)* | **OPEN** — the runner drops `parquet` from the streams payload |
 
 ## P2-E · Claim lifecycle
@@ -236,3 +236,32 @@ diagnosis was wrong.
 one another's evidence files. Any future harness must namespace scratch
 output per agent. Recorded because an evidence-integrity bug in the
 instrument that audits the instruments is worth more than most findings.
+
+---
+
+## Status refresh, 2026-08-20 (end of session)
+
+Ten Part-II items were discharged after the table above was written; their
+rows are updated in place. **The remaining open set, split by what it
+actually needs:**
+
+**Needs COMPUTE (a run):**
+- **γ interval coverage** — C1 is discharged for the *ratio* procedure only.
+  γ's own intervals have never been calibrated, and the ratio procedure
+  under-covers, so γ's are likely optimistic too. ~15 min CPU.
+- **C5 mechanised** — quantile-ratio / hazard constancy as a lint check
+  rather than a one-off hand computation. Minutes.
+- **Sampling frame** — 4 of 64 layers is the largest standing scope limit
+  and the only one compute can fix. 48 GDN layers captured 2026-08-20.
+
+**Needs WRITING only:** B2, B4, B5, D1–D4, D7, E1–E4, F1, F3–F5.
+
+**Cannot be fixed:** **E5** — the append-only violation at `81e5cf1` is in
+history. Recorded, not reversible.
+
+**Not a Q-0x item at all, and the real Phase-8 debt:** the PAR shortcut
+family. `k_hi = 16` **passes** its gate (0.5410 < 0.55) so the state-graph
+headline rests on a certified design; `k_hi = 8` **fails** (0.6138 > 0.55).
+The 2×2's "11/12 vs 1/12" **pools both laws**, so half of that contrast
+sits on a design that failed its own launch gate. No re-measurement fixes
+that — it needs the claim restricted to k16, or a redesigned task.
