@@ -23,7 +23,7 @@ executable code and artifacts**.
 ## Class 1 — unit of analysis and power
 
 **F1 · class B (A for the shallow-layer labels)**
-*Claim.* "n ≥ 768 per arm is powered" (`q0x_estimator_rebuild.md` §3,
+*Claim.* "n ≥ 768 per arm *(since SUPERSEDED — that figure was derived at the withdrawn tau=512 and under the wrong starts geometry)* is powered" (`q0x_estimator_rebuild.md` §3,
 `q0x_freeze_and_protocol.md` §8), and the four verdicts in
 `q0x_geometry.md`.
 *Code.* `p9/q0x_survival.py::n_for_margin`, `::make_sampler`,

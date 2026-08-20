@@ -153,7 +153,7 @@ constraint did not go away; it moved. Attenuation, not invertibility, is
 what closes the ledger.
 
 **The corrected headline: effective provenance horizon in Qwen3.8's GDN
-layers is short and remarkably uniform — 1.3 to 12.7 tokens, median 6.5,
+layers is short and remarkably uniform — 1.3 to 12.7 tokens, median 6.5 **[WITHDRAWN 2026-08-20 — falsified by Q-0x: observed medians are 27/2/17/1, a ~27x spread]**,
 with no macroblock structure.**
 
 ---

@@ -1,0 +1,244 @@
+"""q0x_lint — number provenance and decision fidelity over results/p9/.
+
+Architecture change 5. This exists because three claims were published,
+committed, and quoted back to a reviewer before anyone noticed they were
+false: the tautological null row, the `[8.04, 10.15]` figure that shipped
+code could not produce, and `RMST_TAU = 512` surviving its own amendment.
+Each was caught by a human reading prose. None had to be.
+
+RULES, and each one is here because it was broken
+-------------------------------------------------
+L1  PROTOCOL DRIFT. Every artifact carrying a `design.protocol_sha` must
+    match the current `q0x_protocol.DESIGN`. Stops a number computed under
+    one protocol being reported under another.
+
+L2  CONSTANT LITERALS. No module under `p9/` except `q0x_protocol.py` may
+    spell a pre-registered constant as a bare literal. `RMST_TAU = 512`
+    lived one keyword away from every reported number for a day.
+
+L3  VERDICT FIDELITY. Every verdict stored in an artifact must equal what
+    `DESIGN.verdict()` returns from that artifact's own stored interval.
+    A verdict is a derived quantity; if it disagrees with its own CI, one
+    of them is a typo and both are untrustworthy.
+
+L4  FLAG SENSITIVITY. A validity flag that is `False` everywhere must be
+    shown capable of a true positive in the shipped design, or declared
+    decoration. `extrapolated` cannot fire truly at tau=384 with these
+    starts -- censoring is only ever assigned at the window edge.
+
+L5  NUMBER PROVENANCE. Every distinctive numeric literal in a results
+    document should resolve to a value in a committed artifact. This is
+    the rule that would have caught `[8.04, 10.15]`.
+
+L6  WITHDRAWN-CLAIM SWEEP. A string registered as withdrawn may not appear
+    unstamped in any non-frozen document, INCLUDING code docstrings --
+    executable code is a claim site too.
+
+Exit code is non-zero when any rule fails, so it can gate a commit.
+Run:  PYTHONPATH=. python p9/q0x_lint.py
+      PYTHONPATH=. python p9/q0x_lint.py --rules L3,L5
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+
+RESULTS = "results/p9"
+CODE = "p9"
+
+# A withdrawn string plus the marker that discharges it on the same line or
+# within the two lines before it.
+WITHDRAWN = [
+    "essentially uniform across all 48",
+    "median 6.5",
+    "0 > 28 > {1, 57}",
+    "n ≥ 768 per arm",
+    "small 100 %",
+]
+
+# Any of these near a withdrawn claim discharges it. Matched case-insensitively
+# over an enclosing block, because a markdown callout that withdraws a claim
+# routinely sits further from it than a couple of lines.
+DISCHARGE = ("withdrawn", "superseded", "falsified", "tautolog", "reversed",
+             "~~", "do not quote", "no longer")
+
+# Pre-registered values that must not appear as bare literals outside the
+# protocol module. Written as regexes matching an assignment or default.
+CONST_PAT = re.compile(
+    r"(?:^|[\s(,])(?:TAU|RMST_TAU|THRESH|EQUIV_LO|EQUIV_HI|IMPORTANT)\s*=\s*"
+    r"(?:384|512|0\.5|0\.80|0\.8|1\.25|2\.0)\b")
+
+
+# Artifacts predating q0x_protocol.py. Exempt from L1 EXPLICITLY, so the
+# exemption is a declared decision rather than a silent skip -- adding a new
+# artifact does not inherit the exemption.
+PRE_PROTOCOL = {
+    "e0_gdn_provenance.json", "e0a_key_alignment.json",
+    "e0b_pre_reconstruction.json", "e0c_alignment_causal.json",
+    "q02_counterfactual_replay.json", "q02b_order_sensitivity.json",
+    "q0x_article_map.json",          # a data map, not a measurement
+}
+
+
+def rule_L1(art, fails):
+    from p9.q0x_protocol import DESIGN
+    for p, d in art:
+        if os.path.basename(p) in PRE_PROTOCOL:
+            continue
+        sha = (d.get("design") or {}).get("protocol_sha")
+        if sha is None:
+            fails.append((f"L1 {p}", "no design.protocol_sha stamp"))
+        elif sha != DESIGN.sha():
+            fails.append((f"L1 {p}", f"protocol drift: artifact {sha} vs "
+                                     f"current {DESIGN.sha()}"))
+
+
+def rule_L2(fails):
+    for f in sorted(glob.glob(f"{CODE}/*.py")):
+        if os.path.basename(f) == "q0x_protocol.py":
+            continue
+        for i, line in enumerate(open(f), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            if CONST_PAT.search(line):
+                fails.append((f"L2 {f}:{i}",
+                              f"pre-registered constant as a bare literal: "
+                              f"{line.strip()[:70]}"))
+
+
+def rule_L3(art, fails):
+    from p9.q0x_protocol import DESIGN
+    n = 0
+    for p, d in art:
+        for li, L in (d.get("layers") or {}).items():
+            for arm, R in (L.get("ratio_vs_observed") or {}).items():
+                ci = R.get("ci_cluster") or {}
+                if not ci.get("estimable"):
+                    continue
+                want = DESIGN.verdict(ci["lo"], ci["hi"])
+                if R.get("verdict") != want:
+                    fails.append((f"L3 {p} L{li}/{arm}",
+                                  f"stored verdict {R.get('verdict')!r} but "
+                                  f"CI [{ci['lo']:.3f},{ci['hi']:.3f}] "
+                                  f"implies {want!r}"))
+                n += 1
+    return n
+
+
+def rule_L4(art, fails):
+    for p, d in art:
+        seen, true_pos = 0, 0
+        for L in (d.get("layers") or {}).values():
+            for arm, A in (L.get("arms") or {}).items():
+                r = A.get("rmst") or {}
+                if "extrapolated" not in r:
+                    continue
+                seen += 1
+                if r.get("extrapolated"):
+                    true_pos += 1
+        declared = (d.get("design") or {}).get("flag_sensitivity", {})
+        if seen and not true_pos and "extrapolated" not in declared:
+            fails.append((f"L4 {p}",
+                          f"`extrapolated` is False in all {seen} cells and "
+                          f"cannot fire truly in this design (censoring is "
+                          f"assigned only at the window edge >= 447 > tau). "
+                          f"Declare it decoration or make it sensitive. "
+                          f"(Add design.flag_sensitivity.extrapolated.)"))
+
+
+def rule_L5(art, fails, docs):
+    """Distinctive numbers in prose should exist in some artifact."""
+    pool = set()
+
+    def harvest(o):
+        if isinstance(o, dict):
+            for v in o.values():
+                harvest(v)
+        elif isinstance(o, list):
+            for v in o:
+                harvest(v)
+        elif isinstance(o, (int, float)):
+            pool.add(round(float(o), 2))
+    for _, d in art:
+        harvest(d)
+    # 3+ significant digits with a decimal point -- distinctive enough that a
+    # coincidental match is unlikely, loose enough not to flag prose like "35".
+    num = re.compile(r"(?<![\w.])(\d{1,3}\.\d{2,3})(?![\w])")
+    for f in docs:
+        txt = open(f).read()
+        body = "\n".join(l for l in txt.splitlines()
+                         if not l.lstrip().startswith(("~~", ">")))
+        miss = set()
+        for m in num.finditer(body):
+            v = round(float(m.group(1)), 2)
+            if v not in pool:
+                miss.add(m.group(1))
+        if miss:
+            fails.append((f"L5 {f}",
+                          f"{len(miss)} number(s) not found in any committed "
+                          f"artifact: {sorted(miss)[:8]}"))
+
+
+def rule_L6(fails, docs, window=8):
+    for f in docs + sorted(glob.glob(f"{CODE}/*.py")):
+        lines = open(f).read().splitlines()
+        for i, line in enumerate(lines):
+            for needle in WITHDRAWN:
+                if needle not in line:
+                    continue
+                ctx = "\n".join(lines[max(0, i - window):i + 4]).lower()
+                if not any(m in ctx for m in DISCHARGE):
+                    fails.append((f"L6 {f}:{i+1}",
+                                  f"withdrawn claim {needle!r} appears with no "
+                                  f"discharge marker within {window} lines"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rules", default="L1,L2,L3,L4,L5,L6")
+    ap.add_argument("--warn-only", default="L5",
+                    help="rules that report but do not fail the run")
+    args = ap.parse_args()
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+    art = []
+    for p in sorted(glob.glob(f"{RESULTS}/*.json")):
+        try:
+            art.append((p, json.load(open(p))))
+        except Exception as e:
+            print(f"  ! unreadable artifact {p}: {e}")
+    docs = sorted(glob.glob(f"{RESULTS}/*.md"))
+    want = set(args.rules.split(","))
+    warn = set(args.warn_only.split(","))
+
+    fails = []
+    if "L1" in want:
+        rule_L1(art, fails)
+    if "L2" in want:
+        rule_L2(fails)
+    n3 = rule_L3(art, fails) if "L3" in want else 0
+    if "L4" in want:
+        rule_L4(art, fails)
+    if "L5" in want:
+        rule_L5(art, fails, docs)
+    if "L6" in want:
+        rule_L6(fails, docs)
+
+    print(f"q0x_lint: {len(art)} artifacts, {len(docs)} documents, "
+          f"{n3} verdicts re-derived\n")
+    hard = [f for f in fails if f[0].split()[0] not in warn]
+    soft = [f for f in fails if f[0].split()[0] in warn]
+    for tag, msg in soft:
+        print(f"  warn  {tag}\n        {msg}")
+    for tag, msg in hard:
+        print(f"  FAIL  {tag}\n        {msg}")
+    if not fails:
+        print("  all rules pass")
+    print(f"\n{len(hard)} failures, {len(soft)} warnings")
+    return 1 if hard else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

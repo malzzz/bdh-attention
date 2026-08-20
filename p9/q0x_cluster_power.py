@@ -49,10 +49,12 @@ import sys
 import numpy as np
 import torch
 
+from p9.q0x_protocol import DESIGN as PROTO
+
 RATIOS = (1.0, 1.25, 2.0, 3.0, 9.0)
-TAU = 384
-EQUIV_LO, EQUIV_HI = 0.80, 1.25
-IMPORTANT = 2.0
+TAU = PROTO.TAU
+EQUIV_LO, EQUIV_HI = PROTO.EQUIV_LO, PROTO.EQUIV_HI
+IMPORTANT = PROTO.IMPORTANT
 
 
 def rmst_fast(t, S, tau):
@@ -85,16 +87,14 @@ def km(times, events):
 
 
 def decide(lo, hi):
-    if lo >= IMPORTANT:
-        return "important"
-    if lo >= EQUIV_LO and hi <= EQUIV_HI:
-        return "small"
-    return "unresolved"
+    """Delegates: one spelling of the rule, repo-wide."""
+    return PROTO.verdict(lo, hi)
 
 
-def observed_arm(streams, li, starts=(8, 16, 32, 64)):
+def observed_arm(streams, li, starts=None):
     """Recompute the observed arm, keeping each unit's window."""
     from p9.q0x_geometry import transport
+    starts = starts or PROTO.STARTS
     docs, D, T, H = (streams["docs"], streams["n_docs"],
                      streams["seq_len"], streams["n_heads"])
     K = torch.stack([docs[i][li]["k"] for i in range(D)])
@@ -165,6 +165,7 @@ def main():
     layers = args.layers if args.layers else d["layers"]
     D = d["n_docs"]
     out = {"design": {"ratios": list(RATIOS), "tau": TAU, "n_docs": D,
+                      "protocol_sha": PROTO.sha(),
                       "reps": args.reps, "boot": args.boot,
                       "equivalence": [EQUIV_LO, EQUIV_HI],
                       "important_above": IMPORTANT,

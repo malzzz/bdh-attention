@@ -82,7 +82,7 @@ depth. Monotone, not sign-flipping.
 
 ## 2. The layer ordering — the third "surviving" claim needed correction
 
-`q02b` established the ordering **0 > 28 > {1, 57}** at P ≥ 0.968, and the
+`q02b` established the ordering **0 > 28 > {1, 57}** — since FALSIFIED, see below — at P ≥ 0.968, and the
 freeze document listed it as one of three claims that survived. Paired
 cluster bootstrap on the observed arm:
 

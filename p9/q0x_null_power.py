@@ -5,8 +5,8 @@ WHY THE PREVIOUS ANSWER WAS WORTHLESS
 `q0x_cluster_power.py` built its null by AFT-scaling arm A with c = 1.0.
 `scaled_arm` computes `tb = np.ceil(1.0 * t)`, so **arm B came out
 bit-identical to arm A**: every bootstrap replicate returned a ratio of
-exactly 1.0, the interval collapsed to [1, 1], and "small 100 %" was
-arithmetic rather than power. Worse, at every other `c` the arm was still a
+exactly 1.0, the interval collapsed to [1, 1], and the "small 100 %" it reported was a
+tautology -- arithmetic rather than power. Worse, at every other `c` the arm was still a
 *deterministic monotone map* of arm A, so the simulation carried **zero
 unit-level scatter** — and AFT scaling is precisely the scalar-multiplier
 model that `q0x_geometry.md` §6 shows the real intervention does not obey.

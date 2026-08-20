@@ -28,6 +28,11 @@
   "n_articles": 33,
   "n_iso_realisations": 16,
   "protocol_sha": "8f3cf00cda4b31dc",
+  "seed": 20260820,
+  "boot": 2000,
+  "flag_sensitivity": {
+   "extrapolated": "STRUCTURALLY INSENSITIVE in this design: a true positive needs a censored unit at a time below tau, but censoring is only ever assigned at the window edge (>= 447 > tau = 384). The flag is correct but cannot fire here; it is retained for designs with interior censoring."
+  },
   "interval": "cluster bootstrap over ARTICLES; the isotropic draw and the shuffle permutation are resampled as variance components"
  },
  "model": "/data/repos/qwen38-qua-moe/models/Qwen3.8-27B",

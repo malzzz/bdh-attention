@@ -97,15 +97,15 @@ def ratio_boot_multi(t_a, e_a, reals, clusters, stat, B=2000, alpha=0.05,
     return {"estimable": True, "lo": float(lo), "hi": float(hi),
             "n_realisations": len(reals)}
 
-STARTS = (8, 16, 32, 64)
-ARMS = ("observed", "centred", "whitened", "isotropic", "shuffled", "nogeom")
+STARTS = PROTO.STARTS
+ARMS = PROTO.ARMS + ("nogeom",)   # nogeom is POST-HOC, not pre-registered
 N_ISO = 16          # independent isotropic realisations; the draw is a
                     # variance component and must be propagated, not fixed.
-PRIMARY_ARM = "isotropic"
-THRESH = 0.5
-TAU = 384
-EQUIV_LO, EQUIV_HI = 0.80, 1.25
-IMPORTANT = 2.0
+PRIMARY_ARM = PROTO.PRIMARY_ARM
+THRESH = PROTO.THRESH
+TAU = PROTO.TAU
+EQUIV_LO, EQUIV_HI = PROTO.EQUIV_LO, PROTO.EQUIV_HI
+IMPORTANT = PROTO.IMPORTANT
 
 
 def pooled_stats(K):
@@ -309,6 +309,15 @@ def main():
                       "n_docs": D, "n_heads": Hn, "seq_len": T,
                       "n_articles": n_art, "n_iso_realisations": N_ISO,
                       "protocol_sha": PROTO.sha(),
+                      "seed": args.seed, "boot": args.boot,
+                      "flag_sensitivity": {
+                          "extrapolated":
+                              "STRUCTURALLY INSENSITIVE in this design: a true "
+                              "positive needs a censored unit at a time below "
+                              "tau, but censoring is only ever assigned at the "
+                              "window edge (>= 447 > tau = 384). The flag is "
+                              "correct but cannot fire here; it is retained "
+                              "for designs with interior censoring."},
                       "interval": "cluster bootstrap over ARTICLES; the "
                                   "isotropic draw and the shuffle permutation "
                                   "are resampled as variance components"},
@@ -402,12 +411,9 @@ def main():
             pt = (S.rmst(*S.kaplan_meier(a["times"], a["events"])[:2], tau=TAU).value
                   / S.rmst(*S.kaplan_meier(base["times"], base["events"])[:2],
                            tau=TAU).value)
-            verdict = "unresolved"
-            if ci_cluster.get("estimable"):
-                if ci_cluster["lo"] >= IMPORTANT:
-                    verdict = "important"
-                elif ci_cluster["lo"] >= EQUIV_LO and ci_cluster["hi"] <= EQUIV_HI:
-                    verdict = "small"
+            # ONE spelling of the decision rule, repo-wide.
+            verdict = (PROTO.verdict(ci_cluster["lo"], ci_cluster["hi"])
+                       if ci_cluster.get("estimable") else "unresolved")
             # NOT a conventional (variance-ratio) design effect -- this is a
             # CI WIDTH inflation factor. Named accordingly so it cannot be
             # read as Kish's deff.

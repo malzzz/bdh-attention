@@ -141,3 +141,98 @@ mechanical obligation can catch them:**
   pre-registering an instrument assumption does not make it right.
 
 Anything in this section needs a reasoning attack, not a falsifier.
+
+---
+
+# Part II — obligations added by attacking the ledger
+
+Six adversarial lenses were run against Part I, each required to produce a
+**worked example already in this repo** that no Part I obligation would
+catch. 38 were returned; deduplicated to 26 below (four lenses
+independently re-used the ids O-18…O-23, and the arm-randomness defect was
+found three times). Status is as of 2026-08-20 after the Tier-1 re-run.
+
+**Legend** — `CLOSED` fixed and verified · `OPEN` real and unaddressed ·
+`SCOPE` disclosed limitation, not mechanically checkable.
+
+## P2-A · Analysis-introduced randomness
+
+| id | obligation | status |
+|---|---|---|
+| **A1** | An arm's own random draw is a variance component: re-drawn inside the resampling loop, or its spread reported. *(was M-01/MO-02/O-23)* | **CLOSED** — 16 isotropic realisations resampled per replicate |
+| **A2** | Randomisation is drawn at or **below** the unit the interval treats as independent. A draw above the clustering unit is invisible to a cluster bootstrap by construction. *(M-02)* | **CLOSED** — per-unit permutations |
+| **A3** | A counterfactual arm alters exactly the named property; where a cheaper *exact* removal exists, prefer it to a random draw. | **CLOSED** — `nogeom` (β=0) added |
+
+## P2-B · Validity flags and decision fidelity
+
+| id | obligation | status |
+|---|---|---|
+| **B1** | When a flag's predicate is found defective, every number published **from** it is re-derived and withdrawn if it does not survive. *(O-18/fixed-claims)* | **CLOSED** — 244/244 false positives, both prose claims withdrawn |
+| **B2** | A flag must be capable of a **true positive** in the shipped design. A flag with zero sensitivity is decoration. *(O-22/fixed-claims)* | **OPEN** — at τ=384 with STARTS, a true positive needs a censored unit below 384, but censoring is only ever assigned at the window edge (≥447). `extrapolated` **can never fire truly here.** |
+| **B3** | Every pre-registered rule has an implementation in the shipped decision path and serialises its verdict. A rule living only in prose is a post-hoc reading. *(M-03)* | **OPEN** — the secondary ±15 pp / ±5 pp endpoint is prose-only; no verdict is serialised |
+| **B4** | No conclusion via a rule other than the pre-registered one — in particular the "different from 1.0?" test the protocol bans by name. *(O-20/fixed-claims)* | **OPEN** |
+| **B5** | A free parameter the prereg left unspecified but the rule requires is fixed and committed **before** data. *(M-05)* | **OPEN** — §8 says "the geometry-removed arm" and names none; `PRIMARY_ARM` was chosen in the runner |
+
+## P2-C · Interval validity
+
+| id | obligation | status |
+|---|---|---|
+| **C1** | Coverage is validated for the procedure **actually used**, in its own dependence structure — not by proxy. *(M-06/MO-05)* | **OPEN** — the only coverage check is iid; the paired-cluster **ratio** bootstrap has never been coverage-tested |
+| **C2** | A quantified coverage deficit in the validation is carried into the results document. *(MO-05)* | **OPEN** — the 88.2 % short-horizon deficit is in the rebuild doc, not in `q0x_geometry.md` |
+| **C3** | Effect homogeneity across pooled strata is checked before a pooled statistic is called *the* effect. *(MO-01)* | **OPEN** — pooled over 4 starts and 48 heads, never tested |
+| **C4** | A quantile is flagged when estimable in only some contributing strata. *(MO-06)* | **OPEN** — L28 `isotropic` p90 = 446 against a 447 minimum window; stratified it is **inestimable** for one start |
+| **C5** | A scalar contrast is reported as *the* effect only if constant across the distribution (quantile-ratio + hazard constancy). *(MO-04)* | **OPEN as a check** — established once by hand (§6); not mechanised |
+| **C6** | Every instrument constant exposed as a flag is swept for **every** arm whose verdict is quoted. *(MO-03)* | **OPEN** — `--thresh` swept for the primary arm only |
+| **C7** | Every interval belongs to a declared analysis family; a contrast absent from the prereg is labelled exploratory. *(MO-07)* | **OPEN** — the six cross-layer ordering intervals (§2) are not pre-registered |
+
+## P2-D · Artifact provenance
+
+| id | obligation | status |
+|---|---|---|
+| **D1** | Every consumer of a regenerated capture is re-derived before it is quoted; `fixed` may be claimed only when every consumer has re-run. *(O-18/O-19 provenance)* | **OPEN** — `q0x_cluster_power.json` predates the `l2norm` capture fix and was never regenerated |
+| **D2** | Every intermediate binary records the identity of the code and config that produced it (digest, git rev, timestamp, full argv). *(O-19 provenance)* | **OPEN** — `q0x_streams.pt` records none |
+| **D3** | An artifact records every runtime parameter that can change its numbers — seed, B, code revision. *(M-04)* | **PARTIAL** — `protocol_sha` added; seed and `boot` still absent |
+| **D4** | A "re-ran and it reproduced" claim is a **single-variable** comparison, with both artifacts retained. *(O-20 provenance)* | **OPEN** |
+| **D5** | A superseded capture is retired from every path that still names it. *(O-22 provenance)* | **OPEN** — `results/p9/q02_streams.pt` (406 MB, concatenated) is still live |
+| **D6** | Every analysis script emits a machine-readable artifact containing the numbers its document quotes. *(O-23 provenance)* | **OPEN** — `par_state_graph.py`, `par_interference.py`, `par_basin_2x2_score.py` emit **nothing**; the PAR results have no machine-readable backing |
+| **D7** | A downstream artifact never drops an input identity an upstream stage recorded. *(X-05)* | **OPEN** — the runner drops `parquet` from the streams payload |
+
+## P2-E · Claim lifecycle
+
+| id | obligation | status |
+|---|---|---|
+| **E1** | Executable code is a claim site: docstrings, comments and printed strings are swept on withdrawal exactly as markdown is. *(OM-L1)* | **OPEN** — `p9/e0c_alignment_causal.py:3-5` still asserts withdrawn findings in the present tense |
+| **E2** | A committed JSON artifact carries its own withdrawal state. *(OM-L2)* | **OPEN** — `e0c_alignment_causal.json` still ships `"verdict": "alignment_causal"` and the withdrawn magnitudes |
+| **E3** | A withdrawal is discharged **per claim site**, not per document — title and abstract included. *(OM-L5)* | **OPEN** — `e0a_key_alignment.md` was declared stamped but its falsified headline survives unstamped |
+| **E4** | Commit citations used as evidence anchors are stamped or resolved through an errata map. *(OM-L3)* | **OPEN** |
+| **E5** | The pre-registration is **append-only**: no committed diff may delete or rewrite an existing line. *(OM-L4/O-21)* | **VIOLATED — by me.** Commit `81e5cf1` rewrote §5 of `q0x_freeze_and_protocol.md` in place, deleting three lines. Corrections must be appended, never substituted. |
+| **E6** | A withdrawal is propagated to the repo-scoped **agent memory store**, which is auto-injected into every future session and is the highest-traffic surviving copy. *(OM-L7)* | **OPEN and high-traffic** — `memory/e0-provenance-numbers.md` still reads "Standing numbers … half-life 1.3–12.7 tokens, median 6.5, essentially uniform across all 48 GDN layers", which Q-0x falsified (observed medians 27/2/17/1, ~27× spread) |
+| **E7** | A withdrawal enumerates the **design decisions** taken in reliance on the withdrawn finding and re-derives or re-justifies each. *(OM-L6)* | **SCOPE** — not mechanically checkable |
+
+## P2-F · Cross-repo and execution contract
+
+| id | obligation | status |
+|---|---|---|
+| **F1** | Every capture records its execution contract: device placement, library versions, TF32/bf16 reduction settings, resolved kernel path. *(X-01)* | **OPEN** — the sibling repo measured that batch geometry and call scheduling move GDN numerics; bdh-attention imports the caveat and adopts no remedy |
+| **F2** | A corpus-**exhaustion** claim is verified against every split, and the split it was computed over is named. *(X-02)* | **OPEN — and the claim is wrong as written.** Frozen prereg §9 says "wikitext-2-raw contains exactly 35 documents … the WHOLE corpus". Verified: that is the **train split only**. validation adds 0, test adds **2** more documents / 2 more articles. **The ceiling is 37 documents / 35 articles, not 35 / 33.** |
+| **F3** | A model is identity-bound (repo + revision or digests), not path-bound, and any published revision is verified against the bytes. *(X-03)* | **OPEN** — `e0_provenance.md:31` publishes a revision transcribed from the sibling repo and verified nowhere here |
+| **F4** | The interpreter that produced an artifact is the one the repo mandates, or the divergence is recorded **in the artifact**. *(X-04)* | **OPEN** — `CLAUDE.md` mandates the bdh-poc venv; the Qwen captures require the qua-moe venv for `pyarrow`, recorded only in prose |
+| **F5** | A reported n is stated in units **distinct along the axis the contrast manipulates**; a config-level replication factor is divided out. *(X-06)* | **OPEN** — 6,720 counts 48 value heads, but only **16 distinct key heads** exist; the contrast manipulates keys |
+
+---
+
+## Operational finding — the harness itself
+
+During the ledger attack one agent reported that "an external process
+overwrote bytes in my scratchpad, replacing my simulation output with a
+fabricated line". **It was not fabrication.** The workflow gives every
+concurrent agent the *same* scratchpad directory with no namespacing (217
+files, no per-agent subdirs), and two agents both wrote `cover.log`; the
+file now contains their interleaved output mid-line. The agent's *handling*
+was correct — it discarded the value and re-ran to stdout — but its
+diagnosis was wrong.
+
+**The defect is real and is mine:** concurrent agents can silently clobber
+one another's evidence files. Any future harness must namespace scratch
+output per agent. Recorded because an evidence-integrity bug in the
+instrument that audits the instruments is worth more than most findings.

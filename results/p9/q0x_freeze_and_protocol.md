@@ -259,3 +259,29 @@ evidence at 512.
 **The process failure is real even though the ordering is clean:** a
 pre-registration amendment must be committed *before* the run it governs,
 not bundled with its results. Standing rule from here.
+
+---
+
+## 11. Correction to §9 — "the whole corpus" is the whole TRAIN SPLIT
+
+*Appended 2026-08-20. Append-only: §9's text is left exactly as written.*
+
+§9 states "wikitext-2-raw contains exactly **35 documents** that tokenise to
+>= 512 tokens; that is the whole corpus, not a sample." **That is the whole
+`train` split.** wikitext-2-raw-v1 also ships `validation` and `test`.
+Verified with the same selection rule and the same tokeniser:
+
+| split | rows | documents >= 512 tokens | distinct articles |
+|---|---:|---:|---:|
+| train | 36,718 | 35 | 33 |
+| validation | 3,760 | **0** | 0 |
+| test | 4,358 | **2** | 2 |
+| **total** | | **37** | **35** |
+
+So the corpus ceiling is **37 documents / 35 articles**, not 35 / 33. The
+shipped measurement uses the train split only and is therefore **93 % of the
+available clusters**, not 100 %. The exhaustion language in §9 is corrected
+here; the practical effect on the reported intervals is a 6 % increase in
+cluster count that has **not** been taken, and taking it would mix splits —
+harmless for a non-training measurement, but a deliberate choice that would
+need registering rather than drifting into.
