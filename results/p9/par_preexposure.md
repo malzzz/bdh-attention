@@ -125,10 +125,13 @@ inferred from terminal states.
   it occurs. Stability is a separate question and is **not** established
   by this record.
 - **This says nothing about counting per se.** "Holds two adjacent
-  parity classes" is weaker than "counts", and the audited shortcut
-  family caps the *pair* at 0.5117, not at 0 — so a pair-min of 1.000 is
-  well above the audited family, but the family was audited on
-  `{3,4}/{7,8}/{15,16}` only.
+  parity classes" is weaker than "counts", and the shortcut family caps the
+  *pair* well above 0 — **0.6138 at the criterion level under the
+  enlarged family**, not the 0.5117 originally on record; the committed
+  family omitted prefix-window members
+  (`results/p8/par_shortcut_family_defect.md`). A pair-min of 1.000 is
+  still clear of it. {9,10}, {11,12} and {13,14} have **no audit and no
+  pinned eval pool** and must not be read until both exist.
 - **No new comparative statistic.** This re-reads committed rows; it
   creates no new arm and re-scores no confirmatory claim.
 - The proposed re-run design is **withdrawn as unnecessary**, not

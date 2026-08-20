@@ -100,6 +100,16 @@ launch-block used by the RP arm. Refitting did **not** strengthen the
 fitted classifiers; the winner is a deterministic readout in both laws.
 **PASS — not launch-blocked.**
 
+> **⚠ CEILING CORRECTED — see `results/p8/par_shortcut_family_defect.md`.**
+> The audited family was **incomplete**: it enumerates suffix windows and
+> omits their prefix mirrors. The true criterion-level ceiling at
+> `k_hi` = 8 is **0.6138**, not 0.5117 — **above this wave's own 0.55
+> launch-block**, so the audit reported PASS where the enlarged family
+> gives BLOCKED. No capability conclusion changes (the bar is 0.9 and
+> passing rows reach 1.000), but the launch decision rested on a number
+> that was too low because the family was not closed.
+
+
 **(b) Pool and golden retirement — NOT REQUIRED, and this corrects R3's
 assumed cost.** R3 calls the shrink "an eval-pool-changing redesign". In
 the shipped implementation it is not: `p7/gates.py::par_gate_ks(k_hi)`
