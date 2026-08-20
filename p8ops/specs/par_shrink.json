@@ -1,0 +1,61 @@
+{
+  "_comment": "PAR shrink-the-task (P8 tail, the last named unrun lever). R4(i)'s continuation, invoked by Amendment 9 A9.1 after both doubled-warm rows landed in case (i) (M34 0.4023 / 0.0469, both < 0.60). One axis moves: --par-k-hi 16 -> 8, which makes p7/gates.py::par_gate_ks return exactly (3,4,7,8) \u2014 R3's named cells. Base curriculum breaks (6000/18000), NOT the doubled warm, so the two levers are not confounded. 6 control seeds to match the existing 0/6 denominator at k_hi=16 and to avoid repeating the pre-priced underpowered 2-seed Arm-A (R5, A5.3). 2 BDH rows are a NON-GATING task-validity positive control: they score no criterion, enter no comparative statistic, and license no architecture claim. Pre-registration: results/p8/prereg/par_shrink.md. Fresh SH audit PASSES at 0.5117 (results/p8/bench/par_shrink_shortcuts.py).",
+  "runs": [
+    {
+      "tag": "par_shrink_s0",
+      "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag par_shrink_s0 --outdir results/p8 >> results/p8/par_shrink_s0.log 2>&1",
+      "est_minutes": 30,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_shrink_s1",
+      "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag par_shrink_s1 --outdir results/p8 >> results/p8/par_shrink_s1.log 2>&1",
+      "est_minutes": 30,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_shrink_s2",
+      "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 2 --seed-data 2 --tag par_shrink_s2 --outdir results/p8 >> results/p8/par_shrink_s2.log 2>&1",
+      "est_minutes": 30,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_shrink_s3",
+      "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 3 --seed-data 3 --tag par_shrink_s3 --outdir results/p8 >> results/p8/par_shrink_s3.log 2>&1",
+      "est_minutes": 30,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_shrink_s4",
+      "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 4 --seed-data 4 --tag par_shrink_s4 --outdir results/p8 >> results/p8/par_shrink_s4.log 2>&1",
+      "est_minutes": 30,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_shrink_s5",
+      "cmd": "python p7/train.py --model gptrope --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 5 --seed-data 5 --tag par_shrink_s5 --outdir results/p8 >> results/p8/par_shrink_s5.log 2>&1",
+      "est_minutes": 30,
+      "vram_mb": 3000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_shrink_bdh_s0",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 0 --seed-data 0 --tag par_shrink_bdh_s0 --outdir results/p8 >> results/p8/par_shrink_bdh_s0.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_shrink_bdh_s1",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 1 --seed-data 1 --tag par_shrink_bdh_s1 --outdir results/p8 >> results/p8/par_shrink_bdh_s1.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    }
+  ]
+}
