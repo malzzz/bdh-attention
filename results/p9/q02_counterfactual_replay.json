@@ -1,0 +1,155 @@
+{
+ "experiment": "Q-02 counterfactual recurrence replay (real streams)",
+ "geometries": [
+  "observed",
+  "centred",
+  "whitened",
+  "shuffled",
+  "isotropic"
+ ],
+ "model": "/data/repos/qwen38-qua-moe/models/Qwen3.8-27B",
+ "per_layer": {
+  "0": {
+   "centred": {
+    "censored": 0,
+    "mean": 144.54166666666666,
+    "median": 121.5,
+    "n": 24
+   },
+   "isotropic": {
+    "censored": 0,
+    "mean": 176.20833333333334,
+    "median": 178.0,
+    "n": 24
+   },
+   "observed": {
+    "censored": 0,
+    "mean": 134.70833333333334,
+    "median": 98.5,
+    "n": 24
+   },
+   "shuffled": {
+    "censored": 0,
+    "mean": 86.16666666666667,
+    "median": 71.5,
+    "n": 24
+   },
+   "whitened": {
+    "censored": 0,
+    "mean": 207.625,
+    "median": 191.0,
+    "n": 24
+   }
+  },
+  "1": {
+   "centred": {
+    "censored": 0,
+    "mean": 35.958333333333336,
+    "median": 2.5,
+    "n": 24
+   },
+   "isotropic": {
+    "censored": 0,
+    "mean": 36.958333333333336,
+    "median": 2.5,
+    "n": 24
+   },
+   "observed": {
+    "censored": 0,
+    "mean": 31.791666666666668,
+    "median": 2.5,
+    "n": 24
+   },
+   "shuffled": {
+    "censored": 0,
+    "mean": 25.708333333333332,
+    "median": 2.5,
+    "n": 24
+   },
+   "whitened": {
+    "censored": 0,
+    "mean": 43.375,
+    "median": 2.5,
+    "n": 24
+   }
+  },
+  "28": {
+   "centred": {
+    "censored": 0,
+    "mean": 35.625,
+    "median": 11.0,
+    "n": 24
+   },
+   "isotropic": {
+    "censored": 0,
+    "mean": 61.458333333333336,
+    "median": 15.0,
+    "n": 24
+   },
+   "observed": {
+    "censored": 0,
+    "mean": 25.583333333333332,
+    "median": 11.0,
+    "n": 24
+   },
+   "shuffled": {
+    "censored": 0,
+    "mean": 40.25,
+    "median": 11.0,
+    "n": 24
+   },
+   "whitened": {
+    "censored": 0,
+    "mean": 58.625,
+    "median": 14.0,
+    "n": 24
+   }
+  },
+  "57": {
+   "centred": {
+    "censored": 0,
+    "mean": 6.041666666666667,
+    "median": 3.0,
+    "n": 24
+   },
+   "isotropic": {
+    "censored": 0,
+    "mean": 30.041666666666668,
+    "median": 3.0,
+    "n": 24
+   },
+   "observed": {
+    "censored": 0,
+    "mean": 2.25,
+    "median": 1.0,
+    "n": 24
+   },
+   "shuffled": {
+    "censored": 0,
+    "mean": 2.4583333333333335,
+    "median": 2.0,
+    "n": 24
+   },
+   "whitened": {
+    "censored": 0,
+    "mean": 27.666666666666668,
+    "median": 3.0,
+    "n": 24
+   }
+  }
+ },
+ "prereg": "results/p9/idle_queue.md Q-02",
+ "ratios_whitened_or_iso_over_observed": [
+  1.9390862944162437,
+  1.0,
+  1.3636363636363635,
+  3.0
+ ],
+ "starts": [
+  0,
+  64,
+  128,
+  256
+ ],
+ "verdict": "c_partial_contributor"
+}

@@ -909,3 +909,59 @@ replaced. That is the honest state: the frame is holding and the numbers
 are not settled. Nothing in §6's program should be scheduled off E0's
 numbers without E0b re-measuring them per-event rather than in
 average-case.
+
+---
+
+## 12. Amendment 4 — Q-02 has run, and it corrects E0a in the direction of E0
+
+*Appended 2026-08-20. Record: `results/p9/q02_counterfactual_replay.md`.*
+
+The counterfactual replay ran on the real captured streams. Two findings,
+and the second is larger than the first.
+
+**The geometry effect is real and much smaller than the synthetic said.**
+Removing the learned key geometry lengthens the median provenance horizon
+by **1.0×–3.0×** (layers 0/1/28/57: 1.94, 1.00, 1.36, 3.00) against
+E0c's synthetic prediction of 5.4×–10.1×. **On layer 1 it does nothing at
+all** — all five geometry arms give 2.5 tokens, and the decay gate
+accounts for the whole horizon. Verdict: *partial contributor*, not
+*the* cause.
+
+**E0a's headline is falsified.** Its standing statement — "short and
+remarkably uniform, 1.3 to 12.7 tokens, median 6.5" — does not survive
+measurement on real streams:
+
+| layer | E0 decay-only | E0a closed form | Q-02 real |
+|---|---:|---:|---:|
+| 0 | 431.0 | 10.7 | **98.5** |
+| 1 | 1.5 | 1.3 | **2.5** |
+| 28 | 220.8 | — | **11.0** |
+| 57 | 24.6 | — | **1.0** |
+
+The real spread across four layers is ~**98×**, not 9.6×. E0a killed E0's
+"288× spread" and replaced it with "uniform"; the truth is nearer E0's
+original reading. **E0a was right that E0's numbers were wrong, and wrong
+about which direction to move them.** Its closed form — mean β and mean
+`cos²` compounded independently every step — over-corrected by ~9× on the
+most retentive layer.
+
+Two structures the medians hide: the geometry effect lives in the **tail**
+(layer 57's mean moves 2.2 → 27.7, a 12.6× against a 3× median), and the
+`shuffled` arm — which preserves every static property and destroys only
+temporal order — **differs from observed with a layer-dependent sign**
+(layer 0: 98.5 → 71.5, shuffling hurts; layer 57: 1.0 → 2.0, it helps).
+Static geometry is not a sufficient description of the key stream.
+
+**Standing statement, fifth revision.** Provenance remains a cost with
+units. The decay gate does most of the work; learned key geometry
+contributes a modest, layer-dependent, tail-weighted amount; temporal
+organisation matters in a way no static summary captures. The
+"recency-weighted summary, not an addressable log" reading survives for
+the fast layers and **fails for layer 0**, whose real horizon is ~98
+tokens.
+
+**The chain now reads:** §4.2 destroyed → §9.2 impossible → E0
+rare-with-structure → E0a structure-killed-and-7×-faster → **Q-02
+E0a-over-corrected, spread reinstated, geometry demoted to contributor**.
+Five positions. The frame has survived all five; not one of its numbers
+has.

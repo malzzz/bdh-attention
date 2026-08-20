@@ -99,9 +99,15 @@ strictly in (0,1) in ℝ.
 - Mean `cos²(k_t, k_{t+lag})` = **0.22–0.33**, against a random baseline
   of `1/128 = 0.0078`. Excess **28–42×**, max 94.5× on one layer.
 - **Flat in lag** out to 256 tokens (0.327 at lag 1, 0.218 at lag 256).
-- With the projector included, half-life: **median 6.5 tokens, range
-  1.3–12.7, spread 9.6×.** The 288× spread and the macroblock-position
+- With the projector included, half-life: median 6.5 tokens, range
+  1.3–12.7, spread 9.6×. The 288× spread and the macroblock-position
   regularity from E0 are **killed**.
+- **⚠ THE 6.5-TOKEN FIGURE IS ITSELF FALSIFIED** by Q-02, which measured
+  the same quantity on the real captured streams rather than a closed
+  form: layers 0/1/28/57 give **98.5 / 2.5 / 11.0 / 1.0** tokens — a ~98×
+  spread, not "remarkably uniform", and E0a's closed form underestimates
+  layer 0 by ~9×. Use the Q-02 numbers. E0a's are retained only because
+  the correction is legible against them.
 - `g`/`cos²` correlation across layers: **+0.090** (weak).
 
 ### E0b-pre — reconstruction algebra (synthetic, calibrated)
@@ -110,6 +116,18 @@ strictly in (0,1) in ℝ.
 - "Subtract the transported write" and "replay with the write suppressed"
   **differ by 36–63 % of the effect** on high-retention layers, 3.5–16 %
   on a fast-decay layer. The gap is **flat in transport distance**.
+
+### Q-02 — counterfactual replay on the REAL streams (the decisive arm)
+- Median half-life by geometry, layers 0/1/28/57:
+  observed **98.5 / 2.5 / 11.0 / 1.0**; whitened 191 / 2.5 / 14 / 3;
+  isotropic 178 / 2.5 / 15 / 3; shuffled 71.5 / 2.5 / 11 / 2.
+- Removing geometry buys **1.0×–3.0×** on the median — against E0c's
+  synthetic prediction of 5.4×–10.1×. **On layer 1 it buys nothing.**
+- The effect is concentrated in the **tail**: layer 57 mean 2.2 →
+  27.7 (12.6×) where its median moves 1.0 → 3.0 (3×).
+- `shuffled` preserves every static property and changes only order, and
+  it **differs from observed with a layer-dependent sign** (0: 98.5→71.5,
+  hurts; 57: 1.0→2.0, helps). Static geometry is not sufficient.
 
 ### E0c — alignment causality (synthetic, controlled sweep)
 - Sweeping `cos²` with β, `g`, values fixed moves the measured half-life
@@ -122,7 +140,10 @@ strictly in (0,1) in ℝ.
 - One checkpoint, one corpus (WikiText), one length (512), BF16 weights,
   pure-PyTorch fallback kernels.
 - E0b-pre and E0c are **synthetic layers** calibrated to measured
-  statistics — mechanism and order of magnitude, not Qwen's numbers.
+  statistics — mechanism and order of magnitude, not Qwen's numbers. Q-02
+  measured the real thing and the synthetic **overstated the geometry
+  effect by 3–7×**, so treat any synthetic magnitude here as an upper
+  bound.
 - `1/cos² ≈ 4.3` "effective dimensions" is a crude geometric intuition,
   **not** a participation-ratio measurement (queued as Q-03).
 - A provenance half-life is **not** an information horizon: recursive
