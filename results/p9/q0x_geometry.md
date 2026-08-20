@@ -499,3 +499,42 @@ primary. But **"unresolved on layers 0 and 1" is now an incomplete
 statement of the pre-registered result** and should not be quoted without
 its secondary counterpart. Layer 1 is unaffected — both endpoints return
 `unresolved` there (+14.5 pp, just inside the ±15 pp bar).
+
+---
+
+## 13. Full frame — 48 GDN layers, and the four-layer sample was NOT representative here
+
+All 48 GDN layers, same pre-registered rule, same 33 article clusters:
+
+| arm | verdict distribution | ratio range |
+|---|---|---|
+| `isotropic` (primary) | **43 important, 5 unresolved** | 1.91× – 9.04× |
+| `nogeom` (exploratory) | **48 important** | 2.23× – 16.56× |
+
+**Removing learned key geometry is `important` on 43 of 48 GDN layers.**
+Median 3.19×, quartiles 1.91 / 2.38 / 3.19 / 4.09 / 9.04. The five
+unresolved layers are **0, 1, 42, 46, 49** — all sitting on the 2.0 bar
+(1.91×–2.06×), none of them `small`.
+
+**And the four-layer sample was unrepresentative in exactly this respect.**
+Each sampled layer reproduces its own value and verdict *exactly* — the
+data is the same — but **L0 and L1 are 2 of only 5 unresolved layers in the
+entire model, and they were 2 of the 4 layers sampled.** The sample's
+verdict mix was 50 % unresolved against a full-frame 10 %.
+
+That is not bad luck. Q-02 chose those layers to *span the retention
+range*, i.e. deliberately to pick extremes — and the boundary cases came
+with them. So the earlier headline, "important in the deep layers and
+unresolved in the shallow ones", **overstated the unresolved region by 5×**
+and mislocated it: L42, L46 and L49 are deep layers that are also
+unresolved, and the pattern is not depth-ordered.
+
+**This corrects §1 rather than the sample's arithmetic.** Nothing measured
+at four layers was wrong; the generalisation drawn from it was. γ showed
+the same lesson from the other side (§4): the sample reproduced the
+*pattern* faithfully while over-representing the boundary.
+
+**Corrected statement:** removing learned key geometry is `important` on
+**43 of 48 GDN layers** at threshold 0.5, `unresolved` on five that sit on
+the decision boundary, and `small` on none. Exact removal (`nogeom`) is
+important on **all 48**.
