@@ -97,7 +97,17 @@ survives, but the exponent does not.
 
 ---
 
-## 4. The structure nobody has looked at: retention is a learned, per-layer allocation
+## 4. [SUPERSEDED BY E0a] The structure nobody has looked at: retention is a learned, per-layer allocation
+
+> **BOTH CLAIMS IN THIS SECTION ARE KILLED by `e0a_key_alignment.md`.**
+> They measure the decay gate `g` alone and ignore the delta projector.
+> Realized keys are 28–42× more aligned than random, so the projector
+> removes ~10 % of the aligned component per step: the 288× spread
+> collapses to 9.6×, and the macroblock regularity vanishes entirely
+> (6.65 / 6.97 / 6.21 tokens by position, versus the 101 / 34 / 36
+> reported below). The text is preserved unedited because the correction
+> is only legible against it. **Do not cite this section.**
+
 
 The 288× spread in half-life is not noise. It has two systematic
 components.
@@ -133,7 +143,9 @@ program had a reason to look for.
 **The Basis Error's successor claim survives, sharpened.** Causal
 provenance is not free, and now it has units: a per-layer half-life, an
 annihilation rate, and a conditioning exponent, all measurable in 24
-seconds. "Which architectures keep a ledger" was the wrong question;
+seconds. *(E0a correction: the half-life figures below are decay-gate-only
+and overstate retention by a median 7×; the corrected median is 6.5
+tokens. The claim that provenance has units survives; the units moved.)* "Which architectures keep a ledger" was the wrong question;
 "how much ledger does each layer keep, and what did the model buy with
 the parts it discarded" is answerable.
 
