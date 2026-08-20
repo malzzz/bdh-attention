@@ -57,9 +57,19 @@ layer, so intervening on keys cannot move its early quantiles).
 
 ### 1.2 The geometry contrast, on the pre-registered endpoint
 
-Removing learned key geometry, RMST(384) ratio, 33 article clusters:
-**L0 1.99× [1.87, 2.14]** and **L1 2.00× [1.90, 2.12]** `unresolved`;
-**L28 3.18× [3.04, 3.35]** and **L57 9.04× [8.02, 10.41]** `important`.
+Removing learned key geometry, RMST(384) ratio, 33 article clusters, **all
+48 GDN layers**: **`important` on 43, `unresolved` on 5, `small` on none.**
+Median 3.19×, range 1.91×–9.04×. The five unresolved layers — **0, 1, 42,
+46, 49** — all sit on the 2.0 bar (1.91×–2.06×). Exact removal (`nogeom`,
+exploratory) is `important` on **all 48**, 2.23×–16.56×.
+
+**An earlier draft read "important in the deep layers, unresolved in the
+shallow ones". That is withdrawn** — it came from the four-layer sample,
+in which L0 and L1 (2 of only 5 unresolved layers in the model) were 2 of
+4 layers. The sample was 50 % unresolved against a full-frame 10 %, because
+Q-02 chose those layers to *span the retention range* and so enriched them
+in extremes. The pattern is also not depth-ordered: L42, L46 and L49 are
+deep and unresolved.
 
 **Two pre-registered endpoints disagree at L0** — the fixed-horizon
 endpoint returns `important` (+32.9 pp at h=128) where the RMST endpoint
