@@ -311,6 +311,11 @@ to a proposed Phase-8 mutation, and never generalized.
 
 ### 4.2 The algebra that makes it concrete
 
+> **SUPERSEDED IN PART by Amendment 1 (§9).** The ordering below is wrong
+> as stated: it asserts an impossibility where the true statement is a
+> cost. The text is preserved unedited because Amendment 1 is only
+> legible against it. Read §9 before citing anything in this subsection.
+
 From `results/p8/design_review/rev_premise.md` (P8, MAJOR):
 
 - **Pure Hebbian accumulation** (BDH as shipped): `S` is *linear in
@@ -574,3 +579,213 @@ Panel: 25 completed agents (16 readers, 3 assumption miners, 3 proposers,
 All three verified proposals returned `weakened`; their corrections are
 carried inline at §1.3, §4.3, §5-R1 and §6.1 rather than being smoothed
 away.
+
+---
+
+## 9. Amendment 1 — provenance is a cost, not a property
+
+*Appended 2026-08-20 after coordinator review. Supersedes §4.2's ordering
+and narrows §2's use of the word "gauge". Nothing above is edited; the
+original text stands so this amendment is checkable against it.*
+
+### 9.1 What was wrong
+
+**§4.2 claimed the delta rule destroys the event basis. It does not.**
+For a fixed input trajectory the recurrence is affine in the state, so
+variation-of-constants gives an *exact* event decomposition for every rule
+in the family:
+
+```
+S_t = A_t S_{t-1} + B_t
+S_T = (Π_{j=1..T} A_j) S_0  +  Σ_i B_i (Π_{j>i} A_j)
+```
+
+Each event `i` still contributes a separately identifiable term. It is not
+preserved *unchanged* the way a Hebbian write is — later updates
+**transport** it through their projectors — but it has not ceased to exist.
+The correct axis is therefore not auditability yes/no but
+**provenance-transport complexity**:
+
+| rule | event contribution at time T | transport |
+|---|---|---|
+| pure Hebbian | `w_i` | identity |
+| input-gated decay | `w_i · Π_{j>i} γ_j` | scalar |
+| delta rule | `B_i · Π_{j>i} A_j` | operator-valued |
+| (conjecture) nonlinear state | no closed form | replay only |
+
+The error was collapsing two distinct clauses of `rev_premise.md` into
+one. Clause (a), "removing write *t* requires every subsequent
+projector," is a **cost** claim and is true. Clause (b), "the writes you
+keep were computed against a state containing the one you are removing,"
+is a **counterfactual-fidelity** claim — and §9.3 shows it does not bite
+where §4.2 assumed it did.
+
+### 9.2 The real operator, read off the installed source
+
+`transformers/models/qwen3_5/modeling_qwen3_5.py:364-374` gives, per head,
+with `S ∈ R^{d_k × d_v}`:
+
+```
+S_t = g_t · (I − β_t k_t k_tᵀ) · S_{t-1}  +  β_t k_t v_tᵀ
+```
+
+so `A_t = g_t (I − β_t k_t k_tᵀ)` and `B_t = β_t k_t v_tᵀ`, with:
+
+- `β_t = sigmoid(b)` (line 497) ⇒ **β_t ∈ (0,1) strictly**;
+- `g_t = exp(−exp(A_log)·softplus(a + dt_bias))` (line 499) ⇒ **g_t ∈ (0,1)
+  strictly**;
+- `k_t` L2-normalised (lines 344-345) ⇒ `‖k_t‖ = 1`.
+
+Therefore `A_t` has eigenvalue `g_t(1 − β_t)` along `k_t` and `g_t` on its
+orthogonal complement. **Both are strictly positive: `A_t` is invertible
+at every step, for every input, by construction of the parameterisation.**
+The singular full-overwrite case `β = 1` — the only case that would have
+justified §4.2 — is not reachable by this architecture. The claim was not
+merely too strong; the model cannot instantiate the case it needed.
+
+What replaces it is two *continuous, measurable* provenance-loss channels:
+
+1. **Attenuation.** Event `i`'s contribution is scaled by `Π_{j>i} g_j`,
+   which decays geometrically. Provenance is lost when this falls under
+   the representation's noise floor — a BF16 fact, not an algebraic one.
+2. **Ill-conditioning.** Inverting the transport costs a factor
+   `1/(1 − β_j)` per step along aligned key directions. `A_t` stays
+   invertible while `κ` grows; recoverable-in-principle and
+   recoverable-in-BF16 separate at a measurable point.
+
+Both are computable from one hooked forward pass. **The empirical
+distribution of `β_t` and `g_t` in the trained 27B is now the cheapest
+experiment in the entire program** — it decides which regime the
+production model actually occupies before anything is built.
+
+### 9.3 A correction that cuts the other way
+
+Within a single GDN layer, `k_t`, `v_t`, `β_t`, `g_t` are computed from
+that layer's *input* `x_t`, which is produced by layers below and is
+**independent of `S` inside this layer**. So with the layer's inputs held
+fixed, `A_t` and `B_t` do not depend on the state trajectory at all, and
+transported deletion equals counterfactual replay *exactly*, in exact
+arithmetic. Clause (b) does not bite at the single-layer level.
+
+It bites at the whole-model level, where deleting event `i` changes that
+layer's output at position `i`, which changes later layers' inputs, which
+re-derives their `A`, `B`. That gives a clean two-rung ladder for the
+proposed experiment: the single-layer arm is a **numerics** test of §9.2's
+two channels, and the full-model arm is the scientific one — its
+transport-minus-replay gap is exactly the network re-derivation term. This
+is the same shape as track B's CE-1 finding, where most composed drift
+arrived through altered prefix representations rather than the local
+lesion.
+
+### 9.4 Storage: the compression *is* the discarded provenance
+
+Reconstructing the decomposition requires logging `(g_t, β_t, k_t)` per
+head per step: `1 + 1 + 128 = 130` floats. Qwen3.8's GDN state is
+`[48, 128, 128]` = 786,432 floats, fixed. The log reaches the size of the
+state at
+
+```
+786,432 / (48 × 130) ≈ 126 tokens
+```
+
+and exceeds it linearly thereafter — 16× the state at 2k context. A
+provenance-complete GDN is an `O(T)` memory whose per-step cost is roughly
+half a KV entry (`k` and one scalar pair, versus `k` and `v`).
+
+**Conjecture (PC-1).** *A recurrent state's `O(1)` advantage over
+attention is bought, to within a small constant, precisely by discarding
+event provenance; retaining it re-derives the KV cache.* Falsified by
+exhibiting a compressed state whose exact event decomposition is
+recoverable from `o(T)` side information.
+
+### 9.5 Attention already has an event basis
+
+§4's strong form — that BDH is where event identity survives — is
+**false**, and this repository refutes it: Phase 2 deleted and replaced
+attention K/V, which is a fully explicit, separately addressable,
+uncompressed per-token ledger. The taxonomy is a spectrum in
+storage-versus-transport, not a property some architectures have:
+
+| substrate | ledger | storage | transport cost |
+|---|---|---|---|
+| attention K/V | explicit, uncompressed | `O(T)` | none |
+| Hebbian / BDH | compressed, additively separable | `O(1)` | identity |
+| gated decay | compressed | `O(1)` | scalar |
+| Gated DeltaNet | compressed | `O(1)` | operator-valued |
+| learned parameter anatomy | none — the events are gradient steps, not forward-pass events | — | undefined |
+
+The last row is the one that matters for tracks B and C, and it is the
+part of §4 that survives intact: their failures were searches for an
+episode-event decomposition in a substrate that has no episode events in
+it at all.
+
+### 9.6 "Gauge" was compression by equivocation
+
+§2's Thread Two grouped four distinct phenomena. They share a practical
+consequence — your selected set is not reproducible — but they have
+different remedies, which is why the conflation is not harmless:
+
+| phenomenon | what it is | remedy |
+|---|---|---|
+| expert-label permutation | a true symmetry; the model is identical | quotient it out (B already did: ARI) |
+| batch/numerics flipping routes | ill-conditioning at near-degenerate ties | report tie margins; claim sets, not ranks |
+| A/B wording → different depth masks | **contextual dependence — signal, not noise** | model it; do not average over it |
+| concept synapses failing nulls | wrong unit, or underpowered assay | change the unit; power the search |
+
+The defensible statement is the coordinator's: *across several tested
+coarse unit decompositions, we failed to recover a context- and
+assay-invariant anatomy.* That no such anatomy exists, or that dense
+training cannot create one, is **not** established.
+
+**And row three was mis-filed.** Track C's C1/C2/C4 result — two wordings
+converging to two *stable* architectures, within-wording Spearman → 0.99
+with mask overlap 1.0, cross-wording flat at ~0.31–0.34 — is filed in that
+repo as a gate failure and was filed here as a nuisance. Read the other
+way it is a **positive**: reproducible, context-conditioned allocation of
+depth. That is conditional computation, in the substrate track B was
+looking for it in, already measured, on committed artifacts. Re-reading it
+costs nothing and it belongs in Tier 1.
+
+### 9.7 What this does to the program
+
+- **E5 (auditability exchange rate) is re-specified.** Not "does the
+  architecture keep a ledger" but "what does provenance transport cost,
+  and what does paying it buy?" Axes: memory quality, compression,
+  interference correction, exact counterfactual editability, attribution,
+  and the storage/compute of provenance itself. The delta rule plausibly
+  buys better functional memory *by* making the naive additive ledger
+  expensive — which makes BDH and DeltaNet two points on one tradeoff
+  rather than a right and a wrong answer.
+- **New E0, ahead of everything.** One hooked forward pass over the frozen
+  27B: the empirical joint distribution of `β_t` and `g_t` across GDN
+  layers and token regimes, and the induced `Π g` attenuation and
+  `Π 1/(1−β)` conditioning profiles versus event age. Near-zero cost, and
+  it decides whether the ledger in the production model is cheaply
+  recoverable or numerically gone.
+- **New E0b — the coordinator's reconstruction test.** On one frozen
+  teacher-forced trajectory: extract `A_t`, `B_t`; rebuild `S_T` from the
+  transported sum; check against the real cache; delete event `i`'s
+  transported contribution and compare against an explicit replay omitting
+  that update; repeat across events and layers; then contrast the
+  resulting deletion operator with the BDH write-set intervention. Run it
+  at both rungs of §9.3. If the single-layer arm fails, the failure is
+  numerical and §9.2 says where to look.
+- **§4.3's kill stands, for a different reason.** Porting BDH write-set
+  surgery to the 27B is still not a like-for-like transfer — but because
+  the event basis there is *moving and possibly ill-conditioned*, not
+  because it is absent. That is a better reason and a testable one.
+
+### 9.8 Standing statement
+
+The Basis Error is **demoted from thesis to hypothesis**, and the
+surviving generalisation is narrower and stranger than the one §4 argued:
+
+> Causal provenance has been treated as free. It is not. Architectures
+> differ in what it costs to say which events built the current state, and
+> that cost has never been an experimental variable in this program.
+
+No Phase-9 ontology is adopted on the strength of this document. The
+missing adversarial passes — three proposer lenses and five verifiers lost
+to a usage limit, the contrarian lens among them — are outstanding
+obligations, not optional extras, and §0's warning about correlated
+evidence applies to Amendment 1 exactly as it applied to §4.
