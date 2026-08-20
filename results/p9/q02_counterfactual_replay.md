@@ -1,5 +1,17 @@
 # Q-02 — counterfactual replay on real streams: the geometry effect is real, small, and E0a's headline was wrong
 
+> **⚠ POINT ESTIMATES WITHDRAWN — see `q02b_order_and_instability.md`.**
+> Every median below is n = 24 and the per-write half-life distribution
+> within a layer spans p05 = 1 to p95 = 258. At n = 384, layer 0's
+> observed median is **33.0, 95 % CI [19, 42]** — the 98.5 reported here
+> lies far outside it. The **geometry ratios (1.94× / 1.00× / 1.36× /
+> 3.00×) are withdrawn as point estimates**; whether removing geometry
+> lengthens the horizon is not established at adequate n. What survives:
+> the *direction* of E0a's error, and the layer **ordering** (0 > 28 >
+> {1, 57}), which bootstraps at P ≥ 0.968. Re-running at n ≥ 300 is the
+> outstanding item. The `shuffled ≠ observed` claim in §4 **does not
+> replicate** at n = 48.
+
 **Verdict: (c) partial contributor. Removing the learned key geometry
 lengthens the provenance horizon by 1.0×–3.0× on the median, not the
 5.4×–10.1× E0c's synthetic predicted. On one layer it does nothing at

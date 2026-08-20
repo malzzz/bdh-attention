@@ -965,3 +965,53 @@ rare-with-structure → E0a structure-killed-and-7×-faster → **Q-02
 E0a-over-corrected, spread reinstated, geometry demoted to contributor**.
 Five positions. The frame has survived all five; not one of its numbers
 has.
+
+---
+
+## 13. Amendment 5 — the statistic was unstable, and part of the correction chain was noise
+
+*Appended 2026-08-20. Record: `results/p9/q02b_order_and_instability.md`.*
+
+The coordinator's order-sensitivity sweep was run and returned two
+results. The second one is a methodological correction to this entire
+thread.
+
+**Order sensitivity is not established.** At n = 12 per arm, reversing the
+operator sequence lengthened layer 57's horizon by 8.31×. At n = 48 the
+same arm gives 1.00×. Q-02's `shuffled ≠ observed` finding does not
+replicate. There is no temporal scale at which destroying order
+detectably changes lineage transport in this measurement. (A confound in
+Q-02's arm — it permuted `k` alone, leaving β and g in place, forming
+operators the model never made — was also fixed; at adequate n the two
+variants agree, so the pairing break was not the issue either.)
+
+**The per-layer half-life is not a stable statistic at the sample sizes
+this line has used.** Within one layer, per-write half-lives span
+p05 = 1 to p95 = 258 tokens. Sub-sampling to n = 12 and recomputing the
+median 400 times gives a 5th–95th range of **2 to 82** against a
+full-sample median of 33.
+
+| layer | Q-02 (n=24) | n=384 median | 95 % CI |
+|---|---:|---:|---:|
+| 0 | 98.5 | **33.0** | [19, 42] |
+| 1 | 2.5 | 2.0 | [1, 2] |
+| 28 | 11.0 | 19.0 | [15, 22] |
+| 57 | 1.0 | 2.0 | [1, 2] |
+
+**Layer 0's Q-02 value lies far outside the better interval.** So Q-02
+established the *direction* of E0a's error and **not its magnitude**, and
+its geometry ratios are withdrawn as point estimates.
+
+**What survives.** The layer *ordering* — 0 > 28 > {1, 57} — bootstraps
+at P ≥ 0.968, so layers do genuinely differ in retention and E0a's
+"remarkably uniform" is still wrong. The exact-annihilation result is
+untouched, being a direct count over 9.4M samples rather than an estimate
+of a tail-heavy quantity.
+
+**The honest reading of the chain.** Five positions have been recorded on
+this quantity, and **part of the movement between them was sampling noise
+on a heavy-tailed statistic, not successive refinement.** The frame has
+survived every position; so has the layer ordering; the point estimates
+have not, and one of them was never identified at the n used. Every
+future measurement on this quantity reports a bootstrap interval or is
+not reportable, with n ≥ 300 per cell.
