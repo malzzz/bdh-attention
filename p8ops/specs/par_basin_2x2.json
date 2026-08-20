@@ -1,0 +1,47 @@
+{
+  "_comment": "PAR basin 2x2 \u2014 the six MISSING BDH cells. Phase-9 follow-up, designed after observing par_shrink_s5 (a matched control) pass at k_hi=8. Prereg results/p9/prereg_par_basin_2x2.md; scorer p9/par_basin_2x2_score.py, both committed before these rows existed. Commands are byte-identical to the reused rows in each cell except par_k_hi, the seed and the tag. Rows land in results/p9 because they are Phase-9 experiments, not Phase-8 artifacts.",
+  "runs": [
+    {
+      "tag": "par_basin_bdh16_s4",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 4 --seed-data 4 --tag par_basin_bdh16_s4 --outdir results/p9 >> results/p9/par_basin_bdh16_s4.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_basin_bdh16_s5",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 16 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 5 --seed-data 5 --tag par_basin_bdh16_s5 --outdir results/p9 >> results/p9/par_basin_bdh16_s5.log 2>&1",
+      "est_minutes": 45,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_basin_bdh8_s2",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 2 --seed-data 2 --tag par_basin_bdh8_s2 --outdir results/p9 >> results/p9/par_basin_bdh8_s2.log 2>&1",
+      "est_minutes": 35,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_basin_bdh8_s3",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 3 --seed-data 3 --tag par_basin_bdh8_s3 --outdir results/p9 >> results/p9/par_basin_bdh8_s3.log 2>&1",
+      "est_minutes": 35,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_basin_bdh8_s4",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 4 --seed-data 4 --tag par_basin_bdh8_s4 --outdir results/p9 >> results/p9/par_basin_bdh8_s4.log 2>&1",
+      "est_minutes": 35,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    },
+    {
+      "tag": "par_basin_bdh8_s5",
+      "cmd": "python p7/train.py --model bdh --mult 32 --norm raw --data par --par-curriculum --par-k-hi 8 --cap 48000 --lr-horizon 0 --gate-every 500 --gate-n 256 --seed-init 5 --seed-data 5 --tag par_basin_bdh8_s5 --outdir results/p9 >> results/p9/par_basin_bdh8_s5.log 2>&1",
+      "est_minutes": 35,
+      "vram_mb": 7000,
+      "lane": "sm_89"
+    }
+  ]
+}

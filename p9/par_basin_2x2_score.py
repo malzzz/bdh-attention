@@ -76,7 +76,11 @@ def in_basin_common(r):
 
 
 def load(tag):
-    fs = glob.glob(os.path.join(ROOT, f"results/p8/{tag}.*.jsonl"))
+    # Reused Phase-8 rows live in results/p8; the six new Phase-9 cells
+    # land in results/p9. Search both rather than moving artifacts across
+    # phase directories.
+    fs = (glob.glob(os.path.join(ROOT, f"results/p8/{tag}.*.jsonl"))
+          + glob.glob(os.path.join(ROOT, f"results/p9/{tag}.*.jsonl")))
     if not fs:
         return None
     rows = []
@@ -86,6 +90,8 @@ def load(tag):
     if not g:
         return None
     log = os.path.join(ROOT, f"results/p8/{tag}.log")
+    if not os.path.exists(log):
+        log = os.path.join(ROOT, f"results/p9/{tag}.log")
     met, done_it = None, None
     if os.path.exists(log):
         txt = open(log, errors="replace").read()
