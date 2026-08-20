@@ -352,3 +352,48 @@ the identity in disguise and cannot serve as a null either.)
 the intervention is a distribution-*shape* change, so no scalar-multiplier
 alternative is an adequate stand-in, and approximating it with one is what
 produced the tautology in the first place. Left open rather than faked.
+
+---
+
+## 10. The verdict envelope — what the scalar was hiding
+
+Every verdict now ships with an envelope (`p9/q0x_envelope.py`), and
+`q0x_lint` rule L7 rejects any verdict reported without one. Three things
+it surfaced that the bare ratios did not.
+
+**Every primary verdict is heterogeneous across start position.** The
+pooled ratio is an average over four strata that genuinely differ:
+
+| layer | start 8 | start 16 | start 32 | start 64 | spread | strata agree? |
+|---|---:|---:|---:|---:|---:|---|
+| 0 | 1.85 | 2.09 | 2.04 | 2.01 | 1.13× | yes — all `unresolved` |
+| 1 | 1.82 | 2.04 | 2.04 | 2.13 | 1.17× | yes — all `unresolved` |
+| 28 | 3.59 | 3.15 | 3.30 | 2.87 | 1.25× | yes — all `important` |
+| 57 | 8.45 | 7.78 | 10.28 | 9.64 | 1.32× | yes — all `important` |
+
+So the headline numbers are **mixtures** and must be read as such. But the
+*conclusion* survives stratification: at every layer all four strata return
+the same verdict. Heterogeneous in magnitude, homogeneous in verdict.
+
+**Threshold instability is far broader than §3 reported.** §3 swept the
+primary arm and found 3 of 4 layers flip. Sweeping **every** arm whose
+verdict is quoted — which obligation C6 required and which had never been
+done — **15 of the 20 arm-layer cells are verdict-unstable.** Among the
+primary arm only **L57 is stable**; L0, L1 and L28 all move. Several
+secondary arms span all three verdicts across τ ∈ {0.25, 0.50, 0.75}
+(`whitened` and `isotropic` on layers 0 and 1, `shuffled` on layer 28).
+This does not revise the pre-registered verdict at τ = 0.5, but it widens
+the scope clause considerably: **only the layer-57 result is
+threshold-robust.**
+
+**Five pooled quantiles are undefined in some of their own strata**, and
+one is on a primary arm: L28 `isotropic` p90 = 446 against a 447-token
+minimum window. Also `nogeom` p75/p90 on layers 0, 28 and 57 and p90 on
+layer 1. The pooled value exists only because pooling borrows across
+strata; each is now flagged in the artifact rather than reported as if
+estimable.
+
+**And the analysis family is declared, not asserted in prose.** `nogeom`
+carries `EXPLORATORY — not in the pre-registration; no confirmatory
+conclusion may rest on it`, taken from the arm registry. L7 fails the run
+if a post-hoc arm is not so labelled.

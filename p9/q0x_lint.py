@@ -30,6 +30,12 @@ L5  NUMBER PROVENANCE. Every distinctive numeric literal in a results
     document should resolve to a value in a committed artifact. This is
     the rule that would have caught `[8.04, 10.15]`.
 
+L7  VERDICT ENVELOPE. A verdict may not ship without its envelope --
+    unit table, per-stratum effect with a homogeneity verdict, an all-arm
+    threshold sweep, a declared analysis family, and quantile estimability.
+    This is what stops the envelope being quietly dropped the way the KM
+    curves were.
+
 L6  WITHDRAWN-CLAIM SWEEP. A string registered as withdrawn may not appear
     unstamped in any non-frozen document, INCLUDING code docstrings --
     executable code is a claim site too.
@@ -195,13 +201,45 @@ def rule_L6(fails, docs, window=8):
                                   f"discharge marker within {window} lines"))
 
 
+REQUIRED_ENVELOPE = ("family", "units", "stratified", "threshold_sweep",
+                     "quantile_estimability")
+
+
+def rule_L7(art, fails):
+    n = 0
+    for p, d in art:
+        for li, L in (d.get("layers") or {}).items():
+            for arm, R in (L.get("ratio_vs_observed") or {}).items():
+                if "verdict" not in R:
+                    continue
+                env = R.get("envelope")
+                if not env:
+                    fails.append((f"L7 {p} L{li}/{arm}",
+                                  "verdict reported with NO envelope"))
+                    continue
+                missing = [k for k in REQUIRED_ENVELOPE if k not in env]
+                if missing:
+                    fails.append((f"L7 {p} L{li}/{arm}",
+                                  f"envelope missing {missing}"))
+                    continue
+                n += 1
+                # An exploratory contrast must say so where it is read.
+                if (not ARM_PREREG.get(arm, True)
+                        and not env["family"].startswith("EXPLORATORY")):
+                    fails.append((f"L7 {p} L{li}/{arm}",
+                                  "post-hoc arm not labelled EXPLORATORY"))
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rules", default="L1,L2,L3,L4,L5,L6")
+    ap.add_argument("--rules", default="L1,L2,L3,L4,L5,L6,L7")
     ap.add_argument("--warn-only", default="L5",
                     help="rules that report but do not fail the run")
     args = ap.parse_args()
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from p9.q0x_protocol import ARM_REGISTRY
+    globals()["ARM_PREREG"] = {k: v.preregistered for k, v in ARM_REGISTRY.items()}
 
     art = []
     for p in sorted(glob.glob(f"{RESULTS}/*.json")):
@@ -225,9 +263,10 @@ def main():
         rule_L5(art, fails, docs)
     if "L6" in want:
         rule_L6(fails, docs)
+    n7 = rule_L7(art, fails) if "L7" in want else 0
 
     print(f"q0x_lint: {len(art)} artifacts, {len(docs)} documents, "
-          f"{n3} verdicts re-derived\n")
+          f"{n3} verdicts re-derived, {n7} envelopes checked\n")
     hard = [f for f in fails if f[0].split()[0] not in warn]
     soft = [f for f in fails if f[0].split()[0] in warn]
     for tag, msg in soft:

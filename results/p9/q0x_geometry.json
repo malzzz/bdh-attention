@@ -8417,7 +8417,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.8191715714383783,
-     "verdict": "small"
+     "verdict": "small",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6688,
+       "censoring_rate": 0.004761904761904745,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.1078567980838416,
+         "n": 1680,
+         "ci": [
+          1.069975457098666,
+          1.1460214065535683
+         ],
+         "verdict": "small"
+        },
+        "start_16": {
+         "point": 1.0730167557491683,
+         "n": 1680,
+         "ci": [
+          1.0382224644198885,
+          1.1072871513433287
+         ],
+         "verdict": "small"
+        },
+        "start_32": {
+         "point": 1.102647357622357,
+         "n": 1680,
+         "ci": [
+          1.0695727712467724,
+          1.1372114633922992
+         ],
+         "verdict": "small"
+        },
+        "start_64": {
+         "point": 1.1109898107714695,
+         "n": 1680,
+         "ci": [
+          1.0696128701139256,
+          1.158198099569946
+         ],
+         "verdict": "small"
+        }
+       },
+       "pooled_point": 1.0990850453076169,
+       "spread_max_over_min": 1.0353890606263543,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.0990850453076169,
+         "ci": [
+          1.0823831049750097,
+          1.117353553048836
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.25": {
+         "point": 1.0156459737731045,
+         "ci": [
+          1.0103650831774875,
+          1.0219020269323975
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 1.2986055892791335,
+         "ci": [
+          1.2534365103580258,
+          1.3414998232919135
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 33.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 106.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 185.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "whitened": {
      "point": 1.6861010998039043,
@@ -8434,7 +8573,148 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 2.6192515403956547,
-     "verdict": "unresolved"
+     "verdict": "unresolved",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_covariance",
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6562,
+       "censoring_rate": 0.02351190476190479,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.6713933134795953,
+         "n": 1680,
+         "ci": [
+          1.5623298205934406,
+          1.8229403103615232
+         ],
+         "verdict": "unresolved"
+        },
+        "start_16": {
+         "point": 1.7158216702196694,
+         "n": 1680,
+         "ci": [
+          1.5922836016098951,
+          1.8827137591492022
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 1.6925858050636455,
+         "n": 1680,
+         "ci": [
+          1.5655405034529266,
+          1.8369790807535136
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 1.6671977654510413,
+         "n": 1680,
+         "ci": [
+          1.5612683961092109,
+          1.7980347573033009
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 1.6861010998039043,
+       "spread_max_over_min": 1.0291650491478876,
+       "all_strata_inside_pooled_ci": true,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "homogeneous"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.6861010998039043,
+         "ci": [
+          1.6237355801933073,
+          1.7665477390678068
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.25": {
+         "point": 1.121894959656601,
+         "ci": [
+          1.0997853672002307,
+          1.1473981343655517
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 2.905620309136399,
+         "ci": [
+          2.770527175583497,
+          3.073120276508581
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 57.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 175.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 279.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "isotropic": {
      "point": 1.991295460435912,
@@ -8452,7 +8732,150 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 3.062787798974571,
-     "verdict": "unresolved"
+     "verdict": "unresolved",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "gqa_key_sharing",
+       "key_covariance",
+       "key_mean_direction",
+       "key_temporal_order"
+      ],
+      "draw_scope": "replicated",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6688,
+       "censoring_rate": 0.004761904761904745,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.8494576650911188,
+         "n": 1680,
+         "ci": [
+          1.6506442496808011,
+          2.1464301968730988
+         ],
+         "verdict": "unresolved"
+        },
+        "start_16": {
+         "point": 2.087918764997271,
+         "n": 1680,
+         "ci": [
+          1.8028555586902693,
+          2.4541708891024876
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 2.0350590625684757,
+         "n": 1680,
+         "ci": [
+          1.7923828737133083,
+          2.379128965115387
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 2.0089795035209908,
+         "n": 1680,
+         "ci": [
+          1.778896156690276,
+          2.3163867940943073
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 1.991295460435912,
+       "spread_max_over_min": 1.128935689855006,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.991295460435912,
+         "ci": [
+          1.8786498384857342,
+          2.1503808348359
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.25": {
+         "point": 1.2062500921924086,
+         "ci": [
+          1.1675046125683626,
+          1.2464190496721987
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 3.344529992436439,
+         "ci": [
+          3.157024072640376,
+          3.57968693006489
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 125.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 205.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 294.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "shuffled": {
      "point": 1.0071543490911574,
@@ -8469,7 +8892,145 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 2.4875272476827845,
-     "verdict": "small"
+     "verdict": "small",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_temporal_order"
+      ],
+      "draw_scope": "per_unit",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6685,
+       "censoring_rate": 0.00520833333333337,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 0.9834977186415678,
+         "n": 1680,
+         "ci": [
+          0.9304557483967946,
+          1.0438243991003167
+         ],
+         "verdict": "small"
+        },
+        "start_16": {
+         "point": 1.046745141656626,
+         "n": 1680,
+         "ci": [
+          0.9968223982342641,
+          1.1087966196345163
+         ],
+         "verdict": "small"
+        },
+        "start_32": {
+         "point": 1.0073404912252746,
+         "n": 1680,
+         "ci": [
+          0.9354845084754831,
+          1.0811730816969616
+         ],
+         "verdict": "small"
+        },
+        "start_64": {
+         "point": 0.9947086824816089,
+         "n": 1680,
+         "ci": [
+          0.9329484807733289,
+          1.0632318157016074
+         ],
+         "verdict": "small"
+        }
+       },
+       "pooled_point": 1.0071543490911574,
+       "spread_max_over_min": 1.064308662660059,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.0071543490911574,
+         "ci": [
+          0.9790583715368605,
+          1.0410031409148832
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.25": {
+         "point": 1.0058855634062516,
+         "ci": [
+          0.9943322170410485,
+          1.0201617988497942
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 1.0140604697166575,
+         "ci": [
+          0.9781904837166167,
+          1.0520553243781727
+         ],
+         "verdict": "small"
+        }
+       },
+       "verdict_stable": true,
+       "verdicts_seen": [
+        "small"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 27.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 90.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 170.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "nogeom": {
      "point": 3.333151581243185,
@@ -8486,7 +9047,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 2.6837241246739443,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
+      "arm_breaks": [
+       "delta_rule_projection"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 3666,
+       "censoring_rate": 0.45446428571428577,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 3.1010445980528774,
+         "n": 1680,
+         "ci": [
+          2.739010986677499,
+          3.6418486803203405
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 3.509026683556297,
+         "n": 1680,
+         "ci": [
+          3.0469063567129155,
+          4.125557630548712
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 3.395081771279457,
+         "n": 1680,
+         "ci": [
+          2.9910243015670406,
+          3.951073269214463
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 3.354695306660374,
+         "n": 1680,
+         "ci": [
+          2.9967537961233583,
+          3.847800233649859
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 3.333151581243185,
+       "spread_max_over_min": 1.1315627920216267,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 3.333151581243185,
+         "ci": [
+          3.147940008404757,
+          3.577525379861036
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 1.3184934285250678,
+         "ci": [
+          1.276732274763517,
+          1.3648429045006076
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.75": {
+         "point": 11.240618272792515,
+         "ci": [
+          10.67735074801569,
+          11.965445078835952
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 295.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": null,
+        "inestimable_in_strata": 4,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 4/4 strata"
+       },
+       "p90": {
+        "pooled": null,
+        "inestimable_in_strata": 4,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 4/4 strata"
+       }
+      }
+     }
     }
    }
   },
@@ -15973,7 +16673,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.5259273594998835,
-     "verdict": "small"
+     "verdict": "small",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6531,
+       "censoring_rate": 0.028124999999999956,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.1656514022009223,
+         "n": 1680,
+         "ci": [
+          1.0994080397625277,
+          1.2471480201072416
+         ],
+         "verdict": "small"
+        },
+        "start_16": {
+         "point": 1.1524241476384103,
+         "n": 1680,
+         "ci": [
+          1.1020551170730393,
+          1.2074622929339345
+         ],
+         "verdict": "small"
+        },
+        "start_32": {
+         "point": 1.2299774307673537,
+         "n": 1680,
+         "ci": [
+          1.1610311812093106,
+          1.3110408576600965
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 1.256762592147067,
+         "n": 1680,
+         "ci": [
+          1.1785930283005537,
+          1.344187825798629
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 1.2007001960095625,
+       "spread_max_over_min": 1.0905382317113634,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": false,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.2007001960095625,
+         "ci": [
+          1.1666954026039895,
+          1.2418818579613453
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.25": {
+         "point": 1.0001989775374727,
+         "ci": [
+          0.9961269531296081,
+          1.0051041872924797
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 1.4980648169736523,
+         "ci": [
+          1.427701927541121,
+          1.579706371646924
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 44.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 160.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "whitened": {
      "point": 1.8238897512302532,
@@ -15990,7 +16829,148 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.5732411299248144,
-     "verdict": "unresolved"
+     "verdict": "unresolved",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_covariance",
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6273,
+       "censoring_rate": 0.06651785714285718,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.70396876109336,
+         "n": 1680,
+         "ci": [
+          1.5861163421073836,
+          1.849402983378571
+         ],
+         "verdict": "unresolved"
+        },
+        "start_16": {
+         "point": 1.8240068814513606,
+         "n": 1680,
+         "ci": [
+          1.7051923080923028,
+          1.973538783155681
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 1.8777144077101362,
+         "n": 1680,
+         "ci": [
+          1.7462398177879461,
+          2.018529399089526
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 1.899586687640729,
+         "n": 1680,
+         "ci": [
+          1.7667075439760445,
+          2.0891538963819367
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 1.8238897512302532,
+       "spread_max_over_min": 1.1148013572865325,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.8238897512302532,
+         "ci": [
+          1.7553129262441407,
+          1.9158898190410183
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.25": {
+         "point": 1.0789016439931498,
+         "ci": [
+          1.0695468799428567,
+          1.0899655138418236
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 3.445200901531051,
+         "ci": [
+          3.2760715434882894,
+          3.6558475854852825
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 92.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 318.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "isotropic": {
      "point": 2.002715431126622,
@@ -16008,7 +16988,150 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.8887740406624538,
-     "verdict": "unresolved"
+     "verdict": "unresolved",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "gqa_key_sharing",
+       "key_covariance",
+       "key_mean_direction",
+       "key_temporal_order"
+      ],
+      "draw_scope": "replicated",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6174,
+       "censoring_rate": 0.08125000000000004,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.824252751153709,
+         "n": 1680,
+         "ci": [
+          1.6655572454776675,
+          2.014494079186289
+         ],
+         "verdict": "unresolved"
+        },
+        "start_16": {
+         "point": 2.03733187363153,
+         "n": 1680,
+         "ci": [
+          1.8858406699596701,
+          2.2792668708118353
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 2.0392369159448585,
+         "n": 1680,
+         "ci": [
+          1.850465320236068,
+          2.2803952025709773
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 2.1254742296659597,
+         "n": 1680,
+         "ci": [
+          1.9209208899147299,
+          2.3915601011102208
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 2.002715431126622,
+       "spread_max_over_min": 1.1651204737511014,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 2.002715431126622,
+         "ci": [
+          1.9052576093322158,
+          2.123708816667503
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.25": {
+         "point": 1.103416616661157,
+         "ci": [
+          1.089824909494745,
+          1.120194541176967
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 4.300132120929515,
+         "ci": [
+          4.045119065072688,
+          4.675542695884264
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 123.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 342.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "shuffled": {
      "point": 1.1760838120272066,
@@ -16025,7 +17148,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.992650797604759,
-     "verdict": "small"
+     "verdict": "small",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_temporal_order"
+      ],
+      "draw_scope": "per_unit",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6562,
+       "censoring_rate": 0.02351190476190479,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.2294355697550587,
+         "n": 1680,
+         "ci": [
+          1.1790231776608922,
+          1.3012075901785964
+         ],
+         "verdict": "unresolved"
+        },
+        "start_16": {
+         "point": 1.2425398811385682,
+         "n": 1680,
+         "ci": [
+          1.2015636614404448,
+          1.2966574650876341
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 1.1283396364523601,
+         "n": 1680,
+         "ci": [
+          1.0870958814206102,
+          1.1765275695044897
+         ],
+         "verdict": "small"
+        },
+        "start_64": {
+         "point": 1.100891397550972,
+         "n": 1680,
+         "ci": [
+          1.05769672498033,
+          1.1452993004317882
+         ],
+         "verdict": "small"
+        }
+       },
+       "pooled_point": 1.1760838120272066,
+       "spread_max_over_min": 1.1286670818781084,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": false,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.1760838120272066,
+         "ci": [
+          1.150716750994687,
+          1.2087587994030204
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.25": {
+         "point": 1.0315590908449956,
+         "ci": [
+          1.0249027552314802,
+          1.0384651300801262
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 1.3412139581876112,
+         "ci": [
+          1.2815242394877178,
+          1.4000615484719852
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 45.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 160.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "nogeom": {
      "point": 2.4893478810950835,
@@ -16042,7 +17304,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.5784027793307542,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
+      "arm_breaks": [
+       "delta_rule_projection"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 5349,
+       "censoring_rate": 0.20401785714285714,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 2.314675186368474,
+         "n": 1680,
+         "ci": [
+          2.109252030388451,
+          2.5609018586843133
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 2.566937754144509,
+         "n": 1680,
+         "ci": [
+          2.3760147936113625,
+          2.8731180105813494
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 2.518284128339634,
+         "n": 1680,
+         "ci": [
+          2.2964093057782957,
+          2.804278886677314
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 2.573285833256226,
+         "n": 1680,
+         "ci": [
+          2.325647389078621,
+          2.8972028626366426
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 2.4893478810950835,
+       "spread_max_over_min": 1.1117265387432136,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 2.4893478810950835,
+         "ci": [
+          2.3749601993466793,
+          2.6284768339506352
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 1.1669593882145752,
+         "ci": [
+          1.1521470238204004,
+          1.1837220934084403
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 8.152203310795059,
+         "ci": [
+          7.678617092965037,
+          8.835531936514151
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "small"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 190.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": null,
+        "inestimable_in_strata": 4,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 4/4 strata"
+       }
+      }
+     }
     }
    }
   },
@@ -24279,7 +25680,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 2.3270533503014708,
-     "verdict": "unresolved"
+     "verdict": "unresolved",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6587,
+       "censoring_rate": 0.019791666666666652,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 1.4526692177404184,
+         "n": 1680,
+         "ci": [
+          1.3459381196717415,
+          1.584719240872408
+         ],
+         "verdict": "unresolved"
+        },
+        "start_16": {
+         "point": 1.3137306336584975,
+         "n": 1680,
+         "ci": [
+          1.2358890056620802,
+          1.397594054761318
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 1.340414453816517,
+         "n": 1680,
+         "ci": [
+          1.2519559936532791,
+          1.4432655001845334
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 1.2877870575666022,
+         "n": 1680,
+         "ci": [
+          1.1840410328026727,
+          1.4070850194732338
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 1.3372205286484276,
+       "spread_max_over_min": 1.1280352673254668,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.3372205286484276,
+         "ci": [
+          1.2833026885812602,
+          1.396706085263512
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.25": {
+         "point": 1.0937283830552194,
+         "ci": [
+          1.0784916939829323,
+          1.1097830606514596
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 1.6034827897748416,
+         "ci": [
+          1.496820525045661,
+          1.712571990273264
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 3.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 8.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 23.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 56.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 137.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "whitened": {
      "point": 2.6594345575211165,
@@ -24296,7 +25836,147 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.5895471178402238,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_covariance",
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6308,
+       "censoring_rate": 0.061309523809523814,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 3.078225958220942,
+         "n": 1680,
+         "ci": [
+          2.7717108278638487,
+          3.4567212620095877
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 2.591605869333553,
+         "n": 1680,
+         "ci": [
+          2.371062470487769,
+          2.8279163721619542
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 2.6600467115931092,
+         "n": 1680,
+         "ci": [
+          2.465671411151801,
+          2.907834448196804
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 2.4764092961273834,
+         "n": 1680,
+         "ci": [
+          2.3019347485441206,
+          2.6819407508618167
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 2.6594345575211165,
+       "spread_max_over_min": 1.2430198687408747,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 2.6594345575211165,
+         "ci": [
+          2.557993461594655,
+          2.7800460283138717
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 1.3540020461799764,
+         "ci": [
+          1.3322899656648142,
+          1.376190646494844
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.75": {
+         "point": 3.8043366578681663,
+         "ci": [
+          3.5944926057627065,
+          4.04077636256025
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 3.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 10.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 47.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 151.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 368.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "isotropic": {
      "point": 3.1768775229392734,
@@ -24314,7 +25994,149 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.6384047337322467,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "gqa_key_sharing",
+       "key_covariance",
+       "key_mean_direction",
+       "key_temporal_order"
+      ],
+      "draw_scope": "replicated",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6130,
+       "censoring_rate": 0.08779761904761907,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 3.585826903372859,
+         "n": 1680,
+         "ci": [
+          3.2056396893883816,
+          4.065286635251343
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 3.152471514058537,
+         "n": 1680,
+         "ci": [
+          2.770175535657589,
+          3.5481446540500428
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 3.299980660805408,
+         "n": 1680,
+         "ci": [
+          2.980386359469427,
+          3.6780856669979185
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 2.8742403529127993,
+         "n": 1680,
+         "ci": [
+          2.6358194433919477,
+          3.1683291527526185
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 3.1768775229392734,
+       "spread_max_over_min": 1.2475737805778584,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 3.1768775229392734,
+         "ci": [
+          3.054245318344613,
+          3.337514553251567
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 1.4038602013690693,
+         "ci": [
+          1.3782026642195864,
+          1.429918226384114
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.75": {
+         "point": 5.802937164520195,
+         "ci": [
+          5.436914253892594,
+          6.257195056498581
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 3.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 11.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 65.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 213.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 446.0,
+        "inestimable_in_strata": 1,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 1/4 strata"
+       }
+      }
+     }
     },
     "shuffled": {
      "point": 1.7895136951415145,
@@ -24331,7 +26153,147 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.718814542170609,
-     "verdict": "unresolved"
+     "verdict": "unresolved",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_temporal_order"
+      ],
+      "draw_scope": "per_unit",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6647,
+       "censoring_rate": 0.010863095238095255,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 2.59260188612174,
+         "n": 1680,
+         "ci": [
+          2.341016964023187,
+          2.864384961400443
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 2.01103369128617,
+         "n": 1680,
+         "ci": [
+          1.8592842800825338,
+          2.1934956088535094
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 1.6526680650392018,
+         "n": 1680,
+         "ci": [
+          1.550080385947985,
+          1.7554803005561108
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 1.29875814215309,
+         "n": 1680,
+         "ci": [
+          1.2227874602637925,
+          1.368581188645273
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 1.7895136951415145,
+       "spread_max_over_min": 1.9962160790181513,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": false,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 1.7895136951415145,
+         "ci": [
+          1.725533092753209,
+          1.852726315969756
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.25": {
+         "point": 1.2045480707061658,
+         "ci": [
+          1.1778803207488648,
+          1.2310218942393096
+         ],
+         "verdict": "small"
+        },
+        "thresh_0.75": {
+         "point": 2.2207125015500737,
+         "ci": [
+          2.0972655328442955,
+          2.364324384932506
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "small",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 8.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 38.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 96.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 189.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "nogeom": {
      "point": 4.327284614156588,
@@ -24348,7 +26310,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.276376977556593,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
+      "arm_breaks": [
+       "delta_rule_projection"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 4864,
+       "censoring_rate": 0.2761904761904762,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 5.123413420320775,
+         "n": 1680,
+         "ci": [
+          4.590896764484746,
+          5.834196113611931
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 4.44680711533732,
+         "n": 1680,
+         "ci": [
+          3.9035401985742,
+          4.98794022330711
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 4.4625340295443445,
+         "n": 1680,
+         "ci": [
+          4.052170098532617,
+          4.936473761633932
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 3.70170137971441,
+         "n": 1680,
+         "ci": [
+          3.3962172077957864,
+          4.063062387225976
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 4.327284614156588,
+       "spread_max_over_min": 1.3840698896992203,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 4.327284614156588,
+         "ci": [
+          4.171015291877112,
+          4.515030874732957
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 1.5626123543226347,
+         "ci": [
+          1.5251009061037792,
+          1.603209394266619
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.75": {
+         "point": 11.43288632216694,
+         "ci": [
+          10.73176708804431,
+          12.26591502093293
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 3.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 12.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 89.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": null,
+        "inestimable_in_strata": 2,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 2/4 strata"
+       },
+       "p90": {
+        "pooled": null,
+        "inestimable_in_strata": 4,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 4/4 strata"
+       }
+      }
+     }
     }
    }
   },
@@ -29900,7 +32001,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.7464809904171583,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6719,
+       "censoring_rate": 0.0001488095238095788,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 2.0515931631145805,
+         "n": 1680,
+         "ci": [
+          1.801015478952787,
+          2.40389324323243
+         ],
+         "verdict": "unresolved"
+        },
+        "start_16": {
+         "point": 1.9771056855622202,
+         "n": 1680,
+         "ci": [
+          1.6332518984883286,
+          2.390762369493161
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 2.5667621776504275,
+         "n": 1680,
+         "ci": [
+          2.2122553996695817,
+          3.032991484392192
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 3.010130480589999,
+         "n": 1680,
+         "ci": [
+          2.4495336702824266,
+          3.864609368367275
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 2.421901912791226,
+       "spread_max_over_min": 1.5224934623229422,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": false,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 2.421901912791226,
+         "ci": [
+          2.165880800663991,
+          2.711476344461964
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 1.671718903036241,
+         "ci": [
+          1.5900535176685955,
+          1.774204742635214
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.75": {
+         "point": 2.1141354262336147,
+         "ci": [
+          1.9936336677183146,
+          2.2524478808380266
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "verdict_stable": false,
+       "verdicts_seen": [
+        "important",
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 5.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 16.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 42.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "whitened": {
      "point": 7.551967183392268,
@@ -29917,7 +32157,146 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.7089851864570285,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_covariance",
+       "key_mean_direction"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6686,
+       "censoring_rate": 0.0050595238095237915,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 7.229584300485333,
+         "n": 1680,
+         "ci": [
+          6.1725929692093064,
+          8.88941686145246
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 6.45138126214413,
+         "n": 1680,
+         "ci": [
+          5.243323067920765,
+          8.06274460865625
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 8.177936962750724,
+         "n": 1680,
+         "ci": [
+          7.121533785050874,
+          9.579653478421545
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 8.324256422724698,
+         "n": 1680,
+         "ci": [
+          6.476526762000203,
+          11.299222917084034
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 7.551967183392268,
+       "spread_max_over_min": 1.2903060731459721,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 7.551967183392268,
+         "ci": [
+          6.827371217750528,
+          8.588643762601496
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 2.2507039666993114,
+         "ci": [
+          2.1288194417743886,
+          2.4082013212016102
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.75": {
+         "point": 6.849878934624697,
+         "ci": [
+          6.339366933338143,
+          7.4200834503741
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": true,
+       "verdicts_seen": [
+        "important"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 3.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 9.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 60.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 169.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "isotropic": {
      "point": 9.036760039887598,
@@ -29935,7 +32314,148 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.8388587242721717,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "gqa_key_sharing",
+       "key_covariance",
+       "key_mean_direction",
+       "key_temporal_order"
+      ],
+      "draw_scope": "replicated",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6687,
+       "censoring_rate": 0.004910714285714324,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 8.446402194555814,
+         "n": 1680,
+         "ci": [
+          7.182825967451972,
+          10.448043109284184
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 7.778406690884519,
+         "n": 1680,
+         "ci": [
+          6.1384109490876515,
+          9.820345076134247
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 10.27755491881567,
+         "n": 1680,
+         "ci": [
+          8.805660422854283,
+          12.166549510133335
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 9.644541697058127,
+         "n": 1680,
+         "ci": [
+          7.301686023450068,
+          13.562701316214168
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 9.036760039887598,
+       "spread_max_over_min": 1.3212930780361345,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 9.036760039887598,
+         "ci": [
+          8.087724791902318,
+          10.358143371669422
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 2.235375857002939,
+         "ci": [
+          2.1057553063203005,
+          2.3941719548338676
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.75": {
+         "point": 11.74041913667864,
+         "ci": [
+          10.775170747439212,
+          12.826847696208132
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": true,
+       "verdicts_seen": [
+        "important"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 3.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 10.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 82.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 205.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "shuffled": {
      "point": 2.0019717160728843,
@@ -29952,7 +32472,145 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.6628357125400512,
-     "verdict": "unresolved"
+     "verdict": "unresolved",
+     "envelope": {
+      "family": "preregistered",
+      "arm_breaks": [
+       "key_temporal_order"
+      ],
+      "draw_scope": "per_unit",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 6720,
+       "censoring_rate": 0.0,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 2.8755011605824,
+         "n": 1680,
+         "ci": [
+          2.572519407997433,
+          3.3419511655749474
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 2.2471065303708717,
+         "n": 1680,
+         "ci": [
+          1.9350622880023076,
+          2.6028827632050535
+         ],
+         "verdict": "unresolved"
+        },
+        "start_32": {
+         "point": 1.7860553963705816,
+         "n": 1680,
+         "ci": [
+          1.546396814357287,
+          2.006021775035261
+         ],
+         "verdict": "unresolved"
+        },
+        "start_64": {
+         "point": 1.2790339573709373,
+         "n": 1680,
+         "ci": [
+          1.1085627901069202,
+          1.5137504928334278
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "pooled_point": 2.0019717160728843,
+       "spread_max_over_min": 2.248182031455218,
+       "all_strata_inside_pooled_ci": false,
+       "verdicts_agree_across_strata": false,
+       "homogeneity": "HETEROGENEOUS -- the pooled ratio is a mixture and must be read as one"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 2.0019717160728843,
+         "ci": [
+          1.8647046234084057,
+          2.1584451563759686
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.25": {
+         "point": 1.3666472820763966,
+         "ci": [
+          1.3126725441448233,
+          1.429663824284006
+         ],
+         "verdict": "unresolved"
+        },
+        "thresh_0.75": {
+         "point": 1.656174334140437,
+         "ci": [
+          1.5401276001745043,
+          1.7685235516540823
+         ],
+         "verdict": "unresolved"
+        }
+       },
+       "verdict_stable": true,
+       "verdicts_seen": [
+        "unresolved"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 1.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 6.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p90": {
+        "pooled": 32.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       }
+      }
+     }
     },
     "nogeom": {
      "point": 16.558267609464256,
@@ -29969,7 +32627,145 @@
       "frac_inestimable": 0.0
      },
      "ci_width_inflation": 1.7393982077706698,
-     "verdict": "important"
+     "verdict": "important",
+     "envelope": {
+      "family": "EXPLORATORY -- not in the pre-registration; no confirmatory conclusion may rest on it",
+      "arm_breaks": [
+       "delta_rule_projection"
+      ],
+      "draw_scope": "none",
+      "units": {
+       "n_units": 6720,
+       "n_clusters": 33,
+       "units_per_cluster_min_med_max": [
+        192,
+        192,
+        384
+       ],
+       "n_events": 5140,
+       "censoring_rate": 0.23511904761904767,
+       "strata": {
+        "starts": [
+         8,
+         16,
+         32,
+         64
+        ],
+        "n_strata": 4
+       },
+       "note": "units are documents x heads x starts; they are NOT independent observations. The model has 16 linear key heads serving 48 value heads, so the head axis carries a 3x replication the contrast does not manipulate."
+      },
+      "stratified": {
+       "per_stratum": {
+        "start_8": {
+         "point": 17.893964971512993,
+         "n": 1680,
+         "ci": [
+          15.111792722654593,
+          22.179434032983508
+         ],
+         "verdict": "important"
+        },
+        "start_16": {
+         "point": 15.25631494466505,
+         "n": 1680,
+         "ci": [
+          12.094769202011154,
+          19.31162459889693
+         ],
+         "verdict": "important"
+        },
+        "start_32": {
+         "point": 17.895033428844325,
+         "n": 1680,
+         "ci": [
+          15.21671897136366,
+          21.276074402927637
+         ],
+         "verdict": "important"
+        },
+        "start_64": {
+         "point": 15.64697301239972,
+         "n": 1680,
+         "ci": [
+          11.802084499186932,
+          22.29421215863531
+         ],
+         "verdict": "important"
+        }
+       },
+       "pooled_point": 16.558267609464256,
+       "spread_max_over_min": 1.1729590988223537,
+       "all_strata_inside_pooled_ci": true,
+       "verdicts_agree_across_strata": true,
+       "homogeneity": "homogeneous"
+      },
+      "threshold_sweep": {
+       "by_threshold": {
+        "thresh_0.5": {
+         "point": 16.558267609464256,
+         "ci": [
+          14.796631891527062,
+          19.127950160013068
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.25": {
+         "point": 2.5674736777668947,
+         "ci": [
+          2.409371236522351,
+          2.7765266833355478
+         ],
+         "verdict": "important"
+        },
+        "thresh_0.75": {
+         "point": 43.27319028137269,
+         "ci": [
+          39.58429163131732,
+          47.37601955236126
+         ],
+         "verdict": "important"
+        }
+       },
+       "verdict_stable": true,
+       "verdicts_seen": [
+        "important"
+       ],
+       "note": "the PRE-REGISTERED verdict is the one at thresh=0.5; the others measure how far it generalises, and do not revise it"
+      },
+      "quantile_estimability": {
+       "p10": {
+        "pooled": 2.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p25": {
+        "pooled": 3.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p50": {
+        "pooled": 10.0,
+        "inestimable_in_strata": 0,
+        "n_strata": 4,
+        "flag": null
+       },
+       "p75": {
+        "pooled": 269.0,
+        "inestimable_in_strata": 1,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 1/4 strata"
+       },
+       "p90": {
+        "pooled": null,
+        "inestimable_in_strata": 4,
+        "n_strata": 4,
+        "flag": "POOLED VALUE HIDES INESTIMABILITY: undefined in 4/4 strata"
+       }
+      }
+     }
     }
    }
   }

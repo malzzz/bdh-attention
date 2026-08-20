@@ -68,8 +68,10 @@ import numpy as np
 import torch
 
 from p9.q0x_protocol import DESIGN as PROTO, ARM_REGISTRY, check_arms
+from p9 import q0x_envelope as ENV
 
 
+SWEEP_THRESHOLDS = (0.25, 0.50, 0.75)   # C6: swept for EVERY arm, not just primary
 STARTS = PROTO.STARTS
 ARMS = PROTO.ARMS + ("nogeom",)   # nogeom is POST-HOC, not pre-registered
 N_ISO = 16          # independent isotropic realisations; the draw is a
@@ -172,10 +174,20 @@ def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None,
     L = torch.zeros((D, H), dtype=torch.float64)
     A = torch.zeros((D, H), dtype=torch.float64)   # gate work, sum log g
     B = torch.zeros((D, H), dtype=torch.float64)   # geometry work, sum log rho
-    logthr = float(np.log(thresh))
-    times = torch.full((D, H), float(window))
-    events = torch.zeros((D, H), dtype=torch.int64)
-    done = ~alive
+    # MULTI-THRESHOLD IN ONE INTEGRATION. The threshold only decides when a
+    # trajectory is declared "gone"; it does not change the trajectory. In
+    # log space we already carry the whole path, so every threshold's
+    # crossing can be read off the same pass. That is what makes an
+    # all-arm sweep affordable instead of 3x the cost -- and the sweep is
+    # mandatory (obligation C6), so affordability is the difference between
+    # doing it and skipping it.
+    scalar_thr = np.isscalar(thresh)
+    thrs = [float(thresh)] if scalar_thr else [float(x) for x in thresh]
+    logthr = torch.tensor([np.log(x) for x in thrs], dtype=torch.float64)
+    nT = len(thrs)
+    times = torch.full((D, H, nT), float(window))
+    events = torch.zeros((D, H, nT), dtype=torch.int64)
+    done = (~alive)[..., None].repeat(1, 1, nT)
     dead = ~alive.clone()
     hsnap = [h for h in (horizons or ()) if h <= window]
     Ah = torch.full((D, H, len(hsnap)), float("nan"), dtype=torch.float64)
@@ -194,15 +206,19 @@ def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None,
         # the whole point of the decomposition is to read the trajectory
         # BEYOND it; stopping at the crossing is what made the first
         # version of this return gamma-at-crossing rather than gamma(h).
-        active = (~dead) if decompose else (~done)
+        # `done` is now per (unit, threshold); the INTEGRATION state is per
+        # unit. Keep integrating while any threshold is still pending, and in
+        # decompose mode until annihilation, since the point there is to read
+        # the trajectory past every crossing.
+        active = (~dead) if decompose else (~done.all(dim=-1))
         ann = active & (rho <= 0)
         live = active & ~ann
         if ann.any():
-            newly = ann & ~done
+            newly = ann[..., None] & ~done
             times[newly] = t + 1
             events[newly] = 1
             L[ann] = float("-inf")
-            done = done | ann
+            done = done | ann[..., None]
             dead = dead | ann
         if live.any():
             safe = rho.clamp_min(1e-300)
@@ -212,7 +228,7 @@ def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None,
             B = torch.where(live, B + dB, B)
             L = torch.where(live, L + dA + dB, L)
             uhat = torch.where(live[..., None], w / safe[..., None], uhat)
-        hit = (~done) & (L < logthr)
+        hit = (~done) & (L[..., None] < logthr)
         if hit.any():
             times[hit] = t + 1
             events[hit] = 1
@@ -225,6 +241,8 @@ def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None,
                 break
         elif bool(done.all()):
             break
+    if scalar_thr:
+        times, events = times[..., 0], events[..., 0]
     if decompose:
         return times, events, alive, A, B, Ah, Bh, hsnap
     return times, events, alive
@@ -315,23 +333,41 @@ def main():
 
         per_arm = {}
 
+        # THR[0] is the pre-registered threshold; the rest are the sweep.
+        THR = (args.thresh,) + tuple(x for x in SWEEP_THRESHOLDS
+                                     if x != args.thresh)
+
         def run(Ka, Bops=None, per_unit_perm=False, g=None):
-            """One realisation of one arm -> (times, events, clusters)."""
-            t_, e_, c_ = [], [], []
+            """One realisation of one arm.
+
+            Returns (times, events, clusters, start_id, per_threshold), where
+            per_threshold[j] is (times, events) at THR[j]. All thresholds come
+            from ONE integration -- the threshold decides when a trajectory is
+            called gone, not what the trajectory is.
+            """
+            t_, e_, c_, s_ = [], [], [], []
+            alt = [([], []) for _ in THR[1:]]
             for st in STARTS:
                 win = T - 1 - st
                 pidx = (unit_perm_index(D, Hn, st, win, g)
                         if per_unit_perm else None)
                 tt, ee, alive = transport(Ka, Bt, G, st, win, pidx=pidx,
-                                          Bops=Bops, thresh=args.thresh)
+                                          Bops=Bops, thresh=THR)
                 for di in range(D):
                     for h in range(Hn):
                         if not bool(alive[di, h]):
                             continue
-                        t_.append(float(tt[di, h]))
-                        e_.append(int(ee[di, h]))
+                        t_.append(float(tt[di, h, 0]))
+                        e_.append(int(ee[di, h, 0]))
                         c_.append(doc_cluster[di])
-            return np.array(t_), np.array(e_), np.array(c_)
+                        s_.append(st)
+                        for j in range(len(THR) - 1):
+                            alt[j][0].append(float(tt[di, h, j + 1]))
+                            alt[j][1].append(int(ee[di, h, j + 1]))
+            per_thr = [(np.array(t_), np.array(e_))] + [
+                (np.array(a[0]), np.array(a[1])) for a in alt]
+            return (np.array(t_), np.array(e_), np.array(c_), np.array(s_),
+                    per_thr)
 
         for arm in ARMS:
             if arm == "isotropic":
@@ -339,20 +375,23 @@ def main():
                 # arm's Monte-Carlo variability invisible to every interval.
                 reals = [run(make_arm(K, "isotropic", mu, W, gen))
                          for _ in range(N_ISO)]
-                per_arm[arm] = {"times": reals[0][0], "events": reals[0][1],
-                                "clusters": reals[0][2],
+                r0 = reals[0]
+                per_arm[arm] = {"times": r0[0], "events": r0[1],
+                                "clusters": r0[2], "start_id": r0[3],
+                                "per_thr": r0[4],
                                 "reals": [(r[0], r[1]) for r in reals]}
-            elif arm == "shuffled":
-                t_, e_, c_ = run(K, per_unit_perm=True, g=gen)
-                per_arm[arm] = {"times": t_, "events": e_, "clusters": c_}
-            elif arm == "nogeom":
-                # EXACT geometry removal: beta=0 on the operators leaves pure
-                # gate decay. Deterministic - no random draw to propagate.
-                t_, e_, c_ = run(K, Bops=torch.zeros_like(Bt))
-                per_arm[arm] = {"times": t_, "events": e_, "clusters": c_}
             else:
-                t_, e_, c_ = run(make_arm(K, arm, mu, W, gen))
-                per_arm[arm] = {"times": t_, "events": e_, "clusters": c_}
+                if arm == "shuffled":
+                    r0 = run(K, per_unit_perm=True, g=gen)
+                elif arm == "nogeom":
+                    # EXACT geometry removal: beta=0 on the operators leaves
+                    # pure gate decay. Deterministic - no draw to propagate.
+                    r0 = run(K, Bops=torch.zeros_like(Bt))
+                else:
+                    r0 = run(make_arm(K, arm, mu, W, gen))
+                per_arm[arm] = {"times": r0[0], "events": r0[1],
+                                "clusters": r0[2], "start_id": r0[3],
+                                "per_thr": r0[4]}
             cr = 1 - per_arm[arm]["events"].mean()
             extra = (f"  x{N_ISO} draws" if arm == "isotropic" else "")
             print(f"  L{li:2d} {arm:10s} n={len(per_arm[arm]['times']):5d}  "
@@ -402,9 +441,17 @@ def main():
             if ci_cluster.get("estimable") and ci_iid.get("estimable"):
                 wi = ((ci_cluster["hi"] - ci_cluster["lo"])
                       / max(ci_iid["hi"] - ci_iid["lo"], 1e-12))
+            # ARCH 6: a verdict never ships without its envelope.
+            env = ENV.build(
+                arm, (base["times"], base["events"]),
+                (a["times"], a["events"]), a["start_id"], base["clusters"],
+                THR, base["per_thr"], a["per_thr"], TAU,
+                S.kaplan_meier, S.rmst, S.km_quantile,
+                boot=max(400, args.boot // 4), seed=args.seed)
             lay["ratio_vs_observed"][arm] = {
                 "point": pt, "ci_cluster": ci_cluster, "ci_iid": ci_iid,
-                "ci_width_inflation": wi, "verdict": verdict}
+                "ci_width_inflation": wi, "verdict": verdict,
+                "envelope": env}
             tag = " <-- PRIMARY" if arm == PRIMARY_ARM else ""
             c = ci_cluster
             cs = (f"[{c['lo']:.2f}, {c['hi']:.2f}]" if c.get("estimable")
