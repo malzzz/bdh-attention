@@ -100,10 +100,21 @@ and before the earliest first passage anywhere in this family):
 | BDH, `k_hi`=16 | 3/4 | 0.180 |
 | BDH, `k_hi`=8 | 2/2 | 0.160 |
 
-And both anomalous rows sit on the correct side of it: the only BDH
-failure (`par_curr_bdh_s2`) has the **highest** early residence of any
-BDH row at 0.640, inside the gptrope range; the only control pass
-(`par_shrink_s5`) has the **lowest** of any gptrope row at 0.520.
+~~And both anomalous rows sit on the correct side of it: the only BDH
+failure (`par_curr_bdh_s2`) has the highest early residence of any BDH row
+at 0.640, inside the gptrope range; the only control pass
+(`par_shrink_s5`) has the lowest of any gptrope row at 0.520.~~
+
+> **CORRECTED by the completed 2×2** (`results/p9/par_basin_2x2_verdict.md`
+> §3). That sentence was written on 16 rows and does not survive 24.
+> `par_shrink_s5` does not have the *lowest* early residence among
+> controls — it is **tied for lowest with three rows that failed** (0.520
+> ×4, one pass). And `par_basin_bdh8_s5`, the last row to land, has
+> `resid_early` **0.600** — deep in the gptrope range — and passed at
+> 17500, near the structural floor: a direct counterexample.
+> **What survives:** early residence separates the *architectures*
+> sharply (BDH mostly 0.08–0.24, gptrope 0.52–0.72). **What does not:**
+> using it to predict which individual run escapes.
 
 Note the direction of the range effect on residence: shrinking the task
 made the *failing* controls slightly **more** trapped (0.580 → 0.620
