@@ -61,10 +61,15 @@ import sys
 
 import numpy as np
 
-# Pre-registered before any rebuilt measurement is run. See protocol S2.
-HORIZONS = (2, 8, 32, 128, 256)
-RMST_TAU = 512
-QUANTILES = (0.10, 0.25, 0.50, 0.75, 0.90)
+from dataclasses import dataclass
+
+# Pre-registered constants live in ONE place. See p9/q0x_protocol.py for
+# why: RMST_TAU = 512 used to live here and survived the S9 amendment to
+# 384, sitting one keyword away from every reported number.
+from p9.q0x_protocol import DESIGN            # noqa: E402
+HORIZONS = DESIGN.HORIZONS
+RMST_TAU = DESIGN.TAU
+QUANTILES = DESIGN.QUANTILES
 
 
 # --------------------------------------------------------------------------
@@ -117,26 +122,56 @@ def km_at(t, S, h):
     return 1.0 if idx.size == 0 else float(S[idx[-1]])
 
 
-def rmst(t, S, tau):
-    """Restricted mean survival time to tau: the area under KM.
+@dataclass(frozen=True)
+class RMST:
+    """Restricted mean survival time, carrying the assumption it rests on.
 
-    Returns (value, extrapolated). `extrapolated` is True when tau lies
-    beyond the last observation, where KM is flat by assumption rather
-    than by evidence. A True there means the number is not reportable
-    without saying so.
+    NOT a tuple and NOT subscriptable, deliberately. The previous version
+    returned `(value, extrapolated)`, and twelve call sites wrote
+    `rmst(...)[0]`, discarding the flag. Making this a frozen dataclass
+    forces every one of them to be re-read: a tuple- or float-returning
+    replacement would have migrated silently, because `tail_area > 0` is
+    truthy exactly where the old boolean was.
     """
+    value: float
+    tail_area: float
+
+    @property
+    def extrapolated(self):
+        """MEASURED, not inferred from control flow.
+
+        The old predicate announced `extrapolated` from *which return
+        statement was reached* — true whenever the last observation lay
+        below tau. That is a second, independent definition of the
+        assumption, and it was wrong: when S has already reached 0 the
+        flat tail contributes exactly `0.0 * (tau - prev_t)`, so the area
+        does not depend on the flat-tail assumption at all, yet the flag
+        fired anyway.
+
+        Consequence in the shipped artifact: 244/244 of layer 57's
+        "extrapolated" bootstrap replicates were FALSE POSITIVES. Here the
+        flag has no definition of its own — it is a property of the tail
+        term that was actually added.
+        """
+        return self.tail_area > 0.0
+
+
+def rmst(t, S, *, tau):
+    """Area under KM to tau. `tau` is keyword-only and required (protocol)."""
     if t.size == 0:
-        return 0.0, True
-    area, prev_t, prev_s = 0.0, 0.0, 1.0
+        return RMST(0.0, 0.0)
+    area, prev_t, prev_s, reached = 0.0, 0.0, 1.0, False
     for ti, si in zip(t, S):
         hi = min(ti, tau)
         if hi > prev_t:
             area += prev_s * (hi - prev_t)
         if ti >= tau:
-            return float(area), False
+            reached = True
+            break
         prev_t, prev_s = ti, si
-    area += prev_s * (tau - prev_t)
-    return float(area), True
+    tail = 0.0 if reached else prev_s * (tau - prev_t)
+    area += tail
+    return RMST(float(area), float(tail))
 
 
 # --------------------------------------------------------------------------
@@ -248,7 +283,7 @@ def ratio_bootstrap(t_a, e_a, t_b, e_b, stat, B=2000, alpha=0.05, seed=0,
             "frac_inestimable": frac_bad}
 
 
-def summarise(times, events, horizons=HORIZONS, tau=RMST_TAU,
+def summarise(times, events, *, tau, horizons=HORIZONS,
               B=2000, seed=0, with_ci=True, clusters=None):
     """The full reporting block the protocol requires for one (layer, arm)."""
     t, S, risk = kaplan_meier(times, events)
@@ -277,12 +312,15 @@ def summarise(times, events, horizons=HORIZONS, tau=RMST_TAU,
                                   lambda tt, ss, h=h: km_at(tt, ss, h),
                                   B=B, seed=seed, clusters=clusters)
         out["survival"][f"h{h}"] = blk
-    val, extrap = rmst(t, S, tau)
-    out["rmst"] = {"tau": tau, "est": val, "extrapolated": extrap}
+    r = rmst(t, S, tau=tau)
+    val, extrap = r.value, r.extrapolated
+    out["rmst"] = {"tau": tau, "est": val, "extrapolated": extrap,
+                   "tail_area": r.tail_area}
     if with_ci:
         out["rmst"]["ci"] = bootstrap(
-            times, events, lambda tt, ss: rmst(tt, ss, tau)[0], B=B, seed=seed,
-            clusters=clusters, flag=lambda tt, ss: rmst(tt, ss, tau)[1])
+            times, events, lambda tt, ss: rmst(tt, ss, tau=tau).value, B=B,
+            seed=seed, clusters=clusters,
+            flag=lambda tt, ss: rmst(tt, ss, tau=tau).extrapolated)
     out["curve"] = {"t": t.tolist(), "S": S.tolist(),
                     "at_risk": risk.tolist()}
     return out
@@ -412,7 +450,7 @@ def validate(seed=0):
             if ci["estimable"]:
                 ok_m += 1
                 cov_m += int(ci["lo"] <= pop_med <= ci["hi"])
-            cir = bootstrap(times, events, lambda a, b: rmst(a, b, RMST_TAU)[0],
+            cir = bootstrap(times, events, lambda a, b: rmst(a, b, tau=RMST_TAU).value,
                             B=200, seed=seed + r)
             if cir["estimable"]:
                 ok_r += 1
@@ -465,8 +503,8 @@ def validate(seed=0):
         for r in range(200):
             ta, ea, _ = a.with_truth(3000, seed + 1000 + r)
             tb, eb, _ = b.with_truth(3000, seed + 50000 + r)
-            rks.append(rmst(*kaplan_meier(tb, eb)[:2], RMST_TAU)[0]
-                       / rmst(*kaplan_meier(ta, ea)[:2], RMST_TAU)[0])
+            rks.append(rmst(*kaplan_meier(tb, eb)[:2], tau=RMST_TAU).value
+                       / rmst(*kaplan_meier(ta, ea)[:2], tau=RMST_TAU).value)
             nvs.append(tb.mean() / ta.mean())
         print(f"   {lab:16s} {rb/ra:9.2f}x {np.mean(rks):5.2f}+-{np.std(rks):4.2f} "
               f"{np.mean(nvs):5.2f}+-{np.std(nvs):4.2f}")
@@ -485,7 +523,7 @@ def validate(seed=0):
     print(f"   naive median would have claimed {naive_median(times, events):.0f} "
           f"(true {np.quantile(truth, 0.5, method='inverted_cdf'):.0f}) — a "
           f"number manufactured entirely by the window")
-    val, ex = rmst(t, S, RMST_TAU)
+    _r = rmst(t, S, tau=RMST_TAU); val, ex = _r.value, _r.extrapolated
     print(f"   RMST(512) = {val:.1f}  extrapolated={ex}  "
           f"(refuses to pretend past the data)")
 
@@ -494,7 +532,7 @@ def validate(seed=0):
     print("   margin. Equivalence region is 1.25x on RMST; for a medium-horizon")
     print("   arm (RMST ~ 120) that margin is ~ 0.125 * 120 = 15 tokens.")
     s = make_sampler(33.0, 1.6)
-    res = n_for_margin(s, lambda t, S: rmst(t, S, RMST_TAU)[0], margin=15.0,
+    res = n_for_margin(s, lambda t, S: rmst(t, S, tau=RMST_TAU).value, margin=15.0,
                        reps=8, B=300, seed=seed)
     for r in res["rows"]:
         print(f"   n={r['n']:5d}  median CI half-width "
@@ -519,7 +557,7 @@ def validate(seed=0):
             ta, ea, _ = s0.with_truth(n, seed + 300 * r + 1)
             tb, eb, _ = s0.with_truth(n, seed + 300 * r + 2)
             ci = ratio_bootstrap(ta, ea, tb, eb,
-                                 lambda t, S: rmst(t, S, RMST_TAU)[0],
+                                 lambda t, S: rmst(t, S, tau=RMST_TAU).value,
                                  B=400, seed=seed + r)
             if not ci["estimable"]:
                 continue

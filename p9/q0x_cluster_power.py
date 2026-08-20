@@ -156,7 +156,7 @@ def main():
         n = int(rng0.integers(5, 400))
         tt = np.ceil(rng0.lognormal(3, 1.5, n))
         ee = (rng0.random(n) > 0.3).astype(int)
-        a = S.rmst(*S.kaplan_meier(tt, ee)[:2], TAU)[0]
+        a = S.rmst(*S.kaplan_meier(tt, ee)[:2], tau=TAU).value
         b = rmst_fast(*km(tt, ee), TAU)
         assert abs(a - b) < 1e-9, (a, b)
     print("rmst_fast == q0x_survival.rmst on 200 random datasets\n")

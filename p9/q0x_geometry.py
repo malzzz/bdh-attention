@@ -231,15 +231,15 @@ def main():
             assert np.array_equal(a["clusters"], base["clusters"])
             ci_cluster = S.ratio_bootstrap(
                 base["times"], base["events"], a["times"], a["events"],
-                lambda t, s: S.rmst(t, s, TAU)[0], B=args.boot,
+                lambda t, s: S.rmst(t, s, tau=TAU).value, B=args.boot,
                 seed=args.seed, clusters=base["clusters"])
             ci_iid = S.ratio_bootstrap(
                 base["times"], base["events"], a["times"], a["events"],
-                lambda t, s: S.rmst(t, s, TAU)[0], B=args.boot,
+                lambda t, s: S.rmst(t, s, tau=TAU).value, B=args.boot,
                 seed=args.seed)
-            pt = (S.rmst(*S.kaplan_meier(a["times"], a["events"])[:2], TAU)[0]
+            pt = (S.rmst(*S.kaplan_meier(a["times"], a["events"])[:2], tau=TAU).value
                   / S.rmst(*S.kaplan_meier(base["times"], base["events"])[:2],
-                           TAU)[0])
+                           tau=TAU).value)
             verdict = "unresolved"
             if ci_cluster.get("estimable"):
                 if ci_cluster["lo"] >= IMPORTANT:

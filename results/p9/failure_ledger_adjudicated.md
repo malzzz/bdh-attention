@@ -141,16 +141,22 @@ so plainly rather than implying it had run tests. Its read-only findings:
   the quantile is strictly inestimable. Requires a contrived `q`; none of
   the five pre-registered quantiles hits it. Documented, not changed —
   removing the tolerance introduces the opposite error.
-- **Bug 2 (real, and it lands on the headline layer):** `summarise`
-  discarded RMST's `extrapolated` flag, so bootstrap replicates that
-  extrapolate past the data counted as clean. **I verified where this
-  bites:** for 7 of 8 (layer, arm) cells the probability a cluster
-  replicate omits every unit ≥ 384 is ~0, but **L57 observed has only 6
-  such units, in 2 of 35 documents → 11.9 % of replicates extrapolate.**
-  Impact on the headline: CI **[8.05, 10.27] → [8.04, 10.15]**.
-  `important` either way. Now reported rather than discarded:
-  `bootstrap` takes a `flag` callback and emits `frac_flagged` plus the
-  unflagged interval.
+- **Bug 2 — and my fix for it was wrong in a more interesting way than
+  the bug.** `summarise` did discard RMST's `extrapolated` flag, and I
+  wired the flag through. **Neither the reviewer nor I asked whether the
+  flag was correct. It was not.** The predicate fired whenever the last
+  observation fell below τ, omitting the `S(last) > 0` conjunct, so it
+  also fired when the curve had already reached zero and the area was
+  exact. In this design censored units are assigned `times = window`
+  (≥ 447 > τ = 384), so a replicate could only be flagged by containing
+  **no** censored units — which forces S(last) = 0 and a zero tail.
+  **Extrapolation was structurally impossible; 244 of 244 flagged
+  replicates were false positives.** My quoted
+  "[8.05, 10.27] → [8.04, 10.15]" was therefore a selection-biased
+  subsample, not a robustness check. Fixed by making the flag a property
+  of the tail term actually added; `frac_flagged` is now 0.0 everywhere.
+  **This is why the ledger's standing rule exists: an obligation about a
+  validity flag must be paired with one about the flag's own predicate.**
 
 ## F6 — the core result is STRONGER than I stated; the wording overreached
 

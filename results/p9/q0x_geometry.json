@@ -345,6 +345,7 @@
       "tau": 384,
       "est": 60.860416666666694,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 56.348712797619044,
@@ -1631,6 +1632,7 @@
       "tau": 384,
       "est": 66.89077380952381,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 62.494382440476215,
@@ -2944,6 +2946,7 @@
       "tau": 384,
       "est": 102.61681547619058,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 98.13681175595248,
@@ -4398,6 +4401,7 @@
       "tau": 384,
       "est": 121.19107142857152,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 118.52449032738103,
@@ -5918,6 +5922,7 @@
       "tau": 384,
       "est": 62.023214285714374,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 57.846387648809525,
@@ -7278,6 +7283,7 @@
       "tau": 384,
       "est": 39.402232142857216,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 37.34009300595242,
@@ -8453,6 +8459,7 @@
       "tau": 384,
       "est": 47.31026785714294,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 45.10161086309526,
@@ -9742,6 +9749,7 @@
       "tau": 384,
       "est": 71.86532738095254,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 69.91405877976202,
@@ -11166,6 +11174,7 @@
       "tau": 384,
       "est": 78.91145833333354,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 77.73701264880955,
@@ -12467,6 +12476,7 @@
       "tau": 384,
       "est": 46.75163690476195,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 45.09206101190477,
@@ -13785,6 +13795,7 @@
       "tau": 384,
       "est": 39.149702380952384,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 37.2984598214286,
@@ -14858,6 +14869,7 @@
       "tau": 384,
       "est": 52.351785714285754,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 49.68782366071425,
@@ -16051,6 +16063,7 @@
       "tau": 384,
       "est": 104.1160714285715,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 99.65132812500012,
@@ -17574,6 +17587,7 @@
       "tau": 384,
       "est": 124.37380952380978,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 119.01871279761924,
@@ -19151,6 +19165,7 @@
       "tau": 384,
       "est": 68.41205357142866,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 65.72914806547628,
@@ -20538,14 +20553,15 @@
       "tau": 384,
       "est": 6.566071428571428,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 5.7111346726190435,
        "hi": 7.455554315476188,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.122,
-       "lo_unflagged": 5.8115885416666675,
-       "hi_unflagged": 7.4684709821428585
+       "frac_flagged": 0.0,
+       "lo_unflagged": 5.7111346726190435,
+       "hi_unflagged": 7.455554315476188
       }
      },
      "curve": {
@@ -21053,14 +21069,15 @@
       "tau": 384,
       "est": 15.902380952380959,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 14.842380952380962,
        "hi": 17.063467261904755,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0445,
-       "lo_unflagged": 14.860305059523805,
-       "hi_unflagged": 17.06785714285714
+       "frac_flagged": 0.0,
+       "lo_unflagged": 14.842380952380962,
+       "hi_unflagged": 17.063467261904755
       }
      },
      "curve": {
@@ -21730,6 +21747,7 @@
       "tau": 384,
       "est": 49.58675595238101,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 47.084646577380994,
@@ -22965,6 +22983,7 @@
       "tau": 384,
       "est": 59.33601190476196,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 56.433590029761945,
@@ -24293,14 +24312,15 @@
       "tau": 384,
       "est": 14.074553571428563,
       "extrapolated": false,
+      "tail_area": 0.0,
       "ci": {
        "estimable": true,
        "lo": 12.533325892857146,
        "hi": 15.66917038690477,
        "frac_inestimable": 0.0,
-       "frac_flagged": 0.0145,
-       "lo_unflagged": 12.55197172619048,
-       "hi_unflagged": 15.672730654761903
+       "frac_flagged": 0.0,
+       "lo_unflagged": 12.533325892857146,
+       "hi_unflagged": 15.66917038690477
       }
      },
      "curve": {
