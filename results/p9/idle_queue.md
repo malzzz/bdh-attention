@@ -34,6 +34,15 @@ lands, and every GPU entry below is blocked on that.
 
 ---
 
+## FROZEN
+
+**Q-02, Q-03, Q-04, Q-05 are frozen** pending the rebuilt estimator —
+`results/p9/q0x_freeze_and_protocol.md`. The instrument is not trustworthy
+enough to adjudicate the question, and no further provenance measurement
+runs until the survival-style protocol exists and is committed. Q-01
+(CUDA saturation threshold) stays open: it is a direct threshold probe,
+not an estimate of a tail-heavy quantity.
+
 ## Open
 
 ### Q-01 — where does BF16 `sigmoid` actually saturate on the CUDA path?

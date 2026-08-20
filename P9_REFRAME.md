@@ -1015,3 +1015,63 @@ survived every position; so has the layer ordering; the point estimates
 have not, and one of them was never identified at the n used. Every
 future measurement on this quantity reports a bootstrap interval or is
 not reportable, with n ≥ 300 per cell.
+
+---
+
+## 14. Amendment 6 — the state graph, and Q-0x frozen
+
+*Appended 2026-08-20. Records: `results/p9/par_state_graph.md`,
+`results/p9/q0x_freeze_and_protocol.md`.*
+
+**The PAR arc reaches its smallest sufficient statement.** Built as a
+discrete behavioural state graph — nodes are competence vectors over the
+logged cells, edges are observed gate-to-gate transitions, no vocabulary
+imposed:
+
+> Across 582 gates in six matched transformer rows at `k_hi` = 16, the
+> fraction of time in a state where any odd cell and any even cell are
+> simultaneously competent is **0.0 %** — at τ = 0.80, 0.90 **and** 0.95.
+> BDH spends 68–72 % of its gates in such states.
+
+The support difference is one-sided: **24 states BDH occupies that the
+transformer never visits, versus 1 two-gate transient the other way.**
+The transformer's behavioural repertoire is, up to that transient, a
+**strict subset** of BDH's, and the states BDH adds are exactly the ones
+a parity shortcut cannot occupy. Thresholding did not manufacture it —
+in the largest BDH-exclusive state the minimum ON-cell score has
+p05 = 0.938, median 0.977 — and raising τ *increases* the BDH-only count.
+
+Everything the PAR thread now claims fits in one sentence with no
+theoretical vocabulary in it: *under the same curriculum, the two
+architectures traverse very different sets of jointly competent
+behavioural states.* Why is open.
+
+**Q-0x is frozen.** Not because the idea failed, but because the
+estimator that produced E0 → E0a → E0c → Q-02 was operating where
+ordinary sampling variation moves a reported median from 2 to 82. That
+sequence must be reread partly as **instrument-development history**
+rather than purely as discoveries about Qwen. The rebuild replaces
+"n ≥ 300" — itself another magic constant — with *uncertainty small
+relative to the effect the experiment must distinguish*, makes the
+distribution the object (survival curves, quantiles, pre-registered
+horizons, distribution-free intervals, restricted mean survival), turns
+document boundaries from contamination into **censoring**, and asks the
+geometry question **once** against a **pre-registered equivalence
+region** so that a 1.36× cannot again be promoted for being merely
+non-unity.
+
+**Standing statement, sixth revision.** The frame survives; the
+measurement of *how much* is suspended. What survives measurement:
+exact annihilation (a direct count), the layer ordering (P ≥ 0.968), and
+now the PAR state-graph support difference. What is withdrawn: every
+provenance point estimate and every geometry ratio.
+
+**The methodological yield of the last day, which may outlast the
+architecture question:**
+
+1. A max-over-family shortcut audit is monotonically optimistic — finding
+   a shortcut falsifies a design, failing to find one cannot certify it.
+2. Increasing sample size is not only increasing confidence; it can
+   change the phenomenon you believe exists.
+3. Formalising the interpretation before seeing the answer changed what
+   the answer would have been, three times in one day.
