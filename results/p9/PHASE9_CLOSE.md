@@ -101,8 +101,11 @@ Exact rank-1 annihilation: β = 1.0 in 33 of 48 layers, 0.895 % of
 **Measured limitations, carried:**
 - Intervals are calibrated at **~91–95 %**, not 95 % (measured on the
   ratio procedure at 33 clusters). No analytical correction applied.
-- **γ's own coverage is uncalibrated.** Given the ratio procedure
-  under-covers, γ's intervals are likely optimistic too.
+- **γ's coverage is now measured: ~90–95 %**, same regime as the ratio
+  procedure (`q0x_gamma.md` §5). Verdict-robustness was checked rather than
+  assumed: at the realistic ×1.12 correction **0 of 41** depth-swap
+  verdicts fail, and only at a harsh ×1.40 does one (L49). L0's crossing
+  has 0.0168 of slack against a 0.0077 half-width.
 - **15 of 20** arm-layer cells are verdict-unstable across
   τ ∈ {0.25, 0.50, 0.75}. Only L57 is threshold-robust on the primary arm.
 - Every primary verdict is **heterogeneous across start position**, though

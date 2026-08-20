@@ -135,3 +135,38 @@ shallow end of a gradient rather than an anomaly.
 is still **uncalibrated** — C1 is discharged for the ratio procedure only,
 and that procedure under-covers, so these intervals are likely optimistic
 too. The layer-count limitation is now gone; the corpus one is not.
+
+## 5. γ's own interval coverage — measured, and the verdicts survive it
+
+C1 was discharged for the ratio procedure only, and I flagged that γ's
+intervals were likely optimistic too. **They are.** Same design as the
+ratio calibration — the 33 observed articles are the population, θ is the
+full-sample mean γ(h), a study is 33 articles drawn with replacement, 200
+studies × 300 inner replicates:
+
+| layer | h | θ | coverage |
+|---|---:|---:|---:|
+| 0 | 2 | 0.400 | **90.5 %** |
+| 0 | 256 | 0.524 | **92.0 %** |
+| 57 | 2 | 0.269 | 95.0 % |
+| 57 | 256 | 0.708 | **89.5 %** |
+
+Nominal is 95 %; Monte-Carlo SE is 1.54 pp, so 89.5 % is 3.6 SE low. **γ's
+intervals should be read as ~90–95 %**, the same regime as the ratio
+procedure. No analytical correction is applied.
+
+**Does it threaten the verdicts?** Six of the 41 depth-swap layers have
+under 0.05 of slack on one side of the 0.5 crossing — tightest are **L49**
+(0.008) and **L0** (0.017), and L0 is the headline layer. Inflating every
+CI half-width to compensate:
+
+| inflation | depth-swap verdicts that fail |
+|---|---|
+| ×1.12 *(the realistic correction for 92 % → 95 %)* | **0 of 41** |
+| ×1.20 | **0 of 41** |
+| ×1.40 *(deliberately harsh)* | 1 — layer 49 only |
+
+L0's crossing rests on γ(256)'s lower bound exceeding 0.5 by **0.0168**
+against a half-width of 0.0077, so it survives even a doubling. **The
+coverage deficit is real and is now stated; it does not reach the
+conclusion.**
