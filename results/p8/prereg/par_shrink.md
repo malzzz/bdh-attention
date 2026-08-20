@@ -187,3 +187,40 @@ lesson.
 - Fresh SH audit: `results/p8/bench/par_shrink_shortcuts.py`.
 - Spec: `p8ops/specs/par_shrink.json`.
 - Committed before launch; the verdict will name this file's commit.
+
+---
+
+## 6. Clarifying note — how §1's ruling should be characterised
+
+*Filed 2026-08-20, after 2 of 8 rows had completed. **It changes no
+threshold, no reading rule, no row eligibility, and no outcome
+classification** — only the way §1's ruling is described. Everything it
+points to was already in this document at commit `3af3fb4`
+(2026-08-19 21:52:35 −0700), which precedes the first shrink row's start
+(`par_shrink_bdh_s0`, 22:24:33 −0700) by 32 minutes.*
+
+§1 argued the feasibility reading partly on the ground that the
+remediation reading makes R3's shrink branch *unreachable by
+construction*, i.e. that the original text could not have meant it. That
+is a semantic argument about English, and it is the weak version of the
+case. A hostile reviewer can argue about it indefinitely; it should not
+be load-bearing.
+
+**The correct characterisation, which the record already supports:**
+
+| | status |
+|---|---|
+| **Original pre-registration** (§A5.7 R4(i) + R3, task_designs.md) | **Ambiguous.** R4(i)'s continuation invokes "the shrink-the-task axis of R3" without restating R3's conjuncts; R3's own criterion-side condition is not met on any control row. Arguably unreachable under the remediation reading. |
+| **Amended interpretation, frozen at `3af3fb4` before any shrink row ran** | **Feasibility reading**, with both readings stated, the trigger row named as `par_curr_bdh_s1` and disclosed as a **BDH** row, and the ruling scoped to this wave. |
+
+This is a *defect found, documented, and amended before the relevant new
+results were collected* — not a claim that the pre-registration secretly
+meant the feasibility reading all along. §1's paragraph beginning "The
+wave runs, under the feasibility reading…" should be read as the
+amendment's *rationale*, not as an interpretation of the original author's
+intent.
+
+The alternative disposition remains open and unchanged: if the
+coordinator prefers the remediation reading, these eight rows are filed
+as an exploratory row set with **no lever discharged**. The data are
+identical either way; only the bookkeeping differs.
