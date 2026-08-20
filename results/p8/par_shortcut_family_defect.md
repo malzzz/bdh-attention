@@ -114,3 +114,41 @@ down: **the bounded family itself was not bounded.**
 4. Treat "is this family closed?" as an explicit, recurring question. The
    family has now been extended by every audit round that looked at it,
    which is the pattern `P9_REFRAME.md` §3 assumption 17 already names.
+
+---
+
+## 6. Epistemic status change — this is now a project-wide rule
+
+The coordinator's ruling, and it should bind beyond PAR:
+
+> **A max-over-family shortcut audit is monotonically optimistic.** Every
+> omitted member can only *raise* the true ceiling, so "we searched and
+> the max was below threshold" can never establish completeness. The
+> asymmetry is structural, not a matter of searching harder.
+
+Therefore, unless an upper bound can be **derived** over a formally
+specified shortcut class:
+
+- **Finding a strong shortcut FALSIFIES a task design.** That direction
+  is sound and the audit remains valuable for it.
+- **Failing to find one CANNOT CERTIFY a task design.** No amount of
+  enumeration licenses "the result cannot be produced by a shortcut."
+
+**Restated reading for every result that clears an audited ceiling** —
+including the PAR passes at 1.000 against the enlarged 0.6138:
+
+> *None of the audited shortcut mechanisms explains this result.*
+
+and **not**
+
+> ~~*This result cannot be produced by a shortcut.*~~
+
+The prefix complement is the case for the rule rather than an exception
+to it: it was not an exotic adversarial construction, it was the **mirror
+of a member already enumerated**, and it survived every audit round —
+including one I re-ran and re-fit specifically for the shrunk law and
+reported as strengthening confidence.
+
+This supersedes the certification language wherever it appears in the PAR
+records, and `P9_REFRAME.md` §3 assumption 17 is upgraded from *untested
+assumption* to *established defect*.
