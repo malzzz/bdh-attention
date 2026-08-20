@@ -123,11 +123,15 @@ def main():
         def f(query, key, value, g, beta, *a, **kw):
             li = CUR["layer"]
             if li in want:
-                # normalise the key exactly as the old capture did, so the
-                # geometry arms operate on the same object as before.
+                # Normalise EXACTLY as the kernel does. The model calls
+                # l2norm(key) INSIDE this function (use_qk_l2norm_in_kernel
+                # =True), so the hook sees the RAW key and must reproduce
+                # x*rsqrt(||x||^2+eps) at the model's dtype -- not
+                # F.normalize(x.float()), which is x/max(||x||,eps) in fp32.
+                # The two differ by ~2e-3 per vector (bf16 epsilon), which
+                # measured out at <0.02% on RMST but is a real fidelity gap.
                 BUF.setdefault(li, []).append((
-                    torch.nn.functional.normalize(
-                        key.detach().float(), dim=-1, eps=1e-6).cpu(),
+                    M.l2norm(key.detach(), dim=-1, eps=1e-6).float().cpu(),
                     beta.detach().float().cpu(),
                     g.detach().float().exp().cpu()))     # store exp(g)
             return orig(query, key, value, g, beta, *a, **kw)

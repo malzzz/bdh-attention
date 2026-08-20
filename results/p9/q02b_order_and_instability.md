@@ -32,7 +32,7 @@ left β and g in place, so step *j* received key `k_perm(j)` paired with
 "order changed" with "the (k, β, g) pairing was broken". Both are run
 here: `ops` permutes the triple jointly (pure order), `keys` reproduces
 Q-02's arm. At n = 48 they agree, so the pairing break was not the issue —
-**the effect simply is not there at adequate n.**
+**the effect simply is not there at adequate n. **[WITHDRAWN: n=48 was not adequate; see `q0x_geometry.md` §1(c).]****
 
 ## 2. Order sensitivity, n = 12 versus n = 48
 
@@ -49,7 +49,12 @@ non-monotone and consistent with noise at both sample sizes.
 
 **The scale question — "at what temporal scale does destroying order
 change transport" — has the answer "no scale that this measurement can
-detect."** Order sensitivity is not established.
+detect."** ~~Order sensitivity is not established.~~
+**REVERSED 2026-08-20 by `q0x_geometry.md` §1(c):** the powered
+joint-shuffle arm gives 1.02 / 1.19 / 1.75 / 2.14 with cluster CIs
+excluding 1.0 on layers 1, 28 and 57. Order sensitivity IS established and
+grows with depth. **n = 48 was itself inadequate** — this null was a power
+failure, which is the same error this document was written to expose.
 
 ## 3. The instability, measured
 
@@ -88,7 +93,9 @@ the *direction* of E0a's error and did not establish its magnitude.
 
 ## 5. What survives
 
-**The layer ordering is robust**, which is more than the individual
+~~**The layer ordering is robust**~~ **— FALSIFIED 2026-08-20, see
+`q0x_geometry.md` §2: the ordering is `0 > {1 ≈ 28} > 57`.** The sentence
+below is retained as written at the time and is more than the individual
 numbers are. Bootstrap over 400 resamples:
 
 | comparison | P(a > b) |

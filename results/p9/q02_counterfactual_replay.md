@@ -7,8 +7,10 @@
 > lies far outside it. The **geometry ratios (1.94× / 1.00× / 1.36× /
 > 3.00×) are withdrawn as point estimates**; whether removing geometry
 > lengthens the horizon is not established at adequate n. What survives:
-> the *direction* of E0a's error, and the layer **ordering** (0 > 28 >
-> {1, 57}), which bootstraps at P ≥ 0.968. Re-running at **n ≥ 768 per
+> ~~the *direction* of E0a's error, and the layer **ordering** (0 > 28 >
+> {1, 57})~~ — **BOTH WITHDRAWN 2026-08-20.** At n=24 the null CI on the
+> ratio is [0.47, 2.55], so this experiment could not establish a
+> direction; and the ordering is falsified — it is **0 > {1 ≈ 28} > 57**. Re-running at **n ≥ 768 per
 > arm** is the outstanding item — the "n ≥ 300" written here was itself
 > withdrawn (`q0x_freeze_and_protocol.md` §1) and then shown to be too
 > small: at n = 300 the run returns "small" under the null about 5 % of

@@ -165,7 +165,8 @@ def _resample(rng, n, cmap):
     return np.concatenate([cmap[p] for p in pick])
 
 
-def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0, clusters=None):
+def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0, clusters=None,
+              flag=None):
     """Percentile bootstrap over units, or over clusters when given.
 
     Replicates for which `stat` is inestimable are counted, not dropped
@@ -177,21 +178,37 @@ def bootstrap(times, events, stat, B=2000, alpha=0.05, seed=0, clusters=None):
     events = np.asarray(events, dtype=int)
     n = times.size
     cmap = _cluster_map(clusters)
-    vals, bad = [], 0
+    vals, bad, flagged, clean = [], 0, 0, []
     for _ in range(B):
         i = _resample(rng, n, cmap)
         t, S, _ = kaplan_meier(times[i], events[i])
         v = stat(t, S)
         if v is None or not np.isfinite(v):
             bad += 1
-        else:
-            vals.append(v)
+            continue
+        vals.append(v)
+        # `flag` reports a per-replicate caveat (currently: RMST extrapolated
+        # past the last observation). Such a replicate is NOT inestimable --
+        # refusing it would discard a well-defined estimate over a region with
+        # negligible survival -- so it is counted and its influence is
+        # reported, never silently absorbed.
+        if flag is not None:
+            if flag(t, S):
+                flagged += 1
+            else:
+                clean.append(v)
     frac_bad = bad / B
     if frac_bad > 0.05 or not vals:
         return {"estimable": False, "frac_inestimable": frac_bad}
     lo, hi = np.percentile(vals, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-    return {"estimable": True, "lo": float(lo), "hi": float(hi),
-            "frac_inestimable": frac_bad}
+    out = {"estimable": True, "lo": float(lo), "hi": float(hi),
+           "frac_inestimable": frac_bad}
+    if flag is not None:
+        out["frac_flagged"] = flagged / max(len(vals), 1)
+        if clean:
+            c = np.percentile(clean, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+            out["lo_unflagged"], out["hi_unflagged"] = float(c[0]), float(c[1])
+    return out
 
 
 def ratio_bootstrap(t_a, e_a, t_b, e_b, stat, B=2000, alpha=0.05, seed=0,
@@ -232,7 +249,7 @@ def ratio_bootstrap(t_a, e_a, t_b, e_b, stat, B=2000, alpha=0.05, seed=0,
 
 
 def summarise(times, events, horizons=HORIZONS, tau=RMST_TAU,
-              B=2000, seed=0, with_ci=True):
+              B=2000, seed=0, with_ci=True, clusters=None):
     """The full reporting block the protocol requires for one (layer, arm)."""
     t, S, risk = kaplan_meier(times, events)
     n = len(times)
@@ -251,20 +268,21 @@ def summarise(times, events, horizons=HORIZONS, tau=RMST_TAU,
         if with_ci and est is not None:
             blk["ci"] = bootstrap(times, events,
                                   lambda tt, ss, q=q: km_quantile(tt, ss, q),
-                                  B=B, seed=seed)
+                                  B=B, seed=seed, clusters=clusters)
         out["quantiles"][key] = blk
     for h in horizons:
         blk = {"est": km_at(t, S, h)}
         if with_ci:
             blk["ci"] = bootstrap(times, events,
                                   lambda tt, ss, h=h: km_at(tt, ss, h),
-                                  B=B, seed=seed)
+                                  B=B, seed=seed, clusters=clusters)
         out["survival"][f"h{h}"] = blk
     val, extrap = rmst(t, S, tau)
     out["rmst"] = {"tau": tau, "est": val, "extrapolated": extrap}
     if with_ci:
         out["rmst"]["ci"] = bootstrap(
-            times, events, lambda tt, ss: rmst(tt, ss, tau)[0], B=B, seed=seed)
+            times, events, lambda tt, ss: rmst(tt, ss, tau)[0], B=B, seed=seed,
+            clusters=clusters, flag=lambda tt, ss: rmst(tt, ss, tau)[1])
     out["curve"] = {"t": t.tolist(), "S": S.tolist(),
                     "at_risk": risk.tolist()}
     return out

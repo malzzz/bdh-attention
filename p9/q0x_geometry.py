@@ -215,10 +215,13 @@ def main():
         lay = {"arms": {}, "ratio_vs_observed": {}}
         for arm in ARMS:
             a = per_arm[arm]
+            # clusters= is REQUIRED: without it the per-arm quantile and
+            # survival intervals are iid over 6720 correlated units and are
+            # overconfident. The KM curve is KEPT -- discarding it made the
+            # distribution-shape question unanswerable from the artifact.
             lay["arms"][arm] = S.summarise(
                 a["times"], a["events"], tau=TAU, B=args.boot,
-                seed=args.seed, with_ci=True)
-            lay["arms"][arm].pop("curve", None)
+                seed=args.seed, with_ci=True, clusters=a["clusters"])
 
         base = per_arm["observed"]
         for arm in ARMS:
@@ -243,13 +246,16 @@ def main():
                     verdict = "important"
                 elif ci_cluster["lo"] >= EQUIV_LO and ci_cluster["hi"] <= EQUIV_HI:
                     verdict = "small"
-            de = None
+            # NOT a conventional (variance-ratio) design effect -- this is a
+            # CI WIDTH inflation factor. Named accordingly so it cannot be
+            # read as Kish's deff.
+            wi = None
             if ci_cluster.get("estimable") and ci_iid.get("estimable"):
-                de = ((ci_cluster["hi"] - ci_cluster["lo"])
+                wi = ((ci_cluster["hi"] - ci_cluster["lo"])
                       / max(ci_iid["hi"] - ci_iid["lo"], 1e-12))
             lay["ratio_vs_observed"][arm] = {
                 "point": pt, "ci_cluster": ci_cluster, "ci_iid": ci_iid,
-                "design_effect": de, "verdict": verdict}
+                "ci_width_inflation": wi, "verdict": verdict}
             tag = " <-- PRIMARY" if arm == PRIMARY_ARM else ""
             c = ci_cluster
             cs = (f"[{c['lo']:.2f}, {c['hi']:.2f}]" if c.get("estimable")

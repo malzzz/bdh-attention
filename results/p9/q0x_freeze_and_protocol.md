@@ -1,5 +1,12 @@
 # Q-0x is FROZEN. The estimator gets rebuilt before the question is asked again.
 
+> **STATUS 2026-08-20: the freeze is DISCHARGED for the geometry question
+> only.** The estimator was rebuilt (`p9/q0x_survival.py`), validated
+> (`q0x_estimator_rebuild.md`), and the single pre-registered re-run
+> completed (`q0x_geometry.md`). §4's "outstanding item" is done. **Q-03,
+> Q-04 and Q-05 remain frozen** and each still needs its own
+> effect-derived n.
+
 **No further provenance measurement runs until the protocol below exists
 and is committed.** Not E0d, E0e, E0f each producing another headline —
 one properly powered measurement with the estimator frozen in advance.
@@ -83,9 +90,12 @@ large enough to produce it from nothing.**
 - **The exact-annihilation result.** β = 1.0 in 33 of 48 layers on 0.895 %
   of 9,437,184 head-steps. A direct count, not an estimate of a
   tail-heavy quantity. Unaffected.
-- **The layer ordering.** 0 > 28 > {1, 57}, bootstrapping at P ≥ 0.968.
-  Layers genuinely differ in retention; E0a's "remarkably uniform" is
-  still wrong. Magnitudes are not pinned.
+- ~~**The layer ordering.** 0 > 28 > {1, 57}~~ **FALSIFIED 2026-08-20 by
+  `q0x_geometry.md` §2.** The true ordering is **0 > {1 ≈ 28} > 57**: L1
+  and L28 are tied (1.01×, CI [0.94, 1.08]) and L1 sits ~6× ABOVE L57, not
+  beside it. What survives is only L0-highest and L57-lowest. E0a's
+  "remarkably uniform" is still wrong. ~~Magnitudes are not pinned~~ — they
+  are now pinned within the experiment's scope (threshold 0.5).
 - **PC-1's arithmetic.** The log-versus-state size counting is arithmetic,
   not measurement.
 - **The frame.** Provenance is a cost. What is frozen is the measurement
@@ -213,3 +223,32 @@ design effect is visible rather than assumed away. If the cluster interval
 is too wide to decide, the verdict is **unresolved** and the finding is
 that corpus depth, not compute, is the next constraint — which is
 reportable, and feeds Q-04.
+
+---
+
+## 10. Chronology of the §9 amendment — where the evidence actually lives
+
+Filed because a reviewer will ask, and because **git does not answer it**.
+
+The §9 amendment (RMST 512 → 384) and the results it governs landed in the
+**same commit**, `71a4411`. Git therefore cannot establish that the
+amendment preceded the data. It did, and the auditable evidence is the
+session transcript:
+
+| event | timestamp (UTC) |
+|---|---|
+| §8 equivalence region committed | 2026-08-20 10:03:18 |
+| **§9 horizon amendment appended** | **2026-08-20 10:57:47** |
+| capture script written | 2026-08-20 10:58:27 |
+| **capture launched on GPU** | **2026-08-20 10:58:44** |
+| measurement run | 2026-08-20 11:01:16 |
+
+Transcript:
+`~/.claude/projects/-data-repos-bdh-attention/4b663d6d-7d72-459c-8fc7-74b5e870cf8d.jsonl`.
+The margin is **57 seconds**, in-session — the amendment was written while
+building the capture, on noticing that a 512-token document cannot supply
+evidence at 512.
+
+**The process failure is real even though the ordering is clean:** a
+pre-registration amendment must be committed *before* the run it governs,
+not bundled with its results. Standing rule from here.

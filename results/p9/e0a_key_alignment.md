@@ -115,7 +115,11 @@ the residual stream.
 ## 4. Two E0 findings are killed
 
 **KILLED — "retention spans 288× across layers; it is a learned per-layer
-allocation."** The spread is **9.6×** once the projector is included. The
+allocation."** ~~The spread is **9.6×** once the projector is included.~~
+**[SUPERSEDED 2026-08-20 by `q0x_geometry.md`: actual-chain observed
+medians are 27 / 2 / 17 / 1 tokens, a 27× spread across only four layers,
+and geometry shows a strong DEPTH GRADIENT rather than being uniformly
+dominant.]** The
 apparent heterogeneity was an artifact of measuring only `g`. Layers with
 very slow decay have keys aligned enough to erase the advantage: layer 0
 falls from 431 tokens to **10.7** (a 40× overstatement), layer 62 from

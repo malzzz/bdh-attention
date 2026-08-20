@@ -8,7 +8,7 @@ mechanisms.**
 > rates that vary ~290× across layers and follow a systematic depth and
 > macroblock-position structure."* Both of those clauses are **false**:
 > they come from measuring the decay gate `g` while ignoring the delta
-> projector. With the projector included the spread is 9.6×, not 290×,
+> projector. ~~With the projector included the spread is 9.6×, not 290×~~ **[SUPERSEDED 2026-08-20: rebuilt observed medians are 27/2/17/1, a 27× spread over four layers.]** With the projector included the spread is 9.6×, not 290×,
 > the macroblock structure vanishes, and the median half-life is **6.5
 > tokens, not 45.1**. See `e0a_key_alignment.md`. Everything in §2 (exact
 > annihilation) is unaffected.

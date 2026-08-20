@@ -1,0 +1,131 @@
+{
+ "design": {
+  "ratios": [
+   1.0,
+   1.25,
+   2.0,
+   3.0,
+   9.0
+  ],
+  "tau": 384,
+  "n_docs": 35,
+  "reps": 150,
+  "boot": 400,
+  "equivalence": [
+   0.8,
+   1.25
+  ],
+  "important_above": 2.0,
+  "dgp": "nonparametric: resample whole observed documents; arm B by AFT scaling, re-censored at own window"
+ },
+ "layers": {
+  "0": {
+   "1.0": {
+    "important": 0.0,
+    "small": 1.0,
+    "unresolved": 0.0
+   },
+   "1.25": {
+    "important": 0.0,
+    "small": 1.0,
+    "unresolved": 0.0
+   },
+   "2.0": {
+    "important": 0.0,
+    "small": 0.0,
+    "unresolved": 1.0
+   },
+   "3.0": {
+    "important": 1.0,
+    "small": 0.0,
+    "unresolved": 0.0
+   },
+   "9.0": {
+    "important": 1.0,
+    "small": 0.0,
+    "unresolved": 0.0
+   }
+  },
+  "1": {
+   "1.0": {
+    "important": 0.0,
+    "small": 1.0,
+    "unresolved": 0.0
+   },
+   "1.25": {
+    "important": 0.0,
+    "small": 1.0,
+    "unresolved": 0.0
+   },
+   "2.0": {
+    "important": 0.0,
+    "small": 0.0,
+    "unresolved": 1.0
+   },
+   "3.0": {
+    "important": 0.68,
+    "small": 0.0,
+    "unresolved": 0.32
+   },
+   "9.0": {
+    "important": 1.0,
+    "small": 0.0,
+    "unresolved": 0.0
+   }
+  },
+  "28": {
+   "1.0": {
+    "important": 0.0,
+    "small": 1.0,
+    "unresolved": 0.0
+   },
+   "1.25": {
+    "important": 0.0,
+    "small": 1.0,
+    "unresolved": 0.0
+   },
+   "2.0": {
+    "important": 0.0,
+    "small": 0.0,
+    "unresolved": 1.0
+   },
+   "3.0": {
+    "important": 1.0,
+    "small": 0.0,
+    "unresolved": 0.0
+   },
+   "9.0": {
+    "important": 1.0,
+    "small": 0.0,
+    "unresolved": 0.0
+   }
+  },
+  "57": {
+   "1.0": {
+    "important": 0.0,
+    "small": 1.0,
+    "unresolved": 0.0
+   },
+   "1.25": {
+    "important": 0.0,
+    "small": 0.0,
+    "unresolved": 1.0
+   },
+   "2.0": {
+    "important": 0.0,
+    "small": 0.0,
+    "unresolved": 1.0
+   },
+   "3.0": {
+    "important": 1.0,
+    "small": 0.0,
+    "unresolved": 0.0
+   },
+   "9.0": {
+    "important": 1.0,
+    "small": 0.0,
+    "unresolved": 0.0
+   }
+  }
+ }
+}

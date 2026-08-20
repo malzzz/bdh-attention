@@ -106,7 +106,11 @@ strictly in (0,1) in ℝ.
   the same quantity on the real captured streams rather than a closed
   form: layers 0/1/28/57 give **98.5 / 2.5 / 11.0 / 1.0** tokens — a ~98×
   spread, not "remarkably uniform", and E0a's closed form underestimates
-  layer 0 by ~9×. Use the Q-02 numbers. E0a's are retained only because
+  layer 0 by ~9×. ~~Use the Q-02 numbers.~~ **DO NOT — superseded 2026-08-20.** Q-02 ran at
+n=24, where the null CI on the ratio is [0.47, 2.55]; no outcome of it
+could have been informative. Use `results/p9/q0x_geometry.md` (35 document
+clusters) and read its §6 first: the effect is a distribution-shape change,
+not a lifetime multiplier. E0a's are retained only because
   the correction is legible against them.
 - `g`/`cos²` correlation across layers: **+0.090** (weak).
 

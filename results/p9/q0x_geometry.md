@@ -16,10 +16,23 @@ region [0.80, 1.25] is not entered by any layer.** Layers 0 and 1 land
 almost exactly on the 2.0 bar, which is the honest outcome the
 three-verdict rule exists to permit.
 
+> **⚠ Read the ratio as a truncated-area contrast, not a lifetime
+> multiplier.** Independent review established that no single
+> multiplicative factor maps observed onto isotropic (§6). These are
+> `E[min(H,384)]` ratios at threshold 0.5. They are valid as such and are
+> **not** half-life multipliers.
+
+**Unit of analysis: 35 independent document clusters, yielding 6,720
+within-document survival observations per condition.** The 6,720 are not
+6,720 independent observations, and every interval below resamples whole
+documents.
+
 Capture `p9/q0x_capture.py` (35 documents, per-document, 83 s GPU);
 measurement `p9/q0x_geometry.py`; estimator `p9/q0x_survival.py`;
 pre-registration `q0x_freeze_and_protocol.md` §8–§9, fixed before the
-capture ran. n = 6720 units per (layer, arm) from 35 document clusters.
+capture ran. Audited in `failure_ledger_adjudicated.md`; keys are captured
+with the kernel's exact `l2norm`, and re-running on faithful keys
+reproduced every figure below to three significant figures.
 
 ---
 
@@ -126,9 +139,15 @@ large unaffected body while its survival at 128 nearly triples.
 
 - **The corpus is the binding constraint, not compute.** wikitext-2-raw
   contains exactly **35 documents** ≥ 512 tokens; that is the whole corpus
-  at this length. 6720 units, but only **35 independent clusters**. The
-  cluster bootstrap is 1.5×–3.3× wider than the naive per-unit interval,
-  so an iid reading would have been overconfident by up to 3.3×.
+  at this length. The cluster bootstrap is 1.5×–3.3× wider than the naive
+  per-unit interval, so an iid reading would have been overconfident by up
+  to 3.3×. (That factor is a CI **width inflation**, not Kish's variance
+  design effect; the JSON field is `ci_width_inflation`.)
+- **L57's interval carries 11.9 % extrapolated bootstrap replicates**,
+  because only 6 observed-arm units reach 384 and they sit in 2 of the 35
+  documents. Respecting the flag moves the headline CI from
+  [8.05, 10.27] to [8.04, 10.15] — `important` either way. Disclosed via
+  `frac_flagged` rather than discarded.
 - **One corpus, one length, one checkpoint, four layers of 64.** The four
   layers were chosen in Q-02 to span the retention range; they are not a
   random sample, so "deep layers" means these two deep layers.
@@ -147,3 +166,59 @@ large unaffected body while its survival at 128 nearly triples.
   characterise it.
 - Nothing here unfreezes Q-03, Q-04 or Q-05; each needs its own
   effect-derived n.
+
+
+---
+
+## 6. The estimand is a truncated-area contrast, not a lifetime multiplier
+
+Independent review (`gpt-5.6-sol`, ultra) attacked the scalar framing and
+**won**. A single time multiplier requires every within-layer quantile
+ratio to be equal. They are not:
+
+| layer | isotropic/observed at p50 / p75 / p90 | PH coefficient, h=2 → 256 |
+|---|---|---|
+| 0 | 4.63 / 2.28 / 1.69 | .925 → .393 |
+| 1 | **1.00** / 3.84 / 2.69 | .970 → .563 |
+| 28 | 3.82 / 5.33 / 4.55 | .692 → .392 |
+| 57 | 10.00 / 20.50 / 15.77 | .210 → .459 |
+
+Proportional hazards fails too — the coefficient varies by 1.72–2.36×
+within a layer. Censoring cannot explain it: every quantile quoted lands
+before the 447-step minimum window.
+
+**So "how long does a write survive?" is not a scalar question here.** The
+intervention changes the *shape* of the survival distribution. Layer 1 is
+the clean demonstration: the median does not move at all (2 → 2) while p90
+goes 127 → 342. Reporting a half-life ratio was conceptually
+underspecified from the start — the threshold instability in §3 is a
+symptom of that, not an independent problem.
+
+This is why the KM curves are now retained in the artifact; the earlier
+runner discarded them, which made this very question unanswerable from the
+data it shipped.
+
+## 7. Cluster-level power — what 35 documents can actually decide
+
+The earlier "n ≥ 768 is powered" claim was derived under an **iid**
+sampling unit and licenses nothing about this design. Replaced by a
+non-parametric hierarchical analysis (`p9/q0x_cluster_power.py`) that
+resamples whole observed documents, imposes a known ratio by AFT scaling,
+re-censors at each unit's own window, and runs the actual decision rule
+(150 studies × 400 replicates):
+
+| true ratio | L0 | L1 | L28 | L57 |
+|---|---|---|---|---|
+| 1.00× | small 100 % | small 100 % | small 100 % | small 100 % |
+| 1.25× | small 100 % | small 100 % | small 100 % | unresolved 100 % |
+| 2.00× | unresolved 100 % | unresolved 100 % | unresolved 100 % | unresolved 100 % |
+| 3.00× | important 100 % | important 68 % | important 100 % | important 100 % |
+| 9.00× | important 100 % | important 100 % | important 100 % | important 100 % |
+
+**35 clusters are ample, and equivalence is reachable on every layer** — a
+true null returns `small` 100 % of the time. So the shallow-layer
+`unresolved` is **not** a power failure: a true 2.00× returns `unresolved`
+100 % of the time *by construction*, because 2.0 is exactly the decision
+boundary, and L0/L1 measured 1.99× and 2.00×. **They are sitting on the
+threshold, not starved of data.** The one genuinely weak cell is L1 at a
+true 3.0× (68 %).

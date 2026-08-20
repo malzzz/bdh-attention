@@ -7,8 +7,27 @@ zero, at every threshold tested. BDH spends 68–72 % of its gates there.**
 
 **The support difference is one-sided. At `k_hi` = 16 there are 24 states
 BDH occupies that the transformer never once visits, and 1 state (a
-transient, 2 gates) the reverse. The transformer's behavioural repertoire
-is essentially a subset of BDH's.**
+transient, 2 gates) the reverse.**
+
+> **Corrected after audit.** This document previously said the
+> transformer's *behavioural repertoire is a strict subset* of BDH's.
+> **Withdrawn** — that is a population claim, and it is not even literally
+> true of the sample: transformer-only states exist at τ=0.90 (`{3}`) and
+> τ=0.95 (`{8}`). The licensed statement is:
+>
+> *Across the observed trajectories, transformer empirical state support is
+> almost entirely contained within BDH support; mixed-parity competent
+> states occur at 0/582 transformer gates and 68–72 % of BDH gates at all
+> three thresholds.*
+>
+> **Uncertainty belongs at ROW level, and there it is stronger than the
+> pooled figure suggests.** Mixed-parity occupancy at τ=0.90 by trajectory:
+> BDH 71.9 / 82.5 / 61.9 / 67.8 / 78.9 / 61.7 %, transformer
+> 0 / 0 / 0 / 0 / 0 / 0 — **6/6 rows against 0/6 rows at every threshold**,
+> and it survives truncating every trajectory to a common 63 gates. The
+> contrast is not an artifact of pooling serially dependent gates.
+> **But the count of 24 is fragile: 14 of the 24 BDH-only states occur in
+> only one or two rows.**
 
 Descriptive. No vocabulary imposed — not basin, not interference, not
 representation, not mechanism. Runner `p9/par_state_graph.py`. No GPU.

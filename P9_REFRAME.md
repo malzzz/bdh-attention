@@ -1002,7 +1002,8 @@ full-sample median of 33.
 established the *direction* of E0a's error and **not its magnitude**, and
 its geometry ratios are withdrawn as point estimates.
 
-**What survives.** The layer *ordering* — 0 > 28 > {1, 57} — bootstraps
+**What survives.** *(Amendment 8: this ordering is FALSIFIED — see §16.
+The true ordering is 0 > {1 ≈ 28} > 57.)* The layer *ordering* — 0 > 28 > {1, 57} — bootstraps
 at P ≥ 0.968, so layers do genuinely differ in retention and E0a's
 "remarkably uniform" is still wrong. The exact-annihilation result is
 untouched, being a direct count over 9.4M samples rather than an estimate
@@ -1150,7 +1151,8 @@ against thresholds fixed in writing beforehand.
 > *unresolved* on layers 0 and 1, which land on the 2.0 bar at 1.99× and
 > 2.00×. It is *small* nowhere.**
 
-n = 6720 units per (layer, arm), from 35 documents captured **separately**
+**35 independent document clusters, yielding 6,720 within-document
+survival observations per condition**, captured **separately**
 — no concatenation, so a write that has not decayed when its own document
 ends is right-censored rather than transported through operators the model
 never applied to it. Every RMST is flagged `extrapolated: False`.
@@ -1199,3 +1201,74 @@ sample size derived from the question rather than from convenience.
 5. A pre-registered threshold is still an instrument assumption. Sweeping
    it does not revise the verdict — it establishes how far the verdict
    generalises, and that clause belongs in the headline, not the appendix.
+
+---
+
+## 17. Amendment 9 — the adversarial audit, and what it cost
+
+*Appended 2026-08-20. Records: `results/p9/failure_ledger.md`,
+`results/p9/failure_ledger_adjudicated.md`, `p9/q0x_cluster_power.py`.*
+
+Every load-bearing claim was decomposed into a failure class and sent to
+an independent reviewer (`gpt-5.6-sol`, ultra, read-only) with the claim,
+the implementing code, and the strongest objection I could write against
+it — under a standing instruction to treat my markdown as advocacy.
+**Nothing came back clean. Four PARTIAL, two OBJECTION_REAL, zero
+unfounded — and two of them corrected my own ledger.**
+
+**The load-bearing lemma held.** `M_t = u_t v_sᵀ` is exact for every
+operator on the path: `exp(g)` and `β` are scalars per (time, head), later
+writes are separate additive terms, GQA is not head mixing, and the output
+projection is downstream of the measurement. But the hook was capturing a
+**differently normalised key** than the kernel uses —
+`F.normalize(x.float())` versus `x·rsqrt(‖x‖²+ε)` in bf16, a ~2e-3
+per-vector difference. Measured impact < 0.02 %; **fixed and fully
+re-captured anyway**, and the re-run reproduced every figure to three
+significant figures.
+
+**The estimand was wrong, not merely fragile.** No single multiplicative
+factor maps observed onto isotropic: within-layer quantile ratios differ
+(layer 0: 4.63 / 2.28 / 1.69 at p50/p75/p90) and the proportional-hazards
+coefficient varies 1.72–2.36× within a layer. **"How long does a write
+survive" is not a scalar question here.** The threshold instability in
+Amendment 8 was a *symptom* of that, not a separate problem. The RMST
+ratios stand as truncated-area contrasts and must never be quoted as
+half-life multipliers.
+
+**The power claim was replaced, and the answer is better than feared.**
+"n ≥ 768" was derived under an iid sampling unit and licensed nothing.
+Redone non-parametrically by resampling whole documents: **35 clusters are
+ample.** A true null returns `small` 100 % of the time on every layer, so
+equivalence is reachable and corpus depth is *not* the limiting
+constraint I claimed. And the shallow `unresolved` is not a power failure —
+a true 2.00× returns `unresolved` 100 % of the time by construction,
+because 2.0 is the boundary and L0/L1 measured 1.99× and 2.00×. **They sit
+on the threshold.**
+
+**The state-graph result got stronger and its wording got weaker.**
+Row-level attribution separates **6/6 BDH rows from 0/6 transformer rows**
+at every threshold and survives truncation to a common 63 gates — so
+pseudoreplication does not explain it. But "strict subset" is a population
+claim that is **not even literally true of the sample** (transformer-only
+states exist at τ=0.90 and 0.95), and 14 of the 24 BDH-only states appear
+in only one or two rows. Withdrawn in favour of *observed state support is
+almost entirely contained*.
+
+**And the retreat left more orphans than I found.** I found three; the
+sweep found seven documents, including two classes I missed entirely:
+`q02b`'s "order sensitivity is NOT established" — itself an underpowered
+null, now reversed — and `pc1_falsification_brief.md`, the package meant
+for outside review, still instructing readers to "use the Q-02 numbers".
+
+**Standing statement, ninth revision.** The geometry finding survives:
+important in the deep layers, on the boundary in the shallow ones, small
+nowhere, at threshold 0.5 — but as an area contrast over a distribution
+whose *shape* the intervention changes, not as a lifetime multiplier.
+
+**Methodological yield, extended:**
+
+6. Decomposing a result into failure classes and handing a reviewer one
+   class, its code, and its strongest objection produces dialogue.
+   Handing over the whole repository produces an audit dump.
+7. Write the objection you would least like to be true, then let the
+   reviewer tell you it was *overstated*. Two of mine were.
