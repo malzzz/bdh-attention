@@ -133,3 +133,76 @@ otherwise unresolved) are unchanged and apply to this ratio.
 
 The transition region `h ∈ (32, 64)` remains excluded, as registered — it is
 not asked to vote on either hypothesis.
+
+---
+
+## Amendment 2 — the verdict labels were semantically overinterpreted (append-only)
+
+*Added 2026-08-21, AFTER the run. This changes no threshold, no statistic and
+no verdict. It corrects what the words mean.*
+
+### A2.1 The registered labels stand, as labels
+
+    regime   = registered label for  CI upper bound < 0.1
+    tail     = registered label for  CI lower bound > 0.5
+    unresolved = anything else
+
+**Those thresholds and their assignments are untouched and auditable.** What
+follows is a correction to their names, not to the analysis.
+
+### A2.2 The names smuggled an ontology into a hazard-ratio classifier
+
+§3 defined `tail` as *"λ(h) remains bounded away from 0 — units keep crossing
+at a non-vanishing rate."* **That is not a heavy tail. It is the memoryless
+case** — a constant hazard, the homogeneous exponential. The dichotomy was
+therefore never `tail` versus `regime` in any distributional sense; it was
+**hazard persistence versus strong hazard attenuation** under an operational
+threshold.
+
+A sharply declining population hazard is **compatible with** continuous
+heterogeneity/frailty, with some heavy-tailed crossing-time distributions, and
+with a structurally distinct persistent class. It selects among none of them.
+
+*(Stated carefully: "heavy-tailed" and "decreasing hazard rate" are not
+equivalent categories. Pareto and Weibull with shape < 1 are decreasing;
+lognormal decreases eventually but not everywhere. Compatibility is what the
+argument needs and entailment is not claimed.)*
+
+### A2.3 How to read the counts from here
+
+**Retained for provenance; not to be quoted as findings about populations.**
+In all subsequent discussion:
+
+    regime      ->  strong hazard attenuation
+    tail        ->  hazard persistence under this operational threshold
+    unresolved  ->  neither, at this n
+
+So `22 regime / 26 unresolved / 0 tail` is reported thereafter as
+**22 strong-decline / 26 unresolved / 0 weak-decline**, with the registered
+labels kept in the artifact metadata. Neither label licenses a distributional
+or mechanistic class.
+
+### A2.4 An interpretive reference that is NOT a gate
+
+Under a homogeneous constant-hazard process the late/early ratio is exactly
+**R = 1**. The pooled estimate is **0.0827** — a **12.1×** attenuation — and
+no layer is anywhere near 1 (per-layer 4.7×–32×).
+
+That comparison is more scientifically legible than "cleared a 0.1 bar," and
+it follows mathematically from the homogeneous exponential null rather than
+being chosen. **It is recorded as an interpretation of the measured effect and
+is expressly NOT retrofitted into the decision rule.** The registered
+0.1 / 0.5 bands remain the verdict. Selecting a sharper gate after seeing the
+data is the specification search this pre-registration exists to prevent.
+
+### A2.5 What is NOT concluded about timescales
+
+The single **population**-timescale question is retired by this result.
+
+**Whether the heterogeneity can usefully be represented as a distribution of
+unit-level timescales is a new model question, not a consequence of this
+result.** A heterogeneous population need not decompose into scalar latent
+rates: units may have history-dependent hazard, several characteristic scales,
+or state-dependent dynamics. Going from *"one population timescale is
+unjustified"* to *"each unit has its own timescale"* is a second ontological
+jump and is not taken here.

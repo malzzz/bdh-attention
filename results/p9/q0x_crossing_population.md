@@ -65,21 +65,44 @@ endpoint statistic runs ~8 % higher, in the direction predicted.
 
 ## 3. What this licenses
 
-> **Among units still uncrossed late in the measured horizon, crossing
-> incidence is dramatically lower than among units at risk early in it. A
-> homogeneous constant-timescale description is therefore a poor model of the
-> observed population.**
+> **Conditional crossing incidence declines sharply with horizon: pooled
+> late/early hazard ratio 0.0827 [0.0750, 0.0915], with per-layer declines of
+> 4.7×–32×. The result is robust to interval-censoring and to an endpoint-based
+> estimator. This is strongly inconsistent with a homogeneous memoryless
+> constant-hazard crossing process. It does not distinguish continuous
+> heterogeneity/frailty, a heavy-tailed crossing-time distribution, or a
+> structurally distinct persistent class.**
 
-That is the whole claim. Two temptations are refused explicitly.
+That is the whole claim. Four temptations are refused explicitly.
 
 **"Units that were going to cross have crossed by ~token 32" — not licensed.**
 It smuggles in a fixed population with a deadline. The measurement observes a
-declining conditional incidence; it does not identify a set of units with a
+declining conditional incidence; it does not identify units with a
 predetermined fate.
 
 **"The timescale was never one quantity" — not licensed.** That asserts
-non-existence from a hazard shape. What is shown is that one constant
-timescale fits the observed population poorly.
+non-existence from a hazard shape. What is shown is that a homogeneous
+constant-hazard process fits the observed population badly.
+
+**"…therefore each unit has its own timescale" — not licensed either**, and
+this is the mirror-image error. A heterogeneous population need not decompose
+into scalar latent rates; units may have history-dependent hazard, several
+characteristic scales, or state-dependent dynamics. The single *population*-
+timescale question is retired. Whether the heterogeneity is usefully
+represented as a *distribution* of unit-level timescales is a **new model
+question**, not a consequence of this result (Amendment 2 §A2.5).
+
+**"Single-timescale description" — avoided as a phrase.** It is broader than
+"exponential": a model can have one characteristic scale and a non-constant
+hazard. What is ruled out is the **homogeneous memoryless constant-hazard
+process**, and the claim stops there.
+
+**Verdict labels are operational, not ontological** (Amendment 2). Read
+`22 regime / 26 unresolved / 0 tail` as **22 strong-decline / 26 unresolved /
+0 weak-decline**. Under a homogeneous constant hazard the ratio would be
+exactly **1.0**; the pooled estimate is 0.0827, a **12.1×** attenuation, and
+no layer approaches 1. That reference is interpretive and is deliberately not
+retrofitted into the decision rule.
 
 ## 4. Why "subpopulation" does not appear (prereg §7)
 
