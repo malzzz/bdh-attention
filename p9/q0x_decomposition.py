@@ -109,6 +109,31 @@ def main():
         cnorm = U.norm(dim=-1) * V.norm(dim=-1)             # ||C_i||_F
         kappa = cnorm.sum(-1) / snorm.clamp_min(1e-300)
 
+        # --- prereg S2: the Gram structure is a PRIMARY object ---
+        # ||S_T||^2 = sum_i ||C_i||^2 + 2 sum_{i<j} <C_i,C_j>, so the net
+        # cross term is exact without forming the T x T Gram:
+        #     cross = ||S_T||^2 - sum_i ||C_i||^2
+        # cancel_ratio = cross / diag; 0 means orthogonal writes, -1 means the
+        # cross terms cancel the entire diagonal energy.
+        diag = (cnorm ** 2).sum(-1)
+        cross = snorm ** 2 - diag
+        cancel_ratio = cross / diag.clamp_min(1e-300)
+        # Lag profile of G_ij = <u_i,u_j><v_i,v_j>, exact over ALL units and all
+        # i for each lag -- no subsampling, no full Gram materialised.
+        LAGS = [1, 2, 4, 8, 16, 32, 64, 128, 256]
+        lag = {}
+        for dlag in LAGS:
+            if dlag >= T:
+                continue
+            gu = (U[:, :-dlag] * U[:, dlag:]).sum(-1)
+            gv = (V[:, :-dlag] * V[:, dlag:]).sum(-1)
+            gij = gu * gv
+            nrm = (cnorm[:, :-dlag] * cnorm[:, dlag:]).clamp_min(1e-300)
+            cos = gij / nrm                      # scale-free alignment
+            lag[str(dlag)] = {"cos_median": float(cos.median()),
+                              "cos_mean": float(cos.mean()),
+                              "frac_negative": float((gij < 0).double().mean())}
+
         est = snorm > 0
         res_max = max(res_max, float(rel[est].max()))
         clo_max = max(clo_max, float(closure[est].max()))
@@ -121,13 +146,18 @@ def main():
                       "max": float(kappa[est].max())},
             "p_negative_frac": float((p[est] < 0).double().mean()),
             "p_abs_sum_median": float(p[est].abs().sum(-1).median()),
-            "S_norm_median": float(snorm[est].median())}
+            "S_norm_median": float(snorm[est].median()),
+            "gram": {"cancel_ratio_median": float(cancel_ratio[est].median()),
+                     "cancel_ratio_p05": float(cancel_ratio[est].quantile(0.05)),
+                     "cancel_ratio_p95": float(cancel_ratio[est].quantile(0.95)),
+                     "lag": lag}}
         r = out["layers"][str(li)]
         print(f"  L{li:2d}  resid={r['resid_rel_max']:.2e}  "
               f"|sum p -1|={r['closure_max']:.2e}  kappa med={r['kappa']['median']:.2f} "
               f"p95={r['kappa']['p95']:.2f}  neg p_i={r['p_negative_frac']:.1%}  "
+              f"cancel={r['gram']['cancel_ratio_median']:+.3f}  "
               f"inest={r['n_inestimable']}", flush=True)
-        del U, S_dec, S_fwd, Sv, num, p
+        del U, S_dec, S_fwd, Sv, num, p, cnorm
 
     out["identity"] = {"resid_rel_max": res_max, "closure_max": clo_max,
                        "c0_note": "C_0 == 0 by construction: full-sequence "
