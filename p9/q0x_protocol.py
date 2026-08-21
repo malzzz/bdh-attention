@@ -273,7 +273,15 @@ def provenance(argv=None, inputs=None):
         tfv = None
     return {
         "git_rev": git("rev-parse", "HEAD"),
-        "git_dirty": bool(git("status", "--porcelain")),
+        # git_dirty must mean "the CODE differs from HEAD", not "artifacts are
+        # present". CLAUDE.md mandates that *.pt checkpoints live in the tree
+        # and are never committed, so a bare `status --porcelain` is non-empty
+        # permanently and the flag can never be False -- an alarm that cannot
+        # stop ringing is not an alarm. Tracked modifications only; untracked
+        # files are counted separately so nothing is hidden.
+        "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+        "git_untracked": len([l for l in git("status", "--porcelain").splitlines()
+                              if l.startswith("??")]),
         "run_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "argv": list(argv if argv is not None else sys.argv),
         # F4: the repo mandates the bdh-poc venv; the Qwen captures need the
