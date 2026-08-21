@@ -95,6 +95,10 @@ def main():
     ap.add_argument("--min-chars", type=int, default=1024)
     ap.add_argument("--limit", type=int, default=0, help="0 = all qualifying")
     ap.add_argument("--layers", type=int, nargs="*", default=LAYERS)
+    ap.add_argument("--waive-workspace", action="store_true",
+                    help="permit a canonical capture from a dirty tracked tree "
+                         "or with unexpected untracked files. Explicit, logged "
+                         "in provenance, never silent.")
     ap.add_argument("--with-v", action="store_true",
                     help="also capture the VALUE stream. Off by default: the\n                         half-life cannot depend on v. Required for the exact\n                         per-event decomposition, where the cross terms\n                         <C_i,C_j>_F = <u_i,u_j><v_i,v_j> do depend on it.")
     ap.add_argument("--out", default="results/p9/q0x_streams.pt")
@@ -102,6 +106,15 @@ def main():
 
     from p9.q0x_protocol import DESIGN as PROTO
     from p9.q0x_protocol import provenance as _provenance
+    from p9.q0x_protocol import assert_clean_workspace
+
+    # SAMPLED FIRST, before this process can create or rotate any file of its
+    # own. Sampling at payload-assembly time would let the capture observe its
+    # own output (or a *.pt.prev rotation) as untracked workspace state -- a
+    # tree that is clean until the artifact writer looks at it.
+    PROV = _provenance(inputs={"parquet": args.parquet})
+    if not args.waive_workspace:
+        assert_clean_workspace(PROV)
     from transformers import AutoModelForCausalLM, AutoTokenizer
     import transformers.models.qwen3_5.modeling_qwen3_5 as M
 
@@ -203,7 +216,7 @@ def main():
         "corpus": meta,
         "model": args.model,
         "parquet": args.parquet,
-        "provenance": _provenance(inputs={"parquet": args.parquet}),
+        "provenance": {**PROV, "workspace_waived": bool(args.waive_workspace)},
         "has_v": bool(args.with_v),
         "note": ("v CAPTURED for the exact per-event decomposition; the\n                 v-independence lemma holds for a SINGLE write and does\n                 NOT survive summation."
                  if args.with_v else

@@ -1,3 +1,4 @@
+import re
 """THE single owner of every pre-registered Q-0x constant.
 
 No other module in `p9/` may spell one of these as a literal.
@@ -236,6 +237,38 @@ def assert_tau_observable(tau=None, starts=None, seq_len=None):
     return worst
 
 
+# Checkpoint artifacts the repo policy REQUIRES to be untracked. Anything else
+# untracked is unexpected and, for a canonical capture, fails closed.
+_CKPT = re.compile(r"\.(pt|ptw)(\.[A-Za-z0-9_]+)?$")
+
+
+def _untracked(git):
+    """Untracked workspace state, split into expected vs unexpected.
+
+    Unexpected NAMES are recorded (sorted); expected checkpoint names are only
+    counted, because stuffing every 40 GB artifact filename into every
+    provenance block is noise.
+    """
+    names = [l[3:].strip() for l in git("status", "--porcelain").splitlines()
+             if l.startswith("??")]
+    ckpt = [x for x in names if _CKPT.search(x)]
+    other = sorted(x for x in names if not _CKPT.search(x))
+    return {"count": len(names), "allowed_checkpoint_count": len(ckpt),
+            "unexpected_count": len(other), "unexpected_names": other[:64]}
+
+
+def assert_clean_workspace(prov, waive=False):
+    """Fail closed for a CANONICAL capture. Waivable, never silent."""
+    u = prov.get("untracked", {})
+    if prov.get("tracked_dirty"):
+        raise SystemExit("provenance: tracked files differ from HEAD; commit "
+                         "or pass an explicit waiver before a canonical run")
+    if u.get("unexpected_count") and not waive:
+        raise SystemExit("provenance: %d unexpected untracked file(s): %s"
+                         % (u["unexpected_count"], u["unexpected_names"][:8]))
+    return True
+
+
 def provenance(argv=None, inputs=None):
     """D2/D3/D7/F1/F4 — the identity of everything that shaped these numbers.
 
@@ -273,15 +306,23 @@ def provenance(argv=None, inputs=None):
         tfv = None
     return {
         "git_rev": git("rev-parse", "HEAD"),
-        # git_dirty must mean "the CODE differs from HEAD", not "artifacts are
-        # present". CLAUDE.md mandates that *.pt checkpoints live in the tree
-        # and are never committed, so a bare `status --porcelain` is non-empty
-        # permanently and the flag can never be False -- an alarm that cannot
-        # stop ringing is not an alarm. Tracked modifications only; untracked
-        # files are counted separately so nothing is hidden.
-        "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
-        "git_untracked": len([l for l in git("status", "--porcelain").splitlines()
-                              if l.startswith("??")]),
+        # TWO DIFFERENT PROPERTIES, deliberately not merged.
+        #
+        #   tracked_dirty  -> implementation reproducibility. Every tracked
+        #                     file that could constitute the committed
+        #                     implementation matches HEAD.
+        #   untracked      -> environmental contamination possibility. An
+        #                     untracked file can still affect a run if anything
+        #                     globs a directory or picks a "latest" checkpoint.
+        #
+        # The previous field was bool(git status --porcelain), which CLAUDE.md
+        # makes permanently True: *.pt checkpoints must live in the tree and
+        # must never be committed. A flag that cannot return False is not a
+        # conservative check, it is a non-informative one -- worse than absent,
+        # because it looks like evidence. Note *.pt is gitignored but *.pt.prev
+        # is NOT matched by that pattern, which is why rotations surface here.
+        "tracked_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+        "untracked": _untracked(git),
         "run_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "argv": list(argv if argv is not None else sys.argv),
         # F4: the repo mandates the bdh-poc venv; the Qwen captures need the

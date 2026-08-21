@@ -76,6 +76,34 @@ Before relying on a per-component simplification, write down the aggregation
 both directions: the PAR one produced a false ceiling, the `v` one produced a
 capture that cannot answer the question it was later asked.
 
+## Checks must be able to fail
+
+**A check that always alarms is not conservative; it is non-informative** —
+and worse than absent, because it looks like coverage. A check that can never
+alarm is the same defect wearing the opposite sign.
+
+`provenance()` carried `git_dirty = bool(git status --porcelain)`. This repo
+requires untracked `*.pt` checkpoints in the working tree, so that expression
+is permanently non-empty: the flag reported "this artifact came from
+uncommitted code" for every artifact ever produced, including ones whose every
+tracked file matched HEAD. It was introduced to establish reproducibility and
+established nothing.
+
+**So: for every gate that matters, demonstrate it in both states before
+trusting it.** Not "the assertion exists" — evidence that it has been observed
+to pass AND to fail under controlled conditions. `q0x_lint` L6 was rewritten
+only after a positive control against a pre-fix tree made it fire; its first
+version passed vacuously and looked identical to a working rule.
+
+Related: keep provenance properties separate rather than merging them into one
+convenient boolean. **tracked_dirty** is implementation reproducibility;
+**untracked** is environmental contamination possibility. They answer different
+questions and a single flag can only lie about one of them.
+
+And sample provenance **before** the process can create or rotate its own
+files, or the writer observes its own output as workspace contamination — a
+tree that is clean until measured.
+
 ## Claims and documents
 
 - Withdrawing a claim in one document does not retract it in the others.
