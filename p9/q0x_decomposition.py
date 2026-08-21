@@ -134,6 +134,18 @@ def main():
                               "cos_mean": float(cos.mean()),
                               "frac_negative": float((gij < 0).double().mean())}
 
+        # --- norm participation, computed PER UNIT, never from medians ---
+        # N_eff = (sum_i a_i)^2 / sum_i a_i^2  with a_i = ||C_i||_F.
+        # Note N_eff = (1+c) * kappa^2 exactly, so kappa^2 alone equals it only
+        # when the net cross term c vanishes -- and c is +0.216 median here.
+        # This measures CONCENTRATION of transported-write norm. It is not a
+        # count of causal contributors.
+        n_eff = cnorm.sum(-1) ** 2 / (cnorm ** 2).sum(-1).clamp_min(1e-300)
+        # --- negative attribution MASS, exact identity ---
+        # sum p_i = 1 and sum|p_i| = 1 + 2*M_minus, so M_minus is determined
+        # with no threshold and no interpretation choice.
+        m_neg = (p.abs().sum(-1) - 1.0) / 2.0
+
         est = snorm > 0
         res_max = max(res_max, float(rel[est].max()))
         clo_max = max(clo_max, float(closure[est].max()))
@@ -147,6 +159,14 @@ def main():
             "p_negative_frac": float((p[est] < 0).double().mean()),
             "p_abs_sum_median": float(p[est].abs().sum(-1).median()),
             "S_norm_median": float(snorm[est].median()),
+            "n_eff": {"median": float(n_eff[est].median()),
+                      "p05": float(n_eff[est].quantile(0.05)),
+                      "p95": float(n_eff[est].quantile(0.95))},
+            "m_neg": {"median": float(m_neg[est].median()),
+                      "p05": float(m_neg[est].quantile(0.05)),
+                      "p95": float(m_neg[est].quantile(0.95)),
+                      "max": float(m_neg[est].max()),
+                      "frac_units_over_0p10": float((m_neg[est] > 0.10).double().mean())},
             "gram": {"cancel_ratio_median": float(cancel_ratio[est].median()),
                      "cancel_ratio_p05": float(cancel_ratio[est].quantile(0.05)),
                      "cancel_ratio_p95": float(cancel_ratio[est].quantile(0.95)),
@@ -156,6 +176,7 @@ def main():
               f"|sum p -1|={r['closure_max']:.2e}  kappa med={r['kappa']['median']:.2f} "
               f"p95={r['kappa']['p95']:.2f}  neg p_i={r['p_negative_frac']:.1%}  "
               f"cancel={r['gram']['cancel_ratio_median']:+.3f}  "
+              f"Neff={r['n_eff']['median']:.1f}  M-={r['m_neg']['median']:.3f}  "
               f"inest={r['n_inestimable']}", flush=True)
         del U, S_dec, S_fwd, Sv, num, p, cnorm
 

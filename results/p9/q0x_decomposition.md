@@ -38,6 +38,8 @@ attribution is not withdrawn.**
 | quantity | median over 48 layers | range |
 |---|---:|---|
 | κ = `Σ‖Cⱼ‖ / ‖S_T‖` | **5.1** | 1.8 – 19.6 |
+| `N_eff` (norm participation, §4) | **33.2** | 3.7 – 268.7 |
+| `M₋` negative attribution mass (§4) | **0.011** | layer medians to 0.347 |
 | negative `pᵢ` share | **36.4 %** | 27.5 – 44.7 % |
 | `cancel_ratio` = `(‖S_T‖²−Σ‖Cᵢ‖²)/Σ‖Cᵢ‖²` | **+0.216** | −0.366 – +0.559 |
 | layers with **net cancellation** (`ratio < 0`) | **1 of 48** | — |
@@ -49,34 +51,53 @@ attribution is not withdrawn.**
 | cos | +0.0099 | −0.0050 | −0.0032 | −0.0016 | −0.0002 | +0.0000 | +0.0000 | +0.0000 | +0.0000 |
 | frac neg | 42.7 % | 53.2 % | 52.5 % | 51.6 % | 50.5 % | 48.9 % | 48.5 % | 48.2 % | 48.7 % |
 
-**Three descriptive statements, and nothing beyond them.**
+**Pairwise lag-conditioned alignments are centred near zero, while aggregate
+cross terms are generally modestly constructive; only 1 of 48 layers has
+negative net cross energy.** Those are two different facts and they are not in
+tension — median `cos` ≤ 0.01 in magnitude at every lag with the negative
+fraction at ~50 %, yet the *energy-weighted* aggregate is `+0.216`, because
+small systematic biases accumulate across a very large number of pairs. Calling
+the writes "orthogonal" would assert the first and silently deny the second.
 
-**The transported writes are very nearly orthogonal at every lag.** Median
-cosine is ≤ 0.01 in magnitude everywhere and indistinguishable from 0 beyond
-lag 16, with the negative fraction sitting at ~50 % — the signature of
-directions unrelated to one another, not of systematic opposition or
-reinforcement. The one departure is a slight positive alignment at lag 1
-(+0.0099, 42.7 % negative).
+## 4. Norm participation, and the exact negative mass
 
-**The net cross term is positive on 47 of 48 layers.** Cross terms *add*
-energy relative to the diagonal on almost every layer. Whatever the state is
-doing, it is not being assembled by cancellation.
+**`N_eff = (Σᵢ aᵢ)² / Σᵢ aᵢ²`** with `aᵢ = ‖Cᵢ‖_F`, computed **per unit** and
+then summarised:
 
-**Negative `pᵢ` are numerous but small.** 36 % of writes project against
-`S_T`, yet `Σ|pᵢ| ≈ 1`, so their total magnitude is negligible. Sign
-frequency and magnitude share are different facts and only the first is large.
+| | median of layer medians | range |
+|---|---:|---|
+| `N_eff` | **33.2** | 3.7 – 268.7 |
 
-## 4. κ, read against its own baseline
+Note `N_eff = (1 + c)·κ²` **exactly**, so `κ²` equals it only when the net cross
+term vanishes — and `c` is `+0.216` here, not negligible. (An earlier draft of
+this document reported `κ² ≈ 25` by squaring a median and dropping `c`; that
+is a compound of two per-unit quantities via their summaries, which the repo's
+own composition rule forbids.)
 
-For `T` writes of comparable norm in generic orientations, `Σ‖Cⱼ‖/‖S_T‖ ≈ √T`,
-and **√512 = 22.6**. The observed median is **5.1** — far *below* the
-incoherent-sum baseline, not above it. That is what a heavily decayed write
-population looks like: by horizon `T` most `‖Cᵢ‖` are negligible and the
-effective number of contributors is of order `κ² ≈ 25`, not 512.
+**`N_eff` measures the concentration of transported-write norm. It is not a
+count of causal contributors** — nothing in this measurement counts
+contributors.
 
-**This reference is interpretive and is not a gate.** It follows from the
-algebra rather than from the data, and §6's determination rests on `Σ|pᵢ|`
-alone, exactly as registered.
+**Negative attribution mass.** Since `Σ pᵢ = 1` and `Σ|pᵢ| = 1 + 2M₋`, the
+negative mass is determined exactly, with no threshold and no interpretive
+choice:
+
+    M₋ = (Σ|pᵢ| − 1) / 2
+
+| | value |
+|---|---|
+| median unit | **0.0114** |
+| range of layer medians | 0.0001 – **0.3473** |
+| p95 within layer, median / worst layer | 0.227 / **1.478** |
+| worst single unit in the frame | **2.295** |
+| units with `M₋ > 0.10` | median **17.1 %** of units, worst layer **58.9 %** |
+
+**So "numerous but tiny" holds at the median and fails in the tail.** The
+typical unit puts ~1 % of its attribution magnitude on the negative side, but
+**17 % of units exceed 10 %**, one layer's *median* is 0.347, and the worst
+unit reaches 2.295 — i.e. `Σ|pᵢ| = 5.6` against a sum of 1. Sign frequency
+(36 %) and magnitude share are different facts, and the magnitude share is
+small **typically**, not **generally**.
 
 ## 5. A correction to my own reading, recorded
 
