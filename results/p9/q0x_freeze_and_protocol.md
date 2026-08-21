@@ -423,3 +423,26 @@ At the live **tau = 384** the null interval at n = 24 is **[0.51, 2.29]**.
 The conclusion is unchanged and unchanged in kind — either interval is wider
 than the entire decision space, so no outcome of Q-02 could have been
 informative. Only the number is stale. Original text retained verbatim per E5.
+
+---
+
+## Amendment 11 — the exact-annihilation figure welded two thresholds (append-only)
+
+*Added 2026-08-21.* §5 above reads "β = 1.0 in 33 of 48 layers on 0.895 % of
+head-steps". That sentence attaches the **β > 0.99** fraction to the
+**β = 1.0** claim. They are different measurements of different quantities,
+and `e0_provenance.md` §88–89 originally stated them separately and correctly.
+
+Re-derived by direct count on the corrected 35-document capture
+(`q0x_annihilation.json`, 41,287,680 head-steps):
+
+- **β exactly 1.0: 39 of 48 layers, 0.0869 % of head-steps.**
+- **β > 0.99: 48 of 48 layers, 0.886 % of head-steps.**
+
+The exact-annihilation *rate* was therefore overstated **10.2×**, and the
+layer count understated — 33 of 48 came from an 8-document sample, and
+presence/absence over layers is corpus-size sensitive in a way the frequency
+is not (0.895 % → 0.886 % is stable).
+
+The qualitative claim is unchanged: exact rank-1 annihilation is reachable,
+on more layers than reported. Original text retained verbatim per E5.

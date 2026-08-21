@@ -199,7 +199,8 @@ def transport(K, Bt, G, start, window, thresh=THRESH, pidx=None, Bops=None,
         w = uhat - bt[..., None] * (kt * uhat).sum(-1, keepdim=True) * kt
         rho = w.norm(dim=-1)
         # rho == 0 is EXACT rank-1 annihilation (beta == 1 and k parallel to
-        # uhat). E0 measured beta hitting exactly 1.0 in 33 of 48 layers, so
+        # uhat). Measured at full frame: beta hits exactly 1.0 on 39 of 48
+        # layers, 0.0869 % of 41.3M head-steps (q0x_annihilation.json), so
         # this branch is reachable, not hypothetical.
         # `done` = crossed the reporting threshold. `dead` = ANNIHILATED
         # (rho == 0), the only state in which integration cannot continue.

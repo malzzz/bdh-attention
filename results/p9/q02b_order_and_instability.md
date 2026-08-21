@@ -119,9 +119,10 @@ E0a's "remarkably uniform" is still wrong, and the *ratio* between the
 extremes (~16× on medians) is real even though the endpoints are not
 pinned.
 
-Also surviving untouched: the exact-annihilation result (β = 1.0 in 33 of
-48 layers, 0.895 % of head-steps) — it is a direct count over 9.4M
-samples, not an estimate of a tail-heavy statistic.
+Also surviving: the exact-annihilation result (β = 1.0 on **39 of 48**
+layers at **0.0869 %** of head-steps; ~~33 of 48, 0.895 %~~ welded two
+thresholds and is SUPERSEDED) — it is a direct count over 41.3M head-steps,
+not an estimate of a tail-heavy statistic.
 
 ## 6. What this obliges
 

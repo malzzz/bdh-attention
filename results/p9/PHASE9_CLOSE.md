@@ -102,8 +102,13 @@ cell at any threshold used. The margin is 0.09, not a certification.
 
 ### 1.4 Survives from earlier phases
 
-Exact rank-1 annihilation: β = 1.0 in 33 of 48 layers, 0.895 % of
-9,437,184 head-steps — a direct count.
+Exact rank-1 annihilation: **β = 1.0 on 39 of 48 GDN layers, at 0.0869 %**
+of 41,287,680 head-steps; **β > 0.99 on all 48 at 0.886 %**. A direct count
+over the 35-document capture (`q0x_annihilation.md`).
+
+*(An earlier version read "β = 1.0 in 33 of 48 layers, 0.895 % of 9,437,184
+head-steps". That welded the >0.99 FRACTION to the =1.0 CLAIM — a 10.2×
+overstatement — and its layer count came from an 8-document sample.)*
 
 ---
 

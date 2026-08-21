@@ -814,8 +814,12 @@ easier to reach than stated. The measured incidence is unaffected. CUDA
 path queued as Q-01.)* At `β = 1` with `‖k‖ = 1`, `A_t = I − k kᵀ` has minimum
 eigenvalue 0 and **rank 127 of 128** — an exact rank-1 annihilation.
 
-Measured over 9,437,184 head-steps: **β reaches exactly 1.0 in 33 of 48
-layers**, and **0.895 %** of head-steps sit above 0.99.
+Measured over 9,437,184 head-steps (8 documents): **β reaches exactly 1.0 in
+33 of 48 layers**, and **0.895 %** of head-steps sit above 0.99.
+
+> **SUPERSEDED at full frame** — 35 documents, 41,287,680 head-steps:
+> β = 1.0 on **39 of 48** layers at **0.0869 %**; β > 0.99 on **48 of 48**
+> at **0.886 %** (`q0x_annihilation.md`).
 
 So the sequence of claims runs: §4.2 said the ledger is destroyed;
 §9.2 said it cannot be; **E0 says it is destroyed on a small, countable
@@ -886,8 +890,9 @@ absent in effective retention). E0 §4 called the second one "a
 reproducible architectural regularity … exactly the kind of allocation
 the provenance framing predicts." It was a choice of statistic.
 
-**Survives:** the exact-annihilation result — β reaching exactly 1.0 in
-33 of 48 layers on 0.895 % of head-steps — is alignment-independent.
+**Survives:** the exact-annihilation result — β reaching exactly 1.0 on
+**39 of 48 layers at 0.0869 %** of head-steps (~~33 of 48 on 0.895 %~~,
+which welded two thresholds — SUPERSEDED) — is alignment-independent.
 And the conditioning constraint did not disappear, it **moved**: the same
 alignment that lowers the inversion bound raises the attenuation rate.
 Attenuation, not invertibility, is what closes the ledger.

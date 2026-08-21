@@ -61,7 +61,8 @@ True in ℝ. **False in BF16.**
 > Measured: CPU BF16 `sigmoid` first returns exactly 1.0 at **b = 6.2344**,
 > and the FP32-sigmoid-then-round-to-BF16 path at **b = 6.2366**. The
 > correct statement is **`b ≳ 6.24`**, not 8. The empirical incidence
-> below (33/48 layers, 0.895 % of head-steps) is a direct measurement of
+> below (33/48 layers with β = 1.0; 0.895 % of head-steps with β > 0.99 —
+> two DIFFERENT thresholds, not one figure) is a direct measurement of
 > the captured tensors and is unaffected; only the theoretical threshold
 > moves — and it moves in the direction that makes saturation *easier*
 > to reach. **The CUDA-kernel path is queued for confirmation** (Q-01 in
@@ -88,6 +89,8 @@ Measured incidence:
 - **β reaches exactly 1.0 in 33 of 48 layers.**
 - **0.895 %** of all 9.4M head-steps have β > 0.99 (per-layer range
   0.000 % – 6.76 %).
+
+> **SUPERSEDED at full frame** (`q0x_annihilation.md`): exact β = 1.0 is **39 of 48** layers at **0.0869 %** of head-steps; β > 0.99 is **48 of 48** at **0.886 %**. The 8-document figures below understate the layer count and the two thresholds must not be welded.
 
 So the delta rule *does* annihilate — just rarely, and at a rate the
 weights and the input distribution jointly choose. That rarity is

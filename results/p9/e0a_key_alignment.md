@@ -141,9 +141,11 @@ retention, and E0 §4 presented it as "a reproducible architectural
 regularity … exactly the kind of allocation the provenance framing
 predicts." It was not; it was my choice of statistic.
 
-**SURVIVES — the exact-annihilation finding.** β reaching exactly 1.0 in
-33 of 48 layers on 0.895 % of head-steps is independent of alignment and
-stands unchanged.
+**SURVIVES — the exact-annihilation finding.** β reaching exactly 1.0 is
+independent of alignment and stands. ~~33 of 48 layers on 0.895 % of
+head-steps~~ — **that sentence welded two thresholds and is SUPERSEDED**:
+at full frame it is **39 of 48 layers at 0.0869 %** for β = 1.0, and
+**48 of 48 at 0.886 %** for β > 0.99 (`q0x_annihilation.md`).
 
 **SURVIVES, INVERTED — the conditioning bound.** E0 reported 10³²–10¹⁰⁸
 over 128 tokens as a worst case assuming `cos² = 1`. Realized `cos² ≈

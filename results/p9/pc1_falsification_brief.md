@@ -90,8 +90,10 @@ strictly in (0,1) in ℝ.
 - BF16 `sigmoid` saturates to **exactly 1.0** at `b ≥ 6.2344` (measured;
   `ln(511) = 6.2364`). At β = 1 with ‖k‖ = 1 the operator has minimum
   eigenvalue 0 and **rank 127/128** — exact rank-1 annihilation.
-- β reaches exactly 1.0 in **33 of 48 layers**; **0.895 %** of head-steps
-  have β > 0.99 (per-layer 0.000–6.76 %).
+- β reaches exactly 1.0 on **39 of 48 layers**, at **0.0869 %** of
+  head-steps (per-layer 0–0.709 %); **0.886 %** have β > 0.99, on all 48
+  (per-layer 0.0005–6.93 %). Full frame, 41,287,680 head-steps
+  (`q0x_annihilation.md`); the 8-document figures were 33/48 and 0.895 %.
 - Decay-gate-only half-life: median 45.1 tokens, range 1.5–431.0.
 - *(CUDA-path saturation threshold is queued as Q-01, not yet confirmed.)*
 

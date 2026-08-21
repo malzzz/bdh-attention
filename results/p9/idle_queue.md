@@ -58,8 +58,9 @@ not an estimate of a tail-heavy quantity.
 - **Max GPU-hours.** 0.02 (seconds).
 - **Artifact.** `results/p9/q01_sigmoid_cuda.json`
 - **Kill criterion.** None needed; it terminates by construction.
-- **Why it matters.** E0's empirical 33/48 layers and 0.895 % are direct
-  measurements and unaffected, but any *theoretical* statement about when
+- **Why it matters.** E0's empirical incidence is a direct measurement and
+  unaffected (full frame: 39/48 layers at β = 1.0, 0.886 % above 0.99 —
+  `q0x_annihilation.md`), but any *theoretical* statement about when
   saturation must occur rests on this number.
 
 ### Q-02 — counterfactual recurrence replay on the real streams
