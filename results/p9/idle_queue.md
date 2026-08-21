@@ -143,7 +143,7 @@ perm-p 0.48. Full frame: important on 43 of 48 GDN layers, unresolved on 5
 that are NOT depth-ordered. The four-layer numbers below are superseded by
 `q0x_geometry.md` §13.)*
 Removing the learned key geometry is *important* (CI wholly above 2.0) on
-layers 28 and 57 — **3.18x [3.04, 3.32]** and **9.04x [8.06, 10.26]** —
+layers 28 and 57 — **3.18x [3.04, 3.35]** and **9.04x [8.02, 10.41]** —
 and *unresolved* on layers 0 and 1, which land on the 2.0 bar at 1.99x and
 2.00x. It is *small* nowhere. Prediction (b), the outcome that would have
 killed the alignment line outright, is excluded on every layer.

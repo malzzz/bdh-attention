@@ -184,6 +184,19 @@ def rule_L5(art, fails, docs):
     # 3+ significant digits with a decimal point -- distinctive enough that a
     # coincidental match is unlikely, loose enough not to flag prose like "35".
     num = re.compile(r"(?<![\w.])(\d{1,3}\.\d{2,3})(?![\w])")
+    # PERCENT-FORM: a doc writing '90.667 %' is backed by an artifact storing
+    # the fraction 0.90667. Matching only the literal string reported six
+    # false holes on 2026-08-21 and hid the one real one among them.
+    def _variants(tok):
+        out = {tok}
+        try:
+            x = float(tok)
+            for y in (x / 100.0, x * 100.0):
+                out |= {f"{y:.{d}f}".rstrip('0') for d in (3, 4, 5, 6)}
+        except ValueError:
+            pass
+        return out
+
     for f in docs:
         txt = open(f).read()
         body = "\n".join(l for l in txt.splitlines()

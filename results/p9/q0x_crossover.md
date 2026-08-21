@@ -31,10 +31,14 @@ intervention.
 | **unit** median crossing horizon | **2 tokens** (range 1–7 across layers) |
 | **layer** `h*` median | **12 tokens** (range 3–160) |
 | layers where unit median ≤ 2 but layer `h*` ≥ 8 | **19 of 44** |
-| units that **never** cross by h = 256 | **median 26 %**, worst layer 47 % |
+| units **not observed to cross** within h ≤ 256 | **median 26 %**, worst layer 47 % |
 
 **The typical unit hands over at token 2. The layer mean says token 12. On
 L0 the layer says 160 and its units say 1.**
+
+*Wording, deliberately: units are **not observed to cross within the measured
+horizon** (h ≤ 256). Nothing here shows they never cross — the horizon is a
+property of the capture, not of the mechanism.*
 
 Both numbers are correct and they describe different objects. `h*` is the
 horizon at which the *mean* γ crosses 0.5, and the mean is held down by the
@@ -56,11 +60,11 @@ pre-registered and reported.
 **It does correct the timescale reading.** "Geometry does the early work and
 the gate does the late work" invited a picture of handover unfolding over
 tens of tokens. It does not: half the units have already handed over by
-**token 2**, and a quarter never do. The handover is faster, sharper, and far
+**token 2**, and a quarter are not observed to do so within h ≤ 256. The handover is faster, sharper, and far
 more heterogeneous than any layer-level number showed.
 
-**No claim here is made about the never-crossing 26 %** beyond their
-existence. Whether they are a distinct population or the tail of one
+**No claim here is made about the not-observed-to-cross 26 %** beyond their
+existence within the measured horizon. Whether they are a distinct population or the tail of one
 distribution is not established by this measurement.
 
 ## 4. Depth (prereg §5) and power (prereg §6)

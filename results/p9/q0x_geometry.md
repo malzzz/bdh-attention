@@ -78,7 +78,8 @@ median-only reading cannot see it.
 **(b) The cone model *understated* layer 57, it did not overstate it.**
 Q-02 concluded "E0c's synthetic overstated the effect by roughly 3–7×".
 For layer 57 the synthetic predicted 5.8× and the properly powered
-measurement gives **9.04× [8.06, 10.26]**. That conclusion is reversed for
+measurement gives **9.04× [8.02, 10.41]** (`q0x_geometry48.json`; an earlier
+draft here read [8.06, 10.26], which no committed artifact produces). That conclusion is reversed for
 the layer where geometry matters most.
 
 **(c) The "layer-dependent sign" of temporal order is falsified.** Q-02

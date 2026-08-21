@@ -5,7 +5,7 @@ Manual pass (Claude, grep-driven, 2026-08-21) found 6. Corpus pass
 (gemini-3.7-flash, full 969 KB corpus in one context, prompt_tokens=351,235)
 found 8, of which 7 verified and 4 were new. The L6 closure then found
 O11/O12/O14 during its own positive controls, and sweeping those turned up
-O13/O15/O16. Running union is 17, and it has not converged. O17 was found by
+O13/O15/O16. Running union is 19, and it has not converged. O17 was found by
 RE-DERIVING a surviving headline claim rather than by any sweep.
 
 | # | source | file:line | live text | retracted by |
@@ -27,6 +27,8 @@ RE-DERIVING a surviving headline claim rather than by any sweep.
 | O15 | manual sweep | `q02_counterfactual_replay.md:12,18`, `idle_queue.md:152`, `P9_REFRAME.md:1109` | null CI "[0.47, 2.55]" | same stale-τ defect as O13 |
 | O16 | manual sweep | `results/p9/q0x_freeze_and_protocol.md:175` | null interval "[0.47, 2.55]" | same; PRE-REGISTRATION — Amendment 10, append-only |
 | O17 | re-verification | `PHASE9_CLOSE.md:105`, `P9_REFRAME.md:890`, `e0a_key_alignment.md:145`, `q02b:123`, `q0x_freeze_and_protocol.md:90`, `e0_provenance.md:64` | "β = 1.0 in 33 of 48 layers, 0.895 % of head-steps" | welds the >0.99 FRACTION to the =1.0 CLAIM (10.2× overstatement); full frame is 39/48 at 0.0869 % — `q0x_annihilation.md` |
+| O18 | L5 sweep | `q0x_geometry.md:81`, `idle_queue.md:146` | L57 isotropic CI "[8.06, 10.26]" | artifact says **[8.02, 10.41]**; geometry.md quotes the CORRECT value at line 12 and the unbacked one at 81 |
+| O19 | L5 sweep | `q0x_geometry.md:105-113` | the six-row cross-layer comparison table with CIs | **no committed artifact or script produces it** — the [8.04, 10.15] class, still open |
 
 **Not fixable in place:** `q0x_freeze_and_protocol.md` is the Phase-9 pre-registration.
 E5 was already violated by editing it in place at `81e5cf1`. Its share of O6 takes an
