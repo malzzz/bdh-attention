@@ -167,3 +167,36 @@ scalar** — that instinct is precisely what this phase spent itself correcting.
 §6's numerical floor is amended accordingly: `|p_i|` below the floor set by
 the reconstruction residual is reported as *indistinguishable from zero*, and
 is still **reported**, never dropped.
+
+---
+
+## Amendment 1 erratum — the S₀ citation named a file the experiment does not load
+
+*Added 2026-08-21, before any result was produced.*
+
+§A1.1 cites `transformers/models/qwen3_next/modeling_qwen3_next.py:427-430`.
+**`q0x_capture.py` imports `transformers.models.qwen3_5`, not `qwen3_next`.**
+Both modules exist in the environment and `diff` reports them as different
+files, so the verification was performed against a file the experiment does not
+load.
+
+**Corrected citation, checked in the module that actually runs:**
+
+- `models/qwen3_5/modeling_qwen3_5.py:301-304` —
+  `last_recurrent_state = torch.zeros(...) if initial_state is None else ...`
+- same file, `use_qk_l2norm_in_kernel` normalises **query and key only**;
+  `value` passes through untouched, so the hook's `value` is exactly the `v`
+  of `B_t = β_t k_t v_tᵀ`.
+- same file, line **291**: `g = g.cumsum(dim=-1)` happens **inside** the
+  kernel, after the capture hook reads the arguments — so the captured
+  `exp(g)` is the **per-step** decay factor, not a cumulative one.
+
+**The conclusion of §A1.1 is unchanged: `S_0 = 0` exactly.** What was wrong was
+the evidence cited for it, which is a provenance defect regardless of the
+answer being right. Recorded rather than silently corrected.
+
+**And it is no longer load-bearing.** The decomposition verifies `C_0 = 0` by
+consequence: the write-only reconstruction `Σᵢ Cᵢ` is compared against a
+separately implemented forward recurrence started from zeros, and a nonzero
+initial state would leave a residual of order ‖transported S₀‖ rather than the
+observed float64 noise.

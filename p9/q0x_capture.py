@@ -95,10 +95,13 @@ def main():
     ap.add_argument("--min-chars", type=int, default=1024)
     ap.add_argument("--limit", type=int, default=0, help="0 = all qualifying")
     ap.add_argument("--layers", type=int, nargs="*", default=LAYERS)
+    ap.add_argument("--with-v", action="store_true",
+                    help="also capture the VALUE stream. Off by default: the\n                         half-life cannot depend on v. Required for the exact\n                         per-event decomposition, where the cross terms\n                         <C_i,C_j>_F = <u_i,u_j><v_i,v_j> do depend on it.")
     ap.add_argument("--out", default="results/p9/q0x_streams.pt")
     args = ap.parse_args()
 
     from p9.q0x_protocol import DESIGN as PROTO
+    from p9.q0x_protocol import provenance as _provenance
     from transformers import AutoModelForCausalLM, AutoTokenizer
     import transformers.models.qwen3_5.modeling_qwen3_5 as M
 
@@ -117,6 +120,7 @@ def main():
     model.eval()
 
     want = set(args.layers)
+    WANT_V = bool(args.with_v)
     CUR = {"layer": None}
     BUF = {}
 
@@ -131,10 +135,16 @@ def main():
                 # F.normalize(x.float()), which is x/max(||x||,eps) in fp32.
                 # The two differ by ~2e-3 per vector (bf16 epsilon), which
                 # measured out at <0.02% on RMST but is a real fidelity gap.
+                # `value` is NOT touched by use_qk_l2norm_in_kernel -- that
+                # path normalises query and key only (verified in
+                # modeling_qwen3_next.py), and the write is
+                # v_beta = value * beta, so the raw hook value is exactly
+                # the v of B_t = beta_t k_t v_t^T.
                 BUF.setdefault(li, []).append((
                     M.l2norm(key.detach(), dim=-1, eps=1e-6).float().cpu(),
                     beta.detach().float().cpu(),
-                    g.detach().float().exp().cpu()))     # store exp(g)
+                    g.detach().float().exp().cpu(),      # store exp(g)
+                    value.detach().float().cpu() if WANT_V else None))
             return orig(query, key, value, g, beta, *a, **kw)
         return f
 
@@ -163,13 +173,19 @@ def main():
                     k = torch.cat([c[0] for c in chunks], dim=1)
                     b = torch.cat([c[1] for c in chunks], dim=1)
                     g = torch.cat([c[2] for c in chunks], dim=1)
+                    v = (torch.cat([c[3] for c in chunks], dim=1)
+                         if WANT_V else None)
                 else:
-                    k, b, g = chunks[0]
+                    k, b, g, v = chunks[0]
                 assert k.shape[0] == 1, f"expected batch 1, got {k.shape}"
                 assert k.shape[1] == args.seq_len, \
                     f"doc {d} layer {li}: T={k.shape[1]} != {args.seq_len}"
                 rec[li] = {"k": k[0].clone(), "beta": b[0].clone(),
                            "g": g[0].clone()}          # [T,H,Dk] / [T,H]
+                if WANT_V:
+                    assert v.shape[1] == args.seq_len, \
+                        f"doc {d} layer {li}: v T={v.shape[1]}"
+                    rec[li]["v"] = v[0].clone()         # [T,H,Dv]
             docs.append(rec)
             if (d + 1) % 5 == 0 or d == len(doc_ids) - 1:
                 print(f"  doc {d+1}/{len(doc_ids)}  "
@@ -187,10 +203,13 @@ def main():
         "corpus": meta,
         "model": args.model,
         "parquet": args.parquet,
-        "provenance": PROTO.provenance(inputs={"parquet": args.parquet}),
-        "note": ("v is intentionally not captured: the transported write is "
+        "provenance": _provenance(inputs={"parquet": args.parquet}),
+        "has_v": bool(args.with_v),
+        "note": ("v CAPTURED for the exact per-event decomposition; the\n                 v-independence lemma holds for a SINGLE write and does\n                 NOT survive summation."
+                 if args.with_v else
+                 "v is intentionally not captured: the transported write is "
                  "u_t v_0^T, so the norm ratio ||M_t||/||M_0|| = "
-                 "||u_t||/||u_0|| does not depend on v. See module docstring."),
+                 "||u_t||/||u_0|| does not depend on v."),
     }
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     torch.save(payload, args.out)
