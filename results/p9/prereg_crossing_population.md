@@ -86,3 +86,50 @@ signatures to test rather than inventing them after seeing the split.
 One checkpoint, one corpus, one sequence length, 33 article clusters. γ's
 interval coverage is measured at 90.7–94.7 %, every cell below nominal;
 these intervals inherit that, uncorrected.
+
+---
+
+## Amendment 1 — the window statistic, disambiguated BEFORE the run (append-only)
+
+*Added 2026-08-21, before any run. §1–§8 unchanged.*
+
+§3 says "λ over h ∈ [64,256]" without saying whether that means pooled
+events / pooled at-risk, or the mean of the per-grid-point hazards. Those are
+different numbers and the choice must not be made by implementation after
+looking. Fixing it now.
+
+### A1.1 The grid is not uniform, and that is decisive
+
+`GRID` is every integer 1–64, then 72, 80, 96, 112, 128, 160, 192, 224, 256.
+Interval width is **1 token** throughout the early window `[8,32]` and **8–32
+tokens** through the late window `[64,256]`. A unit recorded as first crossing
+at `h = 72` crossed somewhere in `(64, 72]`.
+
+**A per-grid-point hazard would therefore count a 32-token bin as one
+"opportunity," identical to a 1-token bin — inflating the late-window hazard
+by up to 32× and biasing the verdict toward `tail`.** The bias runs against
+the more interesting hypothesis, which is not a defence; it is a reason to fix
+it before seeing the number.
+
+### A1.2 The registered statistic: per-token incidence rate
+
+For a window `W`:
+
+    events(W)      = # units whose FIRST crossing grid point lies in W
+    exposure(W)    = Σ over grid intervals (h_{j-1}, h_j] in W of
+                       at_risk(h_j) × (h_j − h_{j-1})
+    λ(W)           = events(W) / exposure(W)          [per token at risk]
+
+`at_risk(h_j)` is the count of units **not yet crossed immediately before
+`h_j`** — the actual at-risk set, never the original population. With ~26 %
+of units uncrossed at the end of the grid, that distinction is the whole
+measurement.
+
+**The reported statistic is `λ([64,256]) / λ([8,32])`**, bin-width invariant
+by construction, cluster-bootstrapped over the 33 article clusters —
+resampling clusters, carrying all constituent units, recomputing the complete
+statistic in each replicate. The §3 verdict bands (< 0.1 regime, > 0.5 tail,
+otherwise unresolved) are unchanged and apply to this ratio.
+
+The transition region `h ∈ (32, 64)` remains excluded, as registered — it is
+not asked to vote on either hypothesis.
