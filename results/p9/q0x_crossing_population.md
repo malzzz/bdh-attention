@@ -51,8 +51,15 @@ or only at 8/32/64/256 — no within-bin event placement is imagined. It was
 proposed in discussion **before** the smoke test and deliberately **not**
 adopted into the pre-registration.
 
-**Per-layer verdict agreement: 46 of 48. Zero layers reach `tail` under either
-estimator** (highest endpoint CI upper bound 0.2745). The result is
+**Per-layer verdict agreement: 46 of 48.** The two are **L9** (primary
+`regime` 0.0863 [0.0743, 0.0999]; endpoint `unresolved` 0.0939 [0.0800,
+0.1084]) and **L40** (primary `regime` 0.0732 [0.0568, 0.0930]; endpoint
+`unresolved` 0.0802 [0.0614, 0.1034]). Both are boundary cases and **both fail
+in the same direction**, fully accounted for by the systematic ~8 % offset —
+nothing idiosyncratic. Recorded by name so a later methodological audit does
+not have to re-derive them.
+
+**Zero layers reach `tail` under either estimator** (highest endpoint CI upper bound 0.2745). The result is
 representation-invariant, and the primary is mildly *conservative* — the
 endpoint statistic runs ~8 % higher, in the direction predicted.
 

@@ -103,7 +103,9 @@ depth. Monotone, not sign-flipping.
 
 `q02b` established the ordering **0 > 28 > {1, 57}** — since FALSIFIED, see below — at P ≥ 0.968, and the
 freeze document listed it as one of three claims that survived. Paired
-cluster bootstrap on the observed arm:
+cluster bootstrap on the observed arm
+(regenerated 2026-08-21 into `results/p9/q0x_crosslayer.json` by
+`p9/q0x_crosslayer.py`; every point estimate reproduces exactly):
 
 | comparison | ratio | CI | |
 |---|---:|---|---|
