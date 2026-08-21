@@ -1106,7 +1106,8 @@ precise, confident and wrong, which is the worst combination available.
 
 **The result is that Q-02 could not have been informative.** Simulated
 under the null at Q-02's actual sample size, n = 24, the 95 % interval on
-the RMST ratio is **[0.47, 2.55]** — wider than the entire decision space,
+the RMST ratio is **[0.51, 2.29]** at the live tau=384 ([0.47, 2.55] at the
+withdrawn tau=512) — wider than the entire decision space either way,
 containing both the equivalence region and the importance threshold. Its
 reported 1.94× / 1.00× / 1.36× / 3.00× are all interior points of a band
 that noise produces on its own. This is a stronger statement than

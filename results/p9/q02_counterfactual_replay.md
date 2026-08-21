@@ -9,20 +9,24 @@
 > lengthens the horizon is not established at adequate n. What survives:
 > ~~the *direction* of E0a's error, and the layer **ordering** (0 > 28 >
 > {1, 57})~~ — **BOTH WITHDRAWN 2026-08-20.** At n=24 the null CI on the
-> ratio is [0.47, 2.55], so this experiment could not establish a
+> ratio is [0.51, 2.29] at the live tau=384 ([0.47, 2.55] was computed at
+> the WITHDRAWN tau=512), so this experiment could not establish a
 > direction; and the ordering is falsified — it is **0 > {1 ≈ 28} > 57**. Re-running at **n ≥ 768 per
 > arm** is the outstanding item — the "n ≥ 300" written here was itself
 > withdrawn (`q0x_freeze_and_protocol.md` §1) and then shown to be too
 > small: at n = 300 the run returns "small" under the null about 5 % of
 > the time (`q0x_estimator_rebuild.md` §3). **At the n = 24 this
-> experiment actually ran, the null CI on the ratio is [0.47, 2.55]** —
+> experiment actually ran, the null CI on the ratio is [0.51, 2.29] at the
+> live tau=384 ([0.47, 2.55] at the withdrawn tau=512)** —
 > wider than the whole decision space, so none of the ratios below could
 > have been informative in either direction. The `shuffled ≠ observed` claim in §4 **does not
 > replicate** at n = 48.
 
 **Verdict: (c) partial contributor. Removing the learned key geometry
 lengthens the provenance horizon by 1.0×–3.0× on the median, not the
-5.4×–10.1× E0c's synthetic predicted. On one layer it does nothing at
+5.4×–10.1× E0c's synthetic predicted (those magnitudes are themselves
+WITHDRAWN as predictions of anything real, PHASE9_CLOSE.md §2; quoted here
+only as the refuted expectation). On one layer it does nothing at
 all. And the absolute half-lives falsify E0a's headline: the real spread
 is ~98× across four layers, not "remarkably uniform".**
 
@@ -67,7 +71,9 @@ Median half-life, in tokens:
 | 57 | **1.0** | 3.0 | 3.0 | 2.0 | 3.0 | **3.00×** |
 
 **E0c's synthetic predicted 5.4× / 10.1× / 5.8× on layers 0 / 28 / 57.
-Measured: 1.94× / 1.36× / 3.00×.** The cone model overstated the effect
+Measured: 1.94× / 1.36× / 3.00×.** *(E0c's magnitudes are WITHDRAWN as
+predictions of anything real — PHASE9_CLOSE.md §2 — and are quoted here
+solely as the expectation this measurement refutes.)* The cone model overstated the effect
 by roughly 3–7×. On **layer 1 the geometry does literally nothing** —
 all five arms give 2.5 tokens, so the decay gate (`g` = 0.629) accounts
 for the entire horizon there.

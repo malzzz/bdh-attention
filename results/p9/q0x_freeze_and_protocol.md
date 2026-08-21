@@ -411,3 +411,15 @@ changes the *wording of a scope statement*, not any pre-registered constant,
 threshold, endpoint or decision rule. The prior text is retained above
 verbatim per E5, which this document has already violated once (`81e5cf1`
 rewrote §5 in place; `22853cb` deleted clauses) and will not violate again.
+
+---
+
+## Amendment 10 — the null interval quoted in §8 is at the withdrawn tau (append-only)
+
+*Added 2026-08-21.* The line above reads "gives a null interval of
+**[0.47, 2.55]**". That value was computed at **tau = 512**, which §9 withdrew.
+At the live **tau = 384** the null interval at n = 24 is **[0.51, 2.29]**.
+
+The conclusion is unchanged and unchanged in kind — either interval is wider
+than the entire decision space, so no outcome of Q-02 could have been
+informative. Only the number is stale. Original text retained verbatim per E5.

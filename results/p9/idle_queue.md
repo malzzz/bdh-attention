@@ -149,7 +149,8 @@ killed the alignment line outright, is excluded on every layer.
 
 The first attempt at this entry (n = 24, concatenated documents, censored
 observations imputed at the window edge) could not have answered it: the
-null interval on the ratio at that n is [0.47, 2.55]. The answer above
+null interval on the ratio at that n is [0.51, 2.29] at the live tau=384
+([0.47, 2.55] at the withdrawn tau=512). The answer above
 comes from the rebuilt instrument at n = 6720 over 35 document clusters.
 
 **Verdicts hold at the 0.5 threshold only** — three of four layers change

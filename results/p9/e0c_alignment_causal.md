@@ -3,7 +3,7 @@
 **Result: sweeping key geometry while holding β, g and values fixed moves
 the measured provenance half-life monotonically over a 30× range of
 `cos²`. At isotropic keys the half-life is 141/142/23 tokens on layers
-0/28/57; at the observed geometry it is 26/14/4 — a 5.4×, 10.1× and 5.8×
+0/28/57; at the observed geometry it is 26/14/4 — a ~~5.4×~~, ~~10.1×~~ and ~~5.8×~~
 reduction. The dose-response is smooth and monotone, which is the
 signature of a causal variable rather than a coincidence.**
 

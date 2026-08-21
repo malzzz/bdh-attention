@@ -3,7 +3,9 @@
 Two independent passes, low overlap. Neither is a superset of the other.
 Manual pass (Claude, grep-driven, 2026-08-21) found 6. Corpus pass
 (gemini-3.7-flash, full 969 KB corpus in one context, prompt_tokens=351,235)
-found 8, of which 7 verified and 4 were new. Union is 10.
+found 8, of which 7 verified and 4 were new. The L6 closure then found
+O11/O12/O14 during its own positive controls, and sweeping those turned up
+O13/O15/O16. Running union is 16, and it has not converged.
 
 | # | source | file:line | live text | retracted by |
 |---|---|---|---|---|
@@ -17,6 +19,12 @@ found 8, of which 7 verified and 4 were new. Union is 10.
 | O8 | gemini | `results/p9/pc1_falsification_brief.md:124` | "Q-02 … (the decisive arm)" | PHASE9_CLOSE.md:112 (Q-02 withdrawn in full) |
 | O9 | gemini | `results/p9/e0c_alignment_causal.md:68` | table row "5.4× / 10.1× / 5.8×" | PHASE9_CLOSE.md:118 |
 | O10 | gemini | `results/p9/q0x_geometry.md:171` | "exactly **35 documents** ≥ 512 tokens; that is the whole corpus" | PHASE9_CLOSE.md:158 ("37 docs / 35 articles") — needs adjudication |
+| O11 | L6 closure | `results/p9/q02b_order_and_instability.md:1` | TITLE: "order sensitivity is NOT established" | failure_ledger_adjudicated.md:217 — REVERSED, q02b's null underpowered at n=48 |
+| O12 | L6 closure | `results/p9/pc1_falsification_brief.md:142` | "Ratios **5.4×, 10.1×, 5.8×**" | PHASE9_CLOSE.md:118 |
+| O13 | manual | `results/p9/pc1_falsification_brief.md:111` | null CI "[0.47, 2.55]" | withdrawn τ=512 value; live τ=384 is [0.51, 2.29] |
+| O14 | L6 closure | `results/p9/e0c_alignment_causal.md:6` | "a 5.4×, 10.1× and 5.8×" in the doc's own summary | PHASE9_CLOSE.md:118 |
+| O15 | manual sweep | `q02_counterfactual_replay.md:12,18`, `idle_queue.md:152`, `P9_REFRAME.md:1109` | null CI "[0.47, 2.55]" | same stale-τ defect as O13 |
+| O16 | manual sweep | `results/p9/q0x_freeze_and_protocol.md:175` | null interval "[0.47, 2.55]" | same; PRE-REGISTRATION — Amendment 10, append-only |
 
 **Not fixable in place:** `q0x_freeze_and_protocol.md` is the Phase-9 pre-registration.
 E5 was already violated by editing it in place at `81e5cf1`. Its share of O6 takes an

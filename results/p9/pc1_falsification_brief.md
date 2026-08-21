@@ -107,7 +107,8 @@ strictly in (0,1) in ℝ.
   form: layers 0/1/28/57 give **98.5 / 2.5 / 11.0 / 1.0** tokens — a ~98×
   spread, not "remarkably uniform", and E0a's closed form underestimates
   layer 0 by ~9×. ~~Use the Q-02 numbers.~~ **DO NOT — superseded 2026-08-20.** Q-02 ran at
-n=24, where the null CI on the ratio is [0.47, 2.55]; no outcome of it
+n=24, where the null CI on the ratio is [0.51, 2.29] at the live tau=384
+(the often-quoted [0.47, 2.55] is the WITHDRAWN tau=512 value); no outcome of it
 could have been informative. Use `results/p9/q0x_geometry.md` (35 document
 clusters) and read its §6 first: the effect is a distribution-shape change,
 not a lifetime multiplier. E0a's are retained only because
@@ -139,7 +140,11 @@ not a lifetime multiplier. E0a's are retained only because
 ### E0c — alignment causality (synthetic, controlled sweep)
 - Sweeping `cos²` with β, `g`, values fixed moves the measured half-life
   monotonically. Isotropic → **141/142/23** tokens (layers 0/28/57);
-  observed geometry → **26/14/4**. Ratios **5.4×, 10.1×, 5.8×**.
+  observed geometry → **26/14/4**. Ratios ~~**5.4×, 10.1×, 5.8×**~~.
+
+> **WITHDRAWN as predictions of anything real** (`PHASE9_CLOSE.md` §2) —
+> reversed in direction at L57 by the measured 9.04×. Synthetic sweep only;
+> do not quote these magnitudes as expectations for the real model.
 - Decomposition on layer 0: decay gate alone **431** → projector at
   isotropic keys **141** → projector at observed keys **26**.
 

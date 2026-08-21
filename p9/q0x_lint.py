@@ -257,6 +257,29 @@ def _harvest(docs):
     return needles
 
 
+def _harvest_numeric(docs, min_group=2):
+    """Second needle class: struck NUMERIC fragments, e.g. a withdrawn table row.
+
+    `~~5.4x~~ | ~~10.1x~~ | ~~5.8x~~` yields fragments far under MIN_NEEDLE, so
+    the text harvester registers nothing -- which is exactly how O12 survived
+    into the external-review brief one commit after L6 was rewritten.
+
+    Harvested PER LINE, not over the flattened text: a markdown table row never
+    wraps, and a flattened scan merges adjacent rows into spurious groups.
+
+    A group fires only when >= min_group of its numbers co-occur in a short
+    window, so an incidental lone "5.4x" elsewhere is not a hit.
+    """
+    groups = []
+    for f in docs:
+        for n, line in enumerate(open(f, encoding="utf-8").read().splitlines(), 1):
+            frags = [_clean(x) for x in re.findall(r"~~([^~]{1,60})~~", line)]
+            nums = [x for x in frags if re.search(r"\d", x) and 3 <= len(x) <= 40]
+            if len(nums) >= min_group:
+                groups.append((nums, f, n))
+    return groups
+
+
 def rule_L6(fails, docs, window=8):
     targets = docs + sorted(glob.glob(f"{CODE}/*.py"))
     flats = {f: _flat(f) for f in targets}
@@ -274,6 +297,24 @@ def rule_L6(fails, docs, window=8):
                 fails.append((f"L6 {f}:{ln}",
                               f"claim withdrawn at {src}:{sl} is still asserted "
                               f"here undischarged: {needle[:70]!r}"))
+    for nums, src, sl in _harvest_numeric(docs):
+        for f in targets:
+            flat, idx = flats[f]
+            for m in re.finditer(re.escape(nums[0]), flat):
+                lo, hi = max(0, m.start() - 220), m.end() + 220
+                win = flat[lo:hi]
+                if sum(n in win for n in nums) < 2:
+                    continue
+                ln = idx[m.start()]
+                if f == src and abs(ln - sl) <= 3:
+                    continue
+                if any(k in flat[max(0, m.start() - 400):m.end() + 400].lower()
+                       for k in DISCHARGE):
+                    continue
+                fails.append((f"L6 {f}:{ln}",
+                              f"withdrawn numeric group from {src}:{sl} still "
+                              f"asserted undischarged: {', '.join(nums[:4])}"))
+
     for f in targets:
         flat, idx = flats[f]
         for needle in WITHDRAWN:
