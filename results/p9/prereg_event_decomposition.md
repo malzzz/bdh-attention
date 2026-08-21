@@ -106,3 +106,64 @@ One checkpoint (Qwen3.8-27B), one corpus (wikitext-2-raw-v1), one sequence
 length (512), the same 33 article clusters. Per-unit quantities; any
 cross-unit summary carries the cluster bootstrap and inherits the measured
 90.7–94.7 % coverage.
+
+---
+
+## Amendment 1 — C₀ is asserted, not assumed; plus conditioning diagnostics (append-only)
+
+*Added 2026-08-21, before any run. §1–§7 above are unchanged.*
+
+### A1.1 The initial state, verified from execution semantics
+
+§1 defines `C_0 = (A_T ⋯ A_1) S_0` but §3 then wrote `Σ_i p_i = 1` over write
+events alone. That is only true if `C_0 = 0`, and "of course the initial state
+is zero" is the same species of assumption as "of course `v` cancels."
+Verified rather than assumed:
+
+- `transformers/models/qwen3_next/modeling_qwen3_next.py:427-430` —
+  `last_recurrent_state = torch.zeros(...) if initial_state is None else ...`
+- `p9/q0x_capture.py:153` — `model(input_ids=..., use_cache=False)`, one fresh
+  forward per document, no cache passed, so `initial_state is None`.
+
+**Therefore `S_0 = 0` exactly, at token 0 of each document.**
+
+### A1.2 …and that holds ONLY at token 0
+
+Every prior experiment in this line (`q0x_geometry`, `q0x_crossover`) runs
+over windows beginning at `STARTS = (8, 16, 32, 64)`. **At a window start
+`s > 0`, `S_s ≠ 0` and `C_0` is first-class.** A write-only decomposition over
+such a window would not close to 1, and the residual would be
+misread as numerical error or unexplained state.
+
+**Registered decision: the decomposition is computed over the FULL sequence
+from token 0**, so `C_0 = 0` by construction.
+
+**And it is checked, not trusted.** `‖C_0‖_F` is computed and reported for
+every unit. **If any unit returns `‖C_0‖_F > 0`, the run is invalid and no
+`p_i` is reported for it** — a fail-closed assertion, not a footnote. Should a
+windowed variant ever be run, `p_0` is reported as a first-class term
+alongside the writes.
+
+### A1.3 Conditioning diagnostics — reported always, thresholds never
+
+`p_i` can become large when `‖S_T‖` is small through near-total cancellation.
+**That is not automatically pathology; it may be the phenomenon.** A unit
+reading `+17.2, −13.6, −4.1, +1.5 = 1` is telling us the realised state is a
+small residual of large opposing contributions, and clipping it would destroy
+exactly that.
+
+**No `p_i` is ever clipped, excluded, or renormalised.** Instead, every
+decomposition carries, with no threshold required to compute any of them:
+
+    ‖S_T‖_F          the realised state magnitude
+    Σ_j ‖C_j‖_F      the total transported magnitude
+    κ = Σ_j‖C_j‖_F / ‖S_T‖_F     cancellation / conditioning diagnostic
+
+`κ ≈ 1` means broadly aligned contributions; `κ ≫ 1` means the `p_i` describe
+a cancellation-sensitive resultant and must be read that way. **κ is a
+conditioning diagnostic and is not to be promoted to a headline mechanistic
+scalar** — that instinct is precisely what this phase spent itself correcting.
+
+§6's numerical floor is amended accordingly: `|p_i|` below the floor set by
+the reconstruction residual is reported as *indistinguishable from zero*, and
+is still **reported**, never dropped.

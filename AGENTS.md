@@ -55,6 +55,27 @@ than what happened.**
 - **Verify citations mechanically.** Any file:line + quote produced by a model
   gets checked against the real file by script, not read charitably.
 
+## Lemmas and composition
+
+**When a lemma simplifies an individual component, prove that the
+simplification commutes with the aggregation the estimand actually uses.**
+This is not "scalar summaries are bad" — it is narrower and better supported.
+Twice in one day a property established for individual objects was silently
+assumed to survive composition:
+
+- **PAR** — per-class shortcut ceilings were each proved, then treated as
+  bounding their union and product. `bound(A) ∧ bound(B)` says nothing about
+  `A×B`; PAR-S fell to exactly that product.
+- **The v-independence lemma** — `‖M_t‖/‖M_0‖` is `v`-free for a *single*
+  write, so `q0x_capture.py` deliberately dropped `v`. For a *sum* of writes
+  `⟨u_i v_iᵀ, u_j v_jᵀ⟩_F = ⟨u_i,u_j⟩⟨v_i,v_j⟩`, so every cross term needs
+  `v` and the lemma does not survive summation.
+
+Before relying on a per-component simplification, write down the aggregation
+(sum, union, product, max) and check it explicitly. The failure is silent in
+both directions: the PAR one produced a false ceiling, the `v` one produced a
+capture that cannot answer the question it was later asked.
+
 ## Claims and documents
 
 - Withdrawing a claim in one document does not retract it in the others.
