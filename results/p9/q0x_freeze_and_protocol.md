@@ -391,3 +391,23 @@ orthogonal mechanisms. It is **not** an information horizon, **not** a
 behavioural claim, and **not** a statement about what the model retrieves.
 Four layers of 64, one corpus, one checkpoint. Intervals are calibrated at
 ~91–95 % (§11 of the results doc), not 95 %.
+
+---
+
+## Amendment 9 — coverage restated (append-only; §11 text above is NOT edited)
+
+*Added 2026-08-21. The line above reads "Intervals are calibrated at ~91–95 %
+(§11 of the results doc), not 95 %." That understates the deficit in one
+direction that matters.*
+
+**The eight measured cells are 90.667 / 91.667 / 92.333 / 92.333 / 93.333 /
+94.000 / 94.333 / 94.667 % (`q0x_coverage.json`). EVERY cell is below the
+nominal 95 %.** Writing the range as "~91–95 %" rounds the ceiling up to
+exactly nominal and so reads as though the range straddles it. It does not.
+The correct statement is **90.7–94.7 %, all below nominal**.
+
+No analytical correction is applied and none is claimed. This amendment
+changes the *wording of a scope statement*, not any pre-registered constant,
+threshold, endpoint or decision rule. The prior text is retained above
+verbatim per E5, which this document has already violated once (`81e5cf1`
+rewrote §5 in place; `22853cb` deleted clauses) and will not violate again.

@@ -893,8 +893,10 @@ alignment that lowers the inversion bound raises the attenuation rate.
 Attenuation, not invertibility, is what closes the ledger.
 
 **Corrected standing statement.** The effective provenance horizon in
-Qwen3.8's GDN layers is **short and remarkably uniform — 1.3 to 12.7
-tokens, median 6.5, with no macroblock structure.** The state is a
+Qwen3.8's GDN layers is short. ~~**remarkably uniform — 1.3 to 12.7
+tokens, median 6.5, with no macroblock structure.**~~ **The uniformity claim
+is WITHDRAWN** — observed medians span ~27× across four layers
+(`PHASE9_CLOSE.md` §2). The state is a
 recency-weighted summary, not an addressable log. That is precisely what
 an `O(1)` state buys with the provenance it discards, and it is the first
 direct evidence for PC-1's premise rather than its arithmetic.
@@ -1190,8 +1192,10 @@ does the work" were measuring different parts of one curve** and neither
 was wrong. Untested, and named as the next experiment rather than claimed.
 
 **Standing statement, eighth revision.** Provenance is a cost, and the
-learned key geometry is now a *measured* contributor to that cost with a
-depth gradient — not the dominant term shallow, clearly important deep.
+learned key geometry is now a *measured* contributor to that cost.
+~~with a depth gradient — not the dominant term shallow, clearly important
+deep.~~ **The depth gradient is WITHDRAWN** (near-circular; full frame is
+important on 43 of 48, unresolved set not depth-ordered).
 The frame is unchanged. What has changed is that a number in it is finally
 supported by an instrument that was validated before it was used, at a
 sample size derived from the question rather than from convenience.
@@ -1210,7 +1214,7 @@ sample size derived from the question rather than from convenience.
 `results/p9/failure_ledger_adjudicated.md`, `p9/q0x_cluster_power.py`.*
 
 Every load-bearing claim was decomposed into a failure class and sent to
-an independent reviewer (`gpt-5.6-sol`, ultra, read-only) with the claim,
+an independent reviewer (`gpt-5.6-sol`, max effort, read-only) with the claim,
 the implementing code, and the strongest objection I could write against
 it — under a standing instruction to treat my markdown as advocacy.
 **Nothing came back clean. Four PARTIAL, two OBJECTION_REAL, zero
@@ -1262,8 +1266,8 @@ null, now reversed — and `pc1_falsification_brief.md`, the package meant
 for outside review, still instructing readers to "use the Q-02 numbers".
 
 **Standing statement, ninth revision.** The geometry finding survives:
-important in the deep layers, on the boundary in the shallow ones, small
-nowhere, at threshold 0.5 — but as an area contrast over a distribution
+important on **43 of 48 GDN layers**, unresolved on five sitting on the 2.0
+bar and NOT depth-ordered, small nowhere, at threshold 0.5 — but as an area contrast over a distribution
 whose *shape* the intervention changes, not as a lifetime multiplier.
 
 **Methodological yield, extended:**

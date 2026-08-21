@@ -260,8 +260,11 @@ actually needs:**
 history. Recorded, not reversible.
 
 **Not a Q-0x item at all, and the real Phase-8 debt:** the PAR shortcut
-family. `k_hi = 16` **passes** its gate (0.5410 < 0.55) so the state-graph
-headline rests on a certified design; `k_hi = 8` **fails** (0.6138 > 0.55).
+family. **0.5410 is the WRONG gate for the state graph** — it is the max
+over the *final-stage* cells only, while the state graph reads six cells
+including {3,4} at **0.7061**. The state-graph headline rests on a τ margin
+(0.7061 < the lowest threshold used, 0.80), not on a certification.
+`k_hi = 8` **fails** its own launch gate (0.6138 > 0.55).
 The 2×2's "11/12 vs 1/12" **pools both laws**, so half of that contrast
 sits on a design that failed its own launch gate. No re-measurement fixes
 that — it needs the claim restricted to k16, or a redesigned task.

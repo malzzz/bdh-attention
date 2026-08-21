@@ -65,7 +65,10 @@ Median measured half-life over 8 repetitions per cell, T = 400.
 | | | | |
 | **each layer's measured `cos²`** | **0.133** | **0.225** | **0.635** |
 | **half-life at that geometry** | **26** | **14** | **4** |
-| **isotropic ÷ observed** | **5.4×** | **10.1×** | **5.8×** |
+| ~~**isotropic ÷ observed**~~ | ~~5.4×~~ | ~~10.1×~~ | ~~5.8×~~ |
+
+> **WITHDRAWN as predictions of anything real** — reversed in direction at
+> L57 by the measured 9.04× (`PHASE9_CLOSE.md` §2). Synthetic only.
 
 *(The measured-`cos²` row was missing from the first version of this
 table and its absence caused a real misreading: without it, the `0.23`

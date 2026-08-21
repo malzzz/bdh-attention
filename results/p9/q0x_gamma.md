@@ -80,7 +80,7 @@ already inside data taken days ago.
   The depth ordering is suggestive and rests on three deep-ish points.
 - **One corpus, one length, one checkpoint**, 33 article clusters.
 - Intervals are cluster-bootstrap percentile intervals; the companion
-  calibration (`q0x_coverage.md` / geometry §11) measured **~91–95 %**
+  calibration (`q0x_coverage.md` / geometry §11) measured **90.7–94.7 %**
   coverage for the ratio statistic on this design, not 95 %. No analytical
   correction is applied and none is claimed. γ's own coverage has **not**
   been separately calibrated — obligation C1 is discharged for the ratio

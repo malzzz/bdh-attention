@@ -121,7 +121,10 @@ not a lifetime multiplier. E0a's are retained only because
   **differ by 36–63 % of the effect** on high-retention layers, 3.5–16 %
   on a fast-decay layer. The gap is **flat in transport distance**.
 
-### Q-02 — counterfactual replay on the REAL streams (the decisive arm)
+### Q-02 — counterfactual replay on the REAL streams ~~(the decisive arm)~~
+> **WITHDRAWN IN FULL.** At n = 24 the null CI on the ratio is [0.51, 2.29],
+> wider than the decision space, so no outcome could have been informative.
+> Every number in this section is superseded; it is retained for provenance.
 - Median half-life by geometry, layers 0/1/28/57:
   observed **98.5 / 2.5 / 11.0 / 1.0**; whitened 191 / 2.5 / 14 / 3;
   isotropic 178 / 2.5 / 15 / 3; shuffled 71.5 / 2.5 / 11 / 2.

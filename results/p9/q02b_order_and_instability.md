@@ -1,4 +1,11 @@
-# Q-02b — order sensitivity is NOT established, and the statistic the whole Q-0x line rests on is unstable
+# Q-02b — the statistic the whole Q-0x line rests on is unstable
+
+> **The original title claimed ~~"order sensitivity is NOT established"~~.
+> That conclusion is REVERSED** (`failure_ledger_adjudicated.md` §217):
+> q02b's null was itself underpowered at n = 48, and Q-0x's powered
+> joint-shuffle arm gives 1.02 / 1.19 / 1.75 / 2.14 with CIs excluding 1.0
+> on layers 1, 28 and 57. The instability finding below stands; the
+> order-sensitivity null does not.
 
 **Two results, and the second one matters more than anything else in this
 thread.**

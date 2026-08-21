@@ -1,4 +1,4 @@
-# Q-0x geometry re-run — the learned key geometry is IMPORTANT in the deep layers, and Q-02 got the layer profile backwards
+# Q-0x geometry re-run — the learned key geometry is IMPORTANT on 43 of 48 GDN layers
 
 **Pre-registered verdict, threshold 0.5, primary arm `isotropic`, primary
 interval a cluster bootstrap over whole documents:**
@@ -18,9 +18,11 @@ Monte-Carlo variability was invisible); and the `shuffled` permutation is
 drawn **per unit** (it was four draws per layer, shared across all 35 × 48
 units).*
 
-**Removing the learned key geometry is *important* in the deep layers on
-the primary endpoint. On the shallow layers the two pre-registered
-endpoints DISAGREE and no endpoint-independent verdict is available.**
+**Removing the learned key geometry is *important* on 43 of 48 GDN layers
+at the full frame (§13); `unresolved` on five that sit on the 2.0 bar, and
+`small` on none. The unresolved set is NOT depth-ordered.** On layer 0 the
+two pre-registered endpoints DISAGREE and no endpoint-independent verdict
+is available.
 
 Stated precisely, because the shorter version was collapsing two
 pre-registered endpoints into one:
@@ -35,7 +37,8 @@ pre-registered endpoints into one:
 It is "small" nowhere on the primary endpoint — the equivalence region
 [0.80, 1.25] is entered by no layer.
 
-**Intervals are calibrated at ~91–95 %, not 95 %** (§11). Every interval
+**Intervals are calibrated at 90.7–94.7 % — EVERY measured cell is below
+the nominal 95 %, not straddling it** (§11). Every interval
 below should be read that way; there is no analytical correction applied
 and none is claimed.
 
@@ -168,8 +171,9 @@ large unaffected body while its survival at 128 nearly triples.
 ## 5. Scope and non-licences
 
 - **The corpus is the binding constraint, not compute.** wikitext-2-raw
-  contains exactly **35 documents** ≥ 512 tokens; that is the whole corpus
-  at this length. The cluster bootstrap is 1.5×–3.3× wider than the naive
+  supplies **37 documents** ≥ 512 tokens across all splits, of which this
+  experiment uses **35** (= 33 distinct articles) — 93 % of the available
+  corpus at this length, not all of it. The cluster bootstrap is 1.5×–3.3× wider than the naive
   per-unit interval, so an iid reading would have been overconfident by up
   to 3.3×. (That factor is a CI **width inflation**, not Kish's variance
   design effect; the JSON field is `ci_width_inflation`.)
@@ -212,7 +216,7 @@ large unaffected body while its survival at 128 nearly triples.
 
 ## 6. The estimand is a truncated-area contrast, not a lifetime multiplier
 
-Independent review (`gpt-5.6-sol`, ultra) attacked the scalar framing and
+Independent review (`gpt-5.6-sol`, max effort) attacked the scalar framing and
 **won**. A single time multiplier requires every within-layer quantile
 ratio to be equal. They are not:
 

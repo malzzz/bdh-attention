@@ -3,7 +3,7 @@
 Compact enumeration of every way the currently-written inferential claims
 could fail to be licensed by the design. **This is the audit target, not
 the codebase.** Each item is dispatched to an independent reviewer
-(`gpt-5.6-sol` at `ultra`) one class at a time, with the claim, the exact
+(`gpt-5.6-sol` at `max` effort) one class at a time, with the claim, the exact
 implementing code, and the strongest known objection — and with the
 standing instruction to **treat the markdown as advocacy and verify from
 executable code and artifacts**.

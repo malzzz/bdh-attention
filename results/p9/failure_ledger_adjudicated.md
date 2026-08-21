@@ -1,7 +1,7 @@
 # Failure ledger — adjudicated
 
 Each class in `failure_ledger.md` was sent to an independent reviewer
-(`gpt-5.6-sol`, `model_reasoning_effort=ultra`, read-only sandbox) with
+(`gpt-5.6-sol`, `max` effort, read-only sandbox) with
 the claim, the exact implementing code, the strongest known objection, and
 a standing instruction to **treat the markdown as advocacy and verify from
 executable code and artifacts**. Adjudications below are mine, with the

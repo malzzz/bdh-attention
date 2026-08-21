@@ -60,8 +60,9 @@ import sys
 RESULTS = "results/p9"
 CODE = "p9"
 
-# A withdrawn string plus the marker that discharges it on the same line or
-# within the two lines before it.
+# SEED ONLY. L6 no longer depends on this list -- it harvests its own needles
+# from the withdrawal markers already present in the corpus (see _harvest).
+# These five are kept because they were retired BEFORE the markers existed.
 WITHDRAWN = [
     "essentially uniform across all 48",
     "median 6.5",
@@ -74,7 +75,8 @@ WITHDRAWN = [
 # over an enclosing block, because a markdown callout that withdraws a claim
 # routinely sits further from it than a couple of lines.
 DISCHARGE = ("withdrawn", "superseded", "falsified", "tautolog", "reversed",
-             "~~", "do not quote", "no longer")
+             "~~", "do not quote", "no longer", "— dead", "- dead", "retired",
+             "retracted", "corrected")
 
 # Pre-registered values that must not appear as bare literals outside the
 # protocol module. Written as regexes matching an assignment or default.
@@ -197,18 +199,90 @@ def rule_L5(art, fails, docs):
                           f"artifact: {sorted(miss)[:8]}"))
 
 
+MIN_NEEDLE = 30          # shorter fragments false-positive on ordinary prose
+MAX_NEEDLE = 200
+
+
+def _flat(path):
+    """Whole file as one normalised string + a char->line index.
+
+    Withdrawals in this repo wrap across lines, so per-line matching cannot
+    see them. Everything here works on the flattened text and maps back.
+    """
+    lines = open(path, encoding="utf-8").read().splitlines()
+    buf, idx = [], []
+    for n, ln in enumerate(lines, 1):
+        t = re.sub(r"\s+", " ", ln).strip()
+        buf.append(t)
+        idx.extend([n] * (len(t) + 1))
+    return " ".join(buf), idx
+
+
+def _clean(t):
+    return re.sub(r"\s+", " ", re.sub(r"[*`_]", "", t)).strip(" .,;:\"'“”")
+
+
+def _harvest(docs):
+    """Derive withdrawn-claim needles FROM the corpus, not from a hand list.
+
+    The old rule swept a curated list, so a claim was guarded only if whoever
+    retired it also remembered to register it. That is a vigilance control and
+    it failed: on 2026-08-21 lint was green while a claim withdrawn 42 minutes
+    earlier still sat in a document TITLE.
+
+    Two shapes are harvested, because withdrawals here are written both ways:
+        ~~the claim~~                       struck through
+        ... withdrawn ... "the claim" ...   quoted on a marker line
+    Marking a claim withdrawn now registers its needle automatically, so the
+    guard can no longer lag the retraction.
+
+    Returns {needle: (file, line)} of the withdrawing site, which is skipped
+    when sweeping so it never flags itself.
+    """
+    needles = {}
+    markers = tuple(m for m in DISCHARGE if m != "~~")
+    for f in docs:
+        flat, idx = _flat(f)
+        for m in re.finditer(r"~~(.+?)~~", flat):
+            t = _clean(m.group(1))
+            if MIN_NEEDLE <= len(t) <= MAX_NEEDLE:
+                needles.setdefault(t, (f, idx[m.start()]))
+        for m in re.finditer(r"[\"“]([^\"“”]{30,200})[\"”]", flat):
+            lo = max(0, m.start() - 180)
+            if not any(k in flat[lo:m.end() + 180].lower() for k in markers):
+                continue
+            t = _clean(m.group(1))
+            if MIN_NEEDLE <= len(t) <= MAX_NEEDLE:
+                needles.setdefault(t, (f, idx[m.start()]))
+    return needles
+
+
 def rule_L6(fails, docs, window=8):
-    for f in docs + sorted(glob.glob(f"{CODE}/*.py")):
-        lines = open(f).read().splitlines()
-        for i, line in enumerate(lines):
-            for needle in WITHDRAWN:
-                if needle not in line:
-                    continue
-                ctx = "\n".join(lines[max(0, i - window):i + 4]).lower()
-                if not any(m in ctx for m in DISCHARGE):
-                    fails.append((f"L6 {f}:{i+1}",
+    targets = docs + sorted(glob.glob(f"{CODE}/*.py"))
+    flats = {f: _flat(f) for f in targets}
+    harvested = _harvest(docs)
+    for needle, (src, sl) in sorted(harvested.items()):
+        for f in targets:
+            flat, idx = flats[f]
+            for m in re.finditer(re.escape(needle), flat):
+                ln = idx[m.start()]
+                if f == src and abs(ln - sl) <= 3:
+                    continue                       # the withdrawal site itself
+                lo, hi = max(0, m.start() - 400), m.end() + 400
+                if any(k in flat[lo:hi].lower() for k in DISCHARGE):
+                    continue                       # discharged in place
+                fails.append((f"L6 {f}:{ln}",
+                              f"claim withdrawn at {src}:{sl} is still asserted "
+                              f"here undischarged: {needle[:70]!r}"))
+    for f in targets:
+        flat, idx = flats[f]
+        for needle in WITHDRAWN:
+            for m in re.finditer(re.escape(needle), flat):
+                lo, hi = max(0, m.start() - 400), m.end() + 400
+                if not any(k in flat[lo:hi].lower() for k in DISCHARGE):
+                    fails.append((f"L6 {f}:{idx[m.start()]}",
                                   f"withdrawn claim {needle!r} appears with no "
-                                  f"discharge marker within {window} lines"))
+                                  f"discharge marker nearby"))
 
 
 REQUIRED_ENVELOPE = ("family", "units", "stratified", "threshold_sweep",
