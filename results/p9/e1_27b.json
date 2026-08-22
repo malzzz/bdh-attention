@@ -1,0 +1,400 @@
+{
+ "model_path": "/workspace/e1/hf/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+ "tokenizer_id": "/workspace/e1/hf/hub/models--Qwen--Qwen3.8-27B/snapshots/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+ "has_chat_template": true,
+ "nonce_tokenization_roundtrip": true,
+ "device_map": "auto",
+ "dtype": "bfloat16",
+ "n": 256,
+ "load_seconds": 13.2,
+ "families": {
+  "u": {
+   "raw": {
+    "em": 0.3359375,
+    "em_ci": [
+     0.28088230961874894,
+     0.39584381891494247
+    ],
+    "n": 256,
+    "em_value": 0.3359375,
+    "em_value_ci": [
+     0.28088230961874894,
+     0.39584381891494247
+    ],
+    "n_value": 256,
+    "sample_rows": [
+     {
+      "answer": "sizova",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, there are "
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": false,
+      "gen": " nuto . the office reviewed the quarterl"
+     },
+     {
+      "answer": "nebi",
+      "kind": "value",
+      "correct": true,
+      "gen": " nebi . the final version incorporates e"
+     },
+     {
+      "answer": "vikanu",
+      "kind": "value",
+      "correct": false,
+      "gen": " vonevi . the word for island is vonevi"
+     },
+     {
+      "answer": "vegame",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the senten"
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n": 256,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n_value": 256,
+    "sample_rows": [
+     {
+      "answer": "sizova",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's question. Need ana"
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. User prov"
+     },
+     {
+      "answer": "nebi",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. User prov"
+     },
+     {
+      "answer": "vikanu",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. User prov"
+     },
+     {
+      "answer": "vegame",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's question. Need ana"
+     }
+    ]
+   }
+  },
+  "ff": {
+   "raw": {
+    "em": 0.359375,
+    "em_ci": [
+     0.3030755206829608,
+     0.4198325894887747
+    ],
+    "n": 256,
+    "em_value": 0.22598870056497175,
+    "em_value_ci": [
+     0.1705751655337977,
+     0.2930438247870134
+    ],
+    "n_value": 177,
+    "em_unset": 0.6582278481012658,
+    "em_unset_ci": [
+     0.548488933568034,
+     0.7532918142688015
+    ],
+    "n_unset": 79,
+    "sample_rows": [
+     {
+      "answer": "semu",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the word f"
+     },
+     {
+      "answer": "daduba",
+      "kind": "value",
+      "correct": true,
+      "gen": " daduba . the word for rice is zokogo ."
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": true,
+      "gen": " vapole\n\n<think>\nThe user is asking me t"
+     },
+     {
+      "answer": "zana",
+      "kind": "value",
+      "correct": false,
+      "gen": " <set> bridge zana . the word for"
+     },
+     {
+      "answer": "nalo",
+      "kind": "value",
+      "correct": true,
+      "gen": " nalo . the word for village is mek"
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.30859375,
+    "em_ci": [
+     0.25518782431486525,
+     0.367659325641108
+    ],
+    "n": 256,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.02124289986374816
+    ],
+    "n_value": 177,
+    "em_unset": 1.0,
+    "em_unset_ci": [
+     0.9536271631644004,
+     1.0
+    ],
+    "n_unset": 79,
+    "sample_rows": [
+     {
+      "answer": "semu",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's puzzle. Need analy"
+     },
+     {
+      "answer": "daduba",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. User text"
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's puzzle. Need analy"
+     },
+     {
+      "answer": "zana",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's prompt. Need infer"
+     },
+     {
+      "answer": "nalo",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's puzzle. Need parse"
+     }
+    ]
+   }
+  },
+  "par": {
+   "raw": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n": 256,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n_value": 256,
+    "sample_rows": [
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the senten"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the senten"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the senten"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the senten"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the word *"
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n": 256,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n_value": 256,
+    "sample_rows": [
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's query. Need parse."
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. Need infe"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. Need infe"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. Need infe"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's query. Need parse."
+     }
+    ]
+   }
+  },
+  "rec": {
+   "raw": {
+    "em": 0.640625,
+    "em_ci": [
+     0.5801674105112253,
+     0.6969244793170393
+    ],
+    "n": 256,
+    "em_value": 0.640625,
+    "em_value_ci": [
+     0.5801674105112253,
+     0.6969244793170393
+    ],
+    "n_value": 256,
+    "sample_rows": [
+     {
+      "answer": "derozo",
+      "kind": "value",
+      "correct": true,
+      "gen": " derozo . the chair thanked the particip"
+     },
+     {
+      "answer": "lapu",
+      "kind": "value",
+      "correct": false,
+      "gen": "\n\nBased on the text provided, the specif"
+     },
+     {
+      "answer": "vipufa",
+      "kind": "value",
+      "correct": true,
+      "gen": " vipufa\n\n<think>\nThe user is asking \"wha"
+     },
+     {
+      "answer": "nirena",
+      "kind": "value",
+      "correct": true,
+      "gen": " nirena . the word for whale is nirena"
+     },
+     {
+      "answer": "titipe",
+      "kind": "value",
+      "correct": true,
+      "gen": " titipe . the word for water is digole ."
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n": 256,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.014784391721725852
+    ],
+    "n_value": 256,
+    "sample_rows": [
+     {
+      "answer": "derozo",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. User prov"
+     },
+     {
+      "answer": "lapu",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's question. Need par"
+     },
+     {
+      "answer": "vipufa",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's question. Need ana"
+     },
+     {
+      "answer": "nirena",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's request. User prov"
+     },
+     {
+      "answer": "titipe",
+      "kind": "value",
+      "correct": false,
+      "gen": "We need answer user's prompt. Need infer"
+     }
+    ]
+   }
+  }
+ }
+}
