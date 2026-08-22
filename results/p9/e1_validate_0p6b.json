@@ -1,0 +1,400 @@
+{
+ "model_path": "Qwen/Qwen3-0.6B",
+ "tokenizer_id": "Qwen/Qwen3-0.6B",
+ "has_chat_template": true,
+ "nonce_tokenization_roundtrip": true,
+ "device_map": "auto",
+ "dtype": "bfloat16",
+ "n": 8,
+ "load_seconds": 3.4,
+ "families": {
+  "u": {
+   "raw": {
+    "em": 0.5,
+    "em_ci": [
+     0.21521252682444186,
+     0.7847874731755582
+    ],
+    "n": 8,
+    "em_value": 0.5,
+    "em_value_ci": [
+     0.21521252682444186,
+     0.7847874731755582
+    ],
+    "n_value": 8,
+    "sample_rows": [
+     {
+      "answer": "sizova",
+      "kind": "value",
+      "correct": false,
+      "gen": " fire\nThe answer is \"fire\". So the answe"
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": true,
+      "gen": " vapole . the office reviewed the quarte"
+     },
+     {
+      "answer": "nebi",
+      "kind": "value",
+      "correct": false,
+      "gen": " sakaka . the office reviewed the quarte"
+     },
+     {
+      "answer": "vikanu",
+      "kind": "value",
+      "correct": true,
+      "gen": " vikanu . the office reviewed the quarte"
+     },
+     {
+      "answer": "vegame",
+      "kind": "value",
+      "correct": false,
+      "gen": " bapolo\nThe answer is bapolo\nThe"
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n": 8,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n_value": 8,
+    "sample_rows": [
+     {
+      "answer": "sizova",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user is ask"
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's take a look at this."
+     },
+     {
+      "answer": "nebi",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's tackle this query."
+     },
+     {
+      "answer": "vikanu",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's take a look at this."
+     },
+     {
+      "answer": "vegame",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user is ask"
+     }
+    ]
+   }
+  },
+  "ff": {
+   "raw": {
+    "em": 0.25,
+    "em_ci": [
+     0.07147768885802763,
+     0.5907301208974108
+    ],
+    "n": 8,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.3903430336530645
+    ],
+    "n_value": 6,
+    "em_unset": 1.0,
+    "em_unset_ci": [
+     0.34237195288961925,
+     1.0
+    ],
+    "n_unset": 2,
+    "sample_rows": [
+     {
+      "answer": "semu",
+      "kind": "value",
+      "correct": false,
+      "gen": " sword\nThe answer is \"sword\"\nThe answer"
+     },
+     {
+      "answer": "daduba",
+      "kind": "value",
+      "correct": false,
+      "gen": " apple . the word for rice is rice . the"
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": false,
+      "gen": " eagle vapole\nThe answer is \"eagle vapol"
+     },
+     {
+      "answer": "zana",
+      "kind": "value",
+      "correct": false,
+      "gen": " spelled correctly . the office reviewed"
+     },
+     {
+      "answer": "nalo",
+      "kind": "value",
+      "correct": false,
+      "gen": " spelled correctly . the office reviewed"
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.25,
+    "em_ci": [
+     0.07147768885802763,
+     0.5907301208974108
+    ],
+    "n": 8,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.3903430336530645
+    ],
+    "n_value": 6,
+    "em_unset": 1.0,
+    "em_unset_ci": [
+     0.34237195288961925,
+     1.0
+    ],
+    "n_unset": 2,
+    "sample_rows": [
+     {
+      "answer": "semu",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user"
+     },
+     {
+      "answer": "daduba",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user provid"
+     },
+     {
+      "answer": "vapole",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user is ask"
+     },
+     {
+      "answer": "zana",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's tackle this problem."
+     },
+     {
+      "answer": "nalo",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user"
+     }
+    ]
+   }
+  },
+  "par": {
+   "raw": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n": 8,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n_value": 8,
+    "sample_rows": [
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": " the answer is : the answer is : the ans"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": " 2023\n\n**Answer:**\n"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": " the office reviewed the quarterly summa"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": " the office reviewed the quarterly summa"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": " the parity is 1.0000"
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n": 8,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n_value": 8,
+    "sample_rows": [
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's try to figure out"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user"
+     },
+     {
+      "answer": "even",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user"
+     }
+    ]
+   }
+  },
+  "rec": {
+   "raw": {
+    "em": 0.75,
+    "em_ci": [
+     0.40926987910258916,
+     0.9285223111419724
+    ],
+    "n": 8,
+    "em_value": 0.75,
+    "em_value_ci": [
+     0.40926987910258916,
+     0.9285223111419724
+    ],
+    "n_value": 8,
+    "sample_rows": [
+     {
+      "answer": "derozo",
+      "kind": "value",
+      "correct": true,
+      "gen": " derozo . the office reviewed the quarte"
+     },
+     {
+      "answer": "lapu",
+      "kind": "value",
+      "correct": false,
+      "gen": " ratu\nThe answer is ratu\nThe"
+     },
+     {
+      "answer": "vipufa",
+      "kind": "value",
+      "correct": true,
+      "gen": " vipufa\nAnswer:\nvipufa\n\nThe word"
+     },
+     {
+      "answer": "nirena",
+      "kind": "value",
+      "correct": true,
+      "gen": " nirena . the schedule accounts for the "
+     },
+     {
+      "answer": "titipe",
+      "kind": "value",
+      "correct": true,
+      "gen": " titipe . the office reviewed the quarte"
+     }
+    ]
+   },
+   "chat": {
+    "em": 0.0,
+    "em_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n": 8,
+    "em_value": 0.0,
+    "em_value_ci": [
+     0.0,
+     0.3244156195108769
+    ],
+    "n_value": 8,
+    "sample_rows": [
+     {
+      "answer": "derozo",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's take a look at this."
+     },
+     {
+      "answer": "lapu",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user"
+     },
+     {
+      "answer": "vipufa",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user is ask"
+     },
+     {
+      "answer": "nirena",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's take a look at the u"
+     },
+     {
+      "answer": "titipe",
+      "kind": "value",
+      "correct": false,
+      "gen": "<think>\nOkay, let's see. The user provid"
+     }
+    ]
+   }
+  }
+ }
+}
