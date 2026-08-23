@@ -272,3 +272,32 @@ pre-wave amendment to register is: **probes 100% coverage, filler
 precomputed per seed on cloud A100 before the training wave.** Wave
 training itself stays fleet-class (~$10–15). Total cloud ≈ $50–65 —
 coordinator go/no-go recorded below when given.
+
+## Entry 008 — provenance replay built; the cost error, corrected (2026-08-23)
+
+Coordinator approved the full plan (go/no-go, 2026-08-23).
+
+**Built:** `p10/prov_stream.py` — ProvMixedStreamer wraps the four
+episode builders per-draw (rng consumption and rendering untouched),
+carries position-level provenance on the packed buffer and row-level
+provenance on the aligned lane. Guard: `p10/test_prov_stream.py` —
+byte-identity vs vanilla MixedStreamer on matched seeds + consistency
+of every supervised position (answer token == captured episode's
+answer) + a negative control (shifted provenance must be detected).
+
+**The census (3000 steps, seed 10001):** 36.06 draws/step — rec 40,732
+/ lm 27,136 / u 20,157 / ff 20,147. Extrapolated to the 50k horizon:
+≈ 679k REC + 336k U + 452k LM draws per seed.
+
+**The error, recorded:** entry 007's "~$40 precompute at 100% probe
+coverage" assumed ~17 draws/step and an optimistic A100 throughput; the
+measured census makes 100% coverage ≈ 68 A100-GPU-h per seed (~$570
+across six seeds). Amendment 3 supersedes Amendment 2's dosage: probes
+at 1/16 draw-index-congruent sampling, filler excluded from the wave.
+Revised total ≈ $50–60, inside the approved envelope. The scope clause
+(a null at 1/16 dosage cannot rule out higher-dosage effects) is
+registered with the amendment.
+
+Next: byte-identity guard green → wave precompute build → train.py
+distillation hook with the Amendment-2 byte-identity guard → spec +
+manifest → wave.

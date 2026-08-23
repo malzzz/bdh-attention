@@ -164,3 +164,65 @@ The wave-integration mechanism (replaying the seeded-deterministic
 streamer to align precomputed targets with the exact training horizon)
 is registered as the post-pilot design obligation; the pilot validates
 the pipeline on generator-equivalent rows without touching `p7/`.
+
+---
+
+## Amendment 2 — wave dosage and stream alignment (2026-08-23, coordinator-approved)
+
+Appended after PILOT PASS (entry 007; `results/p10/cellb_pilot.json`)
+with coordinator go-ahead for the full wave plan. Coverage registered
+per segment for the wave:
+
+- **REC probe positions and U-retain probes: 100% coverage.** Every
+  probe of either type presented by the seeded stream within the
+  training horizon receives teacher targets.
+- **LM filler: 1-in-64 boundary sampling**, deterministic and
+  position-congruent (boundary index mod 64 == 0 within each filler
+  row), registered before any wave precompute runs.
+- **Horizon:** precompute covers the cap (48k steps) plus the maximum
+  consolidation extension (+2k), per seed, targets keyed to the exact
+  windows/positions of the provenance-carrying replay of the same
+  seeded stream the row trains on.
+- **Trainer guard:** the distillation mode is a new train.py flag,
+  default off; with the flag off, rows are byte-identical to the
+  vanilla protocol (guard demonstrated both ways before the wave, per
+  the B1/B3 kernel precedent); with the flag on, resume from a
+  flag-off checkpoint is refused (CRITICAL_ARGS).
+
+Nothing else changes: cells, seeds, bars, decision rules, kill
+criteria stand as registered.
+
+---
+
+## Amendment 3 — cost correction: dosage 1/16, filler excluded (2026-08-23)
+
+Appended pre-wave. **Amendment 2's dosage is superseded; entry 007's
+precompute cost estimate (~$40 at 100% probe coverage) was wrong by
+roughly an order of magnitude, recorded as an error.** The corrected
+measurement: the provenance replay census (`p10/prov_stream.py`,
+3000-step census at seed 10001) gives **36.06 draws/step** — 50k-step
+horizon ≈ 679k REC + 336k U + 452k LM draws per seed. 100% probe
+coverage is ≈ 660M teacher tokens per seed ≈ 68 A100-GPU-h per seed ≈
+$570 across six seeds. Entry 007 undercounted draws/step (~17 assumed
+vs 36 measured) and overestimated A100 throughput on the 27B.
+
+Registered dosage for the wave:
+
+- **REC probe positions and U-retain probes: 1-in-16 sampling**,
+  deterministic, draw-index congruent (draw_idx mod 16 == 0 in the
+  seeded replay). Non-sampled probe episodes fall back to task CE —
+  cell B's stream and cell A's stream remain identical; only the loss
+  term differs, on the sampled subset.
+- **LM filler: excluded from wave distillation.** Secondary segment;
+  the mechanism stays pilot-validated (entry 007) should a future
+  phase revisit it at an affordable dose.
+- Horizon and trainer guard: unchanged from Amendment 2.
+
+Revised cost: precompute ≈ $35–45 (6 seeds × ~4.5 A100-GPU-h at
+big-batch throughput), training wave ≈ $10–15 — total ≈ $50–60,
+inside the envelope the coordinator approved.
+
+**Scope clause carried into the wave verdict:** a null at 1/16 dosage
+does not rule out a teacher-signal effect at higher dosage; the
+verdict must state the dosage it was measured at. Cells, seeds, bars,
+decision rules, kill criteria stand as registered.
