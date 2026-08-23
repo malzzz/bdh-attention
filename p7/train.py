@@ -314,7 +314,7 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "u_cell", "u_multiprobe", "u_curriculum",
                  "gate_n", "gate_every", "gate_fp32", "crit_arm_it",
                  "val_windows", "val_batch",
-                 "distill_targets", "distill_lambda")
+                 "distill_targets", "distill_lambda", "dense_ckpt")
 
 # CRITICAL_ARGS added AFTER checkpoints already existed, with the value
 # the old checkpoints were trained under. check_cfg compares a critical
@@ -593,6 +593,13 @@ def main():
                     help="downgrade resume cfg mismatch to a logged diff")
     ap.add_argument("--ckpt-every", type=int, default=1000,
                     help="full-checkpoint cadence, decoupled from gates")
+    ap.add_argument("--dense-ckpt", nargs=3, type=int, default=None,
+                    metavar=("FROM", "TO", "EVERY"),
+                    help="P10 grok-wave: additionally write "
+                         "full_<tag>_it{it:06d}.pt (non-overwriting, "
+                         "model-only) at every EVERY steps for "
+                         "FROM<=it<=TO, to catch a phase transition. "
+                         "CRITICAL_ARGS.")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--gate-every", type=int, default=500)
     ap.add_argument("--gate-n", type=int, default=256,
@@ -1226,6 +1233,16 @@ def main():
             os.replace(keep, full_path + ".prev")
         os.replace(tmp, full_path)
 
+    def dense_save(it, path):
+        """P10 grok-wave: non-overwriting model-only snapshot (for FC
+        scoring a phase transition); no opt/stream needed."""
+        tmp = path + ".tmp"
+        torch.save({"model": model.state_dict(), "cfg": cfg_d,
+                    "args": vars(args), "git": git, "step": it,
+                    "uuid": run_id, "host": host,
+                    "n_params": n_params}, tmp)
+        os.replace(tmp, path)
+
     t0 = time.time()
     if crit is not None:
         crit.consec = consec0
@@ -1424,6 +1441,11 @@ def main():
             save(it)
         if it % args.ckpt_every == 0:
             save_full(it)
+        if args.dense_ckpt:     # P10 grok-wave dense window
+            d_from, d_to, d_every = args.dense_ckpt
+            if d_from <= it <= d_to and it % d_every == 0:
+                dense_save(it, os.path.join(
+                    args.outdir, f"full_{args.tag}_it{it:06d}.pt"))
         if stop_at is not None and it >= stop_at:
             break
         it += 1
