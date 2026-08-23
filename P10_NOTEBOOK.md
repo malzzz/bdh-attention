@@ -627,3 +627,42 @@ address geometry becomes organized enough for the recurrent memory
 operator to work (cf. Phase-9: learned key geometry causal for retention
 in 43/48 Qwen GDN layers). Deferred until the core train-vs-heldout
 result is in.
+
+## Entry 019 — GPU A/B benchmark for the grok-wave workload (2026-08-23)
+
+Coordinator flagged that A100s ($1.40/h) showed low VRAM utilization.
+Measured on-pod: A100 at **94% compute util but only 7.2% VRAM** (5.9 GB
+of 80 GB) — the workload trains tiny organisms (BDH 6.6M / RoPEGPT 9.8M),
+so the A100's VRAM is ~93% wasted. Ran a standardized benchmark (BDH 6.6M,
+f3, batch 16, block 512, 6000 steps, gate_every 1000 — matches the wave
+workload) across GPUs:
+
+| GPU | steps/min | $/h | steps/min/$ | note |
+|---|---|---|---|---|
+| **local 4090** | 1253 | 0.00 (free) | ∞ | entry-017 run, 66.5k steps |
+| **cloud A100** | 1358 | 1.39 | 977 | wave pod 10000, 57k steps, incl dense-ckpt |
+| **cloud 4090** | 974 | 0.74 | 1316 | fresh 6k-step bench (short-run caveat) |
+| cloud 5090 | pending | 0.99 | — | no secure capacity; retry loop active |
+
+**Findings:**
+1. **A100 is wasteful for this workload.** It is only ~8% faster than a
+   4090 and costs ~88% more. Per dollar, a cloud 4090 delivers ~35% more
+   throughput (1316 vs 977 steps/min/$).
+2. **The run is NOT GPU-FLOPS-bound.** A100 (312 TFLOPS BF16) barely beats
+   a 4090 (165 TFLOPS) — for a 6.6M-param model the bottleneck is
+   per-step overhead + CPU-side episode generation, not raw tensor
+   throughput. Buying more GPU FLOPS or VRAM does not help.
+3. **Cloud 4090 measured slower than the local 4090** (974 vs 1253). Likely
+   a slower pod CPU (episode generation is CPU-side) and/or short-run
+   warm-up; flagged for re-measurement if 4090s are used at scale.
+
+**Recommendation (for future waves):** use **RTX 4090-class** GPUs when
+parallelism is needed (best steps/min/$), and the **free local 4090** for
+serial work. Reserve A100/80GB-class cards only for the 27B-teacher
+precompute/distillation step that genuinely needs 80 GB. The current grok
+wave finishes on its existing A100 pods (don't waste sunk progress); the
+switch applies to the next wave. 5090 data point pending capacity.
+
+(Bench artifacts: bench-4090 pod z6e7djad6y33fd destroyed after the run;
+local steps/min from results/p10/grok/gbf3_s10000.*.jsonl; A100 steps/min
+from wave pod 10000 train log.)
