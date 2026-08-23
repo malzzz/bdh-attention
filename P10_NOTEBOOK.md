@@ -159,3 +159,33 @@ reason.
 
 Work-order items 1–5 complete. Next: the 10.1 lever-matrix
 pre-registration, committed alone before any training wave.
+
+## Entry 005 — 10.1 pre-registered (2026-08-22)
+
+`results/p10/prereg_lever_matrix.md`, committed alone at `657b2d2`
+before any 10.1 training run. Locked, in brief:
+
+- **Protocol:** frozen Phase-8 organism and schedule — `--recipe mix`
+  (REC .375 / U .1875 / FF .1875 / LM .25, criterion gate_k4 ∧
+  gate_u_latest ∧ gate_u_retain ≥ 0.9 ×2 → +2k), then `--data par
+  --par-k-hi 16` warm-resumed (criterion gate_par ≥ 0.9 ×2), 48k cap,
+  single cosine, gate cadence 500. No trainer changes in-wave.
+- **Cells:** A = protocol only (6 seeds); B = protocol + targeted
+  distillation — byte-marginal KL to the 27B teacher on LM/REC/U-retain
+  segments (teacher at ceiling there, per E1b), task loss only on
+  U-latest/FF/PAR (teacher incompetent there — a wrong teacher is not
+  distilled). Teacher signal precomputed offline, never in-loop.
+  B carries a registered implementation pilot; pilot failure abandons B
+  and 10.1 proceeds single-cell.
+- **Primary endpoint:** lottery rate under a conjunction PASS —
+  both criteria fired + dual-gate FC bars (rec ≥0.95, u-retain ≥0.90,
+  u-latest ≥0.60, ff ≥0.60, par ≥0.90 on battery AND ≥0.90 on the E1
+  pool). Bars derived from the E1b teacher profile: match the teacher
+  where it is strong, beat its CI where it is weak.
+- **Decision rules:** B ≥ A + 2/6 and B ≥ 3/6 → teacher signal is the
+  lever; |B − A| ≤ 1/6 → direction turns to the update-rule axis (E5)
+  before scale; A ≥ 4/6 → the lottery is already solved by the Phase-8
+  recipe and B is moot. No post-hoc re-readings.
+
+Next session work: cell-B pilot (precompute pipeline + implementation
+check), then the 12-row wave on the fleet under `.gpu.lock`.
