@@ -189,3 +189,86 @@ before any 10.1 training run. Locked, in brief:
 
 Next session work: cell-B pilot (precompute pipeline + implementation
 check), then the 12-row wave on the fleet under `.gpu.lock`.
+
+## Entry 006 — cell-B design locked for the pilot (2026-08-23)
+
+Facts gathered before building (sources in-line):
+
+- **Stream structure** (`p7/data_tasks.py::MixedStreamer`,
+  `p7/data.py::Streamer`): REC/LM ride a packed (x,y,mask) window
+  stream whose `batch()` interface exposes NO row provenance; U/FF
+  ride episode-aligned batches — a U batch is all-U by construction,
+  so U segments are identified at episode level (`probe_kind`) with
+  zero stream changes.
+- **LM filler is finite**: filler rows are draws from the
+  `n2.data.FILLER` sentence pool (`_filler`, data_tasks.py:395). The
+  prereg's "finite episode/filler stream" is literally true for
+  filler; episode lanes are seeded-deterministic over the training
+  horizon.
+- **Frozen-mix guard:** `mix` refuses U-lane knobs — neither cell
+  needs any; cell B touches only the loss, never the stream law.
+- **Fleet:** `p8ops/` manifest + LPT worker discipline exists
+  (fleet_ops.md): one run per pod sequential on cloud, ≤K gated
+  concurrent slots locally. The wave goes through a manifest.
+- **Teacher:** local snapshot
+  `/data/repos/qwen38-qua-moe/models/Qwen3.8-27B` (52G, revision
+  `1d4bf0f2…`, identity established in E1b); 237G RAM free for CPU
+  offload; local 4090 idle.
+
+**Signal operationalization** (prereg Amendment 1 appended with the
+same text — the original's "byte-marginal KL" phrasing is refined to
+match its own rationale, which cites teacher FC, a candidate-level
+instrument):
+
+| segment | signal | teacher cost |
+|---|---|---|
+| REC probe positions | KL over the episode's closed candidate set, T=1.0, E1b scoring mechanism | 1 batched forward / episode |
+| U-retain probe positions | same | same |
+| LM filler rows | KL of teacher next-byte marginal (256-way, from one forward) vs student V31 distribution marginalized to first bytes | 1 forward / scored window, subsampled at the pilot-fixed dosage |
+| U-latest / FF / PAR | task CE only — teacher incompetent there (E1b) | none |
+
+**Pilot scope:** equivalent rows from the frozen generators (same
+grammar/pools the stream presents), ≥20 rows per segment type, one
+seed. Stream-level target alignment (replaying the deterministic
+streamer for the wave's exact horizon) is the wave-integration step
+and is registered here as the next design obligation after the pilot
+passes — the pilot deliberately does NOT touch `p7/`.
+
+**Wave sizing, first estimate** (for the go/no-go before renting):
+48k steps × batch 16 × 512 = 393M tokens; REC probes ≈ 0.5–1M
+episodes, U episodes ≈ 144k. Teacher precompute at batched A100
+forwards ≈ 25–35 GPU-h; 12 training rows ≈ 12 × 13–27 GPU-h on
+4090-class. Venue decision (local fleet = free/slow, cloud ≈ $200–300
+class) deferred to the pilot report.
+
+## Entry 007 — PILOT PASS, and the dosage decision the pilot surfaced (2026-08-23)
+
+Machinery: `p10/teacher_precompute.py` (27B at 16GiB GPU cap, rest
+CPU-offloaded; E1b scorer reused verbatim for REC/U-retain; one forward
+per filler boundary for the byte marginal) → `results/p10/cellb_targets.pt`
+(273KB, committed — pilot artifact; wave targets are disk-only by size).
+`p10/distill_pilot.py` (student-side KL, task CE, KL-only backward,
+mask verification). Two fixes on the way: teacher tensors load on CPU
+(device move), and the byte-marginal map is per-vocab-token, not
+per-position.
+
+**Verdict: PILOT PASS** (`results/p10/cellb_pilot.json`):
+
+| obligation | result |
+|---|---|
+| KL finite + nonzero per segment | rec 1.59, u_retain 0.88, filler 16.44 — all finite, nonzero |
+| nonzero finite grads from KL | 5/5 parameter tensors |
+| segment mask, 20 rows/type | rec 20/20, u_retain 20/20, filler 20/20, u-latest/FF/PAR negatives 20/20 each, zero teacher targets in task-only lanes |
+
+**What the pilot surfaced — the wave needs a dosage amendment.**
+Stream-aligned precompute at full probe coverage is ≈ 870k episodes per
+seed (730k REC probes + 144k U) × 6 seeds ≈ 27 A100-GPU-h (~$40);
+local CPU-offload is months, not hours. Filler at full position coverage
+(98M positions) is infeasible anywhere — filler needs a sampling dose
+regardless. Probe coverage at 100% is affordable on cloud and is where
+the registered rationale lives (teacher FC at ceiling), so the
+pre-wave amendment to register is: **probes 100% coverage, filler
+1-in-64 boundary sampling (deterministic, position-congruent), targets
+precomputed per seed on cloud A100 before the training wave.** Wave
+training itself stays fleet-class (~$10–15). Total cloud ≈ $50–65 —
+coordinator go/no-go recorded below when given.

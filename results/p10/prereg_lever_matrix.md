@@ -135,3 +135,32 @@ architectures, or recipes not run. Cell B's result is a statement
 about teacher signal at THIS scale, not about distillation in general.
 PASS is a conjunction — a seed failing any one bar is a fail, and the
 failure is reported per-bar, not pooled away.
+
+---
+
+## Amendment 1 — signal operationalization (2026-08-23, pre-pilot)
+
+Appended per the append-only convention; the original text above stands
+verbatim. The registered "byte-marginal KL to the teacher" is refined
+per segment to match the registration's own rationale (which cites
+teacher FC, a candidate-level instrument):
+
+- **REC rows and U-retain probe positions:** KL(teacher ∥ student) over
+  the episode's closed candidate set (the E1b scoring mechanism),
+  temperature T = 1.0; teacher targets are candidate log-probs
+  normalized over the candidate set. Student side: the same candidate
+  log-probs the FC gate scores.
+- **LM filler rows:** KL of the teacher's next-byte marginal (teacher
+  BPE token mass summed per leading byte, one forward per scored
+  position) against the student's V31 next-token distribution
+  marginalized to first bytes. Scored positions are subsampled; the
+  dosage is fixed by the pilot and registered here by amendment before
+  the wave.
+- **U-latest probe positions, FF probes, PAR rows:** unchanged — task
+  loss only.
+
+Cells, seeds, bars, decision rules, and kill criteria are unchanged.
+The wave-integration mechanism (replaying the seeded-deterministic
+streamer to align precomputed targets with the exact training horizon)
+is registered as the post-pilot design obligation; the pilot validates
+the pipeline on generator-equivalent rows without touching `p7/`.

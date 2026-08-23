@@ -1,0 +1,66 @@
+{
+ "segments": {
+  "rec": {
+   "n": 32,
+   "kl_mean": 1.59166856482625,
+   "kl_min": 0.5102658867835999,
+   "kl_max": 3.2013726234436035,
+   "kl_finite": true,
+   "kl_nonzero": true,
+   "ce_mean": 6.6158288568258286
+  },
+  "u_retain": {
+   "n": 20,
+   "kl_mean": 0.8841258205473423,
+   "kl_min": 0.12757863104343414,
+   "kl_max": 2.0494699478149414,
+   "kl_finite": true,
+   "kl_nonzero": true,
+   "ce_mean": 6.583668684959411
+  },
+  "filler": {
+   "n": 24,
+   "kl_mean": 16.435790220896404,
+   "kl_min": 16.214134216308594,
+   "kl_max": 16.663156509399414,
+   "kl_finite": true,
+   "kl_nonzero": true,
+   "ce_mean": 6.657319744427999
+  }
+ },
+ "grad_check": {
+  "kl_value": 35.87835693359375,
+  "n_params_with_grad": 5,
+  "n_params_grad_nonzero_finite": 5,
+  "all_finite": true,
+  "any_nonzero": true
+ },
+ "mask_check": {
+  "rec": {
+   "checked": 20,
+   "ok": 20
+  },
+  "u_retain": {
+   "checked": 20,
+   "ok": 20
+  },
+  "filler": {
+   "checked": 20,
+   "ok": 20
+  },
+  "u_latest_no_targets": {
+   "checked": 20,
+   "ok": 20
+  },
+  "ff_task_only": {
+   "checked": 20,
+   "ok": 20
+  },
+  "par_task_only": {
+   "checked": 20,
+   "ok": 20
+  },
+  "no_teacher_targets_for_task_only_lanes": true
+ },
+ "lambda_kl": 1.0
+}
