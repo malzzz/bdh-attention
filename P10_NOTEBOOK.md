@@ -246,7 +246,7 @@ class) deferred to the pilot report.
 Machinery: `p10/teacher_precompute.py` (27B at 16GiB GPU cap, rest
 CPU-offloaded; E1b scorer reused verbatim for REC/U-retain; one forward
 per filler boundary for the byte marginal) → `results/p10/cellb_targets.pt`
-(273KB, committed — pilot artifact; wave targets are disk-only by size).
+(disk-only, gitignored like all .pt; sha256 `4d0d40e7f2dc6b56…`).
 `p10/distill_pilot.py` (student-side KL, task CE, KL-only backward,
 mask verification). Two fixes on the way: teacher tensors load on CPU
 (device move), and the byte-marginal map is per-vocab-token, not
