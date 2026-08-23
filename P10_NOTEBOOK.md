@@ -389,3 +389,31 @@ Per-pod chain (cell B): teacher download + sha gate → wave_precompute
 48k). Cell A: same without the first two stages. Each pod drains
 locally and is destroyed after; scoring + decision rule after all 12
 land.
+
+## Entry 012 — staging bugs found and fixed; wave running (2026-08-23)
+
+Two automation bugs caught in the launch, both fixed and all 12 seeds
+confirmed running:
+
+1. **Script path:** the bulk stager scp'd `run_wave_seed.sh` to
+   `/workspace/` but `bootstrap_pod.sh` invokes it at
+   `/workspace/p10/` → exit 127 on all 11 auto-staged pods. Fixed by
+   relocating the script and relaunching. (The pilot was staged at the
+   correct path manually.)
+2. **Missing `review/`:** the code tarball shipped only `p7 p9 p10 n2`,
+   but `p7/train.py` imports `review/gpt_rope.py` (RoPEGPT) at module
+   level → every stage-1 `ModuleNotFoundError: No module named
+   'gpt_rope'`. Fixed by rebuilding the tarball to include `review/`
+   and redeploying to all 11; relaunched the 6 A-pods (B-pods kept
+   their live precompute, which does not import train.py).
+
+Also: seeds 10004/10005 initially hit "no instances available"
+(secure-cloud capacity); a retry loop created both ~10 min later.
+
+**Running state (all 12):** A-pods 10000–10005 in stage-1 training
+(e.g. 10000 at it=1000, loss 0.40); B-pods 20000–20005 in teacher
+precompute (e.g. pilot 20000 scoring 3604/41832 at ~63 GB GPU, teacher
+resident + sha-verified; target count 41 832 < the ~52k early-rate
+estimate because the gap_hi/long-tail curriculum lengthens episodes over
+the horizon). Precompute ≈ 5 h, then stage-1 + stage-2 ≈ 3.5 h → B-pods
+land ~9 h after launch, A-pods ~4 h. Destroy each pod on drain.
