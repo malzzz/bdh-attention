@@ -570,3 +570,60 @@ grokking only well past 48k (dilution ≈ 2.7×, so ~90–120k) — testable;
 earlier — the original lever question, now with a concrete transition
 window to beat; (c) FC-snapshot the transition to watch memory form
 during the 34–42k window.
+
+## Entry 018 — PRE-REG: grokking-mechanism wave (train-vs-heldout + state) (2026-08-23)
+
+Adopted from coordinator analysis of entry 017. Two hypotheses to
+discriminate:
+- **H_grok (classical grokking):** train-pairing competence hits ceiling
+  EARLY, held-out pairing catches up LATE.
+- **H_late (late-acquisition transition):** train and held-out pairing
+  jump TOGETHER (the memory machinery itself snaps into place).
+
+**Reframe under test:** the earlier "lottery" may really be a *censored
+phase-transition time* — if seed-to-seed transition time varies ±10–20k,
+a fixed 48k cap makes one seed "competent" and another "dead" though both
+head to the same attractor.
+
+**Corrections folded in:** (1) F3 is 75% REC / 25% LM (recall_frac=0.75),
+not pure REC; mix dilution is ~2×, not 2.67×, so the naive transition
+scaling is ~68–84k, not 90–120k. (2) Entry-017's "pure REC" wording
+overstated; corrected here.
+
+**Design:**
+- Arms: 5 BDH seeds (seed_data 10000–10004) + 2 RoPEGPT controls
+  (seed_data 10000–10001), all `--recipe f3 --data episodes`, cap 100000,
+  gate_every 500. RoPEGPT is the campaign's width-matched transformer
+  control (9.76M params vs BDH 6.58M — noted; if BDH groks and the LARGER
+  RoPEGPT does not, that strengthens the BDH-specific reading).
+- Dense checkpoints `--dense-ckpt 10000 55000 2000` (23 snapshots/seed,
+  model-only) to catch the transition and its pre-phase.
+- Per checkpoint: **train-pairing FC** (pool='train', seed 100781) AND
+  **held-out-pairing FC** (pool='heldout', seed 781 = gate_k4's grid),
+  n=256, K=4 closed candidate set. Held-out FC is comparable to gate_k4.
+- Primary T_bind measure: gate_k4 trajectory (every 500 steps, drained in
+  the gate jsonl). FC train-vs-heldout is the grok-vs-late discriminator.
+- Venue: RunPod (fresh credits), one A100 pod per seed, run to completion
+  then score-on-pod then drain small results then destroy (aggressive
+  drain; no idle pods).
+- Tooling: `--dense-ckpt` flag (train.py, harness-green) +
+  `p10/grok_score.py` (committed 3d185ae).
+
+**Decision rule (pre-registered):** for each BDH seed define T_train =
+first step train-FC ≥ 0.8 (sustained), T_held = first step heldout-FC ≥
+0.8 (sustained). If median(T_held − T_train) ≥ 10k across seeds →
+H_grok. If |T_held − T_train| < 5k and both jump within one dense
+interval → H_late. Otherwise report the gap distribution and the
+transition-time spread (the censored-lottery evidence). RoPEGPT is read
+as the architecture control (does a transformer show the same transition
+at all?).
+
+**Stretch (if core lands):** BDH state instrumentation through the
+transition — same-key vs different-key fact→probe address similarity,
+effective rank/participation ratio of the write-address space, retrieval
+margin of the stored direction, state/denominator norms, address-code
+sparsity, layerwise localization. Hypothesis: the transition is when the
+address geometry becomes organized enough for the recurrent memory
+operator to work (cf. Phase-9: learned key geometry causal for retention
+in 43/48 Qwen GDN layers). Deferred until the core train-vs-heldout
+result is in.
