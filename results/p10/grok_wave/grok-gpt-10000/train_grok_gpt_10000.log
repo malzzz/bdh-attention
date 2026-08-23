@@ -1,0 +1,27 @@
+{"header": 1, "tag": "grok_gpt_10000", "uuid": "c3776f33", "host": "873ace0a2721", "seed": 0, "seed_init": 0, "seed_data": 10000, "params": 9758720, "vocab": 573, "git": "", "u_stage": null, "ff_stage": null, "par_stage": null, "torch": "2.8.0+cu128", "cuda": "12.8", "driver": "570.195.03", "gpu": "NVIDIA A100 80GB PCIe", "criterion": {"keys": ["gate_k4"], "bar": 0.9, "consec": 2, "consolidate": 2000, "cap": 100000, "gate_n": 256, "gate_every": 500, "gate_dtype": "bf16", "seed_base": 777, "cells": {"rec": {"K": [1, 4], "gap_hi": 8, "long_tail": true}}}, "args": {"model": "gptrope", "mult": 32, "norm": "denom", "rope": true, "nh": 8, "n_layer_bdh": 6, "n_layer_gpt": 12, "n_embd": 256, "grad_ckpt": false, "erase": "none", "erase_ckpt": false, "gated": false, "gated_ckpt": false, "gated_bias": 2.2, "require_compile": false, "trunc": null, "cap": 100000, "batch": 16, "accum": 1, "block": 512, "lr": 0.002, "lr_horizon": 0, "seed": 0, "seed_init": 0, "seed_data": 10000, "k_hi": 4, "recipe": "f3", "ff_stage_breaks": null, "data": "episodes", "par_k_hi": 16, "par_unary": false, "par_curriculum": false, "par_stage_breaks": null, "par_running_frac": 0.0, "u_cell": null, "u_multiprobe": false, "u_curriculum": null, "bytes_dir": "/data/corpora/tinystories", "val_windows": 1024, "val_batch": 32, "compile": true, "resume_warm": null, "resume_alias": null, "resume_full": null, "allow_cfg_change": false, "ckpt_every": 1000, "dense_ckpt": [10000, 55000, 2000], "device": "cuda", "gate_every": 500, "gate_n": 256, "gate_fp32": false, "crit_arm_it": null, "distill_targets": null, "distill_lambda": 1.0, "tag": "grok_gpt_10000", "outdir": "/workspace/p10/results", "clobber": false, "parse_only": false}}
+{"it": 0, "loss": 6.648232936859131, "gate_k1": 0.0, "gate_k4": 0.0, "lr": 1e-05, "dt": 29.5}
+{"it": 500, "loss": 0.4378243088722229, "gate_k1": 0.00390625, "gate_k4": 0.0, "lr": 0.001999959868031897, "dt": 38.1}
+{"it": 1000, "loss": 0.38553136587142944, "gate_k1": 0.03125, "gate_k4": 0.0078125, "lr": 0.0019997146300767825, "dt": 46.6}
+{"it": 1500, "loss": 0.34332650899887085, "gate_k1": 0.08984375, "gate_k4": 0.0390625, "lr": 0.0019992465103822973, "dt": 55.1}
+{"it": 2000, "loss": 0.31689760088920593, "gate_k1": 0.08984375, "gate_k4": 0.02734375, "lr": 0.0019985556249133593, "dt": 63.5}
+{"it": 2500, "loss": 0.3185340166091919, "gate_k1": 0.1640625, "gate_k4": 0.0546875, "lr": 0.001997642144819518, "dt": 72.1}
+{"it": 3000, "loss": 0.3078559935092926, "gate_k1": 0.578125, "gate_k4": 0.16015625, "lr": 0.001996506296392562, "dt": 80.4}
+{"it": 3500, "loss": 0.2892327308654785, "gate_k1": 0.73828125, "gate_k4": 0.3125, "lr": 0.001995148361010458, "dt": 88.7}
+{"it": 4000, "loss": 0.2773987352848053, "gate_k1": 0.84375, "gate_k4": 0.48046875, "lr": 0.0019935686750676466, "dt": 97.0}
+{"it": 4500, "loss": 0.26715490221977234, "gate_k1": 0.84765625, "gate_k4": 0.46875, "lr": 0.0019917676298917093, "dt": 105.3}
+{"it": 5000, "loss": 0.2676941156387329, "gate_k1": 0.9140625, "gate_k4": 0.58203125, "lr": 0.0019897456716464284, "dt": 113.4}
+{"it": 5500, "loss": 0.27691468596458435, "gate_k1": 0.88671875, "gate_k4": 0.640625, "lr": 0.001987503301221258, "dt": 122.2}
+{"it": 6000, "loss": 0.26995447278022766, "gate_k1": 0.9375, "gate_k4": 0.76171875, "lr": 0.001985041074107244, "dt": 130.7}
+{"it": 6500, "loss": 0.26741307973861694, "gate_k1": 0.94140625, "gate_k4": 0.73828125, "lr": 0.001982359600259414, "dt": 139.2}
+{"it": 7000, "loss": 0.2697085440158844, "gate_k1": 0.96484375, "gate_k4": 0.83984375, "lr": 0.001979459543945676, "dt": 147.8}
+{"it": 7500, "loss": 0.2690007984638214, "gate_k1": 0.96875, "gate_k4": 0.8515625, "lr": 0.001976341623582264, "dt": 156.3}
+{"it": 8000, "loss": 0.27109038829803467, "gate_k1": 1.0, "gate_k4": 0.91015625, "lr": 0.001973006611555765, "dt": 164.7}
+{"it": 8500, "loss": 0.2720513343811035, "gate_k1": 0.99609375, "gate_k4": 0.8828125, "lr": 0.001969455334031785, "dt": 173.3}
+{"it": 9000, "loss": 0.2653140425682068, "gate_k1": 0.99609375, "gate_k4": 0.921875, "lr": 0.001965688670750282, "dt": 181.5}
+{"it": 9500, "loss": 0.2707980275154114, "gate_k1": 0.9921875, "gate_k4": 0.90625, "lr": 0.0019617075548076356, "dt": 189.7}
+criterion met at 9500; consolidating to 11500
+{"it": 10000, "loss": 0.26220664381980896, "gate_k1": 1.0, "gate_k4": 0.9296875, "lr": 0.0019575129724254945, "dt": 197.8}
+{"it": 10500, "loss": 0.27317196130752563, "gate_k1": 1.0, "gate_k4": 0.9296875, "lr": 0.0019531059627064652, "dt": 206.2}
+{"it": 11000, "loss": 0.28297579288482666, "gate_k1": 1.0, "gate_k4": 0.91015625, "lr": 0.0019484876173767006, "dt": 214.3}
+{"it": 11500, "loss": 0.2701317071914673, "gate_k1": 0.9921875, "gate_k4": 0.890625, "lr": 0.0019436590805154512, "dt": 222.6}
+done tag=grok_gpt_10000 it=11500 censored=False

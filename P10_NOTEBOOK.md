@@ -674,3 +674,63 @@ card buys little. Final guidance stands: local 4090 for serial work, RTX
 4090-class for parallel waves, 80GB cards reserved for the 27B-teacher
 precompute/distillation step. The 5090 row above is closed as
 "not pursued (capacity + no expected gain)".
+
+## Entry 020 — VERDICT: grok-wave complete — late-acquisition, not classical grokking (2026-08-23)
+
+All 7 pods drained and destroyed (manager exited cleanly, no idle billing).
+Drained to results/p10/grok_wave/: 5 BDH seeds × 46 FC + gate trajectory,
+2 RoPEGPT controls.
+
+**Per-seed results (A100 / torch 2.8, f3, cap 100k):**
+
+| seed | final gate_k4 | status | train-FC vs held-FC (10k–54k window) |
+|---|---|---|---|
+| 10004 | **0.902 @ it 76.5k** | **criterion fired, stopped early** | mean gap −0.004, max +0.043 |
+| 10001 | 0.766 | cap (censored) | mean gap +0.009, max +0.066 |
+| 10000 | 0.711 | cap (censored) | mean gap +0.000, max +0.035 |
+| 10002 | 0.262 | cap (censored) | mean gap +0.026, max +0.086 |
+| 10003 | 0.262 | cap (censored) | mean gap +0.011, max +0.062 |
+
+Seed 10004's gate trajectory is a textbook delayed transition: plateau at
+~0.15–0.25 for ~60k steps, then transition 61k→76k climbing to 0.9+
+(noisy: 0.598→0.371→0.613→0.723→0.789→0.836→0.926). RoPEGPT controls
+reach gate_k4 0.9 by 11.5k/18k, smooth and monotonic.
+
+**VERDICT — three findings:**
+
+1. **No classical-grokking signature.** Classical grokking needs a long
+   phase where TRAIN competence is high while HELD stays low, then held
+   catches up. Across ALL 5 seeds and ALL measured checkpoints the
+   train-FC − held-FC gap is tiny (mean +0.000…+0.026, max ≤ +0.086);
+   train-FC never separates from held-FC and never reaches a high
+   memorization level. Even seed 10004 (the one that fully grokked) had
+   train-FC ≈ held-FC throughout its 60k plateau. → **Not memorize-then-
+   generalize.**
+
+2. **H_late (late acquisition) is supported.** The binding machinery is
+   weak/non-functional during the plateau (train AND held both low), then
+   snaps into a functional organization and serves train and held pairings
+   together. This matches the coordinator's "memory machinery self-
+   organizes" hypothesis, not classical grokking.
+
+3. **The "censored phase-transition time" reframe is supported.** Large
+   seed-to-seed spread in transition timing: 10004 grokked at 76.5k;
+   10000/10001 were still rising at the 100k cap (0.71/0.77); 10002/10003
+   lagged (0.26). A fixed cap manufactures an apparent "lottery" (10004
+   passes, 10002/10003 fail) even though they may share the same
+   attractor at different speeds.
+
+**Controls:** RoPEGPT (transformer) learns the same task fast and smoothly
+(no delay) → the delayed transition is BDH-specific, not a property of the
+task.
+
+**Caveats (honest):** (a) dense checkpoints span 10k–54k, so the train-vs-
+held behavior DURING the late transition (54k–100k) is not directly
+observed; the anti-grokking conclusion rests on the absence of a high-
+train phase during the plateau. A denser-checkpoint run through the
+transition would fully close this. (b) A100/torch-2.8 trajectories are
+slower/more gradual than the local 4090/torch-2.13 entry-017 run (same
+seed 10000 grokked 34–42k locally) — transition timing is hardware/
+software-numerics-sensitive. (c) FC absolute values are moderate
+(0.18–0.53), tracking gate_k4 at the same step (FC ≥ gate_k4, consistent
+with the E1b production-bottleneck direction).

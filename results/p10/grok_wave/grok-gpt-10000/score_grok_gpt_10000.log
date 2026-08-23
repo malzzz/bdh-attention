@@ -1,0 +1,2 @@
+[grok_score] pool=train step=10000 fc=0.9062 ci=[0.8643, 0.9362]
+[grok_score] pool=heldout step=10000 fc=0.9336 ci=[0.8962, 0.9581]

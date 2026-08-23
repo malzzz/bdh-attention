@@ -1,0 +1,15 @@
+{
+ "fc": 0.19921875,
+ "fc_ci": [
+  0.1548974099242564,
+  0.2524338257208444
+ ],
+ "n_scored": 256,
+ "chance": 0.25,
+ "mean_margin": -0.7842660350725055,
+ "ckpt": "/workspace/p10/results/full_grok_bdh_10002_it024000.pt",
+ "pool": "heldout",
+ "seed": 781,
+ "is_bdh": true,
+ "step": 24000
+}

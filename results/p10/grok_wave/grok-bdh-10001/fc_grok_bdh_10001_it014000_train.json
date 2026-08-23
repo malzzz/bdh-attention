@@ -1,0 +1,15 @@
+{
+ "fc": 0.2421875,
+ "fc_ci": [
+  0.19376934077577512,
+  0.2982288612057398
+ ],
+ "n_scored": 256,
+ "chance": 0.25,
+ "mean_margin": -2.948866875252861,
+ "ckpt": "/workspace/p10/results/full_grok_bdh_10001_it014000.pt",
+ "pool": "train",
+ "seed": 100781,
+ "is_bdh": true,
+ "step": 14000
+}
