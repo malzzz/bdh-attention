@@ -324,3 +324,35 @@ model fully resident (75GiB).
 
 Next: train.py distillation hook (--distill-targets flag, Amendment-2
 byte-identity guard), then spec + manifest + wave.
+
+## Entry 010 — distillation hook built and smoked; wave plan (2026-08-23)
+
+**Built:** `p10/distill_loss.py` (candidate-set KL gathered from the
+training forward's logits — no extra model calls) + guarded
+`p7/train.py` hook:
+- `--distill-targets <store>` + `--distill-lambda` (default 1.0), both
+  in CRITICAL_ARGS; mix-only; **every resume refused** (provenance
+  state not checkpointed — Amendment 2); seed and dose (1/16) mismatches
+  refused at load.
+- Stream swaps to ProvMixedStreamer only with the flag; the flag-off
+  path is structurally untouched (vanilla MixedStreamer, identical
+  unpacking). `ALL HARNESS TESTS PASS` after the edits.
+- One correction during the smoke: the first KL form dropped the
+  teacher logsumexp offset and logged negative values; the gradient was
+  already correct (per-target constant), fixed to the true KL ≥ 0
+  (unit-checked: 1.212 ≥ 0, grads flow).
+
+**Plumbing smoke** (synthetic targets, 300 steps, seed_data 10000,
+artifacts `results/p10/p10_distill_smoke*.jsonl`): targets load (323 at
+dose 1/16), distill_n ≈ 72–88 per 100-step gate interval (matches the
+expected hit rate), distill_kl finite and ≥ 0, run completes to cap.
+
+**Wave plan (next):** one cloud A100 pod per seed, chained on-pod:
+(B pods) wave_precompute for seed_data 20000–20005 → stage-1 mix with
+--distill-targets → stage-2 par warm-resume; (A pods, seed_data
+10000–10005) stage-1 mix → stage-2 par. No cross-pod file movement.
+Revised cost measurement from the smoke rate: stage ≈ 1.5–2 GPU-h each
+on A100 → 12 rows ≈ 36 GPU-h ≈ $50 training + ~27 GPU-h ≈ $38
+precompute ≈ **$85–95 total** — above the $50–60 envelope approved at
+the go/no-go (the earlier estimate undercounted per-step wall time).
+Coordinator re-confirmation recorded with the next entry.

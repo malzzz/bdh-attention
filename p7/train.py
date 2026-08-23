@@ -313,7 +313,8 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "ff_stage_breaks", "par_stage_breaks",
                  "u_cell", "u_multiprobe", "u_curriculum",
                  "gate_n", "gate_every", "gate_fp32", "crit_arm_it",
-                 "val_windows", "val_batch")
+                 "val_windows", "val_batch",
+                 "distill_targets", "distill_lambda")
 
 # CRITICAL_ARGS added AFTER checkpoints already existed, with the value
 # the old checkpoints were trained under. check_cfg compares a critical
@@ -614,6 +615,19 @@ def main():
                          "— R2b's second clause had no executable path "
                          "without this flag). CRITICAL_ARGS + "
                          "POST_HOC_CRITICAL: a resume may not change it.")
+    ap.add_argument("--distill-targets", default=None,
+                    help="P10 cell B (results/p10/prereg_lever_matrix.md "
+                         "Amendments 2/3): path to the precomputed teacher "
+                         "target store for THIS seed_data "
+                         "(p10.wave_precompute). Adds candidate-set "
+                         "KL(teacher||student) at the 1/16-sampled "
+                         "REC/U-retain probe positions on top of the "
+                         "unchanged CE loss. --recipe mix only; every "
+                         "resume is refused (provenance state is not "
+                         "checkpointed). CRITICAL_ARGS.")
+    ap.add_argument("--distill-lambda", type=float, default=1.0,
+                    help="P10 cell B: KL weight (default 1.0). "
+                         "CRITICAL_ARGS.")
     ap.add_argument("--tag", required=True)
     ap.add_argument("--outdir", default="results/p8")
     ap.add_argument("--clobber", action="store_true",
@@ -668,6 +682,21 @@ def main():
     if mix_mode and args.k_hi != 4:
         print(f"WARNING: --k-hi is inert with --recipe {args.recipe} (F3 "
               "K weights fixed inside MixedStreamer)", flush=True)
+    # P10 cell B distillation guards (prereg_lever_matrix.md Amendments
+    # 2/3). The flag is mix-only, and every resume is refused: the
+    # provenance-carrying stream's extra state (buf_draw/buf_off/
+    # _queue_prov) is NOT checkpointed, so a resumed distill row would
+    # silently lose target alignment.
+    if args.distill_targets:
+        if args.recipe != "mix":
+            ap.error("--distill-targets requires --recipe mix (targets "
+                     "are keyed to the mix stream's draws)")
+        if args.resume_full or args.resume_warm or args.resume_alias:
+            ap.error("--distill-targets refuses every resume: provenance "
+                     "state is not checkpointed (Amendment 2); rerun the "
+                     "row fresh")
+        if args.distill_lambda <= 0:
+            ap.error("--distill-lambda must be > 0")
     if par_mode and (args.recipe != "f1" or args.k_hi != 4):
         print("WARNING: --recipe/--k-hi are inert with --data par (the "
               "REC F3 curriculum does not apply to ParStreamer; PAR's "
@@ -1011,12 +1040,46 @@ def main():
                              unary_ref=args.par_unary,
                              running_frac=args.par_running_frac)
     elif mix_mode:
-        stream = MixedStreamer(args.seed_data + 1, mixture=args.recipe,
-                               u_cell=u_cell,
-                               u_multiprobe=args.u_multiprobe)
+        if args.distill_targets:
+            from p10.prov_stream import ProvMixedStreamer
+            stream = ProvMixedStreamer(args.seed_data + 1,
+                                       mixture=args.recipe,
+                                       u_cell=u_cell,
+                                       u_multiprobe=args.u_multiprobe)
+        else:
+            stream = MixedStreamer(args.seed_data + 1, mixture=args.recipe,
+                                   u_cell=u_cell,
+                                   u_multiprobe=args.u_multiprobe)
     else:
         stream = Streamer(args.seed_data + 1, k_hi=args.k_hi,
                           trunc=args.trunc, recipe=args.recipe)
+    # P10 cell B: load the precomputed teacher targets (draw-index keyed)
+    distill_targets = distill_cand = distill_tlp = None
+    distill_kl = None
+    if args.distill_targets:
+        from p10.distill_loss import distill_kl as _dkl
+        distill_kl = _dkl
+        store = torch.load(args.distill_targets, map_location="cpu",
+                           weights_only=False)
+        meta = store["meta"]
+        if meta["seed_data"] != args.seed_data:
+            raise SystemExit(
+                f"--distill-targets seed mismatch: store was built for "
+                f"seed_data={meta['seed_data']}, this run uses "
+                f"{args.seed_data}")
+        if meta.get("dose_mod") != 16:
+            raise SystemExit(
+                f"--distill-targets dose mismatch: store dose_mod="
+                f"{meta.get('dose_mod')}, registered wave dose is 1/16 "
+                "(Amendment 3)")
+        distill_targets = {int(k): v for k, v in store["targets"].items()}
+        distill_cand = {k: torch.tensor([V31.stoi[c] for c in v["cands"]])
+                        for k, v in distill_targets.items()}
+        distill_tlp = {k: torch.tensor(v["lp"])
+                       for k, v in distill_targets.items()}
+        print(f"distill targets loaded: {len(distill_targets)} probes "
+              f"(dose 1/{meta['dose_mod']}, lambda={args.distill_lambda})",
+              flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
                             betas=(0.9, 0.95), weight_decay=0.1)
     it0, consec0, stop_at0, elapsed0 = 0, 0, None, 0.0
@@ -1168,6 +1231,8 @@ def main():
         crit.consec = consec0
     stop_at = stop_at0
     it = it0
+    kl_acc = 0.0    # P10 cell B: KL accumulators for the gate record
+    kl_n = 0
     while it < args.cap:
         if stop_at is not None and it > stop_at:
             break    # belt-and-braces: never train past the stopping rule
@@ -1201,12 +1266,25 @@ def main():
             g["lr"] = get_lr(it)
         opt.zero_grad()
         for _ in range(args.accum):
-            xb, yb, mb = stream.batch(args.batch, args.block, device)
+            if distill_targets is not None:
+                (xb, yb, mb), dprov = stream.batch(args.batch, args.block,
+                                                   device)
+            else:
+                xb, yb, mb = stream.batch(args.batch, args.block, device)
+                dprov = None
             with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                 logits = train_logits(xb)
                 ce = F.cross_entropy(logits.view(-1, logits.size(-1)),
                                      yb.view(-1), reduction="none")
                 loss = (ce * mb.view(-1)).sum() / mb.sum().clamp_min(1)
+                if dprov is not None:
+                    kl, n_kl = distill_kl(logits, mb, dprov,
+                                          distill_targets, distill_cand,
+                                          distill_tlp, device)
+                    if kl is not None:
+                        loss = loss + args.distill_lambda * kl
+                        kl_acc += float(kl.detach()) * n_kl
+                        kl_n += n_kl
             (loss / args.accum).backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
@@ -1224,6 +1302,12 @@ def main():
                 # (O3); only criterion_keys drive the stopping rule
                 gb = 16 if (is_bdh and args.mult >= 64) else 64
                 rec = {"it": it, "loss": float(loss.detach())}
+                if distill_targets is not None:   # P10 cell B
+                    rec["distill_kl"] = (round(kl_acc / kl_n, 5)
+                                         if kl_n else None)
+                    rec["distill_n"] = kl_n
+                    kl_acc = 0.0
+                    kl_n = 0
                 if "rec" in fams:
                     rec["gate_k1"] = gate.gate(1, n=args.gate_n,
                                                trunc=args.trunc, batch=gb)
