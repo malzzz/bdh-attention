@@ -301,3 +301,26 @@ registered with the amendment.
 Next: byte-identity guard green → wave precompute build → train.py
 distillation hook with the Amendment-2 byte-identity guard → spec +
 manifest → wave.
+
+## Entry 009 — byte-identity guard GREEN; precompute validated e2e (2026-08-23)
+
+**Guard result (`p10/test_prov_stream.py`):** negative control detects a
+shifted provenance; seed 10001 (4000 steps) and seed 20001 (12000 steps,
+spanning all three REC-curriculum stages) are **byte-identical** to the
+vanilla MixedStreamer on x/y/m, with every supervised position's answer
+token matching its captured episode's answer — 3,096,812 + 8,433,976
+positions checked. `ALL PROVENANCE TESTS PASS`.
+
+**Wave precompute (`p10/wave_precompute.py`) validated end-to-end** on
+the local 27B (20GiB cap, CPU offload): the seeded replay collects the
+1/16-sampled probe episodes with draw indices (3000-step dry run: 2516
+rec + 628 u-retain, ≈ rec_total/16 and u_total/2/16 as registered), and
+batched teacher scoring returns well-formed targets — correct answer
+ranked first with a wide margin on all six spot-checked probes
+(e.g. rec ans `digi` −1.69 vs −4.70; u-retain ans `bise` −0.30 vs
+−4.86). Teacher at ceiling, as E1b predicts. Local runs must use
+group=1 (24GB card); the cloud A100 precompute uses group=4 with the
+model fully resident (75GiB).
+
+Next: train.py distillation hook (--distill-targets flag, Amendment-2
+byte-identity guard), then spec + manifest + wave.
