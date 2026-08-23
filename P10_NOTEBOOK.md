@@ -527,3 +527,46 @@ the verdict is "binding does not grok on pure REC within 100k" and the
 follow-up is to ask whether the f3 curriculum/gap structure is the
 bottleneck. Run artifacts: results/p10/grok/gbf3_s10000.*.jsonl +
 stage_f3_10000.log.
+
+## Entry 017 — RESULT: binding GROKS on pure REC at ~34–42k (2026-08-23)
+
+The run hit the pre-registered criterion and stopped early
+(`censored=False`, it=66 500; criterion fired once at ~64 500, +2k
+consolidation). Pre-result expectation (entry 016) is confirmed: binding
+does NOT plateau — it undergoes a late phase transition on the pure
+stream, on the same timescale as parity (~45k).
+
+**Trajectory (gate_k4, seed 10000, f3 pure REC):**
+- it 5k–25k: partial ramp to 0.11–0.16 (weak early learning, NOT zero).
+- it 30k: dip to 0.000.
+- it 34.5k–40k: transition onset — flicker cluster 0.31–0.54.
+- it 42k: **main jump to 0.855**.
+- it 42k–64k: noisy consolidation, oscillating 0.6–0.96.
+- it ~64.5k: gate_k4 ≥0.9 twice consecutively → criterion fires → stop
+  at 66.5k.
+
+**Production-controlled confirmation (final ckpt, n=256):** rec FC =
+0.8945 [0.851, 0.926], chance 0.25, margin 7.97, ties 0. The binding
+memory is real, not a production artifact. Artifacts
+results/p10/grok/{gbf3_s10000.*.jsonl, ckpt/full_gbf3_s10000.pt,
+fc_final_gbf3.json}.
+
+**Reading:**
+1. Binding groks at ~34–42k on a PURE REC stream. The wave's mix-recipe
+   binding plateau (k4 ≈ 0.2 at 48k) was therefore PRE-grokking, not
+   unlearnable — the 37.5% dilution pushed the transition past the 48k
+   cap. This vindicates the entry-014 reframing with a concrete
+   transition time for binding.
+2. Binding grokking is NOISIER than parity: parity jumped cleanly to 0.96
+   in one gate interval; binding oscillates in 0.6–0.96 for ~20k steps
+   before stabilizing. Binding is a harder/more distributed task.
+3. The early partial ramp (0.1–0.16) then dip-to-zero then grok is a
+   "weak solution → reset → real solution" pattern worth noting for the
+   mechanism story.
+
+**Follow-ups this unlocks:** (a) on the mix recipe, predict binding
+grokking only well past 48k (dilution ≈ 2.7×, so ~90–120k) — testable;
+(b) does teacher distillation (cell B) advance the 34–42k transition
+earlier — the original lever question, now with a concrete transition
+window to beat; (c) FC-snapshot the transition to watch memory form
+during the 34–42k window.
