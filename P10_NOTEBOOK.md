@@ -467,3 +467,33 @@ BDH does not climb gradually — it plateaus, flickers, then clicks abruptly
 Follow-up if neither cell groks binding by 48k: extend the horizon
 (72–100k) and/or raise the rec/u stream fraction; the flickers suggest
 cell-A seeds may be near the transition.
+
+## Entry 015 — INCIDENT: all 12 wave pods lost (2026-08-23)
+
+~05:05 UTC: `runpodctl pod list` returned **0 pods** (raw `[]`, exit 0),
+confirmed on retry. All 12 pods (6 A + 6 B) are gone from the account. I
+did not destroy them. No delete was ever issued this session.
+
+**Most likely cause:** account credit/balance exhaustion → RunPod
+auto-terminated the fleet (the secure-cloud side had already shown "no
+instances available" pressure). Coordinator should check the RunPod
+billing/credit dashboard to confirm.
+
+**Survived (committed `1ecd279`):** seed 10000's three FC artifacts
+(fc_e1, fc_battery, fc_e1_STAGE1) — drained before the loss — and the
+local PAR-basin jsonls that ground entry 014.
+
+**Lost:** all 24 checkpoints, all 12 training jsonls (gate
+trajectories), FC scoring for A-seeds 10001–10005, and all B-seed
+precompute targets + training. The wave must be re-run.
+
+**Scientific record preserved:** the cell-A gate numbers, seed-10000 FC,
+and the grokking finding all live in entries 013–014 above, so the
+interpretive gains are not lost — only the raw wave artifacts.
+
+**Process lesson (must fix before re-run):** artifacts were left on the
+pods until the end and only FC JSONs were drained incrementally. A
+pod-death (billing, preemption, host failure) is a real failure mode.
+Re-run must drain stage-1/stage-2 checkpoints + jsonls to local/network
+storage AS EACH STAGE COMPLETES, not at the end, and keep the verdict
+computable from locally-drained files alone.
