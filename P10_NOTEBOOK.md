@@ -666,3 +666,11 @@ switch applies to the next wave. 5090 data point pending capacity.
 (Bench artifacts: bench-4090 pod z6e7djad6y33fd destroyed after the run;
 local steps/min from results/p10/grok/gbf3_s10000.*.jsonl; A100 steps/min
 from wave pod 10000 train log.)
+
+**Addendum (coordinator decision, 2026-08-23):** the 5090 retry was DROPPED
+— secure-cloud 5090 never showed capacity, and the finding is already
+decisive: the workload is not GPU-FLOPS-bound, so a faster/more-expensive
+card buys little. Final guidance stands: local 4090 for serial work, RTX
+4090-class for parallel waves, 80GB cards reserved for the 27B-teacher
+precompute/distillation step. The 5090 row above is closed as
+"not pursued (capacity + no expected gain)".
