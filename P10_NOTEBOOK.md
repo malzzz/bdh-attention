@@ -417,3 +417,53 @@ resident + sha-verified; target count 41 832 < the ~52k early-rate
 estimate because the gap_hi/long-tail curriculum lengthens episodes over
 the horizon). Precompute ≈ 5 h, then stage-1 + stage-2 ≈ 3.5 h → B-pods
 land ~9 h after launch, A-pods ~4 h. Destroy each pod on drain.
+
+## Entry 013 — cell-A results + a design caveat surfaced (2026-08-23)
+
+All 6 A-pods landed (stage-1 mix + stage-2 par). RunPod restarted pods
+10001–10004 mid-flight (new SSH ports); on-disk results survived, scoring
+was relaunched.
+
+**Cell-A stage-1 generation gates at the 48k cap (all censored, criterion
+never fired):** k4 = 0.172–0.211, u_latest = 0.240–0.364, u_retain =
+0.165–0.260 — a narrow band, no seed-to-seed spread. Matches the Phase-8
+`u_diag_mix` precedent (u_latest 0.403 / u_retain 0.307, also censored at
+48k).
+
+**Seed 10000, production-controlled FC:** stage-1 rec 0.212 / u_retain
+0.198 / u_latest 0.301 / ff 0.136 (≈ at-or-below chance) → binding is not
+acquired under the mix stream within 48k, and it is NOT a production
+artifact. Stage-2 then learns parity (FC 0.966) but catastrophically
+forgets the binding (rec → 0.002).
+
+**Caveat put to the coordinator:** the pre-registered PASS criterion
+(generation gate ≥ 0.9 twice) appears cap-bound — both cells may score
+lottery 0/6 by construction, so the discriminative read becomes cell-B vs
+cell-A stage-1 binding FC. Coordinator approved proceeding with that read
+as primary, criterion-based verdict as secondary (logged deviation).
+
+## Entry 014 — BDH learns by late, sudden grokking (2026-08-23)
+
+Pulled from the Phase-9 PAR-basin trajectories (coordinator's pointer) +
+the P10 wave itself. This reframes entry 013's "cap too short":
+
+- `par_basin_bdh16_s4`: gate_par flat 0.000 from it 0→32 000, then a sharp
+  phase transition 0.078 → 0.582 (Δ+0.504) → 0.969 (Δ+0.387) by it 35 000.
+- P10 seed 10000 stage-2 parity: flat 0→24 000, flickers at 27 000 (0.188)
+  and 36 000 (0.047), then grok 0.008 → 0.965 (Δ+0.957) at it 45 000.
+
+BDH does not climb gradually — it plateaus, flickers, then clicks abruptly
+(grokking). Two consequences for the wave verdict:
+
+1. The cell-A binding gates (k4 ≈ 0.2 at 48k, with the same flicker
+   pattern) are a PRE-grokking plateau, not evidence binding is
+   unlearnable. Parity groks at ~45k on a PURE stream — right at the 48k
+   cap. Binding under the DILUTED mix stream (rec 37.5% + u 37.5% of
+   draws, vs 100% parity) should grok later than 48k.
+2. The lever question sharpens to: **does distillation advance the binding
+   grokking transition into the 48k window?** A B-seed that jumps k4 to
+   ~0.9 within 48k while A-seeds plateau is the clean lever signal.
+
+Follow-up if neither cell groks binding by 48k: extend the horizon
+(72–100k) and/or raise the rec/u stream fraction; the flickers suggest
+cell-A seeds may be near the transition.
