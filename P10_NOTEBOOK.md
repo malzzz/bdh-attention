@@ -356,3 +356,36 @@ on A100 → 12 rows ≈ 36 GPU-h ≈ $50 training + ~27 GPU-h ≈ $38
 precompute ≈ **$85–95 total** — above the $50–60 envelope approved at
 the go/no-go (the earlier estimate undercounted per-step wall time).
 Coordinator re-confirmation recorded with the next entry.
+
+## Entry 011 — wave launched (2026-08-23)
+
+Coordinator approved the full 6+6 wave at the revised ~$85–95 (and then
+explicitly re-approved the rental transaction, YOLO mode).
+
+**Stage-2 checkpoint semantics, corrected at launch** (reads of
+`save`/`save_full` in train.py): `full_<tag>.pt` is the ROLLING
+checkpoint (written every ckpt_every=1000 steps, first write at step 0),
+so at run end it can lag the final state by up to 999 steps. The FINAL
+weights are `ckpt_<tag>.pt` (written by the terminal `save(it)`). Stage 2
+therefore warm-resumes from `ckpt_<stage1>.pt` — resuming from
+`full_<stage1>.pt` would silently train par on stale weights. (The local
+2-stage plumbing test had unknowingly resumed from a step-0 `full`
+checkpoint; it validated the mechanism, not weight transfer. The wave
+script uses the correct file.)
+
+**Wave registry** (RunPod A100-80GB PCIe, $1.39/h, image
+runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404, 120GB disk):
+
+| seed | cell | pod id | status at launch |
+|---|---|---|---|
+| 20000 | B | ibgy1phuadkqfj | pipeline running (teacher sha 77042094076611b6… verified, precompute replaying) |
+| 20001–20005 | B | 4yagqbrz2kmb3n, hzvoa9pl6qy8o6, gobtethhwefa6o, kngbk55osd7yfs, zmfo20kbw5o036 | created, staging |
+| 10000–10003 | A | tuhrntzjuvmp4u, n0a4mt9540tvi3, 9glkgx17o5ksh2, mx0261scj4eg1z | created, staging |
+| 10004, 10005 | A | — | secure-cloud capacity exhausted at creation; retry loop active (10-min cadence) |
+
+Per-pod chain (cell B): teacher download + sha gate → wave_precompute
+(horizon 50k, dose 1/16) → stage-1 mix with --distill-targets (cap 48k)
+→ stage-2 par --resume-warm from stage-1 ckpt (seed_data + 50 000, cap
+48k). Cell A: same without the first two stages. Each pod drains
+locally and is destroyed after; scoring + decision rule after all 12
+land.
