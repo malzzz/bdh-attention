@@ -497,3 +497,33 @@ pod-death (billing, preemption, host failure) is a real failure mode.
 Re-run must drain stage-1/stage-2 checkpoints + jsonls to local/network
 storage AS EACH STAGE COMPLETES, not at the end, and keep the verdict
 computable from locally-drained files alone.
+
+## Entry 016 — grokking probe: pure-REC extended run (2026-08-23)
+
+Coordinator topped up RunPod ($50) + vast.ai ($70 available), but for a
+single small run the local 4090 is fastest end-to-end (no provisioning /
+restart risk) and preserves cloud credits for the eventual full wave.
+
+**Arm chosen — the most promising for observing a binding grok:**
+`--data episodes --recipe f3` (PURE REC curriculum, criterion gate_k4),
+seed_data 10000, cap 100000, gate_every 500, organism = the default
+6.6M-param BDH (6 layers, n_embd 256, mult 32). Rationale: parity
+grokked at ~45k on a PURE stream (entry 014); the wave's binding
+plateaued at 48k only under the DILUTED mix (rec 37.5% of draws). A
+pure-binding stream is the highest-probability place to catch a binding
+grokking transition, and directly answers "does binding grok, and when?"
+— the question left open by entries 013–014.
+
+**Stop rule:** the pre-registered criterion (gate_k4 ≥ 0.9 twice → +2k
+consolidation → stop) fires on a grok; otherwise the run goes to the 100k
+cap. A watcher reports gate_k4 milestones, any jump ≥ 0.3, and flags a
+plateau (gate_k4 < 0.05 for 10k consecutive steps).
+
+**Pre-result expectation (recorded before reading):** if binding groks
+like parity, expect a flat plateau (gate_k4 ≈ 0) for tens of thousands of
+steps, possible flickers, then an abrupt jump to ≥ 0.9 — most likely
+somewhere in the 30k–80k range. If gate_k4 stays < 0.05 to the 100k cap,
+the verdict is "binding does not grok on pure REC within 100k" and the
+follow-up is to ask whether the f3 curriculum/gap structure is the
+bottleneck. Run artifacts: results/p10/grok/gbf3_s10000.*.jsonl +
+stage_f3_10000.log.
