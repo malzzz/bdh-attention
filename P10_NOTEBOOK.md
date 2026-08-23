@@ -97,3 +97,65 @@ committed Phase-8/9 artifacts.
 
 Next: FC-gate port to bdh checkpoints (item 4), then the mixed-parity
 pool variant (item 2), then smoke (item 5).
+
+## Entry 003 — byte-level FC gate ported and smoked (2026-08-22)
+
+`p10/fc_gate.py` ports the E1b formula to the V3.1 byte vocabulary.
+Every answer in these families (nonces, "even"/"odd") is a single V3.1
+token, so the continuation is exactly one token and FC scoring is a
+single gathered log-prob at the answer position — no tokenizer boundary
+exists to misalign, unlike the BPE case. Reuses: frozen E1 episode
+builders (`p9.e1_pretrained.build_episodes`), E1b candidate logic
+(`p9.e1b_forced_choice.candidates_for`), and GateRunner's fast lane
+(`p7.gates._pad_tensors`, right-pad exact under strict causality, bf16
+autocast unless `--fp32`). Checkpoint loading rebuilds the config
+recorded in the `.pt` (never guessed); supports BDH and RoPEGPT.
+
+**Smoke** (work-order item 5), both checkpoints, n=64, all four
+families, E1 pool. Instrument checks: 336 candidate strings round-trip
+through V3.1. Artifacts `results/p10/fc_smoke_bdh{8_s2,16_s4}.json`.
+
+| family | bdh8_s2 FC | bdh16_s4 FC | chance |
+|---|---|---|---|
+| par | **0.984** [0.917, 0.997] | **0.984** [0.917, 0.997] | 0.5 |
+| u | 0.094 | 0.016 | 1/3 |
+| ff (value) | 0.000 | 0.000 | 0.115 |
+| rec | 0.047 | 0.016 | 0.25 |
+
+- par per-k, BOTH checkpoints: k2 1.0, k4 0.9375, k8 1.0, k16 1.0.
+  bdh8_s2 was trained at k_hi=8 and scores FC 1.0 at k16 — FC
+  generalization past the trained range (the generation gate's last
+  logged record for that row, it=19000, shows k7 0.0 / k8 1.0; the row
+  went on to pass pass@cap in the Phase-9 basin verdict).
+- u/ff/rec sit at-or-below chance with margins ≈ 0 and tie-dominated
+  rows (45–58 ties of 64) — exactly what a par-only-trained model
+  should give on binding families. The gate discriminates the trained
+  family from the untrained ones.
+- Cross-check against the generation gate: bdh16_s4's training log
+  shows gate_par 0.969 at it=35000 (adjacent-pair EM); FC on the
+  same checkpoint is 0.984 — the two gates agree at ceiling.
+
+## Entry 004 — mixed-parity battery (2026-08-22)
+
+`p10/pool.py` (work-order item 2): cells {3,4,7,8,15,16}, n per cell,
+seeds 777+2000+k — clear of every committed pool range (REC 778-781,
+U ≤ 951, FF 977-989, PAR 1077-1141, PAR_RUN 1177, FF_S1 1677+). Frozen
+generator, same grammar; only k cells and seeds differ from E1's
+selection. Constant-predictor ceiling: always-even and always-odd both
+score exactly 0.5 by construction. Wired into fc_gate as
+`--par-pool battery`; balance check runs as an instrument check.
+
+Validation on bdh16_s4 (n=32/cell = 192 episodes, artifact
+`results/p10/fc_battery_bdh16_s4.json`): balance 96 even / 96 odd, all
+answers match parity; FC **0.990** [0.963, 0.997], uniform across cells
+(k3 1.0, k4 1.0, k7 1.0, k8 0.969, k15 0.969, k16 1.0) — odd k handled
+as well as even k.
+
+**Scope note carried forward:** battery cells are the training-time
+curriculum cells for the k_hi=16 rows, so the battery measures trained
+capability in-distribution; the E1 pool (k ∈ {2,4,8,16}) remains the
+out-of-curriculum probe. Both pools stay in the 10.1 battery for that
+reason.
+
+Work-order items 1–5 complete. Next: the 10.1 lever-matrix
+pre-registration, committed alone before any training wave.
