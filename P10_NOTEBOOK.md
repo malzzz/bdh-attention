@@ -760,3 +760,47 @@ or residual-cumulative read).
 than entry-017's 34–42k jump, i.e. transition timing varies run-to-run.
 Next: run instrumentation across the dense ckpts to locate the transition
 discontinuity in PR/sparsity/norms (and refined retrieval).
+
+## Entry 022 — state-instrumentation verdict across the 20k–50k dense sweep (2026-08-24)
+
+Re-ran seed 10000 (f3, cap 50k, dense ckpts every 1k from 20k) and swept
+`p10/grok_state_sweep.py` over all 30 dense checkpoints (16 held-out
+episodes each, GPU). Results in results/p10/grok_state/sweep_s10000.json.
+
+**Finding A — run-to-run variance is large.** This re-run of seed 10000
+does NOT reproduce entry-017's clean 34–42k grok. gate_k4 here oscillates
+0.18–0.48 and never reaches 0.9 within 50k (done censored=True @ 50k).
+Same seed, same hardware/software, qualitatively different trajectory.
+Grokking is highly run-dependent, not merely seed-dependent. (Config
+differences from entry-017 are only cap and the inert dense-ckpt/crit-arm
+flags; lr-horizon matched at 100k, so the divergence is run
+non-determinism, not a schedule change.)
+
+**Finding B — address geometry tracks binding competence.** Pearson corr
+of each state metric with gate_k4 across the 30 ckpts (mean across levels):
+participation_ratio **+0.496**, addr_sparsity **−0.479**, retrieval_margin
++0.279, state_norm −0.109, z_norm −0.139. Strongest in middle levels
+(L4 PR +0.543 / sparsity −0.590; L3 PR +0.492 / sparsity −0.521; L2
+retrieval_margin +0.425). Interpretation: when the model is competent the
+write-address code is DISTRIBUTED (high participation, low sparsity); when
+incompetent it COLLAPSES onto few addresses.
+
+**Caveat (drift confound):** gate_k4 itself trends with step (+0.582 over
+20k–50k), and PR/sparsity also trend with step (+0.442/−0.452), so part of
+the metric↔gate_k4 correlation is shared step drift. Partial correlation
+controlling for step: participation_ratio **+0.33**, addr_sparsity **−0.30**
+— the association survives, moderate. retrieval_margin drops to ~+0.1 partial
+(weaker signal, consistent with entry 021).
+
+**Verdict on the transition question:** within this oscillating
+partial-competence regime, the write-address participation ratio and
+sparsity are the state-geometry quantities that co-vary with binding
+competence (independent of step at r≈±0.3). However, because THIS run never
+reaches full competence (0.9), this does NOT yet capture a clean
+pre→post transition. To answer "what reorganizes AT the transition" we need
+a run that actually groks to ≥0.9 and dense ckpts bracketing its jump.
+
+**Next step:** run a seed (or a few) to a higher cap (≥100k) or scan a few
+seeds at 50k to find one that groks, then sweep dense ckpts bracketing its
+transition to see whether participation ratio / sparsity discontinuously
+reorganize at the jump.

@@ -1,0 +1,1476 @@
+{
+ "ckpts": [
+  {
+   "step": 20000,
+   "gate_k4": 0.26953125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.06538,
+     "participation_ratio": 205.26162,
+     "addr_sparsity": 0.55512,
+     "state_norm": 58613.48022,
+     "z_norm": 6328.87201
+    },
+    "1": {
+     "retrieval_margin": -0.04651,
+     "participation_ratio": 204.56398,
+     "addr_sparsity": 0.56104,
+     "state_norm": 59235.86108,
+     "z_norm": 4692.90648
+    },
+    "2": {
+     "retrieval_margin": -0.03233,
+     "participation_ratio": 160.88985,
+     "addr_sparsity": 0.66315,
+     "state_norm": 57382.18726,
+     "z_norm": 4203.42886
+    },
+    "3": {
+     "retrieval_margin": -0.1252,
+     "participation_ratio": 140.25859,
+     "addr_sparsity": 0.70687,
+     "state_norm": 53439.34302,
+     "z_norm": 3882.04947
+    },
+    "4": {
+     "retrieval_margin": -0.06313,
+     "participation_ratio": 130.31862,
+     "addr_sparsity": 0.72885,
+     "state_norm": 51154.06812,
+     "z_norm": 3796.75987
+    },
+    "5": {
+     "retrieval_margin": -0.02677,
+     "participation_ratio": 130.58981,
+     "addr_sparsity": 0.72904,
+     "state_norm": 52391.72803,
+     "z_norm": 4048.56685
+    }
+   }
+  },
+  {
+   "step": 21000,
+   "gate_k4": 0.28515625,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.0597,
+     "participation_ratio": 203.81067,
+     "addr_sparsity": 0.56265,
+     "state_norm": 57074.11377,
+     "z_norm": 6122.49753
+    },
+    "1": {
+     "retrieval_margin": -0.02496,
+     "participation_ratio": 224.50662,
+     "addr_sparsity": 0.51208,
+     "state_norm": 60448.33228,
+     "z_norm": 4763.77208
+    },
+    "2": {
+     "retrieval_margin": -0.02899,
+     "participation_ratio": 168.3425,
+     "addr_sparsity": 0.64436,
+     "state_norm": 59332.26978,
+     "z_norm": 4284.40439
+    },
+    "3": {
+     "retrieval_margin": -0.05407,
+     "participation_ratio": 137.59926,
+     "addr_sparsity": 0.71337,
+     "state_norm": 58369.54761,
+     "z_norm": 4159.08145
+    },
+    "4": {
+     "retrieval_margin": -0.08069,
+     "participation_ratio": 132.36596,
+     "addr_sparsity": 0.7243,
+     "state_norm": 60180.00439,
+     "z_norm": 4364.63043
+    },
+    "5": {
+     "retrieval_margin": -0.03573,
+     "participation_ratio": 135.20688,
+     "addr_sparsity": 0.71628,
+     "state_norm": 63566.0647,
+     "z_norm": 4832.31668
+    }
+   }
+  },
+  {
+   "step": 22000,
+   "gate_k4": 0.39453125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04292,
+     "participation_ratio": 204.69378,
+     "addr_sparsity": 0.56207,
+     "state_norm": 57099.44409,
+     "z_norm": 6063.90233
+    },
+    "1": {
+     "retrieval_margin": -0.01434,
+     "participation_ratio": 196.23622,
+     "addr_sparsity": 0.59512,
+     "state_norm": 59571.61035,
+     "z_norm": 4664.22095
+    },
+    "2": {
+     "retrieval_margin": -0.00296,
+     "participation_ratio": 168.82069,
+     "addr_sparsity": 0.65568,
+     "state_norm": 60570.47021,
+     "z_norm": 4427.82863
+    },
+    "3": {
+     "retrieval_margin": -0.0458,
+     "participation_ratio": 143.81108,
+     "addr_sparsity": 0.70879,
+     "state_norm": 58611.21875,
+     "z_norm": 4203.68268
+    },
+    "4": {
+     "retrieval_margin": -0.02338,
+     "participation_ratio": 129.36654,
+     "addr_sparsity": 0.73967,
+     "state_norm": 57570.94116,
+     "z_norm": 4164.43376
+    },
+    "5": {
+     "retrieval_margin": -0.02159,
+     "participation_ratio": 123.00446,
+     "addr_sparsity": 0.7535,
+     "state_norm": 58548.09839,
+     "z_norm": 4401.24318
+    }
+   }
+  },
+  {
+   "step": 23000,
+   "gate_k4": 0.2265625,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04637,
+     "participation_ratio": 201.34617,
+     "addr_sparsity": 0.5709,
+     "state_norm": 52035.29932,
+     "z_norm": 5609.28841
+    },
+    "1": {
+     "retrieval_margin": -0.02956,
+     "participation_ratio": 194.79951,
+     "addr_sparsity": 0.58575,
+     "state_norm": 56452.41235,
+     "z_norm": 4421.06937
+    },
+    "2": {
+     "retrieval_margin": -0.0217,
+     "participation_ratio": 154.58738,
+     "addr_sparsity": 0.67979,
+     "state_norm": 59608.65063,
+     "z_norm": 4287.04088
+    },
+    "3": {
+     "retrieval_margin": -0.09402,
+     "participation_ratio": 130.03238,
+     "addr_sparsity": 0.73653,
+     "state_norm": 57843.55713,
+     "z_norm": 4088.30307
+    },
+    "4": {
+     "retrieval_margin": -0.07558,
+     "participation_ratio": 124.02515,
+     "addr_sparsity": 0.75149,
+     "state_norm": 55254.03223,
+     "z_norm": 3961.76888
+    },
+    "5": {
+     "retrieval_margin": -0.04413,
+     "participation_ratio": 123.1216,
+     "addr_sparsity": 0.75209,
+     "state_norm": 55266.27075,
+     "z_norm": 4139.1084
+    }
+   }
+  },
+  {
+   "step": 24000,
+   "gate_k4": 0.33984375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04327,
+     "participation_ratio": 201.3355,
+     "addr_sparsity": 0.57053,
+     "state_norm": 54448.44678,
+     "z_norm": 5827.14468
+    },
+    "1": {
+     "retrieval_margin": -0.02935,
+     "participation_ratio": 195.14679,
+     "addr_sparsity": 0.58394,
+     "state_norm": 55121.15381,
+     "z_norm": 4294.28751
+    },
+    "2": {
+     "retrieval_margin": -0.05737,
+     "participation_ratio": 162.03227,
+     "addr_sparsity": 0.66512,
+     "state_norm": 53767.62598,
+     "z_norm": 3823.02994
+    },
+    "3": {
+     "retrieval_margin": -0.15231,
+     "participation_ratio": 142.54176,
+     "addr_sparsity": 0.70599,
+     "state_norm": 51193.04443,
+     "z_norm": 3597.00922
+    },
+    "4": {
+     "retrieval_margin": -0.13871,
+     "participation_ratio": 129.17999,
+     "addr_sparsity": 0.73196,
+     "state_norm": 49354.91309,
+     "z_norm": 3560.28116
+    },
+    "5": {
+     "retrieval_margin": -0.02396,
+     "participation_ratio": 125.04802,
+     "addr_sparsity": 0.73865,
+     "state_norm": 50178.87231,
+     "z_norm": 3834.96071
+    }
+   }
+  },
+  {
+   "step": 25000,
+   "gate_k4": 0.25,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03729,
+     "participation_ratio": 203.13512,
+     "addr_sparsity": 0.56826,
+     "state_norm": 53092.80981,
+     "z_norm": 5661.11798
+    },
+    "1": {
+     "retrieval_margin": -0.0187,
+     "participation_ratio": 189.46369,
+     "addr_sparsity": 0.59908,
+     "state_norm": 56697.18286,
+     "z_norm": 4371.4671
+    },
+    "2": {
+     "retrieval_margin": -0.0683,
+     "participation_ratio": 158.63516,
+     "addr_sparsity": 0.67378,
+     "state_norm": 59597.60693,
+     "z_norm": 4195.30095
+    },
+    "3": {
+     "retrieval_margin": -0.10258,
+     "participation_ratio": 140.50046,
+     "addr_sparsity": 0.71252,
+     "state_norm": 59412.21484,
+     "z_norm": 4117.71556
+    },
+    "4": {
+     "retrieval_margin": -0.10446,
+     "participation_ratio": 129.06597,
+     "addr_sparsity": 0.7365,
+     "state_norm": 57253.38647,
+     "z_norm": 4041.09196
+    },
+    "5": {
+     "retrieval_margin": -0.03011,
+     "participation_ratio": 127.29614,
+     "addr_sparsity": 0.73855,
+     "state_norm": 55156.43213,
+     "z_norm": 4062.89957
+    }
+   }
+  },
+  {
+   "step": 26000,
+   "gate_k4": 0.1796875,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04866,
+     "participation_ratio": 198.3265,
+     "addr_sparsity": 0.57436,
+     "state_norm": 50527.81543,
+     "z_norm": 5258.16693
+    },
+    "1": {
+     "retrieval_margin": -0.01292,
+     "participation_ratio": 182.35166,
+     "addr_sparsity": 0.61584,
+     "state_norm": 53961.68384,
+     "z_norm": 4207.93509
+    },
+    "2": {
+     "retrieval_margin": -0.04504,
+     "participation_ratio": 154.14704,
+     "addr_sparsity": 0.67336,
+     "state_norm": 58709.57568,
+     "z_norm": 4300.41873
+    },
+    "3": {
+     "retrieval_margin": -0.14331,
+     "participation_ratio": 133.42743,
+     "addr_sparsity": 0.72007,
+     "state_norm": 61224.60522,
+     "z_norm": 4489.28311
+    },
+    "4": {
+     "retrieval_margin": -0.06668,
+     "participation_ratio": 127.34464,
+     "addr_sparsity": 0.73403,
+     "state_norm": 60945.3623,
+     "z_norm": 4628.9447
+    },
+    "5": {
+     "retrieval_margin": -0.04042,
+     "participation_ratio": 139.31897,
+     "addr_sparsity": 0.70102,
+     "state_norm": 61309.60962,
+     "z_norm": 4964.53983
+    }
+   }
+  },
+  {
+   "step": 27000,
+   "gate_k4": 0.22265625,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03804,
+     "participation_ratio": 202.9646,
+     "addr_sparsity": 0.56342,
+     "state_norm": 53613.06445,
+     "z_norm": 5651.0023
+    },
+    "1": {
+     "retrieval_margin": -0.02799,
+     "participation_ratio": 205.3774,
+     "addr_sparsity": 0.56207,
+     "state_norm": 55299.73828,
+     "z_norm": 4283.68797
+    },
+    "2": {
+     "retrieval_margin": 0.00486,
+     "participation_ratio": 160.22093,
+     "addr_sparsity": 0.65874,
+     "state_norm": 57040.34595,
+     "z_norm": 4109.19675
+    },
+    "3": {
+     "retrieval_margin": -0.03981,
+     "participation_ratio": 134.59205,
+     "addr_sparsity": 0.71797,
+     "state_norm": 56520.10571,
+     "z_norm": 4020.07016
+    },
+    "4": {
+     "retrieval_margin": -0.04114,
+     "participation_ratio": 125.20933,
+     "addr_sparsity": 0.73983,
+     "state_norm": 55333.89062,
+     "z_norm": 4013.21289
+    },
+    "5": {
+     "retrieval_margin": -0.01988,
+     "participation_ratio": 123.79269,
+     "addr_sparsity": 0.74325,
+     "state_norm": 55219.84717,
+     "z_norm": 4265.63899
+    }
+   }
+  },
+  {
+   "step": 28000,
+   "gate_k4": 0.20703125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04947,
+     "participation_ratio": 204.32318,
+     "addr_sparsity": 0.56378,
+     "state_norm": 55859.61255,
+     "z_norm": 5982.34923
+    },
+    "1": {
+     "retrieval_margin": -0.02403,
+     "participation_ratio": 201.54113,
+     "addr_sparsity": 0.568,
+     "state_norm": 63537.14014,
+     "z_norm": 4836.59245
+    },
+    "2": {
+     "retrieval_margin": -0.07436,
+     "participation_ratio": 145.30275,
+     "addr_sparsity": 0.69458,
+     "state_norm": 66246.64062,
+     "z_norm": 4604.67728
+    },
+    "3": {
+     "retrieval_margin": -0.14539,
+     "participation_ratio": 120.46506,
+     "addr_sparsity": 0.7498,
+     "state_norm": 65847.96045,
+     "z_norm": 4468.65161
+    },
+    "4": {
+     "retrieval_margin": -0.17338,
+     "participation_ratio": 113.32349,
+     "addr_sparsity": 0.76389,
+     "state_norm": 66164.01807,
+     "z_norm": 4559.74074
+    },
+    "5": {
+     "retrieval_margin": -0.08795,
+     "participation_ratio": 115.10564,
+     "addr_sparsity": 0.75807,
+     "state_norm": 66110.87427,
+     "z_norm": 4837.30132
+    }
+   }
+  },
+  {
+   "step": 29000,
+   "gate_k4": 0.25,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04212,
+     "participation_ratio": 205.9607,
+     "addr_sparsity": 0.56328,
+     "state_norm": 56785.26807,
+     "z_norm": 5999.29305
+    },
+    "1": {
+     "retrieval_margin": -0.02215,
+     "participation_ratio": 200.25187,
+     "addr_sparsity": 0.57993,
+     "state_norm": 59583.7666,
+     "z_norm": 4625.55595
+    },
+    "2": {
+     "retrieval_margin": -0.01983,
+     "participation_ratio": 151.09333,
+     "addr_sparsity": 0.68726,
+     "state_norm": 57916.92065,
+     "z_norm": 4122.17175
+    },
+    "3": {
+     "retrieval_margin": -0.09035,
+     "participation_ratio": 128.63527,
+     "addr_sparsity": 0.73488,
+     "state_norm": 57617.17871,
+     "z_norm": 4087.31392
+    },
+    "4": {
+     "retrieval_margin": -0.05647,
+     "participation_ratio": 121.72948,
+     "addr_sparsity": 0.74727,
+     "state_norm": 58527.30273,
+     "z_norm": 4312.62085
+    },
+    "5": {
+     "retrieval_margin": -0.02079,
+     "participation_ratio": 123.65878,
+     "addr_sparsity": 0.7405,
+     "state_norm": 60370.84253,
+     "z_norm": 4768.38957
+    }
+   }
+  },
+  {
+   "step": 30000,
+   "gate_k4": 0.2578125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.038,
+     "participation_ratio": 211.56552,
+     "addr_sparsity": 0.55109,
+     "state_norm": 56175.06763,
+     "z_norm": 5947.25916
+    },
+    "1": {
+     "retrieval_margin": -0.02364,
+     "participation_ratio": 206.16905,
+     "addr_sparsity": 0.55542,
+     "state_norm": 57327.01318,
+     "z_norm": 4451.77191
+    },
+    "2": {
+     "retrieval_margin": -0.05726,
+     "participation_ratio": 154.36689,
+     "addr_sparsity": 0.67374,
+     "state_norm": 56103.73706,
+     "z_norm": 4000.26526
+    },
+    "3": {
+     "retrieval_margin": -0.12766,
+     "participation_ratio": 133.87101,
+     "addr_sparsity": 0.72433,
+     "state_norm": 56105.03223,
+     "z_norm": 3992.07742
+    },
+    "4": {
+     "retrieval_margin": -0.08435,
+     "participation_ratio": 128.15661,
+     "addr_sparsity": 0.73793,
+     "state_norm": 53364.23877,
+     "z_norm": 3934.55574
+    },
+    "5": {
+     "retrieval_margin": -0.02536,
+     "participation_ratio": 134.6499,
+     "addr_sparsity": 0.72045,
+     "state_norm": 54941.28735,
+     "z_norm": 4353.27899
+    }
+   }
+  },
+  {
+   "step": 31000,
+   "gate_k4": 0.32421875,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.0579,
+     "participation_ratio": 210.07454,
+     "addr_sparsity": 0.55101,
+     "state_norm": 58231.31396,
+     "z_norm": 6096.34982
+    },
+    "1": {
+     "retrieval_margin": -0.01932,
+     "participation_ratio": 215.43932,
+     "addr_sparsity": 0.54431,
+     "state_norm": 55000.44653,
+     "z_norm": 4225.92522
+    },
+    "2": {
+     "retrieval_margin": -0.04074,
+     "participation_ratio": 180.50471,
+     "addr_sparsity": 0.62053,
+     "state_norm": 51536.15723,
+     "z_norm": 3667.54776
+    },
+    "3": {
+     "retrieval_margin": -0.09876,
+     "participation_ratio": 150.5658,
+     "addr_sparsity": 0.68435,
+     "state_norm": 49753.09644,
+     "z_norm": 3515.76497
+    },
+    "4": {
+     "retrieval_margin": -0.0956,
+     "participation_ratio": 133.30663,
+     "addr_sparsity": 0.71946,
+     "state_norm": 50702.03198,
+     "z_norm": 3682.48898
+    },
+    "5": {
+     "retrieval_margin": -0.03093,
+     "participation_ratio": 127.56943,
+     "addr_sparsity": 0.72919,
+     "state_norm": 53036.40405,
+     "z_norm": 4082.41541
+    }
+   }
+  },
+  {
+   "step": 32000,
+   "gate_k4": 0.3203125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.05049,
+     "participation_ratio": 214.81358,
+     "addr_sparsity": 0.54023,
+     "state_norm": 54385.03052,
+     "z_norm": 5611.44418
+    },
+    "1": {
+     "retrieval_margin": -0.03103,
+     "participation_ratio": 203.82045,
+     "addr_sparsity": 0.57481,
+     "state_norm": 51995.36743,
+     "z_norm": 3969.78996
+    },
+    "2": {
+     "retrieval_margin": -0.00978,
+     "participation_ratio": 178.62424,
+     "addr_sparsity": 0.62468,
+     "state_norm": 49152.61768,
+     "z_norm": 3465.78723
+    },
+    "3": {
+     "retrieval_margin": -0.10264,
+     "participation_ratio": 151.09414,
+     "addr_sparsity": 0.6836,
+     "state_norm": 48064.95923,
+     "z_norm": 3346.51558
+    },
+    "4": {
+     "retrieval_margin": -0.05954,
+     "participation_ratio": 134.13968,
+     "addr_sparsity": 0.72043,
+     "state_norm": 49444.88745,
+     "z_norm": 3536.72992
+    },
+    "5": {
+     "retrieval_margin": -0.01241,
+     "participation_ratio": 128.14828,
+     "addr_sparsity": 0.7321,
+     "state_norm": 52479.49072,
+     "z_norm": 4021.15231
+    }
+   }
+  },
+  {
+   "step": 33000,
+   "gate_k4": 0.25,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.0471,
+     "participation_ratio": 211.83846,
+     "addr_sparsity": 0.55152,
+     "state_norm": 52025.48706,
+     "z_norm": 5302.83655
+    },
+    "1": {
+     "retrieval_margin": -0.01723,
+     "participation_ratio": 208.76052,
+     "addr_sparsity": 0.55329,
+     "state_norm": 52416.6875,
+     "z_norm": 4072.61391
+    },
+    "2": {
+     "retrieval_margin": -0.01155,
+     "participation_ratio": 161.941,
+     "addr_sparsity": 0.66048,
+     "state_norm": 52030.61621,
+     "z_norm": 3739.80959
+    },
+    "3": {
+     "retrieval_margin": -0.09506,
+     "participation_ratio": 137.14766,
+     "addr_sparsity": 0.71247,
+     "state_norm": 53547.55249,
+     "z_norm": 3793.54729
+    },
+    "4": {
+     "retrieval_margin": -0.0591,
+     "participation_ratio": 126.69786,
+     "addr_sparsity": 0.73533,
+     "state_norm": 56753.62549,
+     "z_norm": 4145.18472
+    },
+    "5": {
+     "retrieval_margin": -0.02528,
+     "participation_ratio": 138.41352,
+     "addr_sparsity": 0.71096,
+     "state_norm": 57585.8457,
+     "z_norm": 4625.47418
+    }
+   }
+  },
+  {
+   "step": 34000,
+   "gate_k4": 0.203125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04167,
+     "participation_ratio": 213.9203,
+     "addr_sparsity": 0.55098,
+     "state_norm": 54835.80615,
+     "z_norm": 5600.03711
+    },
+    "1": {
+     "retrieval_margin": -0.03052,
+     "participation_ratio": 204.80597,
+     "addr_sparsity": 0.56868,
+     "state_norm": 56443.33374,
+     "z_norm": 4395.96986
+    },
+    "2": {
+     "retrieval_margin": -0.03279,
+     "participation_ratio": 163.71658,
+     "addr_sparsity": 0.65506,
+     "state_norm": 58054.1687,
+     "z_norm": 4203.30101
+    },
+    "3": {
+     "retrieval_margin": -0.09674,
+     "participation_ratio": 130.85236,
+     "addr_sparsity": 0.72586,
+     "state_norm": 59800.94092,
+     "z_norm": 4265.79022
+    },
+    "4": {
+     "retrieval_margin": -0.04891,
+     "participation_ratio": 122.40929,
+     "addr_sparsity": 0.7465,
+     "state_norm": 60384.96338,
+     "z_norm": 4386.66219
+    },
+    "5": {
+     "retrieval_margin": -0.02009,
+     "participation_ratio": 119.65169,
+     "addr_sparsity": 0.75369,
+     "state_norm": 61051.84302,
+     "z_norm": 4633.24802
+    }
+   }
+  },
+  {
+   "step": 35000,
+   "gate_k4": 0.3125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03533,
+     "participation_ratio": 214.98781,
+     "addr_sparsity": 0.54518,
+     "state_norm": 53632.3252,
+     "z_norm": 5535.12067
+    },
+    "1": {
+     "retrieval_margin": -0.02145,
+     "participation_ratio": 206.42915,
+     "addr_sparsity": 0.55767,
+     "state_norm": 51852.39893,
+     "z_norm": 3983.87669
+    },
+    "2": {
+     "retrieval_margin": 0.01773,
+     "participation_ratio": 178.66911,
+     "addr_sparsity": 0.62894,
+     "state_norm": 49350.52246,
+     "z_norm": 3521.51552
+    },
+    "3": {
+     "retrieval_margin": -0.06662,
+     "participation_ratio": 158.33461,
+     "addr_sparsity": 0.67525,
+     "state_norm": 49063.89502,
+     "z_norm": 3466.11327
+    },
+    "4": {
+     "retrieval_margin": -0.07355,
+     "participation_ratio": 146.82612,
+     "addr_sparsity": 0.69924,
+     "state_norm": 50246.47583,
+     "z_norm": 3639.07304
+    },
+    "5": {
+     "retrieval_margin": -0.00944,
+     "participation_ratio": 138.18684,
+     "addr_sparsity": 0.71987,
+     "state_norm": 52569.17236,
+     "z_norm": 4025.45836
+    }
+   }
+  },
+  {
+   "step": 36000,
+   "gate_k4": 0.35546875,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03812,
+     "participation_ratio": 216.39652,
+     "addr_sparsity": 0.54548,
+     "state_norm": 53311.92334,
+     "z_norm": 5493.5509
+    },
+    "1": {
+     "retrieval_margin": -0.0161,
+     "participation_ratio": 206.20869,
+     "addr_sparsity": 0.56992,
+     "state_norm": 52932.50928,
+     "z_norm": 4049.99031
+    },
+    "2": {
+     "retrieval_margin": -0.01236,
+     "participation_ratio": 168.7098,
+     "addr_sparsity": 0.65128,
+     "state_norm": 50884.73853,
+     "z_norm": 3612.04056
+    },
+    "3": {
+     "retrieval_margin": -0.06476,
+     "participation_ratio": 148.16483,
+     "addr_sparsity": 0.69821,
+     "state_norm": 50208.21265,
+     "z_norm": 3523.07205
+    },
+    "4": {
+     "retrieval_margin": -0.05764,
+     "participation_ratio": 138.52546,
+     "addr_sparsity": 0.71818,
+     "state_norm": 51290.20508,
+     "z_norm": 3662.52359
+    },
+    "5": {
+     "retrieval_margin": -0.03347,
+     "participation_ratio": 133.17565,
+     "addr_sparsity": 0.72716,
+     "state_norm": 53439.8396,
+     "z_norm": 4059.56384
+    }
+   }
+  },
+  {
+   "step": 37000,
+   "gate_k4": 0.37109375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03607,
+     "participation_ratio": 213.21927,
+     "addr_sparsity": 0.55202,
+     "state_norm": 56296.78613,
+     "z_norm": 5849.24365
+    },
+    "1": {
+     "retrieval_margin": -0.02663,
+     "participation_ratio": 203.35315,
+     "addr_sparsity": 0.5771,
+     "state_norm": 56735.1189,
+     "z_norm": 4364.9769
+    },
+    "2": {
+     "retrieval_margin": -0.00904,
+     "participation_ratio": 174.53848,
+     "addr_sparsity": 0.63562,
+     "state_norm": 55940.20215,
+     "z_norm": 3965.69989
+    },
+    "3": {
+     "retrieval_margin": -0.05807,
+     "participation_ratio": 153.99305,
+     "addr_sparsity": 0.67915,
+     "state_norm": 53963.51221,
+     "z_norm": 3780.99617
+    },
+    "4": {
+     "retrieval_margin": -0.05937,
+     "participation_ratio": 140.50742,
+     "addr_sparsity": 0.70986,
+     "state_norm": 54647.17114,
+     "z_norm": 3903.99295
+    },
+    "5": {
+     "retrieval_margin": -0.01677,
+     "participation_ratio": 151.52256,
+     "addr_sparsity": 0.67902,
+     "state_norm": 58614.23779,
+     "z_norm": 4523.99406
+    }
+   }
+  },
+  {
+   "step": 38000,
+   "gate_k4": 0.42578125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03986,
+     "participation_ratio": 211.81312,
+     "addr_sparsity": 0.55408,
+     "state_norm": 57189.04614,
+     "z_norm": 5858.06099
+    },
+    "1": {
+     "retrieval_margin": -0.02691,
+     "participation_ratio": 196.994,
+     "addr_sparsity": 0.5851,
+     "state_norm": 51841.1311,
+     "z_norm": 4026.86687
+    },
+    "2": {
+     "retrieval_margin": 0.01023,
+     "participation_ratio": 165.62553,
+     "addr_sparsity": 0.65311,
+     "state_norm": 49784.41187,
+     "z_norm": 3562.93066
+    },
+    "3": {
+     "retrieval_margin": -0.06342,
+     "participation_ratio": 145.22353,
+     "addr_sparsity": 0.69673,
+     "state_norm": 48485.1084,
+     "z_norm": 3422.517
+    },
+    "4": {
+     "retrieval_margin": -0.08068,
+     "participation_ratio": 142.29447,
+     "addr_sparsity": 0.70421,
+     "state_norm": 48816.18042,
+     "z_norm": 3507.3148
+    },
+    "5": {
+     "retrieval_margin": -0.01848,
+     "participation_ratio": 165.88879,
+     "addr_sparsity": 0.64728,
+     "state_norm": 53277.29468,
+     "z_norm": 4067.63614
+    }
+   }
+  },
+  {
+   "step": 39000,
+   "gate_k4": 0.33984375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.05041,
+     "participation_ratio": 210.56407,
+     "addr_sparsity": 0.5565,
+     "state_norm": 56101.60913,
+     "z_norm": 5777.73018
+    },
+    "1": {
+     "retrieval_margin": -0.03468,
+     "participation_ratio": 203.83354,
+     "addr_sparsity": 0.57295,
+     "state_norm": 57486.80884,
+     "z_norm": 4464.83072
+    },
+    "2": {
+     "retrieval_margin": 0.02936,
+     "participation_ratio": 170.31124,
+     "addr_sparsity": 0.64911,
+     "state_norm": 56859.00562,
+     "z_norm": 4110.29309
+    },
+    "3": {
+     "retrieval_margin": -0.05096,
+     "participation_ratio": 145.4791,
+     "addr_sparsity": 0.70144,
+     "state_norm": 55907.98584,
+     "z_norm": 4027.875
+    },
+    "4": {
+     "retrieval_margin": -0.04608,
+     "participation_ratio": 145.32816,
+     "addr_sparsity": 0.69759,
+     "state_norm": 56843.51074,
+     "z_norm": 4243.79712
+    },
+    "5": {
+     "retrieval_margin": -0.04287,
+     "participation_ratio": 161.5015,
+     "addr_sparsity": 0.65764,
+     "state_norm": 57267.5647,
+     "z_norm": 4715.70407
+    }
+   }
+  },
+  {
+   "step": 40000,
+   "gate_k4": 0.30078125,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03952,
+     "participation_ratio": 210.42038,
+     "addr_sparsity": 0.55134,
+     "state_norm": 52331.11597,
+     "z_norm": 5280.11836
+    },
+    "1": {
+     "retrieval_margin": -0.02211,
+     "participation_ratio": 203.07701,
+     "addr_sparsity": 0.57745,
+     "state_norm": 56726.48193,
+     "z_norm": 4353.69681
+    },
+    "2": {
+     "retrieval_margin": -0.02023,
+     "participation_ratio": 175.24719,
+     "addr_sparsity": 0.63581,
+     "state_norm": 56225.81909,
+     "z_norm": 4004.96999
+    },
+    "3": {
+     "retrieval_margin": -0.06001,
+     "participation_ratio": 142.17922,
+     "addr_sparsity": 0.70793,
+     "state_norm": 58416.78418,
+     "z_norm": 4091.25101
+    },
+    "4": {
+     "retrieval_margin": -0.05783,
+     "participation_ratio": 140.35363,
+     "addr_sparsity": 0.71248,
+     "state_norm": 63471.55005,
+     "z_norm": 4541.95416
+    },
+    "5": {
+     "retrieval_margin": -0.04445,
+     "participation_ratio": 145.40161,
+     "addr_sparsity": 0.69325,
+     "state_norm": 68957.09131,
+     "z_norm": 5318.77898
+    }
+   }
+  },
+  {
+   "step": 41000,
+   "gate_k4": 0.37109375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03914,
+     "participation_ratio": 213.23315,
+     "addr_sparsity": 0.54623,
+     "state_norm": 55336.15234,
+     "z_norm": 5586.44994
+    },
+    "1": {
+     "retrieval_margin": -0.02333,
+     "participation_ratio": 206.53168,
+     "addr_sparsity": 0.56701,
+     "state_norm": 57251.69214,
+     "z_norm": 4399.74762
+    },
+    "2": {
+     "retrieval_margin": 0.00972,
+     "participation_ratio": 162.78154,
+     "addr_sparsity": 0.65926,
+     "state_norm": 60891.16992,
+     "z_norm": 4335.66248
+    },
+    "3": {
+     "retrieval_margin": -0.05841,
+     "participation_ratio": 140.32977,
+     "addr_sparsity": 0.70461,
+     "state_norm": 64073.35986,
+     "z_norm": 4495.29433
+    },
+    "4": {
+     "retrieval_margin": -0.08874,
+     "participation_ratio": 135.16846,
+     "addr_sparsity": 0.71332,
+     "state_norm": 66841.92456,
+     "z_norm": 4780.04491
+    },
+    "5": {
+     "retrieval_margin": -0.02594,
+     "participation_ratio": 130.72136,
+     "addr_sparsity": 0.72365,
+     "state_norm": 67591.27783,
+     "z_norm": 5143.50742
+    }
+   }
+  },
+  {
+   "step": 42000,
+   "gate_k4": 0.4765625,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04924,
+     "participation_ratio": 210.45936,
+     "addr_sparsity": 0.55149,
+     "state_norm": 51359.44312,
+     "z_norm": 5360.21629
+    },
+    "1": {
+     "retrieval_margin": -0.02907,
+     "participation_ratio": 201.00563,
+     "addr_sparsity": 0.57998,
+     "state_norm": 54508.54614,
+     "z_norm": 4270.82556
+    },
+    "2": {
+     "retrieval_margin": -0.02751,
+     "participation_ratio": 165.41246,
+     "addr_sparsity": 0.65283,
+     "state_norm": 57536.21216,
+     "z_norm": 4212.31487
+    },
+    "3": {
+     "retrieval_margin": -0.09746,
+     "participation_ratio": 143.40365,
+     "addr_sparsity": 0.69435,
+     "state_norm": 59557.57983,
+     "z_norm": 4354.96808
+    },
+    "4": {
+     "retrieval_margin": -0.08189,
+     "participation_ratio": 137.36059,
+     "addr_sparsity": 0.70547,
+     "state_norm": 61649.2085,
+     "z_norm": 4708.16039
+    },
+    "5": {
+     "retrieval_margin": -0.02227,
+     "participation_ratio": 141.86682,
+     "addr_sparsity": 0.69396,
+     "state_norm": 64042.24316,
+     "z_norm": 5279.9366
+    }
+   }
+  },
+  {
+   "step": 43000,
+   "gate_k4": 0.3984375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04991,
+     "participation_ratio": 213.4696,
+     "addr_sparsity": 0.54972,
+     "state_norm": 53021.4541,
+     "z_norm": 5520.94397
+    },
+    "1": {
+     "retrieval_margin": -0.02225,
+     "participation_ratio": 206.36584,
+     "addr_sparsity": 0.56759,
+     "state_norm": 55701.7644,
+     "z_norm": 4295.8143
+    },
+    "2": {
+     "retrieval_margin": -0.0021,
+     "participation_ratio": 165.5222,
+     "addr_sparsity": 0.65516,
+     "state_norm": 56243.80933,
+     "z_norm": 3997.75224
+    },
+    "3": {
+     "retrieval_margin": -0.1121,
+     "participation_ratio": 142.06597,
+     "addr_sparsity": 0.70189,
+     "state_norm": 56000.56128,
+     "z_norm": 3935.14948
+    },
+    "4": {
+     "retrieval_margin": -0.10138,
+     "participation_ratio": 132.1946,
+     "addr_sparsity": 0.72049,
+     "state_norm": 58252.06152,
+     "z_norm": 4216.54871
+    },
+    "5": {
+     "retrieval_margin": -0.02265,
+     "participation_ratio": 134.30896,
+     "addr_sparsity": 0.71419,
+     "state_norm": 61083.60034,
+     "z_norm": 4807.3907
+    }
+   }
+  },
+  {
+   "step": 44000,
+   "gate_k4": 0.359375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04441,
+     "participation_ratio": 213.95583,
+     "addr_sparsity": 0.54948,
+     "state_norm": 54425.19067,
+     "z_norm": 5655.47664
+    },
+    "1": {
+     "retrieval_margin": -0.03995,
+     "participation_ratio": 197.22701,
+     "addr_sparsity": 0.59286,
+     "state_norm": 65629.29004,
+     "z_norm": 5058.50568
+    },
+    "2": {
+     "retrieval_margin": 0.02149,
+     "participation_ratio": 163.50638,
+     "addr_sparsity": 0.65967,
+     "state_norm": 66897.48657,
+     "z_norm": 4766.14491
+    },
+    "3": {
+     "retrieval_margin": -0.00463,
+     "participation_ratio": 143.67673,
+     "addr_sparsity": 0.70005,
+     "state_norm": 66777.39136,
+     "z_norm": 4670.53519
+    },
+    "4": {
+     "retrieval_margin": -0.05949,
+     "participation_ratio": 140.24363,
+     "addr_sparsity": 0.71056,
+     "state_norm": 68264.677,
+     "z_norm": 4847.76624
+    },
+    "5": {
+     "retrieval_margin": -0.03811,
+     "participation_ratio": 142.80265,
+     "addr_sparsity": 0.70105,
+     "state_norm": 72180.3606,
+     "z_norm": 5442.03883
+    }
+   }
+  },
+  {
+   "step": 45000,
+   "gate_k4": 0.2265625,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03911,
+     "participation_ratio": 215.98211,
+     "addr_sparsity": 0.54374,
+     "state_norm": 52457.86914,
+     "z_norm": 5368.56688
+    },
+    "1": {
+     "retrieval_margin": -0.04457,
+     "participation_ratio": 208.6614,
+     "addr_sparsity": 0.55633,
+     "state_norm": 52638.29248,
+     "z_norm": 4131.35544
+    },
+    "2": {
+     "retrieval_margin": 0.00788,
+     "participation_ratio": 169.60678,
+     "addr_sparsity": 0.64354,
+     "state_norm": 52913.55542,
+     "z_norm": 3863.22603
+    },
+    "3": {
+     "retrieval_margin": -0.05655,
+     "participation_ratio": 151.11245,
+     "addr_sparsity": 0.68058,
+     "state_norm": 54031.28711,
+     "z_norm": 3874.49431
+    },
+    "4": {
+     "retrieval_margin": -0.03606,
+     "participation_ratio": 139.04742,
+     "addr_sparsity": 0.70908,
+     "state_norm": 57378.96948,
+     "z_norm": 4168.69479
+    },
+    "5": {
+     "retrieval_margin": -0.01972,
+     "participation_ratio": 134.12956,
+     "addr_sparsity": 0.71954,
+     "state_norm": 63699.57812,
+     "z_norm": 4916.66423
+    }
+   }
+  },
+  {
+   "step": 46000,
+   "gate_k4": 0.43359375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04359,
+     "participation_ratio": 214.59569,
+     "addr_sparsity": 0.54592,
+     "state_norm": 51679.87549,
+     "z_norm": 5271.12671
+    },
+    "1": {
+     "retrieval_margin": -0.02313,
+     "participation_ratio": 206.1696,
+     "addr_sparsity": 0.55531,
+     "state_norm": 53200.75098,
+     "z_norm": 4103.18462
+    },
+    "2": {
+     "retrieval_margin": -0.01267,
+     "participation_ratio": 163.05476,
+     "addr_sparsity": 0.65835,
+     "state_norm": 53981.99658,
+     "z_norm": 3889.48157
+    },
+    "3": {
+     "retrieval_margin": -0.09099,
+     "participation_ratio": 137.37313,
+     "addr_sparsity": 0.71273,
+     "state_norm": 56618.83765,
+     "z_norm": 4021.55457
+    },
+    "4": {
+     "retrieval_margin": -0.08081,
+     "participation_ratio": 132.17378,
+     "addr_sparsity": 0.72355,
+     "state_norm": 62653.16406,
+     "z_norm": 4543.7805
+    },
+    "5": {
+     "retrieval_margin": -0.03078,
+     "participation_ratio": 136.13378,
+     "addr_sparsity": 0.70883,
+     "state_norm": 70945.81885,
+     "z_norm": 5571.27232
+    }
+   }
+  },
+  {
+   "step": 47000,
+   "gate_k4": 0.43359375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04397,
+     "participation_ratio": 209.54993,
+     "addr_sparsity": 0.56009,
+     "state_norm": 49150.95728,
+     "z_norm": 5000.45529
+    },
+    "1": {
+     "retrieval_margin": -0.02316,
+     "participation_ratio": 195.85174,
+     "addr_sparsity": 0.58738,
+     "state_norm": 52220.26831,
+     "z_norm": 4011.37947
+    },
+    "2": {
+     "retrieval_margin": 0.00672,
+     "participation_ratio": 161.80435,
+     "addr_sparsity": 0.65822,
+     "state_norm": 52336.09302,
+     "z_norm": 3746.38177
+    },
+    "3": {
+     "retrieval_margin": -0.06181,
+     "participation_ratio": 144.41776,
+     "addr_sparsity": 0.69488,
+     "state_norm": 53662.15039,
+     "z_norm": 3767.86092
+    },
+    "4": {
+     "retrieval_margin": -0.12044,
+     "participation_ratio": 135.81669,
+     "addr_sparsity": 0.7155,
+     "state_norm": 57440.75977,
+     "z_norm": 4063.71774
+    },
+    "5": {
+     "retrieval_margin": -0.04533,
+     "participation_ratio": 132.22154,
+     "addr_sparsity": 0.72301,
+     "state_norm": 62731.43872,
+     "z_norm": 4724.92046
+    }
+   }
+  },
+  {
+   "step": 48000,
+   "gate_k4": 0.37109375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.03719,
+     "participation_ratio": 213.8518,
+     "addr_sparsity": 0.5523,
+     "state_norm": 50195.32007,
+     "z_norm": 5031.78009
+    },
+    "1": {
+     "retrieval_margin": -0.03436,
+     "participation_ratio": 197.97676,
+     "addr_sparsity": 0.58451,
+     "state_norm": 53415.40625,
+     "z_norm": 4138.01085
+    },
+    "2": {
+     "retrieval_margin": 0.01205,
+     "participation_ratio": 155.51892,
+     "addr_sparsity": 0.67599,
+     "state_norm": 53096.17285,
+     "z_norm": 3813.59726
+    },
+    "3": {
+     "retrieval_margin": -0.06219,
+     "participation_ratio": 137.24674,
+     "addr_sparsity": 0.71523,
+     "state_norm": 53769.84692,
+     "z_norm": 3801.65727
+    },
+    "4": {
+     "retrieval_margin": -0.0467,
+     "participation_ratio": 128.17506,
+     "addr_sparsity": 0.73665,
+     "state_norm": 55716.53076,
+     "z_norm": 3967.58197
+    },
+    "5": {
+     "retrieval_margin": -0.02392,
+     "participation_ratio": 125.23122,
+     "addr_sparsity": 0.74348,
+     "state_norm": 61574.22852,
+     "z_norm": 4577.01276
+    }
+   }
+  },
+  {
+   "step": 49000,
+   "gate_k4": 0.3984375,
+   "levels": {
+    "0": {
+     "retrieval_margin": -0.04072,
+     "participation_ratio": 216.01157,
+     "addr_sparsity": 0.54745,
+     "state_norm": 49879.09399,
+     "z_norm": 5145.15155
+    },
+    "1": {
+     "retrieval_margin": -0.03216,
+     "participation_ratio": 196.17517,
+     "addr_sparsity": 0.58267,
+     "state_norm": 53676.35474,
+     "z_norm": 4152.73038
+    },
+    "2": {
+     "retrieval_margin": -0.02143,
+     "participation_ratio": 165.74406,
+     "addr_sparsity": 0.6478,
+     "state_norm": 53698.84082,
+     "z_norm": 3822.48743
+    },
+    "3": {
+     "retrieval_margin": -0.09845,
+     "participation_ratio": 145.26173,
+     "addr_sparsity": 0.68988,
+     "state_norm": 54738.08325,
+     "z_norm": 3819.84711
+    },
+    "4": {
+     "retrieval_margin": -0.06221,
+     "participation_ratio": 132.98719,
+     "addr_sparsity": 0.7197,
+     "state_norm": 57976.948,
+     "z_norm": 4082.91273
+    },
+    "5": {
+     "retrieval_margin": -0.02511,
+     "participation_ratio": 130.51532,
+     "addr_sparsity": 0.72216,
+     "state_norm": 67854.64819,
+     "z_norm": 5033.02832
+    }
+   }
+  }
+ ],
+ "gate_by_step_sampled": {
+  "20000": 0.26953125,
+  "21000": 0.28515625,
+  "22000": 0.39453125,
+  "23000": 0.2265625,
+  "24000": 0.33984375,
+  "25000": 0.25,
+  "26000": 0.1796875,
+  "27000": 0.22265625,
+  "28000": 0.20703125,
+  "29000": 0.25,
+  "30000": 0.2578125,
+  "31000": 0.32421875,
+  "32000": 0.3203125,
+  "33000": 0.25,
+  "34000": 0.203125,
+  "35000": 0.3125,
+  "36000": 0.35546875,
+  "37000": 0.37109375,
+  "38000": 0.42578125,
+  "39000": 0.33984375,
+  "40000": 0.30078125,
+  "41000": 0.37109375,
+  "42000": 0.4765625,
+  "43000": 0.3984375,
+  "44000": 0.359375,
+  "45000": 0.2265625,
+  "46000": 0.43359375,
+  "47000": 0.43359375,
+  "48000": 0.37109375,
+  "49000": 0.3984375
+ }
+}
