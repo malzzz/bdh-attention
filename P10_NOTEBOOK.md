@@ -734,3 +734,29 @@ seed 10000 grokked 34–42k locally) — transition timing is hardware/
 software-numerics-sensitive. (c) FC absolute values are moderate
 (0.18–0.53), tracking gate_k4 at the same step (FC ≥ gate_k4, consistent
 with the E1b production-bottleneck direction).
+
+## Entry 021 — state-instrumentation built + validated; preliminary post-transition read (2026-08-23)
+
+Built `p10/grok_state_instr.py` (hooking BDH._level to capture per-level
+keys QR + accumulated state S + denominator z). Metrics per level:
+state-retrieval margin (read post-fact S with each fact's own key, cosine
+to the stored value minus best-other; value reference = captured level-L
+x_seq at the value position, NOT model.embed), address participation ratio,
+address-code sparsity, state/denominator norms.
+
+**Preliminary read on the entry-017 POST-transition (grokked) ckpt**
+(4 held-out episodes, CPU): retrieval margin slightly NEGATIVE at every
+level (−0.03…−0.007), participation ratio ~120–215 of N=1024, sparsity
+~0.52–0.73, |S| ~46k–91k. The negative per-level retrieval margin means a
+single level's state read with the fact key does not by itself separate
+the correct value — the competent output likely relies on multi-level /
+residual accumulation, so retrieval margin is a secondary signal; PR /
+sparsity / norms are the primary address-geometry candidates to track
+across the transition. Flagged for refinement (candidate: max-over-heads
+or residual-cumulative read).
+
+**Re-run status:** seed 10000 re-run on local 4090 with dense ckpts
+(dense-ckpt 20k–50k every 1k) is climbing (gate_k4 0.406 @ 13k) — earlier
+than entry-017's 34–42k jump, i.e. transition timing varies run-to-run.
+Next: run instrumentation across the dense ckpts to locate the transition
+discontinuity in PR/sparsity/norms (and refined retrieval).

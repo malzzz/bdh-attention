@@ -1,0 +1,48 @@
+{
+ "ckpt": "results/p10/grok/ckpt_gbf3_s10000.pt",
+ "n_ep": 4,
+ "levels": {
+  "0": {
+   "retrieval_margin": -0.03085,
+   "participation_ratio": 215.37768,
+   "addr_sparsity": 0.52151,
+   "state_norm": 45996.23242,
+   "z_norm": 5136.57642
+  },
+  "1": {
+   "retrieval_margin": -0.02441,
+   "participation_ratio": 168.38044,
+   "addr_sparsity": 0.64529,
+   "state_norm": 64876.48438,
+   "z_norm": 5620.66565
+  },
+  "2": {
+   "retrieval_margin": -0.00673,
+   "participation_ratio": 173.77539,
+   "addr_sparsity": 0.62778,
+   "state_norm": 87438.58203,
+   "z_norm": 6939.745
+  },
+  "3": {
+   "retrieval_margin": -0.01337,
+   "participation_ratio": 144.00098,
+   "addr_sparsity": 0.68756,
+   "state_norm": 78966.11133,
+   "z_norm": 5795.00586
+  },
+  "4": {
+   "retrieval_margin": -0.02858,
+   "participation_ratio": 122.54593,
+   "addr_sparsity": 0.72617,
+   "state_norm": 90884.74219,
+   "z_norm": 6540.57861
+  },
+  "5": {
+   "retrieval_margin": -0.00678,
+   "participation_ratio": 138.38129,
+   "addr_sparsity": 0.70204,
+   "state_norm": 78042.99512,
+   "z_norm": 5489.15417
+  }
+ }
+}
