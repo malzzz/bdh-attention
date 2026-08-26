@@ -1,14 +1,14 @@
 """Certificate-harness equivalence tests (repo discipline: every math
 change gets an equivalence test). Standalone; nothing here is imported by
-the trainer. Run: PYTHONPATH=/data/repos/bdh-attention python p7/certs/test_certs.py
+the trainer. Run: PYTHONPATH=/data/alchemical-rabbit/bdh-attention python p7/certs/test_certs.py
 """
 
 import sys
 
 import torch
 
-sys.path.insert(0, "/data/repos/bdh-attention")
-sys.path.insert(0, "/data/repos/bdh-investigation/constructions")  # READ-ONLY
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-investigation/constructions")  # READ-ONLY
 
 from p7.modeling import BDH, BDHConfig                      # noqa: E402
 from p7.certs.mirror_ext import MirrorBDH, from_p7          # noqa: E402

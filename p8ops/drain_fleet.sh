@@ -23,8 +23,8 @@
 #        drain_fleet.sh --destroy <label> ...   also tears down, but ONLY
 #                                               after verification passes
 set -u
-REPO=/data/repos/bdh-attention
-PY=/data/repos/bdh-poc/.venv/bin/python
+REPO=/data/alchemical-rabbit/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
 DESTROY=0
 [ "${1:-}" = "--destroy" ] && { DESTROY=1; shift; }
 cd "$REPO" || exit 1

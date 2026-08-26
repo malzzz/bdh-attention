@@ -17,7 +17,7 @@ The bdh-investigation README's 6e-8 is vs the official repo; the numbers
 here are vs OUR trainer (fp32) and are the ones the certificates inherit.
 Output committed to results/p8/certs/gate_mirror.json.
 
-Usage:  PYTHONPATH=/data/repos/bdh-attention python p7/certs/gate_mirror.py
+Usage:  PYTHONPATH=/data/alchemical-rabbit/bdh-attention python p7/certs/gate_mirror.py
 """
 
 import json
@@ -26,17 +26,17 @@ import sys
 
 import torch
 
-sys.path.insert(0, "/data/repos/bdh-attention")
-sys.path.insert(0, "/data/repos/bdh-investigation/constructions")  # READ-ONLY
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-investigation/constructions")  # READ-ONLY
 
 from p7.modeling import BDH, BDHConfig                     # noqa: E402
 from p7.certs.mirror_ext import MirrorBDH, from_p7, logits_from  # noqa: E402
 from bdh_level import BDHLevel                             # noqa: E402
 
-OUT = "/data/repos/bdh-attention/results/p8/certs/gate_mirror.json"
+OUT = "/data/alchemical-rabbit/bdh-attention/results/p8/certs/gate_mirror.json"
 CKPTS = {
-    "raw": "/data/repos/bdh-attention/results/p7/ckpt_bdh32r_f3_s0.pt",
-    "denom": "/data/repos/bdh-attention/results/p7/ckpt_bdh32d_f3_s0x.pt",
+    "raw": "/data/alchemical-rabbit/bdh-attention/results/p7/ckpt_bdh32r_f3_s0.pt",
+    "denom": "/data/alchemical-rabbit/bdh-attention/results/p7/ckpt_bdh32d_f3_s0x.pt",
 }
 # Gate bar (stated here, frozen in certificates.md): max relative logit
 # error <= 1e-4 per row, and zero argmax flips on trained checkpoints.

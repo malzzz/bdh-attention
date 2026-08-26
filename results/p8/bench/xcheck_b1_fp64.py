@@ -24,8 +24,8 @@ Sections
   G  torch._dynamo.explain graph-break count + contract-assert trip
      behaviour, eager and compiled
 
-Run: CUDA_VISIBLE_DEVICES= PYTHONPATH=/data/repos/bdh-attention \
-     /data/repos/bdh-poc/.venv/bin/python results/p8/bench/xcheck_b1_fp64.py
+Run: CUDA_VISIBLE_DEVICES= PYTHONPATH=/data/alchemical-rabbit/bdh-attention \
+     /data/alchemical-rabbit/bdh-poc/.venv/bin/python results/p8/bench/xcheck_b1_fp64.py
 """
 import math
 import subprocess
@@ -34,16 +34,16 @@ import sys
 import torch
 import torch._dynamo as dyn
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.data import V as VOC, eval_episodes                      # noqa: E402
 from p7.modeling import BDH, BDHConfig, ERASE_DELTA, erase_scan, rope_cs  # noqa: E402,E501
 
-CKPT = "/data/repos/bdh-attention/results/p7/ckpt_bdh32d_f3_s0x.pt"
+CKPT = "/data/alchemical-rabbit/bdh-attention/results/p7/ckpt_bdh32d_f3_s0x.pt"
 EPS = 1e-3          # BDHConfig.eps
 KEPS = 1e-6         # the kernel's ||k|| guard
 git = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                      capture_output=True, text=True,
-                     cwd="/data/repos/bdh-attention").stdout.strip()
+                     cwd="/data/alchemical-rabbit/bdh-attention").stdout.strip()
 print(f"torch {torch.__version__} | HEAD {git} | ERASE_DELTA {ERASE_DELTA}")
 torch.manual_seed(0)
 

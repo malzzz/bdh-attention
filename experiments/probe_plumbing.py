@@ -11,7 +11,7 @@ Checks:
 import sys
 import torch
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from bdh_kv.memory import HebbianMemory
 from bdh_kv.stream import MemoryInjector, StreamSession
 from bdh_kv.tasks import split_prompt, build_vocabulary, fact_line

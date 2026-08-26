@@ -3,7 +3,7 @@ atomic save. CPU + NVMe only."""
 import os, time, statistics, torch
 
 SC = os.path.dirname(os.path.abspath(__file__))
-RES = "/data/repos/bdh-attention/results/p7"
+RES = "/data/alchemical-rabbit/bdh-attention/results/p7"
 
 for tag, path in [("mult32", f"{RES}/ckpt_bdh32d_f3_s0x.pt"),
                   ("mult128", f"{RES}/ckpt_bdh128d_f3_s0.pt")]:

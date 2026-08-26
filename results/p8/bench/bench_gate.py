@@ -5,12 +5,12 @@ bf16 autocast, single-sync readout).
 """
 import sys, time, torch
 import torch.nn.functional as F
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.data import V, eval_episodes
 from p7.modeling import BDH, BDHConfig
 
 DEVICE = "cuda"
-RES = "/data/repos/bdh-attention/results/p7"
+RES = "/data/alchemical-rabbit/bdh-attention/results/p7"
 
 
 def load(tag):

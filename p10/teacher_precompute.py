@@ -34,7 +34,7 @@ from p9.e1_pretrained import build_episodes                  # noqa: E402
 from p9.e1b_forced_choice import candidates_for, score_episode_fc  # noqa: E402
 
 PILOT_SEED = 20000
-TEACHER_PATH_DEFAULT = "/data/repos/qwen38-qua-moe/models/Qwen3.8-27B"
+TEACHER_PATH_DEFAULT = "/data/alchemical-rabbit/qwen38-qua-moe/models/Qwen3.8-27B"
 
 
 def load_teacher(path: str, max_gpu: str):

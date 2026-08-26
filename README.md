@@ -64,7 +64,7 @@ bindings — a phase transition at K=2, not a smooth scaling curve.*
 
 ## Genealogy in one paragraph
 
-Phase 1 (`/data/repos/bdh-poc`): graft ladder onto transformers — kNN-cache
+Phase 1 (`/data/alchemical-rabbit/bdh-poc`): graft ladder onto transformers — kNN-cache
 verdict, one transient forced-reliance positive, retention failed.
 Phase 2 (this repo, `RESULTS.md`): frozen graft on competent Qwen3-0.6B —
 rank-1 retrieval, zero consumption, dict beats it → **interface
@@ -111,7 +111,7 @@ shortcuts; every instrument failure is logged as an amendment.
 
 ```bash
 export HF_HOME=/data/hf-cache
-PY=/data/repos/bdh-poc/.venv/bin/python
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
 $PY experiments/probe_plumbing.py      # Phase 2 instrument validation
 $PY experiments/run_e1.py              # Phase 2 battery
 $PY n2/train.py --model gpt --k 1 --nonce-n 64 ...   # Phase 4/5 ladder

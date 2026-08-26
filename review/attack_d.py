@@ -17,7 +17,7 @@ import argparse, math, random, sys
 import torch
 import torch.nn.functional as F
 
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 from n2.data import V, KEY_NOUNS, _nonces, fact_tokens, _tok, FILLER
 from n1.modeling_gpt import GPT, GPTConfig
 from n1.modeling_bdh import BDH, BDHConfig, BDHState, rope
@@ -165,8 +165,8 @@ def show(title, tab):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--gpt-ckpt', default='/data/repos/bdh-attention/results/n2/ckpt_gpt_k1_cont_f12-16_s0.pt')
-    ap.add_argument('--bdh-ckpt', default='/data/repos/bdh-attention/results/n2/ckpt_bdh_k1_cont_f12-16_s0.pt')
+    ap.add_argument('--gpt-ckpt', default='/data/alchemical-rabbit/bdh-attention/results/n2/ckpt_gpt_k1_cont_f12-16_s0.pt')
+    ap.add_argument('--bdh-ckpt', default='/data/alchemical-rabbit/bdh-attention/results/n2/ckpt_bdh_k1_cont_f12-16_s0.pt')
     ap.add_argument('--tag', default='seed0')
     ap.add_argument('--n-layer', type=int, default=0)
     args = ap.parse_args()

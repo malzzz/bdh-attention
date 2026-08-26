@@ -16,7 +16,7 @@ set -u
 main() {
   local mode="${1:?usage: mirror.sh local|lacie|all [opts]}"
   shift
-  local src=/data/repos/bdh-attention/results
+  local src=/data/alchemical-rabbit/bdh-attention/results
   local ldest=/home/mallory/bdh-mirror
   local ndest=/mnt/lacie/bdh-mirror
   local stamp; stamp=$(date -u +%Y%m%dT%H%M%SZ)

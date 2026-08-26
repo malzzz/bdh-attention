@@ -15,15 +15,15 @@ alongside.
 """
 import subprocess, sys
 import torch
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.data import V
 from p7.modeling import BDH, BDHConfig
 
-OUT = "/data/repos/bdh-attention/results/p8/bench/golden_b0_logits.pt"
+OUT = "/data/alchemical-rabbit/bdh-attention/results/p8/bench/golden_b0_logits.pt"
 
 git = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                      capture_output=True, text=True,
-                     cwd="/data/repos/bdh-attention").stdout.strip()
+                     cwd="/data/alchemical-rabbit/bdh-attention").stdout.strip()
 drv = subprocess.run(["nvidia-smi", "--query-gpu=driver_version",
                       "--format=csv,noheader"], capture_output=True,
                      text=True).stdout.strip()

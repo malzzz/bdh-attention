@@ -17,13 +17,13 @@ Forward path mirrors GateRunner exactly: right-pad fixed tensors
 autocast unless --fp32, eval mode, no_grad.
 
 Usage:
-  PYTHONPATH=/data/repos/bdh-attention \
-  /data/repos/bdh-poc/.venv/bin/python -m p10.fc_gate \
+  PYTHONPATH=/data/alchemical-rabbit/bdh-attention \
+  /data/alchemical-rabbit/bdh-poc/.venv/bin/python -m p10.fc_gate \
       --ckpt results/p9/full_par_basin_bdh8_s2.pt \
       --families u,ff,par,rec --n 64 --out results/p10/fc_smoke.json
 
 CUDA work under the repo GPU lock:
-  flock -w 7200 /data/repos/bdh-attention/.gpu.lock -c '<cmd>'
+  flock -w 7200 /data/alchemical-rabbit/bdh-attention/.gpu.lock -c '<cmd>'
 """
 
 from __future__ import annotations

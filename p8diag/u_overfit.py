@@ -44,7 +44,7 @@ protocol; every one of them is the ladder control row's own value:
                would convert the gate into the thing it exists to catch.
 
 Usage (CLAUDE.md: all CUDA work goes through the lock):
-  flock -w 7200 /data/repos/bdh-attention/.gpu.lock -c \\
+  flock -w 7200 /data/alchemical-rabbit/bdh-attention/.gpu.lock -c \\
     'PYTHONPATH=. python p8diag/u_overfit.py --out results/p8/diag'
 """
 from __future__ import annotations

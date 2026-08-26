@@ -46,7 +46,7 @@ not a sample. min_chars is only a cheap pre-filter; the binding test is
 the token count.
 
 Run (GPU, under the lock):
-  flock -w 7200 /data/repos/bdh-attention/.gpu.lock -c \
+  flock -w 7200 /data/alchemical-rabbit/bdh-attention/.gpu.lock -c \
     'PYTHONPATH=. python p9/q0x_capture.py --model <dir> \
        --out results/p9/q0x_streams.pt'
 """
@@ -87,8 +87,8 @@ def select_docs(parquet, seq_len, tok, min_chars, limit):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="/data/repos/qwen38-qua-moe/models/Qwen3.8-27B")
-    ap.add_argument("--parquet", default="/data/repos/qwen38-qua-moe/data/"
+    ap.add_argument("--model", default="/data/alchemical-rabbit/qwen38-qua-moe/models/Qwen3.8-27B")
+    ap.add_argument("--parquet", default="/data/alchemical-rabbit/qwen38-qua-moe/data/"
                     "external/wikitext/wikitext-2-raw-v1/"
                     "train-00000-of-00001.parquet")
     ap.add_argument("--seq-len", type=int, default=512)

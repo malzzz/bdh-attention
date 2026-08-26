@@ -1,7 +1,7 @@
 #!/bin/bash
 # Extension watcher (P7_DESIGN 6d): warm-restart bdh32d_f3_s0 if censored with k4>0.3
-PY=/data/repos/bdh-poc/.venv/bin/python
-cd /data/repos/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
+cd /data/alchemical-rabbit/bdh-attention
 until grep -q "^done tag=bdh32d_f3_s0" results/p7/bdh32d_f3_s0.log 2>/dev/null; do sleep 60; done
 K4=$(python3 -c "
 import json

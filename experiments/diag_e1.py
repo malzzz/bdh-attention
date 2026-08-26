@@ -4,7 +4,7 @@ import sys
 
 from common import load, make_trial, deranged_keys, run_condition
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from bdh_kv.tasks import probe_same, stream_ids, split_prompt  # noqa: E402
 import torch  # noqa: E402
 

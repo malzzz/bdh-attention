@@ -14,14 +14,14 @@ from __future__ import annotations
 import random, sys
 import torch
 
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 from n2.data import (KEY_NOUNS, _nonces, _tok, FILLER, fact_tokens,
                      TEMPLATE_WORDS, PUNCT, recall_episode)
 from n1.modeling_gpt import GPT, GPTConfig
 
 DEV = 'cuda'
 NONCES = _nonces(400, 1234)[:64]
-CKPT = '/data/repos/bdh-attention/results/n2/ckpt_gpt_k1_f0-0_s0.pt'
+CKPT = '/data/alchemical-rabbit/bdh-attention/results/n2/ckpt_gpt_k1_f0-0_s0.pt'
 
 
 class OldV:

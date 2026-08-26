@@ -15,7 +15,7 @@ Per token the audit asserts emitted_mask == raw_mask AND answerable — i.e.
 batch() zeroes exactly the severed supervised tokens — then reports the
 before/after counts of the prereg table.
 
-Run:  PYTHONPATH=/data/repos/bdh-attention python results/p8/bench/audit_loss_mask.py
+Run:  PYTHONPATH=/data/alchemical-rabbit/bdh-attention python results/p8/bench/audit_loss_mask.py
 Output of record: results/p8/bench/audit_loss_mask.txt
 """
 import os

@@ -1,6 +1,6 @@
 """Audit A3-2: what fraction of loss-carrying tokens are binding answers?"""
 import sys, random, math
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 import torch
 import n2.data as D
 from n2.data import V, KEY_NOUNS, _nonces, recall_episode, lm_episode, FILLER, _tok

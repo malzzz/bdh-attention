@@ -45,7 +45,7 @@ no claim about where a fact is stored. That is E0b.
 
 Run (local 4090, model CPU-offloaded, under the repo GPU lock):
   flock -w 7200 .gpu.lock -c 'PYTHONPATH=. python p9/e0_gdn_provenance.py \
-      --model /data/repos/qwen38-qua-moe/models/Qwen3.8-27B \
+      --model /data/alchemical-rabbit/qwen38-qua-moe/models/Qwen3.8-27B \
       --n-seq 8 --seq-len 512 --out results/p9/e0_gdn_provenance.json'
 """
 import argparse
@@ -91,7 +91,7 @@ def load_text(parquet, n_seq, seq_len, tokenizer, min_chars=2048):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--parquet", default="/data/repos/qwen38-qua-moe/data/"
+    ap.add_argument("--parquet", default="/data/alchemical-rabbit/qwen38-qua-moe/data/"
                     "external/wikitext/wikitext-2-raw-v1/"
                     "train-00000-of-00001.parquet")
     ap.add_argument("--n-seq", type=int, default=8)

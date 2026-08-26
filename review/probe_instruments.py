@@ -20,14 +20,14 @@ from __future__ import annotations
 import collections, random, sys
 import torch
 
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 from n2.data import V, KEY_NOUNS, _nonces, fact_tokens, _tok, FILLER
 from n1.modeling_gpt import GPT, GPTConfig
 from n1.modeling_bdh import BDH, BDHConfig
 
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'
 TRAIN = _nonces(400, 1234)[:64]
-R = '/data/repos/bdh-attention/results/n2/'
+R = '/data/alchemical-rabbit/bdh-attention/results/n2/'
 
 
 def load(ck, norm='denom', n_layer=None):

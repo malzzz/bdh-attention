@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 *.pt
+*.pt.prev
 *.safetensors
 .cache/
 .qwen/

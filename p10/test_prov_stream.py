@@ -3,7 +3,7 @@ its provenance labels are consistent (answer token == captured episode's
 answer at every supervised position) — with a negative control proving
 the consistency check can fail.
 
-Run: PYTHONPATH=. /data/repos/bdh-poc/.venv/bin/python p10/test_prov_stream.py
+Run: PYTHONPATH=. /data/alchemical-rabbit/bdh-poc/.venv/bin/python p10/test_prov_stream.py
 Must end: ALL PROVENANCE TESTS PASS
 """
 

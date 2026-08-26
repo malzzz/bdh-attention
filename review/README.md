@@ -9,7 +9,7 @@ control runs, which use a trainer differing from `n2/train.py` only in the
 knobs under test.
 
 ```bash
-export PYTHONPATH=/data/repos/bdh-attention
+export PYTHONPATH=/data/alchemical-rabbit/bdh-attention
 ./review/run_all.sh          # every measurement in the review (~25 min, 1x 4090)
 ```
 

@@ -12,11 +12,11 @@ import sys
 from common import (load, make_trial, deranged_keys, run_condition,
                     write_jsonl)
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from bdh_kv.tasks import (probe_same, probe_reformulated,  # noqa: E402
                           KEY_NOUNS, sample_nonce, build_vocabulary)
 
-RES = "/data/repos/bdh-attention/results/e3.jsonl"
+RES = "/data/alchemical-rabbit/bdh-attention/results/e3.jsonl"
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
 
     model, tok = load()
     import json
-    with open("/data/repos/bdh-attention/results/e1_beta.json") as f:
+    with open("/data/alchemical-rabbit/bdh-attention/results/e1_beta.json") as f:
         picked = json.load(f)
     beta_bdh = args.beta_bdh if args.beta_bdh is not None else picked["beta_bdh"]
     beta_dict = args.beta_dict if args.beta_dict is not None else picked["beta_dict"]

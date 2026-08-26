@@ -62,7 +62,7 @@ re-derived from the frozen generators and asserted against the committed
 table in results/p8/bench/u_plateau_readouts.txt.
 
 Usage (CLAUDE.md: all CUDA work goes through the lock):
-  flock -w 7200 /data/repos/bdh-attention/.gpu.lock -c \\
+  flock -w 7200 /data/alchemical-rabbit/bdh-attention/.gpu.lock -c \\
     'PYTHONPATH=. python p8diag/u_decompose.py \\
         --ckpt results/p8/ckpt_u_diag_base_s2.pt --out results/p8/diag'
 

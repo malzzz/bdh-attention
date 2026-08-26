@@ -4,9 +4,9 @@
 # Order is by priority, so a truncated run still leaves the gates and the
 # primary claim's evidence on disk.
 set -u
-cd /data/repos/bdh-attention
-PY=/data/repos/bdh-poc/.venv/bin/python
-LOCK=/data/repos/bdh-attention/.gpu.lock
+cd /data/alchemical-rabbit/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
+LOCK=/data/alchemical-rabbit/bdh-attention/.gpu.lock
 O=results/p8/8e2
 
 gpu () {   # gpu <logfile> <args...>

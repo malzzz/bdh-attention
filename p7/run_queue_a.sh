@@ -1,7 +1,7 @@
 #!/bin/bash
 # Queue A: norope_s0 -> ropegpt_s1 -> bdh32r_s1 (each gated on VRAM)
-PY=/data/repos/bdh-poc/.venv/bin/python
-cd /data/repos/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
+cd /data/alchemical-rabbit/bdh-attention
 wait_done() { until grep -q "^done tag=$1" "results/p7/$1.log" 2>/dev/null; do sleep 60; done; }
 wait_mem() {
   while true; do

@@ -237,7 +237,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("capture")
     c.add_argument("--model", required=True)
-    c.add_argument("--parquet", default="/data/repos/qwen38-qua-moe/data/"
+    c.add_argument("--parquet", default="/data/alchemical-rabbit/qwen38-qua-moe/data/"
                    "external/wikitext/wikitext-2-raw-v1/train-00000-of-00001.parquet")
     c.add_argument("--n-seq", type=int, default=4)
     c.add_argument("--seq-len", type=int, default=512)

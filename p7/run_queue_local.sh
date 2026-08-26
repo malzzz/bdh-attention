@@ -1,7 +1,7 @@
 #!/bin/bash
 # Local queue: VRAM-gated F3 arms on the 4090
-PY=/data/repos/bdh-poc/.venv/bin/python
-cd /data/repos/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
+cd /data/alchemical-rabbit/bdh-attention
 wait_mem() { while true; do f=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits); [ "$f" -ge "$1" ] && break; sleep 60; done; }
 wait_mem 7000
 $PY p7/train.py --model bdh --mult 32 --norm raw --recipe f3 --tag bdh32r_f3_s0 --seed 0 > results/p7/bdh32r_f3_s0.log 2>&1

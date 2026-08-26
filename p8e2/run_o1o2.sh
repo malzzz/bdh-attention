@@ -2,9 +2,9 @@
 # 8E.2 preconditions O1/O2 (prereg §5) using UNMODIFIED p7 code.
 # One flock per command, each well under the 15-minute guidance.
 set -u
-cd /data/repos/bdh-attention
-PY=/data/repos/bdh-poc/.venv/bin/python
-LOCK=/data/repos/bdh-attention/.gpu.lock
+cd /data/alchemical-rabbit/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
+LOCK=/data/alchemical-rabbit/bdh-attention/.gpu.lock
 O=results/p8/8e2
 
 for A in i1 i2; do

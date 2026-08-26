@@ -2,7 +2,7 @@
 persistent TORCHINDUCTOR_CACHE_DIR. One process per arm (driver re-runs)."""
 import sys, time, torch
 import torch._dynamo as dyn
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.data import V
 from p7.modeling import BDH, BDHConfig
 

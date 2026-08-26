@@ -415,7 +415,7 @@ def test_no_anchor_row_in_specs():
 
 def test_bootstrap_gpu():
     bs = os.path.join(HERE, "bootstrap.py")
-    py = "/data/repos/bdh-poc/.venv/bin/python"
+    py = "/data/alchemical-rabbit/bdh-poc/.venv/bin/python"
     r = run([py, bs, "--lane", "sm_89"])
     assert r.returncode == 0, (r.stdout, r.stderr)
     stamp = json.loads(r.stdout)["env_stamp"]

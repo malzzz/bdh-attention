@@ -5,7 +5,7 @@ at gamma ~0.9 and ~0.7.
 """
 import sys, math, time, statistics
 import torch, torch.nn.functional as F
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.data import V
 from p7.modeling import BDH, BDHConfig, rope_cs
 import torch._dynamo as dyn

@@ -40,7 +40,7 @@ fails at old-mass ≥ 3), while the delta erase is a projection — exact at
 any accumulated mass. The battery's final-RESET-after-mass registers are
 exactly where that difference lives.
 
-Usage: PYTHONPATH=/data/repos/bdh-attention python p7/certs/cert_b1a_ff.py
+Usage: PYTHONPATH=/data/alchemical-rabbit/bdh-attention python p7/certs/cert_b1a_ff.py
 Output: results/p8/certs/cert_b1a_ff.json
 """
 
@@ -50,13 +50,13 @@ import sys
 
 import torch
 
-sys.path.insert(0, "/data/repos/bdh-attention")
-sys.path.insert(0, "/data/repos/bdh-investigation/constructions")  # READ-ONLY
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-investigation/constructions")  # READ-ONLY
 
 from common import Vocab, WeightBuilder, proj      # noqa: E402
 from p7.certs.mirror_ext import MirrorBDH          # noqa: E402
 
-OUT = "/data/repos/bdh-attention/results/p8/certs/cert_b1a_ff.json"
+OUT = "/data/alchemical-rabbit/bdh-attention/results/p8/certs/cert_b1a_ff.json"
 
 d, n = 64, 8192
 REGS = ["K1", "K2", "K3", "K4"]

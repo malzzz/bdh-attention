@@ -4,7 +4,7 @@ arm finiteness, GPT window sanity. Run before any training."""
 import sys
 import torch
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from n1.modeling_bdh import BDH, BDHConfig, BDHState
 from n1.modeling_gpt import GPT, GPTConfig
 

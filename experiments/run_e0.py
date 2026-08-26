@@ -15,10 +15,10 @@ import sys
 from common import (CONDITIONS, INSTRUCTION, KV_BYTES_PER_TOKEN, load,
                     make_trial, deranged_keys, run_condition, write_jsonl)
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from bdh_kv.tasks import probe_same  # noqa: E402
 
-RESULTS = "/data/repos/bdh-attention/results/e0.jsonl"
+RESULTS = "/data/alchemical-rabbit/bdh-attention/results/e0.jsonl"
 
 
 def main():

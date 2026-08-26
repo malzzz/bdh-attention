@@ -49,7 +49,7 @@ robustness 1..12. A fixed-gain anti-write cancels a bounded payload: the
 LN'd read saturates, so retraction magnitude cannot scale with stored
 mass — the construction fails at old-mass ≥ 3 and chain depth ≥ 3.
 
-Usage: PYTHONPATH=/data/repos/bdh-attention python p7/certs/cert_b0_antiwrite.py
+Usage: PYTHONPATH=/data/alchemical-rabbit/bdh-attention python p7/certs/cert_b0_antiwrite.py
 Output: results/p8/certs/cert_b0_antiwrite.json
 """
 
@@ -58,13 +58,13 @@ import sys
 
 import torch
 
-sys.path.insert(0, "/data/repos/bdh-attention")
-sys.path.insert(0, "/data/repos/bdh-investigation/constructions")  # READ-ONLY
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-investigation/constructions")  # READ-ONLY
 
 from common import Vocab, WeightBuilder, proj      # noqa: E402
 from p7.certs.mirror_ext import MirrorBDH          # noqa: E402
 
-OUT = "/data/repos/bdh-attention/results/p8/certs/cert_b0_antiwrite.json"
+OUT = "/data/alchemical-rabbit/bdh-attention/results/p8/certs/cert_b0_antiwrite.json"
 
 d, n = 64, 8192
 KEYS, VALS = ["A", "D"], ["B", "C", "E"]

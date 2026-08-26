@@ -19,7 +19,7 @@ import random, sys
 import torch
 import torch.nn.functional as F
 
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 from n2.data import V, KEY_NOUNS, _nonces, fact_tokens, _tok, FILLER
 from n1.modeling_bdh import BDH, BDHConfig, BDHState, rope
 
@@ -91,7 +91,7 @@ def sweep(m, filler_n, pos_list, n=100, seed=808):
 
 
 if __name__ == '__main__':
-    R = '/data/repos/bdh-attention/results/n2/'
+    R = '/data/alchemical-rabbit/bdh-attention/results/n2/'
     for tag, ck in (('seed0', R + 'ckpt_bdh_k1_cont_f12-16_s0.pt'),
                     ('seed1', R + 'ckpt_bdh_k1_cont_f12-16_s1.pt')):
         m = load(ck)

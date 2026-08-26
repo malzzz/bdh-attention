@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse, random, sys
 import torch
 
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 from n2.data import V, KEY_NOUNS, _nonces, fact_tokens, _tok, FILLER
 from n1.modeling_gpt import GPT, GPTConfig
 from n1.modeling_bdh import BDH, BDHConfig

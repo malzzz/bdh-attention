@@ -1,7 +1,7 @@
 #!/bin/bash
 # Queue D (chain 2): on F2 criterion -> bdh32r_f3_s0 -> bdh128d_f3_s0 (12k)
-PY=/data/repos/bdh-poc/.venv/bin/python
-cd /data/repos/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
+cd /data/alchemical-rabbit/bdh-attention
 until grep -q "criterion met" results/p7/ropegpt_f3_s0.log 2>/dev/null; do
   grep -q "^done" results/p7/ropegpt_f3_s0.log 2>/dev/null && exit 0
   sleep 60

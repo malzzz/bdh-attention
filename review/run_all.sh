@@ -4,8 +4,8 @@
 # The four control runs at the bottom are the new training (~2 GPU-hours).
 set -u
 cd "$(dirname "$0")/.."
-export PYTHONPATH=/data/repos/bdh-attention
-PY=${PY:-/data/repos/bdh-poc/.venv/bin/python}
+export PYTHONPATH=/data/alchemical-rabbit/bdh-attention
+PY=${PY:-/data/alchemical-rabbit/bdh-poc/.venv/bin/python}
 R=results/n2
 O=results/review
 mkdir -p $O

@@ -37,13 +37,13 @@ import subprocess
 import sys, math, time, statistics
 import torch, torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.data import V, eval_episodes
 from p7.modeling import BDH, BDHConfig, rope_cs
 import torch._dynamo as dyn
 dyn.config.cache_size_limit = 64
 
-CKPT = "/data/repos/bdh-attention/results/p7/ckpt_bdh32d_f3_s0x.pt"
+CKPT = "/data/alchemical-rabbit/bdh-attention/results/p7/ckpt_bdh32d_f3_s0x.pt"
 EOS = 1
 
 torch.manual_seed(0)

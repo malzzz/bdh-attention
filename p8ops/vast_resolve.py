@@ -39,7 +39,7 @@ import sys
 
 REGISTRY = os.path.expanduser(
     os.environ.get("VAST_REGISTRY", "~/.config/vastai/registry.txt"))
-VASTAI = os.environ.get("VASTAI_BIN", "/data/repos/bdh-poc/.venv/bin/vastai")
+VASTAI = os.environ.get("VASTAI_BIN", "/data/alchemical-rabbit/bdh-poc/.venv/bin/vastai")
 
 
 def api_instances() -> dict:

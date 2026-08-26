@@ -5,8 +5,8 @@ timed per perf_review §5 'Do before 8Z' item 2. bf16 autocast fwd+bwd, 30
 steps x 3 reps, median."""
 import sys, time, statistics
 import torch, torch.nn.functional as F
-sys.path.insert(0, "/data/repos/bdh-attention/review")
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention/review")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from gpt_rope import RoPEGPT, RoPEGPTConfig, Attn, build_rope, apply_rope
 import torch._dynamo as dyn
 dyn.config.cache_size_limit = 64

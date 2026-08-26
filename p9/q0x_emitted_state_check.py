@@ -41,8 +41,8 @@ def replay(K, Bt, G, V):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="/data/repos/qwen38-qua-moe/models/Qwen3.8-27B")
-    ap.add_argument("--parquet", default="/data/repos/qwen38-qua-moe/data/external/"
+    ap.add_argument("--model", default="/data/alchemical-rabbit/qwen38-qua-moe/models/Qwen3.8-27B")
+    ap.add_argument("--parquet", default="/data/alchemical-rabbit/qwen38-qua-moe/data/external/"
                     "wikitext/wikitext-2-raw-v1/train-00000-of-00001.parquet")
     ap.add_argument("--seq-len", type=int, default=512)
     ap.add_argument("--min-chars", type=int, default=1024)

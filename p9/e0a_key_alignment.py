@@ -28,7 +28,7 @@ excess over 1/128 is real structure and is reported as a ratio.
 
 Run:
   flock -w 7200 .gpu.lock -c 'PYTHONPATH=. python p9/e0a_key_alignment.py \
-      --model /data/repos/qwen38-qua-moe/models/Qwen3.8-27B \
+      --model /data/alchemical-rabbit/qwen38-qua-moe/models/Qwen3.8-27B \
       --n-seq 4 --seq-len 512 --out results/p9/e0a_key_alignment.json'
 """
 import argparse
@@ -46,7 +46,7 @@ LAGS = (1, 2, 4, 8, 16, 32, 64, 128, 256)
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--parquet", default="/data/repos/qwen38-qua-moe/data/"
+    ap.add_argument("--parquet", default="/data/alchemical-rabbit/qwen38-qua-moe/data/"
                     "external/wikitext/wikitext-2-raw-v1/"
                     "train-00000-of-00001.parquet")
     ap.add_argument("--n-seq", type=int, default=4)

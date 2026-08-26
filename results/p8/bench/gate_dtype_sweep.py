@@ -12,14 +12,14 @@ Timing anchors on the two review checkpoints. Output committed next to
 this script; table + dtype decision in results/p8/prereg/gate_dtype.md.
 """
 import os, subprocess, sys, time
-sys.path.insert(0, "/data/repos/bdh-attention")
-sys.path.insert(0, "/data/repos/bdh-attention/review")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention/review")
 import torch
 from p7.gates import GateRunner, clean_gate_ref
 from p7.modeling import BDH, BDHConfig
 from gpt_rope import RoPEGPT, RoPEGPTConfig
 
-RES = "/data/repos/bdh-attention/results/p7"
+RES = "/data/alchemical-rabbit/bdh-attention/results/p7"
 N = 256
 
 BDH_TAGS = ["bdh32d_f3_s0", "bdh32d_f3_s0x", "bdh32d_f3_s1", "bdh32d_f3_s2",

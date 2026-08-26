@@ -14,14 +14,14 @@ import torch
 
 from common import load, write_jsonl, run_condition, KV_BYTES_PER_TOKEN
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from bdh_kv.memory import HebbianMemory, NgramDict            # noqa: E402
 from bdh_kv.stream import MemoryInjector, StreamSession       # noqa: E402
 from bdh_kv.tasks import (filler_block, sample_nonce,         # noqa: E402
                           score_generation, split_prompt, stream_ids)
 import random  # noqa: E402
 
-RES = "/data/repos/bdh-attention/results/e6.jsonl"
+RES = "/data/alchemical-rabbit/bdh-attention/results/e6.jsonl"
 TAIL_SKIP = set(range(151643, 151670))
 
 
@@ -39,7 +39,7 @@ def main():
     ap.add_argument("--beta-bdh", type=float, default=None)
     args = ap.parse_args()
     model, tok = load()
-    with open("/data/repos/bdh-attention/results/e1_beta.json") as f:
+    with open("/data/alchemical-rabbit/bdh-attention/results/e1_beta.json") as f:
         beta_bdh = json.load(f)["beta_bdh"]
     if args.beta_bdh is not None:
         beta_bdh = args.beta_bdh

@@ -19,7 +19,7 @@ Usage:
 no tokenizer files and the HF loader fails on it)
 
 CUDA work must run under the repo GPU lock:
-  flock -w 7200 /data/repos/bdh-attention/.gpu.lock -c '<cmd>'
+  flock -w 7200 /data/alchemical-rabbit/bdh-attention/.gpu.lock -c '<cmd>'
 """
 
 from __future__ import annotations

@@ -14,7 +14,7 @@ Usage:
       --out results/p9/e1_pretrained.json
 
 CUDA work must run under the repo GPU lock:
-  flock -w 7200 /data/repos/bdh-attention/.gpu.lock -c '<cmd>'
+  flock -w 7200 /data/alchemical-rabbit/bdh-attention/.gpu.lock -c '<cmd>'
 """
 
 from __future__ import annotations

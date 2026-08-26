@@ -7,8 +7,8 @@
 set -e
 NORM=${1:-raw}
 cd "$(dirname "$0")/.."
-export PYTHONPATH=/data/repos/bdh-attention HF_HOME=/data/hf-cache
-PY=/data/repos/bdh-poc/.venv/bin/python
+export PYTHONPATH=/data/alchemical-rabbit/bdh-attention HF_HOME=/data/hf-cache
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
 
 for SEED in 0 1 2; do
   echo "=== bdh $NORM seed $SEED"

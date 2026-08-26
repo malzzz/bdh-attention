@@ -10,7 +10,7 @@ import torch
 
 from common import load, make_trial, deranged_keys, run_condition, write_jsonl
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from bdh_kv.memory import HebbianMemory                       # noqa: E402
 from bdh_kv.stream import MemoryInjector, StreamSession       # noqa: E402
 from bdh_kv.tasks import (probe_same, probe_same_cap,         # noqa: E402
@@ -18,7 +18,7 @@ from bdh_kv.tasks import (probe_same, probe_same_cap,         # noqa: E402
                           probe_reformulated_cap, stream_ids,
                           split_prompt)
 
-RES = "/data/repos/bdh-attention/results/e1_dev2.jsonl"
+RES = "/data/alchemical-rabbit/bdh-attention/results/e1_dev2.jsonl"
 TAIL_SKIP = set(range(151643, 151670))
 
 

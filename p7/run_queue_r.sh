@@ -1,7 +1,7 @@
 #!/bin/bash
 # Queue R: bdh32r_s0 as soon as ~11.5GB VRAM is free
-PY=/data/repos/bdh-poc/.venv/bin/python
-cd /data/repos/bdh-attention
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
+cd /data/alchemical-rabbit/bdh-attention
 while true; do
   free=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits)
   [ "$free" -ge 11500 ] && break

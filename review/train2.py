@@ -15,12 +15,12 @@ import argparse, json, math, os, sys, time
 import torch
 import torch.nn.functional as F
 
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 import n2.data as D
 from n2.data import V, Streamer
 from n2.train import gate_eval
 from n1.modeling_gpt import GPT, GPTConfig
-sys.path.insert(0, '/data/repos/bdh-attention/review')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention/review')
 from gpt_rope import RoPEGPT, RoPEGPTConfig
 from n1.modeling_bdh import BDH, BDHConfig
 
@@ -53,7 +53,7 @@ def main():
     ap.add_argument('--gate-every', type=int, default=1000)
     ap.add_argument('--answer-only', action='store_true')
     ap.add_argument('--tag', required=True)
-    ap.add_argument('--outdir', default='/data/repos/bdh-attention/results/review')
+    ap.add_argument('--outdir', default='/data/alchemical-rabbit/bdh-attention/results/review')
     args = ap.parse_args()
 
     if args.answer_only:

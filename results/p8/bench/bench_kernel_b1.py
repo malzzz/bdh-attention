@@ -22,7 +22,7 @@ Lanes:
 import math, statistics, subprocess, sys, time
 import torch
 from torch.utils.checkpoint import checkpoint
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.data import V
 from p7.modeling import BDH, BDHConfig
 import torch._dynamo as dyn

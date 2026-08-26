@@ -2,7 +2,7 @@
 Hold the fact->query gap fixed at the trained value (14 filler sentences) and
 slide the whole episode later by prepending filler BEFORE the fact."""
 import random, sys, torch
-sys.path.insert(0, '/data/repos/bdh-attention')
+sys.path.insert(0, '/data/alchemical-rabbit/bdh-attention')
 from n2.data import V, KEY_NOUNS, _nonces, fact_tokens, _tok, FILLER
 from n1.modeling_bdh import BDH, BDHConfig
 DEV='cuda'; TRAIN=_nonces(400,1234)[:64]
@@ -24,8 +24,8 @@ def run(m,before,after=14,n=100,seed=1212):
         lg,_=m(torch.tensor([ids],device=DEV))
         h+=int(lg[0,-1].argmax())==V.stoi[v]; fp+=len(pre)+len(ft)-2
     return h/n, fp/n
-for tag,ck in (('seed0','/data/repos/bdh-attention/results/n2/ckpt_bdh_k1_cont_f12-16_s0.pt'),
-               ('seed1','/data/repos/bdh-attention/results/n2/ckpt_bdh_k1_cont_f12-16_s1.pt')):
+for tag,ck in (('seed0','/data/alchemical-rabbit/bdh-attention/results/n2/ckpt_bdh_k1_cont_f12-16_s0.pt'),
+               ('seed1','/data/alchemical-rabbit/bdh-attention/results/n2/ckpt_bdh_k1_cont_f12-16_s1.pt')):
     m=load(ck)
     print(f"\n{tag}: gap fixed at 14 filler sentences (~134 tokens); episode slid later")
     print(f"  {'filler BEFORE fact':>18s} {'value abs pos':>14s} {'EM':>7s}")

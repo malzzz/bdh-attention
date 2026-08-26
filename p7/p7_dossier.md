@@ -190,7 +190,7 @@ Shape of the profile: **retrieval/application of many demonstrated dense binding
 - **Residual uncertainty (flagged):** (1) the binding levels behind "96 = 24×4" (probably k∈{2,4,6,8}, not quoted explicitly); (2) the MIN-effort cost figures ($0.00088 vs $0.00265) conflict with the $0.0007 headline in one extraction — accounting basis unclear, possibly extraction noise; (3) MIN vs LOW being distinct settings is my inference from the numbers (111/400 ≠ 21%), not a paper quote; (4) WebFetch summarizes via a small model, so verbatim quotes above carry a small transcription risk, mitigated by multi-pass agreement and the independent ADVERSARIAL3.md read.
 - **Not in the paper at all** (confirmed absent, not merely missed): grid encoding/tokenization, S/H dimensions, R values, K, loss functional form, data proportions, token/compute budget for 150M, any code/repo link (the pathwaycom/arc-task-gen repo known from ADVERSARIAL3.md:4 is not referenced), ARC-AGI-2 results (named only as "the next visual-reasoning target"), any mention of BDH-GPU, sparsity measurements, or interpretability claims.
 
-Key repo cross-references: /data/repos/bdh-attention/ADVERSARIAL3.md (lines 10-30 paper summary, 69-99 revised N2 framing), /data/repos/bdh-attention/N2_DESIGN.md (stage structure this report feeds).
+Key repo cross-references: /data/alchemical-rabbit/bdh-attention/ADVERSARIAL3.md (lines 10-30 paper summary, 69-99 revised N2 framing), /data/alchemical-rabbit/bdh-attention/N2_DESIGN.md (stage structure this report feeds).
 
 ---
 
@@ -201,7 +201,7 @@ All line numbers verified against the files as read on 2026-08-15. Empirical num
 
 ---
 
-## 1. MECHANISM WALKTHROUGH — reference forward pass (`/data/repos/bdh-reference/bdh.py`)
+## 1. MECHANISM WALKTHROUGH — reference forward pass (`/data/alchemical-rabbit/bdh-reference/bdh.py`)
 
 Defaults (`bdh.py:11-18`): `n_layer=6, n_embd D=256, n_head nh=4, mlp_internal_dim_multiplier=128, dropout=0.1, vocab=256` (byte-level). Per-head neuron count `N = 128·256/4 = 8192` (`bdh.py:38,84`); total neurons `nh·N = 32768`.
 
@@ -322,7 +322,7 @@ Uncertainty flags: the coherent-crosstalk argument ignores the denom normalizati
 ## Residue & instruments
 # Residue & Instrument Synthesis — bdh-attention after Phase 6
 
-Repo: `/data/repos/bdh-attention` @ `ddf8ea0` (branch `fable-third-pass`). Authoritative source: `ADVERSARIAL_REVIEW.md` (Phase 6). All `*.pt` checkpoints are **gitignored** — they exist only on this machine's disk; logs/`.txt`/`.jsonl` are tracked.
+Repo: `/data/alchemical-rabbit/bdh-attention` @ `ddf8ea0` (branch `fable-third-pass`). Authoritative source: `ADVERSARIAL_REVIEW.md` (Phase 6). All `*.pt` checkpoints are **gitignored** — they exist only on this machine's disk; logs/`.txt`/`.jsonl` are tracked.
 
 ---
 

@@ -47,8 +47,8 @@ main() {
   local here; here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
   local py="${BDH_PY:-}"
   if [ -z "$py" ]; then
-    if [ -x /data/repos/bdh-poc/.venv/bin/python ]; then
-      py=/data/repos/bdh-poc/.venv/bin/python
+    if [ -x /data/alchemical-rabbit/bdh-poc/.venv/bin/python ]; then
+      py=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
     else py=python3; fi
   fi
   local bootstrap="${BDH_BOOTSTRAP:-$py $here/bootstrap.py}"

@@ -14,11 +14,11 @@ import sys
 from common import (CONDITIONS, load, make_trial, deranged_keys,
                     run_condition, write_jsonl)
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from bdh_kv.tasks import (probe_same, probe_same_cap, probe_reformulated,  # noqa: E402
                           probe_reformulated_cap, filler_block)
 
-RES_DIR = "/data/repos/bdh-attention/results"
+RES_DIR = "/data/alchemical-rabbit/bdh-attention/results"
 BETA_FILE = os.path.join(RES_DIR, "e1_beta.json")
 
 

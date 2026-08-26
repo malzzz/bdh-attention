@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-RES = "/data/repos/bdh-attention/results"
+RES = "/data/alchemical-rabbit/bdh-attention/results"
 
 plt.rcParams.update({"font.size": 9, "figure.dpi": 110})
 

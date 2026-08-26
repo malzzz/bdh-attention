@@ -1,8 +1,8 @@
 #!/bin/bash
 # N2 stage-0 ladder. Advance only at gate_em >= 0.9 (last gate line).
 cd "$(dirname "$0")/.."
-export PYTHONPATH=/data/repos/bdh-attention HF_HOME=/data/hf-cache
-PY=/data/repos/bdh-poc/.venv/bin/python
+export PYTHONPATH=/data/alchemical-rabbit/bdh-attention HF_HOME=/data/hf-cache
+PY=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
 R=results/n2
 
 echo "=== L2 k=2 deranged"

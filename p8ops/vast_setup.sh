@@ -271,8 +271,8 @@ main() {
   else
     local vpy="${VAST_PY:-}"
     if [ -z "$vpy" ]; then
-      if [ -x /data/repos/bdh-poc/.venv/bin/python ]; then
-        vpy=/data/repos/bdh-poc/.venv/bin/python
+      if [ -x /data/alchemical-rabbit/bdh-poc/.venv/bin/python ]; then
+        vpy=/data/alchemical-rabbit/bdh-poc/.venv/bin/python
       else vpy=python3; fi
     fi
     if command -v vastai >/dev/null 2>&1; then

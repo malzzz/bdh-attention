@@ -17,7 +17,7 @@ Two jobs:
      per-stratum counts, and the trivial-readout ceilings.
 
 Usage:
-    PYTHONPATH=/data/repos/bdh-attention /data/repos/bdh-poc/.venv/bin/python \
+    PYTHONPATH=/data/alchemical-rabbit/bdh-attention /data/alchemical-rabbit/bdh-poc/.venv/bin/python \
         p8ops/cii_recon.py [--data-dir DIR] [--dump DIR]
 """
 

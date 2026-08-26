@@ -9,7 +9,7 @@ pre-registration), [`N1_DESIGN.md`](N1_DESIGN.md),
 [`ADVERSARIAL3.md`](ADVERSARIAL3.md),
 [`references/prior_art_survey.md`](references/prior_art_survey.md),
 [`references/community_bdh_repos.md`](references/community_bdh_repos.md).
-The predecessor repo `/data/repos/bdh-poc` (private on GitHub) is Phase 1.
+The predecessor repo `/data/alchemical-rabbit/bdh-poc` (private on GitHub) is Phase 1.
 
 ## 0. The question and its decomposition
 

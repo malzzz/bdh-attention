@@ -1,6 +1,6 @@
 """BDH-style Hebbian memory + baselines for the KV-cache experiment.
 
-Ported and adapted from /data/repos/bdh-poc/bdh_memory/hebbian.py (see that
+Ported and adapted from /data/alchemical-rabbit/bdh-poc/bdh_memory/hebbian.py (see that
 repo for provenance and the adversarial history). Changes here:
 
 - reads use a cached key matrix (the stream can hold thousands of distinct

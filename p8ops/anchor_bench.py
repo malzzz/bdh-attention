@@ -15,7 +15,7 @@ WHY THIS FILE EXISTS (it is a copy, and that is deliberate):
   rsync does carry it.
 
   Protocol body copied from bench_delta_v2.py at source sha256
-  9f74b917a9e05d6694cd5870e5075269c9d296e9c8e77305b1c4f29475536929. The
+  a2ecffc286207972e56109c4e34810ba081abc736ed6668a91f60b699e12d419. The
   region between the two "body" markers below is byte-identical to that
   file from `torch.manual_seed(0)` onward, with ONE documented exception:
   the final `total wall` print is split into `wall = time.time() - t0` plus
@@ -25,7 +25,7 @@ WHY THIS FILE EXISTS (it is a copy, and that is deliberate):
   test fails, because a drifted copy makes the anchor comparison no longer
   apples-to-apples.
   Outside the markers: repo root resolved from __file__ instead of the
-  hardcoded /data/repos/bdh-attention, an env stamp printed ahead of the
+  hardcoded /data/alchemical-rabbit/bdh-attention, an env stamp printed ahead of the
   table, and the tolerance verdict at the end. No timing-path line differs.
 
 ANCHORS (results/p8/bench/rebaseline_post_upgrade.txt, RTX 4090, driver

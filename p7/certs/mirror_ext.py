@@ -42,7 +42,7 @@ import sys
 import torch
 import torch.nn.functional as F
 
-sys.path.insert(0, "/data/repos/bdh-attention")
+sys.path.insert(0, "/data/alchemical-rabbit/bdh-attention")
 from p7.modeling import get_freqs  # noqa: E402  (identical to mirror's)
 
 
