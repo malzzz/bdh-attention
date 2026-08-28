@@ -255,6 +255,13 @@ sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "review"))
 from gpt_rope import RoPEGPT, RoPEGPTConfig
 
+# optimizer detour adoption (2026-08-28, P10_NOTEBOOK entry 023):
+# vendored Emerging-Optimizers + the arm constructors
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "vendor", "Emerging-Optimizers"))
+from p7.optim_heads import build_optimizers
+
 DEVICE = "cuda"
 
 
@@ -314,7 +321,10 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
                  "u_cell", "u_multiprobe", "u_curriculum",
                  "gate_n", "gate_every", "gate_fp32", "crit_arm_it",
                  "val_windows", "val_batch",
-                 "distill_targets", "distill_lambda", "dense_ckpt")
+                 "distill_targets", "distill_lambda", "dense_ckpt",
+                 # optimizer detour adoption (entry 023): the optimizer
+                 # is the train law of a run; same refusal semantics
+                 "optimizer")
 
 # CRITICAL_ARGS added AFTER checkpoints already existed, with the value
 # the old checkpoints were trained under. check_cfg compares a critical
@@ -350,7 +360,13 @@ CRITICAL_ARGS = ("model", "mult", "norm", "rope", "nh", "n_layer_bdh",
 POST_HOC_CRITICAL = {"par_curriculum": False, "par_running_frac": 0.0,
                      "u_cell": None, "u_multiprobe": False,
                      "u_curriculum": None, "crit_arm_it": None,
-                     "ff_stage_breaks": None, "par_stage_breaks": None}
+                     "ff_stage_breaks": None, "par_stage_breaks": None,
+                     # optimizer detour adoption (entry 023): every
+                     # pre-adoption checkpoint was trained under adamw;
+                     # resuming one under a different --optimizer is
+                     # refused outright (default matches, so
+                     # adamw-vs-adamw resumes stay legal)
+                     "optimizer": "adamw"}
 
 
 # BDHConfig fields added after checkpoints already existed, with the
@@ -470,6 +486,19 @@ def main():
     ap.add_argument("--block", type=int, default=512)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--lr-horizon", type=int, default=0, help="cosine denominator override (steps); 0 = cap. >cap truncates the cosine shape at cap (schedule-shape dissociation arms)")
+    ap.add_argument("--optimizer",
+                    choices=["adamw", "sgdm", "muon", "soap"],
+                    default="adamw",
+                    help="optimizer detour adoption (P10_NOTEBOOK entry "
+                         "023): adamw = the historical recipe verbatim "
+                         "(identity reference); sgdm = SGD momentum "
+                         "0.9, wd 0.1 (L2); muon / soap = vendor "
+                         "matrix optimizers on the weight tensors with "
+                         "an AdamW sidecar on I/O params "
+                         "(p7/optim_heads.py). --lr is the PRIMARY "
+                         "optimizer's lr; the sidecar keeps 2e-3. "
+                         "CRITICAL + POST_HOC_CRITICAL: never changes "
+                         "on resume.")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--seed-init", type=int, default=None,
                     help="torch/cuda init seed (default: --seed)")
@@ -1009,6 +1038,8 @@ def main():
               "seed": args.seed, "seed_init": args.seed_init,
               "seed_data": args.seed_data, "params": n_params,
               "vocab": cfg_d["vocab_size"], "git": git,
+              # optimizer detour adoption (entry 023)
+              "optimizer": args.optimizer,
               "u_stage": u_stage_cfg, "ff_stage": ff_stage_cfg,
               "par_stage": par_stage_cfg,
               "torch": torch.__version__,
@@ -1087,8 +1118,13 @@ def main():
         print(f"distill targets loaded: {len(distill_targets)} probes "
               f"(dose 1/{meta['dose_mod']}, lambda={args.distill_lambda})",
               flush=True)
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr,
-                            betas=(0.9, 0.95), weight_decay=0.1)
+    # optimizer detour adoption (entry 023): arm construction lives in
+    # p7/optim_heads.py; with --optimizer adamw this returns
+    # byte-identical behavior to the line it replaces (detour
+    # equivalence obligations passed against the same vendored pin)
+    opt, opt_report = build_optimizers(args, model)
+    for line in opt_report:
+        print(f"optimizer: {line}", flush=True)
     it0, consec0, stop_at0, elapsed0 = 0, 0, None, 0.0
     if args.resume_full:
         fc = torch.load(args.resume_full, map_location="cpu",

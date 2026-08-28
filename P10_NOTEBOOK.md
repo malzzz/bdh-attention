@@ -804,3 +804,66 @@ a run that actually groks to ≥0.9 and dense ckpts bracketing its jump.
 seeds at 50k to find one that groks, then sweep dense ckpts bracketing its
 transition to see whether participation ratio / sparsity discontinuously
 reorganize at the jump.
+
+---
+
+## Entry 023 — MUON ADOPTED: optimizer is a lever on acquisition reliability (2026-08-28)
+
+Entry 022's "next step" asked for a run that actually groks to ≥0.9.
+The optimizer detour (sibling repo `/data/alchemical-rabbit/
+bdh-optimizers`, opened 2026-08-26 off this branch's trainer, frozen
+at `868b3af`) produced four of them per seed battery — by changing
+NOTHING but the update rule.
+
+**Detour result (its NOTEBOOK entry 008, pre-registered battery,
+12 runs, vast.ai 4090s, $10.44):** f3 binding, cap 100k, seeds
+30000–30003, criterion gate_k4 ≥ 0.9 ×2 + 2k consolidation —
+- Muon @ 1e-2 (vendor Emerging-Optimizers @ `83537ba`, per-head
+  Newton–Schulz on the 3D encoders + decoder, AdamW sidecar on
+  embed/lm_head): **4/4 PASS** (fires at 33k, 60.5k, 66k, 66k; all
+  end stable at gate 0.92–0.94);
+- AdamW @ 2e-3 (this program's historical recipe): 1/4 PASS (81.5k),
+  with two post-transition COLLAPSES (0.94→0.69; 0.70→0.016) —
+  acquisition under AdamW is not only unreliable but metastable;
+- SOAP @ 4e-3: 0/4, no transition signature (max gate 0.41);
+  SGD-momentum: killed in the detour's pilot (diverges / never
+  initiates REC).
+The sealed reliability-lever rule was satisfied by Muon. One
+infra-loss re-run is registered there (entry 007); recipe confounds
+(matrix wd, sidecar schedule) are recorded and commissioned for
+control in the detour's mechanistic battery (its entry 009).
+
+**Interpretation adopted (coordinator):** BDH's training problem was
+basin ACCESS and RETENTION, not capacity or speed — the competence
+surface existed; AdamW was an unreliable vehicle. This vindicates the
+Phase-8 premise review's suspicion ("SGD finds its basins unreliably
+and slowly") with causal evidence.
+
+**What changed in this repo (this entry's commit):**
+- `vendor/Emerging-Optimizers/` — the detour's pinned vendor tree,
+  copied byte-identical (Apache-2.0; `vendor/PROVENANCE.md`; consumed
+  via sys.path, nothing pip-installed beyond the already-recorded
+  `absl-py`).
+- `p7/optim_heads.py` — the detour's arm constructors (MuonBdh,
+  SOAPHeads, CompositeOptimizer, `build_optimizers`), bit-exact
+  equivalence obligations against the vendor passed there.
+- `p7/train.py` — guarded `--optimizer {adamw,sgdm,muon,soap}`
+  (default `adamw` = byte-identical historical behavior); joined to
+  CRITICAL_ARGS and POST_HOC_CRITICAL under the existing refusal
+  pattern (a checkpoint's optimizer can never change on resume; every
+  pre-adoption checkpoint refuses non-adamw resumes); run headers now
+  stamp `"optimizer"`. Parse-only contracts verified identical across
+  arms; harness gate recorded below.
+
+**Standing recipe for new waves (coordinator-approved):** muon @
+1e-2 with the AdamW sidecar (`--optimizer muon --lr 1e-2`), all else
+as pre-registered for the wave in question. The 10.1 competence-
+recipe wave re-run launches under it at coordinator timing; the
+detour's mechanistic battery (recipe-confound controls + survival
+tails + geometry logging) runs in parallel in the sibling repo.
+
+**Harness gate:** `p7/test_harness.py` re-run from this branch with
+the adoption deltas in place (bdh-poc venv, under `.gpu.lock`,
+2026-08-28): **ALL HARNESS TESTS PASS**, exit 0. The default
+(`--optimizer adamw`) construction is byte-identical to the line it
+replaced (detour equivalence obligations, same vendored pin).
